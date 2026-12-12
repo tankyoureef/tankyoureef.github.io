@@ -167,7 +167,7 @@ a.btn{text-decoration:none;color:inherit}
 .lg-top{display:flex;align-items:center;gap:10px}
 /* v1.161: compartilhamento por link (modo só leitura) */
 .ro .edit{display:none!important}
-.ro button[data-act]:not([data-act="light"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="farol"]):not([data-act="gowish"]){display:none!important}
+.ro button[data-act]:not([data-act="light"]):not([data-act="orabrir"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="farol"]):not([data-act="gowish"]){display:none!important}
 .ro [data-act="ptg"],.ro [data-act="edittest"]{cursor:default}
 .ro nav a[data-v="conta"],.ro.ro-no-painel nav a[data-v="painel"],.ro.ro-no-parametros nav a[data-v="parametros"],.ro.ro-no-habitantes nav a[data-v="habitantes"],.ro.ro-no-wishlist nav a[data-v="wishlist"]{display:none}
 .robar{font-size:13px;color:var(--muted);text-align:center;padding:2px 8px}
@@ -175,7 +175,7 @@ a.btn{text-decoration:none;color:inherit}
 .offbar{font-size:13px;text-align:center;padding:6px 10px;border-radius:10px;background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--surface);color:var(--ink)}
 .offbar:empty{display:none}
 .off .edit{display:none!important}
-.off button[data-act]:not([data-act="light"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="theme"]):not([data-act="exportar"]):not([data-act="signout"]):not([data-act="tptoggle"]):not([data-act="tpselect"]):not([data-act="gowish"]):not([data-act="exf"]){display:none!important}
+.off button[data-act]:not([data-act="light"]):not([data-act="orabrir"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="theme"]):not([data-act="exportar"]):not([data-act="signout"]):not([data-act="tptoggle"]):not([data-act="tpselect"]):not([data-act="gowish"]):not([data-act="exf"]){display:none!important}
 .off [data-act="ptg"],.off [data-act="edittest"]{cursor:default}
 .robar:empty{display:none}
 .tpro{cursor:default}
@@ -1037,6 +1037,34 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 .aq-leg span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .aq-leg .ok{--c:var(--ok)}.aq-leg .warn{--c:var(--warn-fill)}.aq-leg .bad{--c:var(--bad)}
 @media (prefers-reduced-motion: reduce){.dr-panel,.dr-bg{transition:none}.aq-track{scroll-behavior:auto}}
+/* origem no mapa (v1.184) */
+.or-card{display:grid;gap:8px;padding:12px}
+.or-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.or-h .rs-h{margin:0}
+.or-mini{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden}
+.or-mini svg,.or-mapw svg{display:block;width:100%;height:auto}
+.or-line{margin:0;color:var(--ink)}
+.or-land{fill:var(--muted);opacity:.13}
+.or-pt{fill:var(--accent)}.or-gs{stop-color:var(--accent)}
+.or-ring{fill:none;stroke:var(--accent);transform-box:fill-box;transform-origin:center;animation:orPulse 2.4s ease-out infinite}
+@keyframes orPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.or-ring{animation:none;opacity:.5}}
+.or-oc{font-weight:700;fill:var(--muted);opacity:.45}.or-oc.on{fill:var(--accent);opacity:1}
+.or-box2{fill:none;stroke:var(--accent);stroke-dasharray:6 5;opacity:.8}
+.or-pl{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-linejoin:round}
+.or-lead{stroke:var(--muted);opacity:.7}
+#ormap{position:fixed;inset:0;z-index:80}
+.or-ov{position:absolute;inset:0;background:rgba(3,8,14,.6)}
+.or-m{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px 12px;margin:auto;max-width:760px;max-height:calc(100% - 24px);display:flex;flex-direction:column}
+.or-m .mbody{overflow:auto;display:block;flex:1 1 auto;min-height:0}.or-m .mbody>*+*{margin-top:8px}.or-mapw{flex:none}
+.or-cap{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.or-mapw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.or-facts{display:grid;gap:6px;margin-top:12px!important}
+.or-f{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.or-f i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--accent)}
+.or-f.mut i{background:var(--muted)}.or-f.legal{border-color:var(--bad)}.or-f.legal i{background:var(--bad)}
+.or-f small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.or-src{margin:4px 0 0}
+@media (max-width:760px){.or-m{inset:0;max-height:none;border-radius:0}}
 </style>
 </head>
 <body>
@@ -1078,7 +1106,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.183";
+const APP_VERSION="v1.184";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2472,6 +2500,7 @@ window.addEventListener("popstate",()=>{ if(S.ignorePop){ S.ignorePop=false; ret
   closeModal(); modalHistSync(); });
 /* voltar do celular com uma janela por cima da ficha (recorte, histórico, mapa, escolha de foto…): fecha só essa janela */
 function cropperBack(){ const h=$("#cropper"); if(!h||!h.innerHTML) return false;
+  if(document.getElementById("ormap")){ orClose(); return true; }
   if(S.rsMap){ closeRsMap(); return true; }
   const b=h.querySelector('#cr-cancel,[data-sd="no"],[data-act="lgclose"],[data-pk=""],[data-l=""],[data-mgo="no"],[data-gn="no"],[data-bt="no"]');
   if(b) b.click(); else h.innerHTML=""; if(S.logC&&!h.innerHTML) S.logC=null; return true; }
@@ -2658,7 +2687,7 @@ function modalResumo(){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c) retur
     <div class="mhead"><div style="min-width:0"><h2>${esc(c.name||"Sem nome")}</h2><span class="small muted">Resumo</span></div>
       <div class="toolbar">${G?"":`<button class="btn primary rs-pen" data-act="rsedit" aria-label="Editar ficha" title="Editar ficha">${rsI("pen")}<span>Editar</span></button>`}<button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}</div>
+      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}${orBox(c)}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${G?exBox(c):""}
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(c,info)}</div>${G||!roHab()?"":rsCompatHTML(c,info,cp)}`:`<div class="card rs-empty"><b>Resumo ainda não pesquisado</b><p class="small muted">${c.species?`A espécie “${esc(c.species)}” ainda não está na base.`:"Este habitante não tem espécie cadastrada."}${S.ro?"":" Toque em Editar para conferir a espécie."} Espécies novas entram na base nas próximas versões.</p></div>`}
@@ -2748,7 +2777,7 @@ function renderRsMap(){ const host=$("#cropper"); if(!S.rsMap){ return; } host.i
   host.querySelector('[data-mp="bg"]').addEventListener("click",e=>{ if(e.target===e.currentTarget) closeRsMap(); });
   rsMapWire(host); rsMapPaint(); }
 window.addEventListener("resize",()=>{ if(S.rsMap) renderRsMap(); });
-function closeRsMap(){ if(!S.rsMap) return; S.rsMap=false; S.rsSel=null; $("#cropper").innerHTML=""; }
+function closeRsMap(){ orClose(); if(!S.rsMap) return; S.rsMap=false; S.rsSel=null; $("#cropper").innerHTML=""; }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.rsMap){ e.stopImmediatePropagation(); closeRsMap(); } },true);
 function gallerySorted(c){ return (c.gallery||[]).slice().sort((a,b)=>a.d<b.d?1:-1); }
 function growthSVG(h){
@@ -4357,7 +4386,7 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   return `<div class="overlay rs-glass" data-act="bgclose">${rsBg(vc,K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">Biblioteca</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}${m.photo?`<div class="toolbar">${lightSeg()}</div>`:`<p class="small muted lib-nophoto">Ainda sem foto. Quando você cadastrar esta espécie, a sua foto aparece aqui.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
+      <div class="photo">${main}${m.photo?`<div class="toolbar">${lightSeg()}</div>`:`<p class="small muted lib-nophoto">Ainda sem foto. Quando você cadastrar esta espécie, a sua foto aparece aqui.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}${orBox(vc)}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(vc,info)}</div>${cmp}`:`<div class="card rs-empty"><b>Ficha ainda não pesquisada</b><p class="small muted">Esta espécie está na lista do app, mas os dados dela ainda não entraram na base.</p></div>`}
         <p class="small muted rs-src">Fonte: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders). Valores de referência; ainda em revisão.</p>
@@ -4383,6 +4412,78 @@ Object.assign(A,{
   libmore(){ S.lib.n+=LIB_PAGE; libGridRender(); },
 });
 ["libopen","libcat","libflt","libclr","libmore","libown"].forEach(k=>OFF_OK.add(k));
+/* ---------- Origem no mapa (v1.184, biblioteca etapa 2) ----------
+   De onde vem cada espécie: regiões marinhas a partir dos registros do OBIS e do GBIF, gravadas em origens.js (carrega só quando uma ficha abre; o sw.js guarda para usar sem internet).
+   Mapa-múndi apagado centrado no Indo-Pacífico, oceano aceso em ciano, pontos pulsando devagar (parados com movimento reduzido). */
+const OR_SRC="origens.js?v=1";
+let OR_LOADING=null;
+function orLoad(){ if(window.SPORIG) return Promise.resolve(true); if(OR_LOADING) return OR_LOADING;
+  OR_LOADING=new Promise(res=>{ const s=document.createElement("script"); s.src=OR_SRC; s.onload=()=>res(!!window.SPORIG); s.onerror=()=>{ OR_LOADING=null; s.remove(); res(false); }; document.head.appendChild(s); });
+  return OR_LOADING; }
+function orKey(c){ const sp=spKeyNorm(String((c&&c.species)||"").replace(/\(.*$/,"").replace(/\/.*$/,"")).replace(/ (sp|spp)\.?$/,"").trim(); return /^[a-z]+( [a-z-]+)?$/.test(sp)?sp:""; }
+/* espécie primeiro; sem ela, o gênero (Zoanthus, Palythoa, Acropora…), que junta as espécies dele */
+function orData(c){ const k=orKey(c), O=window.SPORIG; if(!k||!O) return null; let s=O.s[k], gen="";
+  if(!s){ const g=k.split(" ")[0]; if(O.s[g]){ s=O.s[g]; gen=g[0].toUpperCase()+g.slice(1); } } if(!s) return null;
+  const regs=s[0].split(",").filter(r=>O.R[r]); const pts=s[1].split(" ").map(p=>p.split(",").map(Number));
+  const ocs=[...new Set(regs.map(r=>O.R[r][1]))]; return {k,gen,regs,pts,ocs,n:s[2],src:s[3]}; }
+const OR_OCN={ind:"Índico",pac:"Pacífico",atlw:"Atlântico",atle:"Atlântico"};
+function orJoin(a){ return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1]; }
+function orOceans(d){ return orJoin(["ind","pac","atlw","atle"].filter(o=>d.ocs.includes(o)).map(o=>OR_OCN[o]).filter((v,i,a)=>a.indexOf(v)===i)); }
+function orLine(d){ const O=window.SPORIG, nm=d.regs.map(r=>O.R[r][0]); const shown=nm.slice(0,3), more=nm.length-shown.length;
+  return `${orOceans(d)}: ${more>0?shown.join(", ")+` e mais ${more} ${more>1?"regiões":"região"}`:orJoin(shown)}.`; }
+/* caixa enquadrando os pontos, na proporção pedida, sem sair do mapa */
+function orBBox(pts,R,pad){ const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  let w=x1-x0,h=y1-y0; if(w/h<R){ const nw=h*R; x0-=(nw-w)/2; w=nw; } else { const nh=w/R; y0-=(nh-h)/2; h=nh; }
+  if(w>1000){ w=1000; h=w/R; } if(x0<0) x0=0; if(x0+w>1000) x0=1000-w; if(y0<0) y0=0; if(y0+h>520) y0=Math.max(0,520-h);
+  return [x0,y0,w,h].map(n=>Math.round(n)); }
+let OR_UID=0;
+function orSVG(d,mode,vb,dw){ const O=window.SPORIG, u=vb[2]/(dw||280), id="orG"+(++OR_UID), r=(n)=>+(n*u).toFixed(2);
+  const glow=d.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?8:15)}" fill="url(#${id})"/>`).join("");
+  const dots=d.pts.map((p,i)=>`<circle class="or-pt" cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?1.6:2.3)}"/>`+(i%2?"":`<circle class="or-ring" cx="${p[0]}" cy="${p[1]}" r="${r(3)}" stroke-width="${r(.8)}" style="animation-delay:${(i%5)*.45}s"/>`)).join("");
+  let extra="";
+  if(mode==="world"){ const b=orBBox(d.pts,1.25,70);
+    extra=Object.entries(O.OC).map(([k,v])=>`<text class="or-oc${d.ocs.includes(k)?" on":""}" x="${v[1]}" y="${v[2]}" font-size="${r(11.5)}" text-anchor="${v[3]}">${v[0]}</text>`).join("")
+      +`<rect class="or-box2" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="${r(4)}" stroke-width="${r(1)}"/>`; }
+  if(mode==="zoom"){ /* um nome curto por região (até 5): fica do lado de fora do grupo de pontos, dentro do quadro, sem encostar em outro nome */
+    const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2, fs=r(12), H=fs*1.35, L=[];
+    d.regs.slice(0,5).forEach(rg=>{ const R=O.R[rg]; let best=null,bd=1e9; d.pts.forEach(p=>{ const dd=Math.hypot(p[0]-R[2],p[1]-R[3]); if(dd<bd){ bd=dd; best=p; } }); if(!best) return;
+      const nm=R[4]||R[0], tw=nm.length*fs*.56, right=best[0]>=cx; let x=best[0]+(right?r(16):-r(16)), y=best[1]+(best[1]>=cy?r(14):-r(10));
+      x=right?Math.min(x,vb[0]+vb[2]-tw-r(4)):Math.max(x,vb[0]+tw+r(4)); y=Math.min(Math.max(y,vb[1]+H),vb[1]+vb[3]-r(5));
+      L.push({p:best,nm,x,y,right,tw}); });
+    for(let it=0;it<40;it++){ let moved=false; for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i],b=L[j];
+      const ax0=a.right?a.x:a.x-a.tw, bx0=b.right?b.x:b.x-b.tw; if(ax0<bx0+b.tw&&bx0<ax0+a.tw&&Math.abs(a.y-b.y)<H){ const dy=(H-Math.abs(a.y-b.y))/2+.5; if(a.y<=b.y){ a.y-=dy; b.y+=dy; } else { a.y+=dy; b.y-=dy; } moved=true; } }
+      L.forEach(l=>{ l.y=Math.min(Math.max(l.y,vb[1]+H),vb[1]+vb[3]-r(5)); }); if(!moved) break; }
+    extra=L.map(l=>`<line class="or-lead" x1="${l.p[0]}" y1="${l.p[1]}" x2="${(l.right?l.x-r(2):l.x+r(2)).toFixed(1)}" y2="${(l.y-fs*.35).toFixed(1)}" stroke-width="${r(.7)}"/><text class="or-pl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" font-size="${fs}" stroke-width="${r(2.6)}" text-anchor="${l.right?"start":"end"}">${esc(l.nm)}</text>`).join(""); }
+  return `<defs><radialGradient id="${id}"><stop offset="0" class="or-gs" stop-opacity=".5"/><stop offset="1" class="or-gs" stop-opacity="0"/></radialGradient></defs><path class="or-land" d="${O.land}"/><g>${glow}</g>${dots}${extra}`; }
+/* caixa "De onde vem" da ficha (biblioteca e animal do aquário) */
+function orBox(c){ if(!orKey(c)) return "";
+  if(!window.SPORIG){ orLoad().then(ok=>{ const el=document.querySelector('#modal [data-orwait]'); if(el) el.outerHTML=ok?orBox(c):""; }); return `<div class="card or-card" data-orwait><h3 class="rs-h">De onde vem</h3><p class="small muted">Carregando o mapa…</p></div>`; }
+  const d=orData(c); if(!d) return orKey(c).includes(" ")?`<div class="card or-card"><h3 class="rs-h">De onde vem</h3><p class="small muted">Ainda sem registros de onde esta espécie vive na natureza.</p></div>`:"";
+  const vb=orBBox(d.pts,1.6,60);
+  return `<div class="card or-card"><div class="or-h"><h3 class="rs-h">De onde vem</h3><button type="button" class="rs-mapbtn" data-act="orabrir" data-sp="${esc(c.species||"")}" data-nm="${esc(c.name||"")}" data-g="${esc(c.group||"")}">${rsI("map")}Abrir mapa</button></div>
+    <button type="button" class="or-mini" data-act="orabrir" data-sp="${esc(c.species||"")}" data-nm="${esc(c.name||"")}" data-g="${esc(c.group||"")}" aria-label="Abrir o mapa de origem"><svg viewBox="${vb.join(" ")}" role="img" aria-label="Mapa com as regiões onde vive">${orSVG(d,"mini",vb)}</svg></button>
+    <p class="small or-line">${esc(orLine(d))}</p>${d.gen?`<p class="small muted">Mapa do gênero ${esc(d.gen)}, juntando as espécies dele.</p>`:""}</div>`; }
+const OR_ORIG=["Os do comércio vêm de criação em cativeiro","Vêm de criação e da natureza","Quase todos vêm da natureza"];
+/* infográfico em tela cheia */
+function orOpen(sp,name,g){ const c={species:sp,name,group:g}; const d=orData(c); if(!d) return; orClose();
+  const O=window.SPORIG, info=spInfo(c), leg=legOf(c), oi=info&&info.lvl==="sp"&&info.d.origin!=null?OR_ORIG[info.d.origin]:"";
+  const dw=Math.min(window.innerWidth-24,736)-26, zb=orBBox(d.pts,dw>500?2.2:1.25,70*(dw>500?1:.8)), wv=[0,70,1000,360];
+  const facts=[leg?`<div class="or-f legal"><i></i><span><small>Alerta legal</small>${esc(leg.k==="proibido"?"Proibido no Brasil. ":"Espécie invasora no Brasil. ")}${esc(leg.t)}</span></div>`:"",
+    `<div class="or-f"><i></i><span><small>${d.ocs.length>1&&new Set(d.ocs.map(o=>OR_OCN[o])).size>1?"Oceanos":"Oceano"}</small>${esc(orOceans(d))}</span></div>`,
+    `<div class="or-f"><i></i><span><small>Onde já foi vista</small>${esc(orJoin(d.regs.map(r=>O.R[r][0])))}</span></div>`,
+    oi?`<div class="or-f mut"><i></i><span><small>Nos aquários</small>${esc(oi)}</span></div>`:""].join("");
+  const nm=name||sp.replace(/ \(.*$/,"");
+  const el=document.createElement("div"); el.id="ormap"; el.innerHTML=`<div class="or-ov" data-or="x"></div><div class="modal or-m" role="dialog" aria-modal="true" aria-label="De onde vem ${esc(nm)}">
+    <div class="mhead"><div style="min-width:0"><h2>De onde vem ${g&&catOf(c).fem?"a":"o"} ${esc(nm)}</h2><span class="small muted"><i>${esc(sp.replace(/ \(.*$/,""))}</i></span></div><button class="btn" data-or="x" aria-label="Fechar mapa">Fechar</button></div>
+    <div class="mbody"><div class="or-cap">No mapa-múndi</div><div class="or-mapw"><svg viewBox="${wv.join(" ")}" role="img" aria-label="Mapa-múndi com ${esc(orOceans(d))} e a área de ocorrência destacados">${orSVG(d,"world",[0,70,1000,360],dw)}</svg></div>
+      <div class="or-cap">De perto</div><div class="or-mapw"><svg viewBox="${zb.join(" ")}" role="img" aria-label="Mapa aproximado com os lugares onde vive">${orSVG(d,"zoom",zb,dw)}</svg></div>
+      <div class="or-facts">${facts}</div>
+      <p class="small muted or-src">${d.gen?`Mapa do gênero ${esc(d.gen)}, juntando as espécies dele. `:""}Regiões a partir de ${d.n.toLocaleString("pt-BR")} registros na natureza (${esc(d.src.replace("+"," e "))}). O mapa mostra onde ${d.gen?"o gênero":"a espécie"} vive, não de onde veio o seu animal.</p></div></div>`;
+  document.body.appendChild(el); el.addEventListener("click",e=>{ if(e.target.closest('[data-or="x"]')) orClose(); }); const b=el.querySelector('.btn[data-or="x"]'); if(b) b.focus(); }
+function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
+Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
+OFF_OK.add("orabrir"); RO_OK.add("orabrir");
 function route(){ let h=location.hash.replace("#",""); if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
   if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes","aquarios"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
