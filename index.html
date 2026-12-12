@@ -3930,7 +3930,7 @@ Object.assign(A,{
     history.pushState({ty:"dr",under:u},"",location.pathname+location.search+"#conta"); route(); },
   drclose(){ drClose(); },
   aqprev(){ aqStep(-1); }, aqnext(){ aqStep(1); },
-  aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; toast("Aquário: "+((curTank()||{}).name||"")); },
+  aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; scrollTo(0,0); toast("Aquário: "+((curTank()||{}).name||"")); },
   aqedit(el){ openTankForm(el.dataset.id,null); },
 });
 ["menuopen","drclose","aqprev","aqnext","aqgo"].forEach(k=>OFF_OK.add(k));
@@ -3964,7 +3964,7 @@ function vAquarios(){ const ts=S.tanks||[], off=!!S.off;
     const meta=[t.liters?`${fmt(t.liters,0)} L`:"",`${I.hab} ${I.hab===1?"habitante":"habitantes"}`].filter(Boolean).join(" · ");
     const when=I.last?`Último teste ${fmtDate(I.last.date)}${agoTxt(I.last.date)?" · "+agoTxt(I.last.date):""}`:"Nenhum teste ainda";
     return `<article class="card aq-card${sel?" sel":""}" aria-label="${esc(t.name)}">
-      <div class="aq-ph">${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="Foto do aquário ${esc(t.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span class="aq-emo" aria-hidden="true">${t.photo?"":esc(t.emoji||"🐠")}</span>
+      <div class="aq-ph"><span class="aq-emo" aria-hidden="true">${esc(t.emoji||"🐠")}</span>${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="Foto do aquário ${esc(t.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:""}
         <div class="aq-chips">${chips||`<span class="aq-chip none"><span class="l">Sem parâmetros registrados</span></span>`}</div>
         <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}</div></div>
       <div class="aq-foot"><span class="when">${esc(when)}</span>
