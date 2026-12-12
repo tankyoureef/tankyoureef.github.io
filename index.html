@@ -1078,7 +1078,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.182";
+const APP_VERSION="v1.183";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -3165,13 +3165,14 @@ function modalIcp(){ const I=S.icp; if(!I) return ""; const same=icpSame(), dd=x
       <span class="icp-v num">${shown}${r.key!=="sg"&&r.raw!=null&&r.val!=null&&Math.abs(r.val-r.raw)>1e-9?`<span class="small muted">laudo ${icpFmt(r.raw)} ${esc(r.u)}</span>`:""}${r.key==="sg"&&r.raw!=null?`<span class="small muted">laudo ${icpFmt(r.raw)} PSU</span>`:""}</span>
       ${!r.has&&r.val!=null?`<button type="button" class="btn sm ${r.track?"":"ghost"}" data-act="icptrack" data-i="${i}" aria-pressed="${r.track}">${r.track?"Acompanhando":"Acompanhar"}</button>`:""}</li>`; };
   const A=I.rows.map((r,i)=>[r,i]), mine=A.filter(([r])=>r.has||r.track), rest=A.filter(([r])=>!r.has&&!r.track), nOn=I.rows.filter(r=>r.on).length;
-  const showAll=S.icpAll||rest.length<=6, refs=icpRefs();
+  const showAll=S.icpAll||rest.length<=6, refs=icpRefs(), allOn=icpAllOn();
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Revisar laudo ICP">
     <div class="mhead"><h2>Revisar laudo ICP</h2><button class="btn" data-act="close">Cancelar</button></div>
     <div class="mbody">
       <p class="small muted" style="margin-top:0">${I.lab?"Laboratório: <b>"+esc(I.lab)+"</b> · ":""}${I.rdate?"data do laudo "+dd(I.rdate):"o laudo não traz data reconhecível"}. Lido do texto do PDF, no seu aparelho. Confira cada linha antes de salvar.</p>
       <div class="form"><div class="field"><label for="icp-d">Data do registro</label><input id="icp-d" type="date" data-icpd="1" value="${esc(I.date)}" required></div></div>
       <p class="small ${same?"":"muted"}">${same?`Já existe um registro em ${dd(I.date)}: os valores marcados entram nele.`:"Vai criar um registro novo nesta data."}</p>
+      ${I.rows.some(r=>r.val!=null)?`<div class="toolbar"><button type="button" class="btn sm" data-act="icpmark" aria-pressed="${allOn}">${allOn?"Desmarcar todos":"Marcar todos"}</button><span class="small muted">${allOn?"Todas as linhas com valor estão marcadas.":"Marca todas as linhas com valor, inclusive as que ainda não acompanha."}</span></div>`:""}
       <h3 class="icp-h">Vão para os seus parâmetros <span class="muted small">(${nOn} marcados)</span></h3>
       <ul class="icp-list">${mine.map(([r,i])=>line(r,i)).join("")||`<li class="small muted">Nenhuma linha do laudo corresponde aos parâmetros deste aquário ainda.</li>`}</ul>
       ${rest.length?`<h3 class="icp-h">Ainda não acompanhados <span class="muted small">(${rest.length})</span></h3>
@@ -3182,6 +3183,9 @@ function modalIcp(){ const I=S.icp; if(!I) return ""; const same=icpSame(), dd=x
       <p class="small muted">Nada é salvo antes de você tocar em Salvar.</p>
       <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="icpsave" ${S.saving||!nOn?"disabled":""}>${S.saving?"Salvando…":"Salvar"}</button></div>
     </div></div></div>`; }
+/* v1.183: um botão só marca ou desmarca todas as linhas com valor; marcar uma linha ainda não acompanhada cria o parâmetro, como no toque individual */
+const icpAllOn=()=>{ const v=S.icp?S.icp.rows.filter(r=>r.val!=null):[]; return v.length>0&&v.every(r=>r.on); };
+function icpMark(){ const I=S.icp; if(!I) return; const on=!icpAllOn(); I.rows.forEach(r=>{ if(r.val==null) return; r.on=on; if(!r.has){ r.track=on; r.pu=r.u; } }); renderModal(); }
 async function icpSave(){ const I=S.icp, t=curTank(); if(!I||!t||S.saving||!S.db) return; if(!I.date){ toast("Informe a data.",true); return; }
   const same=icpSame(); const on=I.rows.filter(r=>r.on&&r.val!=null); if(!on.length){ toast("Marque ao menos uma linha.",true); return; }
   const out=same?(()=>{ const o=clone(same); delete o.id; return o; })():{date:I.date,time:"",obs:"",qual:{}}; out.qual=out.qual||{};
@@ -3729,6 +3733,7 @@ const A = {
     if(S.testDirty) askDiscard(go); else go(); },
   icptrack(el){ const r=S.icp&&S.icp.rows[+el.dataset.i]; if(!r) return; r.track=!r.track; r.on=r.track; r.pu=r.u; renderModal(); },
   icpall(){ S.icpAll=true; renderModal(); },
+  icpmark(){ icpMark(); },
   icpsave(){ icpSave(); },
   ptg(el){ const k=el.dataset.k; if(/^x_/.test(k)) pfOpen(k,"chart"); else openTargets("one",k); },
   tgpresets(){ if(S.modalKind==="targets"&&tgDirty()) askDiscard(()=>openTargets("all")); else openTargets("all"); },
