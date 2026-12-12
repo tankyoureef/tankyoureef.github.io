@@ -946,14 +946,91 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .rm-pk{cursor:pointer}.rm-pk input{width:auto;flex:none}.rm-pk.had{opacity:.55;cursor:default}
 .rm-stick{position:sticky;bottom:0;background:var(--surface);padding:10px 0;margin-top:12px;border-top:1px solid var(--line)}
 .t-rmlink{background:var(--band);border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:10px}
+/* v1.181: menu ☰ da conta (painel lateral) */
+.menubtn{margin-left:auto;align-self:center;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;padding:0;flex:0 0 auto}
+.menubtn svg{width:22px;height:22px}
+.menubtn:hover{border-color:var(--accent)}
+#drawer{position:fixed;inset:0;z-index:45}
+#drawer[hidden]{display:none}
+.dr-bg{position:absolute;inset:0;background:rgba(3,8,16,.55);opacity:0;transition:opacity .26s ease}
+.dr-panel{position:absolute;top:0;right:0;bottom:0;width:min(400px,88vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-18px 0 44px rgba(0,0,0,.32);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;touch-action:pan-y;outline:none}
+#drawer.open .dr-bg{opacity:1}
+#drawer.open .dr-panel{transform:translateX(0)}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px 18px;border-bottom:1px solid var(--line)}
+.dr-head h2{font-size:21px}
+.dr-x{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.dr-x:hover{background:var(--band)}
+.dr-x svg{width:22px;height:22px}
+.dr-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 14px}
+.dr-body .acct{max-width:none}
+html.dr-open,html.dr-open body{overflow:hidden}
+/* v1.181: foto do aquário de fundo no Painel */
+#hero{position:fixed;top:0;left:0;right:0;height:clamp(300px,56vh,470px);z-index:0;overflow:hidden;background:#04101c;pointer-events:none}
+#hero[hidden]{display:none}
+#hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block;will-change:transform}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,16,.66) 0%,rgba(2,8,16,.22) 34%,rgba(2,8,16,0) 58%)}
+@media (min-width:900px){#hero{height:clamp(300px,48vh,440px)}}
+html.has-hero header{background:transparent;border-bottom-color:transparent}
+html.has-hero header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--line);opacity:var(--hdrA,0);pointer-events:none}
+html.has-hero main{position:relative;z-index:1;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.28);min-height:calc(100vh - 40px)}
+html.onphoto header{color:#fff;--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}
+html.onphoto header .wm{filter:drop-shadow(0 1px 6px rgba(0,0,0,.45))}
+html.onphoto nav a{color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.55)}
+html.onphoto nav a[aria-current="page"]{color:#fff;border-bottom-color:#fff}
+html.onphoto .tpbtn,html.onphoto .menubtn{background:rgba(6,14,26,.42);border-color:rgba(255,255,255,.28);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
+/* v1.181: Meus aquários em carrossel */
+.aq{display:grid;gap:12px}
+.aq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aq-head h2{margin-right:auto}
+.aq-wrap{position:relative}
+.aq-track{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(16px,env(safe-area-inset-left));padding:4px max(16px,env(safe-area-inset-left)) 14px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left)));scrollbar-width:none;overscroll-behavior-x:contain}
+.aq-track::-webkit-scrollbar{display:none}
+.aq-card{flex:0 0 min(84vw,380px);scroll-snap-align:start;display:grid;gap:0;padding:0;overflow:hidden;border-radius:20px}
+.aq-card.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.aq-ph{position:relative;aspect-ratio:1/1;background:radial-gradient(120% 90% at 50% 100%,#0c3a5c,#050d1a 70%);overflow:hidden}
+.aq-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.aq-ph .aq-emo{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;opacity:.9}
+.aq-ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,16,.42) 0%,rgba(2,8,16,0) 32%,rgba(2,8,16,0) 52%,rgba(2,8,16,.8) 100%)}
+.aq-chips{position:absolute;z-index:1;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
+.aq-chip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 9px 4px 8px;border-radius:9px;background:rgba(4,12,22,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:12.5px;line-height:1.25;white-space:nowrap}
+.aq-chip::before{content:"";width:7px;height:7px;border-radius:50%;align-self:center;background:var(--c,#cbd5e1);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.aq-chip .l{color:rgba(255,255,255,.78)}
+.aq-chip b{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.aq-chip.ok{--c:#a3e635;border-color:rgba(163,230,53,.45);background:rgba(36,58,10,.48)}
+.aq-chip.warn{--c:#fbbf24;border-color:rgba(251,191,36,.6);background:rgba(70,46,4,.55)}
+.aq-chip.bad{--c:#fb7185;border-color:rgba(251,113,133,.7);background:rgba(84,12,26,.58)}
+.aq-chip.none{--c:transparent}
+.aq-chip.none::before{display:none}
+.aq-cap{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;color:#fff;display:grid;gap:1px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.aq-cap b{font-size:19px;font-weight:800;font-family:var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aq-cap span{font-size:13px;color:rgba(255,255,255,.86)}
+.aq-foot{display:flex;align-items:center;gap:8px;padding:12px 14px;flex-wrap:wrap}
+.aq-foot .when{font-size:13px;color:var(--muted);margin-right:auto}
+.aq-new{flex:0 0 min(60vw,240px);scroll-snap-align:start;display:grid;place-items:center;align-content:center;gap:8px;border:2px dashed var(--line);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;font-weight:600;min-height:200px}
+.aq-new .pl{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--brand-m),var(--brand-n))}
+.aq-new:hover{border-color:var(--accent);color:var(--ink)}
+.aq-arr{display:none;position:absolute;top:calc(50% - 50px);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;place-items:center;padding:0}
+.aq-arr svg{width:22px;height:22px}
+.aq-arr.p{left:-6px}.aq-arr.n{right:-6px}
+.aq-arr:disabled{opacity:0;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.aq-arr{display:grid}.aq-track{scroll-snap-type:x proximity}}
+.aq-dots{display:flex;justify-content:center;gap:6px}
+.aq-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
+.aq-dots i.on{background:var(--accent);width:18px;border-radius:4px}
+.aq-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.aq-leg span{display:inline-flex;align-items:center;gap:6px}
+.aq-leg span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.aq-leg .ok{--c:var(--ok)}.aq-leg .warn{--c:var(--warn-fill)}.aq-leg .bad{--c:var(--bad)}
+@media (prefers-reduced-motion: reduce){.dr-panel,.dr-bg{transition:none}.aq-track{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div id="hero" hidden aria-hidden="true"><img alt="" decoding="async"></div>
 <header>
   <div class="hwrap">
     <div class="brand">
-      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1>
-
+      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="navrow"><div id="tankpick" hidden></div>
     <nav id="nav">
@@ -961,7 +1038,6 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
       <a href="#parametros" data-v="parametros">Parâmetros</a>
       <a href="#habitantes" data-v="habitantes">Habitantes</a>
       <a href="#wishlist" data-v="wishlist">Wishlist</a>
-      <a href="#conta" data-v="conta">Conta</a>
     </nav></div>
   </div>
 </header>
@@ -978,6 +1054,7 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 <div id="askhost"></div>
 <div id="fshost"></div>
 <div id="viewer"></div>
+<div id="drawer" hidden><div class="dr-bg" data-act="drclose" aria-hidden="true"></div><aside class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drh"><div class="dr-head"><h2 id="drh">Conta</h2><button type="button" class="dr-x" data-act="drclose" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dr-body" id="drbody"></div></aside></div>
 <div class="toast" id="toast"></div>
 <div class="ptr" id="ptr" role="status" aria-live="polite" aria-label=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="arc" style="transform-origin:12px 12px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></g></svg></div>
 
@@ -987,7 +1064,8 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.180";
+const APP_VERSION="v1.181";
+const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
 window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail("Sem conexão com o banco de dados. Verifique a internet."); else fail("Erro no app: "+m); });
@@ -1925,11 +2003,11 @@ function vConta(){
         <div><b class="num">${nX.toLocaleString("pt-BR")}</b><span>${nX===1?"teste":"testes"}</span></div>
       </div>
     </div>
+    ${aSec("Explorar",aRow({ic:"book",tone:"purple",t:"Biblioteca de animais",s:"Fichas e fotos de todas as espécies",v:libAll().length,href:libHref()}))}
     ${aSec("Meus aquários",
-      aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Criar, editar e mudar a ordem",v:nT,act:"tpedit",dis:off})+
+      aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Fotos e últimos parâmetros de cada um",v:nT,href:"#aquarios"})+
       aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
       aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG||"",href:"#ex"})+
-      aRow({ic:"book",tone:"teal",t:"Biblioteca de animais",s:"Fichas e fotos de todas as espécies",v:libAll().length,href:libHref()})+
       aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
     ${aSec("Seus dados",
       aRow({ic:"backup",tone:"blue",t:"Backup",s:"Automático aos domingos",href:"#backup"})+
@@ -2187,15 +2265,17 @@ function vNewPass(){
     ${S.recoveryForced?"":`<button class="btn ghost sm" type="button" data-act="sendreset">Prefiro receber um link por e-mail</button><button class="btn ghost sm" type="button" data-act="cancelpass">Cancelar</button>`}
   </form>`;
 }
-function render(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar();
+/* v1.181: na rota #conta a tela de baixo (S.under) é desenhada e a Conta abre no painel lateral */
+function render(){ const real=S.view; if(real==="conta") S.view=S.under||S.lastMain||"painel"; try{ render0(); } finally{ S.view=real; } chromeSync(); }
+function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar();
   if(S.authReady && S.session && S.recovery){ $("#view").innerHTML=vNewPass(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   if(S.ro){ $("#robar").textContent=S.share?("Aquário compartilhado · só para ver"+(S.share.expires?" · link válido até "+fmtDT(S.share.expires):"")):"";
     if(S.roDead){ $("#view").innerHTML=vShareGone(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
     if(!S.share){ $("#nav").hidden=true; $("#tankpick").hidden=true; return; } }
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
-  const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="log"||v==="ex"||v==="lixeira"||v==="compartilhar"||v==="backup"||v==="sobre"?"conta":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:"conta"):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="biblioteca")?vNoTank(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): vPainel();
+  const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="biblioteca"&&v!=="aquarios")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -3052,7 +3132,7 @@ function goneSheet(){ const c0=S.draft; if(!c0||!c0.id||S.saving) return; const 
       <div class="gn-opts" role="radiogroup" aria-label="Motivo">${Object.keys(GONE).map(k=>`<button type="button" class="gn-o gn-${k}" role="radio" aria-checked="${why===k}" data-gn="w" data-w="${k}">${GONE[k]}</button>`).join("")}</div>
       <div class="field"><label for="gn-d">Data</label><input id="gn-d" type="date" value="${esc(d)}" max="${today()}"></div>
       ${S.dirty?`<p class="small" style="margin:0;color:var(--warn)">As alterações não salvas da ficha serão descartadas.</p>`:""}
-      <p class="small muted" style="margin:0">Os dados e as fotos ficam guardados em Conta › Ex-habitantes.</p>
+      <p class="small muted" style="margin:0">Os dados e as fotos ficam guardados no menu ☰ › Ex-habitantes.</p>
       <div class="toolbar"><button class="btn primary danger-bg" type="button" data-gn="go" ${why&&!busy?"":"disabled"}>${busy?"Removendo…":"Remover"}</button><button class="btn ghost" type="button" data-gn="no">Cancelar</button></div>
       <div class="gn-hard"><button type="button" class="btn sm ghost danger" data-gn="hard">${hard?"Toque de novo para apagar tudo, sem volta":"Cadastro errado? Apagar definitivamente"}</button></div>
     </div></div></div>`;
@@ -3680,7 +3760,7 @@ function modalTank(){
       ${last?`<span class="small">Este é o seu único aquário. Crie outro antes de excluir este.</span>`:`
       <span class="small"><b>Todos os dados deste aquário serão apagados</b> e isso não pode ser desfeito:</span>
       <ul class="small"><li>${n.tests} teste(s) de água</li><li>${n.corals} item(ns) da aba Habitantes e ${n.frags} muda(s)</li><li>${n.photos.length} foto(s), que ficam ${TRASH_DAYS} dias na lixeira de fotos</li></ul>
-      <span class="small muted">Se quiser guardar uma cópia, exporte o backup na aba Conta antes.</span>
+      <span class="small muted">Se quiser guardar uma cópia, exporte o backup no menu ☰ › Backup antes.</span>
       <div class="field"><label for="tk-delname">Para confirmar, digite o nome do aquário</label><input id="tk-delname" autocomplete="off" placeholder="${esc(k.origName)}"></div>
       <div class="toolbar" style="justify-content:space-between"><button type="button" class="btn ghost" data-act="tkdelcancel">Cancelar</button>
         <button type="button" class="btn danger" id="tk-delgo" data-act="tkdelgo" disabled>Excluir definitivamente</button></div>`}
@@ -3809,6 +3889,109 @@ Object.assign(A,{
 (function(){ let d=today(); const chk=()=>{ if(today()!==d){ d=today(); if(S.authReady&&S.session&&!S.recovery) safeRender(); } };
   const arm=()=>{ const n=new Date(); const nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2); setTimeout(()=>{ chk(); arm(); },Math.max(1000,nx-n)); };
   arm(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); window.addEventListener("focus",chk); })();
+/* ---------- v1.181: menu ☰ da conta, foto no Painel e Meus aquários ---------- */
+function chromeSync(){ const nav=$("#nav"), mb=$("#menubtn"); if(mb) mb.hidden=!!(nav.hidden||S.ro||!S.session);
+  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
+/* painel lateral: a rota #conta mostra a tela de baixo (S.under) e abre a Conta por cima */
+function drawerSync(){ const d=$("#drawer"); if(!d) return;
+  const want=S.view==="conta"&&!$("#nav").hidden&&!S.ro&&!!S.session&&!S.recovery;
+  const mb=$("#menubtn"), hd=document.querySelector("header"), mn=document.querySelector("main");
+  if(want){ const b=$("#drbody"), st=b.scrollTop; b.innerHTML=vConta(); b.scrollTop=st;
+    if(!S.drOpen){ S.drOpen=true; clearTimeout(S.drT); d.hidden=false; const p=d.querySelector(".dr-panel"); p.style.transform=""; p.style.transition="";
+      document.documentElement.classList.add("dr-open"); hd.inert=true; mn.inert=true; if(mb) mb.setAttribute("aria-expanded","true");
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ d.classList.add("open"); const x=d.querySelector(".dr-x"); if(x) x.focus({preventScroll:true}); })); }
+    return; }
+  if(!S.drOpen) return;
+  S.drOpen=false; d.classList.remove("open"); document.documentElement.classList.remove("dr-open"); hd.inert=false; mn.inert=false; if(mb) mb.setAttribute("aria-expanded","false");
+  clearTimeout(S.drT); S.drT=setTimeout(()=>{ if(S.drOpen) return; d.hidden=true; const p=d.querySelector(".dr-panel"), bg=d.querySelector(".dr-bg"); p.style.transform=""; p.style.transition=""; bg.style.opacity=""; },300);
+  if(mb&&!mb.hidden&&MAINV.includes(S.view)) mb.focus({preventScroll:true}); }
+function drClose(){ if(!S.drOpen) return; if(history.state&&history.state.ty==="dr") history.back();
+  else location.replace(location.pathname+location.search+"#"+(S.under||S.lastMain||"painel")); }
+document.addEventListener("keydown",e=>{ if(!S.drOpen) return; const busy=S.modalKind||S.askOpen||S.fsOpen||document.querySelector("#modal .overlay,#askhost .overlay,#cropper .overlay,#viewer>*");
+  if(busy) return;
+  if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); drClose(); return; }
+  if(e.key==="Tab"){ const f=[...document.querySelectorAll("#drawer .dr-panel a[href],#drawer .dr-panel button:not([disabled])")].filter(x=>x.offsetParent!==null); if(!f.length) return;
+    const a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } else if(!document.activeElement.closest||!document.activeElement.closest("#drawer")){ e.preventDefault(); a.focus(); } } },true);
+/* arrastar o painel para a direita fecha */
+(function(){ let x0=null,y0=0,dx=0,drag=false,pid=null; const P=()=>document.querySelector("#drawer .dr-panel"), B=()=>document.querySelector("#drawer .dr-bg");
+  document.addEventListener("pointerdown",e=>{ if(!S.drOpen||e.pointerType==="mouse"||S.modalKind) return; if(!(e.target.closest&&e.target.closest("#drawer .dr-panel"))) return; if(e.target.closest(".seg")) return; x0=e.clientX; y0=e.clientY; dx=0; drag=false; pid=e.pointerId; });
+  document.addEventListener("pointermove",e=>{ if(x0==null||e.pointerId!==pid) return; const ddx=e.clientX-x0, ddy=e.clientY-y0;
+    if(!drag){ if(Math.abs(ddy)>10&&Math.abs(ddy)>Math.abs(ddx)){ x0=null; return; } if(ddx>12&&ddx>Math.abs(ddy)*1.3){ drag=true; P().style.transition="none"; B().style.transition="none"; } else return; }
+    dx=Math.max(0,ddx); P().style.transform=`translateX(${dx}px)`; B().style.opacity=String(Math.max(0,1-dx/P().offsetWidth)); },{passive:true});
+  const end=()=>{ if(x0==null) return; x0=null; if(!drag) return; drag=false; S.drSwiped=Date.now(); const p=P(), b=B(); p.style.transition=""; b.style.transition="";
+    if(dx>Math.min(110,p.offsetWidth*.3)){ p.style.transform="translateX(102%)"; b.style.opacity="0"; drClose(); } else { p.style.transform=""; b.style.opacity=""; } };
+  document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end); })();
+document.addEventListener("click",e=>{ if(S.drSwiped&&Date.now()-S.drSwiped<400){ e.preventDefault(); e.stopPropagation(); return; }
+  const a=e.target.closest&&e.target.closest('a[href="#conta"]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button>0) return;
+  /* "←" de uma subpágina aberta pelo menu: volta no histórico em vez de empilhar outra Conta */
+  if(S.subFromDr){ e.preventDefault(); e.stopPropagation(); history.back(); } },true);
+Object.assign(A,{
+  menuopen(){ if(S.view==="conta"){ drClose(); return; } S.tpOpen=false; const u=S.view||"painel";
+    history.pushState({ty:"dr",under:u},"",location.pathname+location.search+"#conta"); route(); },
+  drclose(){ drClose(); },
+  aqprev(){ aqStep(-1); }, aqnext(){ aqStep(1); },
+  aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; scrollTo(0,0); toast("Aquário: "+((curTank()||{}).name||"")); },
+  aqedit(el){ openTankForm(el.dataset.id,null); },
+});
+["menuopen","drclose","aqprev","aqnext","aqgo"].forEach(k=>OFF_OK.add(k));
+/* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer */
+function heroOn(){ const t=curTank(); const v=S.view==="conta"?S.under:S.view;
+  return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&v==="painel"&&!$("#nav").hidden); }
+function heroSync(){ const h=$("#hero"); if(!h) return; const on=heroOn(), root=document.documentElement;
+  if(on){ const t=curTank(), img=h.querySelector("img"); if(img.dataset.hero!==t.photo){ img.dataset.hero=t.photo; img.onerror=()=>{ S.heroBad=t.photo; heroSync(); }; img.src=imgURL(t.photo); } }
+  const was=!h.hidden; h.hidden=!on; root.classList.toggle("has-hero",on); if(!on) root.classList.remove("onphoto");
+  heroLayout(); if(on&&!was) heroScroll(); }
+function heroLayout(){ const mn=document.querySelector("main"); if(!document.documentElement.classList.contains("has-hero")){ mn.style.marginTop=""; return; }
+  const H=$("#hero").offsetHeight, hh=document.querySelector("header").offsetHeight; S.heroTop=Math.max(24,Math.round(H*.74-hh)); mn.style.marginTop=S.heroTop+"px"; heroScroll(); }
+function heroScroll(){ const root=document.documentElement; if(!root.classList.contains("has-hero")) return; const h=$("#hero"), img=h.querySelector("img"), H=h.offsetHeight, y=Math.max(0,scrollY);
+  h.style.opacity=String(Math.max(0,1-y/(H*.8)).toFixed(3));
+  img.style.transform=matchMedia("(prefers-reduced-motion: reduce)").matches?"":`translate3d(0,${(-y*.4).toFixed(1)}px,0) scale(${(1+Math.min(y,H)/H*.06).toFixed(3)})`;
+  const a=Math.min(1,y/Math.max(1,S.heroTop||1)); root.style.setProperty("--hdrA",a.toFixed(3)); root.classList.toggle("onphoto",a<.6); }
+(function(){ let raf=0; addEventListener("scroll",()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; heroScroll(); }); },{passive:true});
+  addEventListener("resize",()=>{ heroLayout(); aqArrows(); }); })();
+/* Meus aquários: carrossel com a foto e os últimos parâmetros por cima */
+const AQ_ORDER=["kh","ca","mg","no3","po4","sg","ph","temp","nh3","no2"];
+const AQ_LAB={kh:"KH",ca:"Ca",mg:"Mg",no3:"NO₃",po4:"PO₄",sg:"Sal",ph:"pH",temp:"Temp",nh3:"NH₃",no2:"NO₂"};
+function aqInfo(t){ const tests=(S.allTests||[]).filter(x=>tankOf("tests",x.id)===t.id).sort((a,b)=>tkey(a)<tkey(b)?-1:1);
+  const chips=[]; AQ_ORDER.forEach(k=>{ const p=effParam(PARAMS.find(q=>q.k===k),t.targets); for(let i=tests.length-1;i>=0;i--){ const r=tests[i]; if(r[k]!=null){ chips.push({p,r,st:status(p,r[k],(r.qual||{})[k])}); break; } } });
+  const lt=tests.filter(hasParams).pop()||null;
+  const hab=(S.allCorals||[]).filter(c=>!c.wish&&!c.gone&&tankOf("corals",c.id)===t.id).reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
+  return {chips,last:lt,hab}; }
+function vAquarios(){ const ts=S.tanks||[], off=!!S.off;
+  const arr=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const cards=ts.map(t=>{ const I=aqInfo(t), sel=t.id===S.tank;
+    const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${SLAB[st]} (alvo ${esc(p.alvo)})"><span class="l">${AQ_LAB[p.k]}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
+    const meta=[t.liters?`${fmt(t.liters,0)} L`:"",`${I.hab} ${I.hab===1?"habitante":"habitantes"}`].filter(Boolean).join(" · ");
+    const when=I.last?`Último teste ${fmtDate(I.last.date)}${agoTxt(I.last.date)?" · "+agoTxt(I.last.date):""}`:"Nenhum teste ainda";
+    return `<article class="card aq-card${sel?" sel":""}" aria-label="${esc(t.name)}">
+      <div class="aq-ph"><span class="aq-emo" aria-hidden="true">${esc(t.emoji||"🐠")}</span>${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="Foto do aquário ${esc(t.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:""}
+        <div class="aq-chips">${chips||`<span class="aq-chip none"><span class="l">Sem parâmetros registrados</span></span>`}</div>
+        <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}</div></div>
+      <div class="aq-foot"><span class="when">${esc(when)}</span>
+        ${off?"":`<button type="button" class="btn sm ghost" data-act="aqedit" data-id="${esc(t.id)}" aria-label="Editar ${esc(t.name)}">Editar</button>`}
+        <button type="button" class="btn sm primary" data-act="aqgo" data-id="${esc(t.id)}">${sel?"Abrir Painel":"Ver Painel"}</button></div></article>`; }).join("");
+  const add=off?"":`<button type="button" class="aq-new" data-act="tpnew"><span class="pl" aria-hidden="true">+</span>Novo aquário</button>`;
+  return `<section class="sec aq">
+    <div class="aq-head"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Meus aquários</h2>${ts.length>1&&!off?`<button type="button" class="btn sm ghost" data-act="tpedit">Mudar a ordem</button>`:""}</div>
+    ${ts.length?`<div class="aq-leg" aria-hidden="true"><span class="ok">No alvo</span><span class="warn">Atenção</span><span class="bad">Fora do alvo</span><span>Último valor de cada parâmetro</span></div>`:""}
+    <div class="aq-wrap"><button type="button" class="aq-arr p" data-act="aqprev" aria-label="Aquário anterior">${arr("M15 6l-6 6 6 6")}</button>
+      <div class="aq-track" tabindex="0" aria-label="Aquários, passe para o lado">${cards}${add}</div>
+      <button type="button" class="aq-arr n" data-act="aqnext" aria-label="Próximo aquário">${arr("M9 6l6 6-6 6")}</button></div>
+    ${ts.length>1?`<div class="aq-dots" aria-hidden="true">${ts.map(()=>"<i></i>").join("")}</div>`:""}
+  </section>`; }
+function aqSync(){ const tr=document.querySelector(".aq-track"); if(!tr) return;
+  if(S.aqX!=null) tr.scrollLeft=S.aqX; else { const c=tr.querySelector(".aq-card.sel"); if(c) tr.scrollLeft=c.offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0); S.aqX=tr.scrollLeft; }
+  if(!tr.dataset.on){ tr.dataset.on="1"; let raf=0; tr.addEventListener("scroll",()=>{ S.aqX=tr.scrollLeft; if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; aqArrows(); }); },{passive:true}); }
+  aqArrows(); }
+function aqCards(){ return [...document.querySelectorAll(".aq-track>.aq-card,.aq-track>.aq-new")]; }
+function aqIndex(){ const tr=document.querySelector(".aq-track"); if(!tr) return 0; const cs=aqCards(), x=tr.scrollLeft+parseFloat(getComputedStyle(tr).paddingLeft||0);
+  let best=0,bd=1e9; cs.forEach((c,i)=>{ const d=Math.abs(c.offsetLeft-x); if(d<bd){ bd=d; best=i; } }); return best; }
+function aqArrows(){ const tr=document.querySelector(".aq-track"); if(!tr) return; const max=tr.scrollWidth-tr.clientWidth-2;
+  const p=document.querySelector(".aq-arr.p"), n=document.querySelector(".aq-arr.n"); if(p) p.disabled=tr.scrollLeft<=2; if(n) n.disabled=tr.scrollLeft>=max;
+  const i=aqIndex(), dots=document.querySelectorAll(".aq-dots i"); const k=tr.scrollLeft>=max?dots.length-1:Math.min(i,dots.length-1); dots.forEach((d,j)=>d.classList.toggle("on",j===k)); }
+function aqStep(dir){ const tr=document.querySelector(".aq-track"); if(!tr) return; const cs=aqCards(); const i=Math.max(0,Math.min(cs.length-1,aqIndex()+dir));
+  const left=cs[i].offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0);
+  tr.scrollTo({left,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 /* ---------- routing ---------- */
 function safeRender(){ try{ render(); }catch(e){ fail("Erro ao desenhar a tela: "+(e&&e.message||e)); } }
 function tryPendingOpen(){ const id=S.pendingOpen; if(!id||!S.allCorals||!S.allCorals.length) return; const c=S.allCorals.find(x=>x.id===id); if(!c) return; S.pendingOpen=null;
@@ -3816,7 +3999,7 @@ function tryPendingOpen(){ const id=S.pendingOpen; if(!id||!S.allCorals||!S.allC
 /* ---------- Biblioteca de animais (v1.179) ----------
    Todas as espécies da base (SPECIES + especies.js) com foto, busca e filtros; ficha para qualquer espécie, mesmo sem animal cadastrado.
    Botões Wishlist e Aquário abrem o formulário de sempre já preenchido: nada é salvo sem o Salvar dele.
-   Entradas: Conta > Biblioteca de animais e o botão Biblioteca no topo de Habitantes e Wishlist (pronto para ir para um menu ☰ depois: libHref()). */
+   Entradas: menu ☰ (Conta) > Explorar > Biblioteca de animais e o botão Biblioteca no topo de Habitantes e Wishlist (pronto para ir para um menu ☰ depois: libHref()). */
 let LIB=null;
 const LIB_PAGE=48;
 function libHref(){ return "#biblioteca"; }
@@ -3906,9 +4089,9 @@ function libDraft(it,wish){ const K=it.K;
   setTimeout(()=>{ const n=$("#cf-name"); if(n){ n.focus(); try{ n.select(); }catch(e){} } },60); }
 Object.assign(A,{
   libopen(el){ const it=libGet(el.dataset.k); if(!it) return; closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.rsAll=false; S.libKey=it.key; S.modalKind="lib"; renderModal(); },
-  libwish(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, em Conta > Aquários.",true); return; }
+  libwish(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; }
     const w=libMine(it).wish[0]; if(w){ openResumo(w.id); return; } libDraft(it,true); },
-  libtank(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, em Conta > Aquários.",true); return; } libDraft(it,false); },
+  libtank(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; } libDraft(it,false); },
   libown(el){ openResumo(el.dataset.id); },
   libcat(el){ const L=S.lib; L.cat=el.dataset.v; L.n=LIB_PAGE; render(); },
   libflt(el){ const L=S.lib, k=el.dataset.f; L[k]=!L[k]; L.n=LIB_PAGE; render(); },
@@ -3918,9 +4101,14 @@ Object.assign(A,{
 ["libopen","libcat","libflt","libclr","libmore","libown"].forEach(k=>OFF_OK.add(k));
 function route(){ let h=location.hash.replace("#",""); if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes","aquarios"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
-  if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true; S.view=nv; safeRender(); }
+  if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
+  /* v1.181: o que fica atrás do menu, e se a subpágina veio do menu (o "←" volta no histórico) */
+  const pv=S.view;
+  if(nv==="conta"){ const st=history.state; S.under=(st&&st.ty==="dr"&&st.under&&st.under!=="conta")?st.under:(pv&&pv!=="conta"&&MAINV.includes(pv)?pv:(S.lastMain||"painel")); }
+  else { if(MAINV.includes(nv)) S.lastMain=nv; S.subFromDr=(pv==="conta"&&!MAINV.includes(nv))?true:(nv===pv?!!S.subFromDr:false); if(nv!=="aquarios") S.aqX=null; }
+  S.view=nv; safeRender(); if(pv==="conta"&&nv!=="conta"&&nv!==S.under) scrollTo(0,0); }
 window.addEventListener("hashchange", route);
 route();
 
@@ -4050,7 +4238,7 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&own
 (()=>{
   const el=$("#ptr"); if(!el) return;
   const TH=70, MAX=110; let y0=null,x0=0,dy=0,pulling=false,busy=false;
-  const blocked=t=>!S.session||!S.db||S.modalKind||S.tpOpen||document.querySelector(".overlay")||(t&&t.closest&&t.closest("input,textarea,select,.tpmenu,.cropbox"));
+  const blocked=t=>!S.session||!S.db||S.modalKind||S.tpOpen||S.drOpen||document.querySelector(".overlay")||(t&&t.closest&&t.closest("input,textarea,select,.tpmenu,.cropbox"));
   const show=d=>{ const r=Math.min(d,TH)/TH; el.classList.remove("anim"); el.style.opacity=String(Math.min(1,r*1.2)); el.style.transform=`translateY(${Math.min(d,MAX)-50}px) rotate(${r*270}deg)`; el.classList.toggle("ready",d>=TH); };
   const hide=()=>{ el.classList.add("anim"); el.classList.remove("ready","busy"); el.style.opacity="0"; el.style.transform="translateY(-60px)"; el.setAttribute("aria-label",""); };
   /* efeito de fechar e abrir: procura versão nova do app e recarrega a página (dados vêm junto) */
