@@ -923,6 +923,20 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .rm-start{display:flex;flex-direction:column;gap:8px;padding:16px}
 .rm-note{margin-top:14px}
 .rm-flb{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+/* parâmetros próprios e laudo ICP (v1.182) */
+.pl-list,.icp-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pl-row,.icp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}
+.pl-row:first-child,.icp-row:first-child{border-top:0}
+.pl-row.off .pl-n,.icp-row.off .icp-ck>span,.icp-row.off .icp-v{opacity:.55}
+.pl-n{min-width:0;overflow-wrap:anywhere}
+.pl-b{display:flex;gap:4px;flex-shrink:0}
+.icp-ck{display:flex;align-items:flex-start;gap:8px;min-width:0;cursor:pointer}
+.icp-ck input{margin-top:3px;flex-shrink:0}
+.icp-sub{display:block}
+.icp-v{text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+.icp-h{font-size:.95rem;margin:14px 0 6px}
+.lbl{display:block;font-size:.85rem;font-weight:600}
+.t-subh{font-weight:600;font-size:.9rem;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
 .rm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rm-mod .pill,.rm-chips .pill{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer}
 .pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -1064,7 +1078,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.181";
+const APP_VERSION="v1.182";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -1088,7 +1102,94 @@ function effParam(p,tg){ const o=tg&&tg[p.k]; if(!Array.isArray(o)||!(+o[0]<+o[1
   if(Math.abs(lo-p.ok[0])<1e-9&&Math.abs(hi-p.ok[1])<1e-9) return p;
   const span=hi-lo, m0=Math.min(p.ok[0]-p.w[0],span), m1=Math.min(p.w[1]-p.ok[1],span), r=x=>+x.toFixed(6);
   return Object.assign({},p,{ok:[lo,hi],w:[Math.max(0,r(lo-m0)),r(hi+m1)],alvo:alvoTxt(p,lo,hi),custom:true}); }
-function PE(){ const t=S.tanks&&S.tank?S.tanks.find(x=>x.id===S.tank):null; const tg=t&&t.targets; return PARAMS.map(p=>effParam(p,tg)); }
+/* ---------- parâmetros próprios por aquário (v1.182) ----------
+   tanks.data.params = {custom:[{k:"x_sr",l:"Estrôncio",s:"Sr",u:"mg/L",d:2,ok:[mín,máx]|null}], order:[chaves], hidden:[chaves]}.
+   Os 10 fixos podem ser ocultados e reordenados, nunca apagados nem renomeados. Valores ficam em tests.data[chave] (e qual[chave] para < >).
+   Sem faixa: o app só registra e desenha (status "none", "Sem alvo"), nunca entra em "Precisa de atenção". Com faixa: margem de atenção de 25% da largura. */
+function pCfg(t){ const c=(t&&t.params)||{}; return {custom:Array.isArray(c.custom)?c.custom.filter(x=>x&&x.k&&x.l):[], order:Array.isArray(c.order)?c.order.slice():[], hidden:Array.isArray(c.hidden)?c.hidden.slice():[]}; }
+function cpOk(c){ return Array.isArray(c.ok)&&c.ok.length===2&&c.ok[0]!=null&&c.ok[1]!=null&&isFinite(+c.ok[0])&&isFinite(+c.ok[1])&&+c.ok[0]<=+c.ok[1]?[+c.ok[0],+c.ok[1]]:null; }
+function cpEff(c){ const d=Number.isInteger(+c.d)&&+c.d>=0&&+c.d<=4?+c.d:2, ok=cpOk(c); let w=null;
+  if(ok){ const span=ok[1]-ok[0], m=span>0?span*0.25:(Math.abs(ok[1])*0.1||Math.pow(10,-d)), r=x=>+x.toFixed(8); w=[Math.max(0,r(ok[0]-m)),r(ok[1]+m)]; }
+  const alvo=ok?(ok[0]===ok[1]?fmtT(ok[0],d):ok[0]===0?"até "+fmtT(ok[1],d):fmtT(ok[0],d)+"–"+fmtT(ok[1],d)):"sem alvo";
+  return {k:c.k,l:c.l,s:c.s||"",u:c.u||"",d,ok,w,alvo,mine:true}; }
+const tankNow=()=>S.tanks&&S.tank?S.tanks.find(x=>x.id===S.tank)||null:null;
+/* todos os parâmetros do aquário, na ordem dele; os ocultos vêm com hid:true */
+function allP(t){ if(t===undefined) t=tankNow(); const cfg=pCfg(t), tg=t&&t.targets;
+  let L=PARAMS.map(p=>effParam(p,tg)).concat(cfg.custom.map(cpEff));
+  if(cfg.order.length){ const pos=new Map(cfg.order.map((k,i)=>[k,i])), at=(p,i)=>pos.has(p.k)?pos.get(p.k):1e4+i; L=L.map((p,i)=>({p,o:at(p,i)})).sort((a,b)=>a.o-b.o).map(x=>x.p); }
+  const hid=new Set(cfg.hidden); return L.map(p=>hid.has(p.k)?Object.assign({},p,{hid:true}):p); }
+/* os visíveis (teste, gráficos, tabela, Painel, lembretes) */
+function PE(){ return allP().filter(p=>!p.hid); }
+function pFind(k){ const p=allP().find(x=>x.k===k); if(p) return p; const e=ELEM.find(x=>"x_"+x.s.toLowerCase()===k); return e?{k,l:e.l,u:e.u,d:e.d}:null; }
+/*ICP-BEGIN*/
+/* v1.182: parâmetros próprios e leitura de laudo ICP.
+   ELEM: elementos que o app conhece (símbolo, nome, nomes em outras línguas sem acento, unidade e casas padrão). Unidade padrão segue o costume dos laudos: macro em mg/L, traço em µg/L. */
+const ELEM=[
+ ["Sr","Estrôncio","mg/L",2,"strontium|estroncio"],["B","Boro","mg/L",2,"boron|bor"],["K","Potássio","mg/L",0,"potassium|kalium|potasio"],
+ ["I","Iodo","µg/L",0,"iodine|iodide|iod|jod|yodo"],["Br","Bromo","mg/L",0,"bromine|bromide|brom|bromid"],["F","Flúor","mg/L",2,"fluoride|fluorine|fluor|fluorid"],
+ ["Li","Lítio","µg/L",0,"lithium|litio"],["Ba","Bário","µg/L",0,"barium|bario"],["Mo","Molibdênio","µg/L",1,"molybdenum|molybdan|molybdaen|molibdeno"],
+ ["Zn","Zinco","µg/L",1,"zinc|zink"],["Fe","Ferro","µg/L",1,"iron|eisen|hierro"],["Mn","Manganês","µg/L",1,"manganese|mangan|manganeso"],
+ ["Cu","Cobre","µg/L",1,"copper|kupfer"],["Ni","Níquel","µg/L",1,"nickel|niquel"],["V","Vanádio","µg/L",1,"vanadium|vanadio"],
+ ["Co","Cobalto","µg/L",1,"cobalt"],["Cr","Cromo","µg/L",1,"chromium|chrom"],["Se","Selênio","µg/L",1,"selenium|selen|selenio"],
+ ["Al","Alumínio","µg/L",1,"aluminium|aluminum|aluminio"],["Sn","Estanho","µg/L",1,"tin|zinn|estano"],["Si","Silício","µg/L",0,"silicon|silicium|silizium|silicio|silicate|silikat|silicato"],
+ ["P","Fósforo","µg/L",0,"phosphorus|phosphor|fosforo"],["S","Enxofre","mg/L",0,"sulfur|sulphur|schwefel|azufre|sulfate|sulfat"],["Na","Sódio","mg/L",0,"sodium|natrium|sodio"],
+ ["Cl","Cloro","mg/L",0,"chloride|chlorine|chlorid|cloro|cloreto"],["Be","Berílio","µg/L",1,"beryllium|berilio"],["Sb","Antimônio","µg/L",1,"antimony|antimon|antimonio"],
+ ["As","Arsênio","µg/L",1,"arsenic|arsen|arsenico"],["Bi","Bismuto","µg/L",1,"bismuth|wismut"],["Pb","Chumbo","µg/L",1,"lead|blei|plomo"],
+ ["Cd","Cádmio","µg/L",1,"cadmium|cadmio"],["Cs","Césio","µg/L",1,"caesium|cesium|casium|caesium|cesio"],["Ga","Gálio","µg/L",1,"gallium|galio"],
+ ["In","Índio","µg/L",1,"indium|indio"],["La","Lantânio","µg/L",1,"lanthanum|lanthan|lantano"],["Hg","Mercúrio","µg/L",1,"mercury|quecksilber|mercurio"],
+ ["Sc","Escândio","µg/L",1,"scandium|escandio"],["Ag","Prata","µg/L",1,"silver|silber|plata"],["Te","Telúrio","µg/L",1,"tellurium|tellur|telurio"],
+ ["Ti","Titânio","µg/L",1,"titanium|titan|titanio"],["W","Tungstênio","µg/L",1,"tungsten|wolfram|tungsteno"],["Rb","Rubídio","µg/L",1,"rubidium|rubidio"],
+ ["Tl","Tálio","µg/L",1,"thallium|talio"],["Zr","Zircônio","µg/L",1,"zirconium|zirkonium|circonio"],["Ce","Cério","µg/L",1,"cerium|cerio"]
+].map(([s,l,u,d,n])=>({s,l,u,d,n:n.split("|")}));
+/* linhas do laudo que viram os parâmetros que o app já tem */
+const ICP_FIX=[{s:"Ca",k:"ca",n:["calcium","kalzium","calcio"]},{s:"Mg",k:"mg",n:["magnesium","magnesio"]},{s:"PO4",k:"po4",n:["phosphate","phosphat","fosfato","orthophosphat"]},
+ {s:"NO3",k:"no3",n:["nitrate","nitrat","nitrato"]},{s:"KH",k:"kh",n:["alkalinity","alkalinitat","alcalinidade","alcalinidad","karbonathaerte","karbonatharte","kh"]},
+ {s:"Sal",k:"sg",n:["salinity","salinitat","salinidade","salinidad","salzgehalt"]},{s:"pH",k:"ph",n:["ph"]}];
+const icpNorm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const icpEl=s=>ELEM.find(e=>e.s===s)||null;
+/* número do laudo: "445.00", "9,14", "19788", "1.340" (milhar, só em macroelementos com 3 casas) */
+function icpNum(t,big){ t=String(t).replace(/\s/g,""); if(/^\d{1,3}(\.\d{3})+$/.test(t)&&big) t=t.replace(/\./g,""); else if(/^\d{1,3}(,\d{3})+\.\d+$/.test(t)) t=t.replace(/,/g,""); else if(t.indexOf(",")>=0&&t.indexOf(".")<0) t=t.replace(",","."); else if(t.indexOf(",")>=0) t=t.replace(/\./g,"").replace(",","."); const v=Number(t); return isNaN(v)?null:v; }
+const ICP_U=/(µg\/l|μg\/l|ug\/l|mg\/l|ppm|ppb|psu|ppt|‰|°?\s?dkh|mmol\/l|meq\/l)/i;
+function icpUnit(u){ u=icpNorm(u).replace(/\s/g,"").replace("μ","µ"); if(/^(µ|u)g\/l$/.test(u)||u==="ppb") return "µg/L"; if(u==="mg/l"||u==="ppm") return "mg/L"; if(u==="psu"||u==="ppt"||u==="‰") return "PSU"; if(/dkh$/.test(u)) return "dKH"; if(u==="mmol/l") return "mmol/L"; if(u==="meq/l") return "meq/L"; return u; }
+/* acha o elemento no rótulo da linha: "(Sr) Estrôncio", "Strontium Sr", "Sr Strontium", "Estrôncio" */
+function icpWho(lab){ const raw=String(lab).trim(); let m=raw.match(/^\(\s*([A-Za-z0-9]{1,4})\s*\)/)||raw.match(/\(\s*([A-Z][a-z]?|PO4|NO3)\s*\)/);
+  const bySym=s=>{ const f=ICP_FIX.find(x=>x.s.toLowerCase()===s.toLowerCase()); if(f) return {fix:f}; const e=icpEl(s); return e?{el:e}:null; };
+  if(m){ const r=bySym(m[1]); if(r) return r; }
+  const n=" "+icpNorm(raw).replace(/[^a-z0-9]+/g," ")+" ";
+  let best=null, bl=0; const tryN=(names,r)=>names.forEach(x=>{ if(x.length>bl&&n.indexOf(" "+x+" ")>=0){ best=r; bl=x.length; } });
+  ICP_FIX.forEach(f=>tryN(f.n,{fix:f})); ELEM.forEach(e=>tryN(e.n.concat(icpNorm(e.l)),{el:e}));
+  if(best) return best;
+  const toks=raw.split(/[\s()]+/).filter(Boolean); for(const t of toks){ const r=/^[A-Z][a-z]?$/.test(t)||/^(PO4|NO3)$/.test(t)?bySym(t):null; if(r) return r; }
+  return null; }
+const ICP_BIG=new Set(["Na","Cl","Mg","S","K","Ca"]);
+/* uma linha de texto vira {s, name, v, q, u, ref, nd}; null se não for linha de medição */
+function icpLine(line){ const L=String(line).replace(/μ/g,"µ").replace(/\s+/g," ").trim(); if(!L) return null;
+  const m=L.match(new RegExp("^(.*?[A-Za-zÀ-ÿ)].*?)\\s+(n\\.\\s?d\\.?|nd|n\\.\\s?n\\.|<\\s*[\\d.,]+|>\\s*[\\d.,]+|\\d[\\d.,]*)\\s*"+ICP_U.source+"(.*)$","i")); if(!m) return null;
+  const who=icpWho(m[1]); if(!who) return null; const s=who.fix?who.fix.s:who.el.s, big=ICP_BIG.has(s);
+  const u=icpUnit(m[3]); let v=null, q="", nd=false; const tv=m[2].trim();
+  if(/^n/i.test(tv)){ nd=true; const lim=m[4].match(/<\s*([\d.,]+)/); if(lim){ v=icpNum(lim[1],big); q="<"; } }
+  else { if(/^[<>]/.test(tv)) q=tv[0]; v=icpNum(tv.replace(/^[<>]\s*/,""),big); }
+  let ref=null, rest=m[4]; const r2=rest.match(/(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/); if(r2){ const a=icpNum(r2[1],big), b=icpNum(r2[2],big); if(a!=null&&b!=null&&a<b) ref=[a,b]; }
+  let refTxt=""; const rt=rest.match(/^\s*((?:\d[\d.,]*\s*[-–]\s*)?\d[\d.,]*)\s*(µg\/l|ug\/l|mg\/l|ppm|ppb|psu)?/i); if(rt) refTxt=rt[1].replace(/\s+/g," ");
+  return {s, name:who.fix?(who.fix.s==="Sal"?"Salinidade":who.fix.s):who.el.l, v, q, u, ref, refTxt, nd, fix:who.fix?who.fix.k:null}; }
+const ICP_MES={jan:1,january:1,janeiro:1,januar:1,enero:1,feb:2,february:2,fevereiro:2,februar:2,febrero:2,mar:3,march:3,marco:3,marz:3,marzo:3,apr:4,april:4,abril:4,may:5,maio:5,mai:5,mayo:5,jun:6,june:6,junho:6,juni:6,junio:6,jul:7,july:7,julho:7,juli:7,julio:7,aug:8,august:8,agosto:8,sep:9,sept:9,september:9,setembro:9,septiembre:9,oct:10,october:10,outubro:10,oktober:10,octubre:10,nov:11,november:11,novembro:11,noviembre:11,dec:12,december:12,dezembro:12,dezember:12,diciembre:12};
+function icpDate(txt){ const t=icpNorm(txt); const p=n=>String(n).padStart(2,"0");
+  let m=t.match(/\b([a-z]{3,10})\.?\s+(\d{1,2}),?\s+(20\d\d)\b/); if(m&&ICP_MES[m[1]]) return `${m[3]}-${p(ICP_MES[m[1]])}-${p(m[2])}`;
+  m=t.match(/\b(\d{1,2})\.?\s+(?:de\s+)?([a-z]{3,10})\.?\s+(?:de\s+)?(20\d\d)\b/); if(m&&ICP_MES[m[2]]) return `${m[3]}-${p(ICP_MES[m[2]])}-${p(m[1])}`;
+  m=t.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d\d)\b/); if(m&&+m[2]<=12) return `${m[3]}-${p(m[2])}-${p(m[1])}`;
+  m=t.match(/\b(20\d\d)-(\d{2})-(\d{2})\b/); if(m) return `${m[1]}-${m[2]}-${m[3]}`; return null; }
+function icpLab(txt){ const t=icpNorm(txt); const L=[["triton","Triton"],["fauna marin","Fauna Marin"],["oceamo","Oceamo"],["aquaforest","Aquaforest"],["tropic marin","Tropic Marin"],["red sea","Red Sea"],["ati ","ATI"],["ati-","ATI"],["icp-analysis","ATI"]]; const f=L.find(x=>t.indexOf(x[0])>=0); return f?f[1]:""; }
+/* texto inteiro do laudo (linhas) → {lab, date, rows}. Uma linha por elemento: a primeira que aparece. */
+function icpParse(lines){ const txt=lines.join("\n"); const rows=[], seen=new Set();
+  for(const ln of lines){ const r=icpLine(ln); if(!r||seen.has(r.s)) continue; seen.add(r.s); rows.push(r); }
+  return {lab:icpLab(txt), date:icpDate(txt), rows}; }
+/* converte o valor do laudo para a unidade do parâmetro do app; null se não dá */
+function icpConv(v,from,to){ if(v==null) return null; const T=String(to||"").toLowerCase().replace("μ","µ"), F=from;
+  const mg=x=>x==="mg/l"||x==="ppm", ug=x=>x==="µg/l"||x==="ug/l"||x==="ppb";
+  if(F==="mg/L"){ if(mg(T)) return v; if(ug(T)) return v*1000; } if(F==="µg/L"){ if(ug(T)) return v; if(mg(T)) return v/1000; }
+  if(T==="dkh"){ if(F==="dKH") return v; if(F==="mmol/L"||F==="meq/L") return v*2.8; }
+  return null; }
+/*ICP-END*/
 const PD=(()=>{ const o={}; PARAMS.forEach(p=>o[p.k]=p.ok.slice()); return o; })();
 /* Referências comuns do hobby (consenso de reefers, não norma). Só as faixas que mudam; o resto vem do padrão. */
 const TG_PRESETS=[
@@ -1251,7 +1352,7 @@ function parseNum(s){ s=String(s??"").trim(); if(!s) return {v:null}; let q=""; 
   if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,""); s=s.replace(",","."); const v=Number(s); return isNaN(v)?{v:null,bad:true}:{v,q}; }
 function minutes(t){ const m=String(t||"").match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i); return m? (+m[1])*60+(+(m[2]||0)) : 0; }
 const tkey = t => t.date + String(minutes(t.time)).padStart(4,"0");
-function status(p,v,q){ if(v==null) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
+function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
   if(x>=p.ok[0]-1e-9 && x<=p.ok[1]+1e-9) return "ok"; if(x>=p.w[0]-1e-9 && x<=p.w[1]+1e-9) return "warn"; return "bad"; }
 const SLAB = {ok:"No alvo", warn:"Atenção", bad:"Fora", none:"Sem dado"};
 const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}` : "";
@@ -1379,7 +1480,7 @@ function lightSeg(){ return `<div class="seg" role="group" aria-label="Luz da fo
 
 /* ---------- views ---------- */
 function sortedTests(){ return S.tests.slice().sort((a,b)=>tkey(a)<tkey(b)?-1:1); }
-function hasParams(t){ return PARAMS.some(p=>t[p.k]!=null); }
+function hasParams(t){ return PARAMS.some(p=>t[p.k]!=null)||Object.keys(t).some(k=>/^x_/.test(k)&&t[k]!=null); }
 function lastTestRec(){ const ts=sortedTests().filter(hasParams); return ts[ts.length-1]||null; }
 function lastTpaRec(){ const ts=sortedTests().filter(t=>t.tpa); return ts[ts.length-1]||null; }
 function latestFor(p){ const ts=sortedTests(); for(let i=ts.length-1;i>=0;i--){ if(ts[i][p.k]!=null) return ts[i]; } return null; }
@@ -1509,7 +1610,7 @@ function rmDone(id){ const r=rmGet(id); if(!r) return; if(r.act==="tpa"||r.act==
 async function rmAfterTest(out,tid){ const link=S.rmLink; S.rmLink=null; S.testPre=null; if(!S.allRems) return [];
   const hasP=k=>out[k]!=null, done=[];
   for(const r of rmMine()){ if(r.paused) continue; const st=rmState(r); const due=st.k==="late"||st.k==="today";
-    const fits=r.act==="tpa"?!!out.tpa:r.act==="test"?((r.params||[]).length?(r.params||[]).some(hasP):PARAMS.some(p=>hasP(p.k))):false;
+    const fits=r.act==="tpa"?!!out.tpa:r.act==="test"?((r.params||[]).length?(r.params||[]).some(hasP):allP().some(p=>hasP(p.k))):false;
     if(r.id===link||(due&&fits&&out.date===today())){ await rmMark(r.id,"done",{tid},true); done.push(r.name); } }
   return done; }
 /* formulário de criar e editar */
@@ -1548,7 +1649,7 @@ function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
           ${radio("tpa","Registrar uma TPA","Abre “Registrar teste ou TPA” com Fiz TPA marcado.")}
           ${radio("test","Registrar um teste","Abre o formulário do teste. Salvar o teste conclui o lembrete.")}</div>
           ${r.act==="tpa"?`<label class="rm-num rm-sub">Litros de cada TPA <input inputmode="decimal" data-rm="liters" value="${esc(r.liters)}" placeholder="20"></label>`:""}
-          ${r.act==="test"?`<div class="rm-chips rm-sub">${PE().map(p=>`<button type="button" class="pill" data-act="rmparam" data-v="${p.k}" aria-pressed="${(r.params||[]).includes(p.k)}">${p.l}</button>`).join("")}</div><span class="hint">Marque os parâmetros deste teste. Salvar um teste com algum deles também conclui o lembrete.</span>`:""}</div>
+          ${r.act==="test"?`<div class="rm-chips rm-sub">${PE().map(p=>`<button type="button" class="pill" data-act="rmparam" data-v="${p.k}" aria-pressed="${(r.params||[]).includes(p.k)}">${esc(p.l)}</button>`).join("")}</div><span class="hint">Marque os parâmetros deste teste. Salvar um teste com algum deles também conclui o lembrete.</span>`:""}</div>
         <div class="field wide"><label class="rm-sw"><input type="checkbox" data-rm="panel" ${r.panel!==false?"checked":""}> <span>Mostrar no Painel</span></label></div>
         <div class="field wide"><label for="rm-obs">Observações</label><textarea id="rm-obs" data-rm="obs" placeholder="Ex.: desligar o retorno antes">${esc(r.obs)}</textarea></div>
         ${hist}
@@ -1584,7 +1685,7 @@ function vPainel(){
   /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
   const alerts = PE().map(p=>{ const t=latestFor(p); const st=t?status(p,t[p.k],(t.qual||{})[p.k]):"none"; return {p,t,st}; }).filter(x=>x.st==="warn"||x.st==="bad");
   const dir=(p,v)=> v>p.ok[1]?"acima do alvo":v<p.ok[0]?"abaixo do alvo":"";
-  const alertHTML = alerts.length ? `<div class="pn-list">${alerts.map(({p,t,st})=>`<a class="card pn-al s-${st}"${S.ro&&!roView("parametros")?"":' href="#parametros"'}><span class="pn-n">${p.l}${p.u?` <span class="muted small">(${p.u})</span>`:""}</span><span class="pn-v num">${esc(fmtV(p,t))}</span><span class="pn-m"><span class="chip ${st}">${SLAB[st]}</span> ${dir(p,t[p.k])} · alvo ${p.alvo}</span>${agoLine(t.date)}</a>`).join("")}</div>`
+  const alertHTML = alerts.length ? `<div class="pn-list">${alerts.map(({p,t,st})=>`<a class="card pn-al s-${st}"${S.ro&&!roView("parametros")?"":' href="#parametros"'}><span class="pn-n">${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</span><span class="pn-v num">${esc(fmtV(p,t))}</span><span class="pn-m"><span class="chip ${st}">${SLAB[st]}</span> ${dir(p,t[p.k])} · alvo ${esc(p.alvo)}</span>${agoLine(t.date)}</a>`).join("")}</div>`
     : (last ? `<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>Tudo no alvo</b><div class="small muted">Último teste ${fmtDate(last.date)}${agoTxt(last.date)?" · "+agoTxt(last.date):""}</div></div></div>`
              : `<div class="card pn-ok"><div><b>Nenhum teste registrado</b><div class="small muted">Registre o primeiro para acompanhar os parâmetros.</div></div></div>`);
   const cnt=list=>{ const o={}; CATS.forEach(k=>o[k.k]=0); list.forEach(c=>{ const k=catOf(c); o[k.k]+=k.qty?qtyOf(c):1; }); return o; };
@@ -1621,17 +1722,18 @@ function chartSVG(p, pts){
   const W=320,H=132,L=40,R=12,T=10,B=22;
   const xs=pts.map(a=>a.x); let x0=Math.min(...xs), x1=Math.max(...xs); if(x1-x0<864e5){x0-=864e5*2;x1+=864e5*2;}
   const vs=pts.map(a=>a.v); const dmin=Math.min(...vs), dmax=Math.max(...vs);
-  let y0=Math.min(dmin,p.ok[0]), y1=Math.max(dmax,p.ok[1]); let pad=(y1-y0)*0.18; if(!pad) pad=Math.abs(y1)*0.05||1; y0-=pad; y1+=pad;
-  if(dmin>=0 && p.ok[0]>=0 && y0<0) y0 = -(y1)*0.04;
+  const ok=p.ok; let y0=ok?Math.min(dmin,ok[0]):dmin, y1=ok?Math.max(dmax,ok[1]):dmax; let pad=(y1-y0)*0.18; if(!pad) pad=Math.abs(y1)*0.05||1; y0-=pad; y1+=pad;
+  if(dmin>=0 && (!ok||ok[0]>=0) && y0<0) y0 = -(y1)*0.04;
   const sx=x=>L+(x-x0)/(x1-x0)*(W-L-R), sy=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
-  const bt=sy(p.ok[1]), bb=sy(p.ok[0]);
-  let g=`<rect x="${L}" y="${bt.toFixed(1)}" width="${W-L-R}" height="${Math.max(1.5,bb-bt).toFixed(1)}" fill="var(--band)"/>`;
+  const bt=ok?sy(ok[1]):0, bb=ok?sy(ok[0]):0;
+  let g=ok?`<rect x="${L}" y="${bt.toFixed(1)}" width="${W-L-R}" height="${Math.max(1.5,bb-bt).toFixed(1)}" fill="var(--band)"/>`:"";
   g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`;
   const lab=(v,y)=>`<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${esc(fmt(v,p.d))}</text><line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--accent)" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
-  if(bb-bt>=12){ g+=lab(p.ok[1],bt)+lab(p.ok[0],bb); } else { g+=lab(p.ok[1],bt); }
+  if(!ok){ const lab2=(v,y)=>`<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${esc(fmt(v,p.d))}</text>`; g+=lab2(dmax,sy(dmax))+(sy(dmin)-sy(dmax)>=12?lab2(dmin,sy(dmin)):""); }
+  else if(bb-bt>=12){ g+=lab(ok[1],bt)+lab(ok[0],bb); } else { g+=lab(ok[1],bt); }
   const path=pts.map((a,i)=>(i?"L":"M")+sx(a.x).toFixed(1)+" "+sy(a.v).toFixed(1)).join(" ");
   g+=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`;
-  pts.forEach((a,i)=>{ const st=status(p,a.v,a.q); const last=i===pts.length-1; const col=st==="ok"?"var(--ok)":st==="warn"?"var(--warn-fill)":"var(--bad)";
+  pts.forEach((a,i)=>{ const st=status(p,a.v,a.q); const last=i===pts.length-1; const col=st==="ok"?"var(--ok)":st==="warn"?"var(--warn-fill)":st==="none"?"var(--accent)":"var(--bad)";
     g+=`<circle cx="${sx(a.x).toFixed(1)}" cy="${sy(a.v).toFixed(1)}" r="${last?4.5:2.8}" fill="${last?col:"var(--surface)"}" stroke="${col}" stroke-width="1.6"><title>${fmtDate(a.date)}: ${esc((a.q||"")+fmt(a.v,p.d))}</title></circle>`; });
   const d0=new Date(pts[0].x), d1=new Date(pts[pts.length-1].x); const ds=d=>String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0");
   g+=`<text x="${sx(pts[0].x).toFixed(1)}" y="${H-6}" text-anchor="${pts.length>1?"start":"middle"}">${ds(d0)}</text>`;
@@ -1644,12 +1746,12 @@ function vParametros(){
   const charts = PE().map(p=>{
     const pts = ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date}));
     const lt=pts[pts.length-1]; const st=lt?status(p,lt.v,lt.q):"none";
-    return `<div class="card chart"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="Editar alvo de ${esc(p.l)}" title="Editar alvo">${IC_DOTS}</button><div class="top"><h3>${p.l}${p.u?` <span class="muted small">(${p.u})</span>`:""}</h3>
+    return `<div class="card chart"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="${p.mine?"Editar":"Editar alvo de"} ${esc(p.l)}" title="${p.mine?"Editar parâmetro":"Editar alvo"}">${IC_DOTS}</button><div class="top"><h3>${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</h3>
       <span class="v num">${lt?esc((lt.q||"")+fmt(lt.v,p.d)):"—"}</span></div>
-      <div class="small muted">alvo <span class="${p.custom?"tgc":""}">${p.alvo}</span> · <span class="chip ${st==="none"?"neutral":st}">${SLAB[st]}</span> · ${pts.length} medições</div>
+      <div class="small muted">${p.ok?`alvo <span class="${p.custom?"tgc":""}">${esc(p.alvo)}</span>`:"sem alvo"} · <span class="chip ${st==="none"?"neutral":st}">${st==="none"&&lt?"Sem alvo":SLAB[st]}</span> · ${pts.length} medições</div>
       ${lt?`<div class="small">${agoLine(lt.date)}</div>`:""}
       ${chartSVG(p,pts)}</div>`; }).join("");
-  const order=["temp","ph","nh3","no2","no3","sg","kh","po4","ca","mg"].map(k=>PE().find(p=>p.k===k));
+  const vis=PE(), order=pCfg(tankNow()).order.length?vis:["temp","ph","nh3","no2","no3","sg","kh","po4","ca","mg"].map(k=>vis.find(p=>p.k===k)).filter(Boolean).concat(vis.filter(p=>p.mine));
   const rows = ts.slice().reverse().map(t=>`<tr>
      <td class="n">${fmtDate(t.date)}${dayN(t.date)!=null?`<div class="muted small">dia ${dayN(t.date)}</div>`:""}</td><td class="n">${esc(t.time||"")}</td>
      ${order.map(p=>{const st=status(p,t[p.k],(t.qual||{})[p.k]); return `<td class="n ${st!=="none"?"c-"+st:""}">${t[p.k]!=null?esc(fmtV(p,t)):""}</td>`;}).join("")}
@@ -1659,13 +1761,13 @@ function vParametros(){
   <section class="sec">
     <div class="sechead"><h2>Parâmetros</h2><div class="toolbar">${laySeg("parametros")}<button class="btn primary edit" data-act="newtest">Registrar teste ou TPA</button></div></div>
     <div class="tgbar"><p class="small muted" style="margin:0">Faixa azul = alvo. Ponto cheio = última medição, colorido pelo status.</p>
-      <button class="btn sm" data-act="tgpresets" aria-label="Alvos do aquário: ${esc(tgName(curTank()))}">Alvos: ${esc(tgName(curTank()))} ›</button></div>
+      <span class="toolbar"><button class="btn sm edit" data-act="plist">Editar parâmetros</button><button class="btn sm" data-act="tgpresets" aria-label="Alvos do aquário: ${esc(tgName(curTank()))}">Alvos: ${esc(tgName(curTank()))} ›</button></span></div>
     <div class="charts ${lay("parametros")}">${charts}</div>
   </section>
   <section class="sec">
     <h2>Histórico de testes</h2>
-    <div class="card tablewrap"><table><thead><tr><th>Data</th><th>Hora</th>${order.map(p=>`<th>${p.k==="nh3"?"NH₃":p.k==="no2"?"NO₂":p.k==="no3"?"NO₃":p.k==="po4"?"PO₄":p.l}</th>`).join("")}<th>Obs</th><th class="edit"></th></tr></thead>
-    <tbody>${rows||`<tr><td colspan="14" class="muted">Nenhum teste registrado.</td></tr>`}</tbody></table></div>
+    <div class="card tablewrap"><table><thead><tr><th>Data</th><th>Hora</th>${order.map(p=>`<th${p.mine?` title="${esc(p.l)}${p.u?" ("+esc(p.u)+")":""}"`:""}>${p.k==="nh3"?"NH₃":p.k==="no2"?"NO₂":p.k==="no3"?"NO₃":p.k==="po4"?"PO₄":esc(p.mine?(p.s||p.l):p.l)}</th>`).join("")}<th>Obs</th><th class="edit"></th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="${order.length+4}" class="muted">Nenhum teste registrado.</td></tr>`}</tbody></table></div>
   </section>`;
 }
 
@@ -2174,7 +2276,7 @@ const LOG_PAGE=60;
 const LOG_F={name:"Nome",group:"Grupo",species:"Espécie",origin:"Origem",source:"Nome da origem",addedAt:"Entrada no aquário",dippedAt:"Último dip",zone:"Zona de iluminação",notes:"Observações",quarantine:"Quarentena",qty:"Quantidade",wish:"Wishlist",priority:"Prioridade",maxPrice:"Valor previsto",paid:"Valor pago",check:"Conferido","cover.blue":"Capa (luz azul)","cover.white":"Capa (luz branca)",date:"Data",time:"Hora",tpa:"TPA",tpaL:"TPA (litros)",obs:"Observações",liters:"Litros",startedAt:"Início",photo:"Foto",emoji:"Emoji","dims.l":"Comprimento (cm)","dims.w":"Largura (cm)","dims.h":"Altura (cm)",tank:"Aquário","gone.reason":"Motivo da saída","gone.at":"Data da saída"};
 const LOG_FRAG={label:"Nome",polyps:"Pólipos",status:"Status",price:"Preço","photos.blue":"Foto luz azul","photos.white":"Foto luz branca",photoDate:"Data da foto"};
 const LOG_ACT={create:["Novo","ok"],update:["Edição","acc"],move:["Mudou de aquário","neutral"],remove:["Removido do aquário","warn"],restore:["Voltou ao aquário","ok"],delete:["Apagado","bad"]};
-function logLabel(k){ if(LOG_F[k]) return LOG_F[k]; const p=PARAMS.find(x=>x.k===k); if(p) return p.l; if(k.startsWith("qual.")){ const q=PARAMS.find(x=>x.k===k.slice(5)); return (q?q.l:k.slice(5))+" (sinal)"; } return k; }
+function logLabel(k){ if(LOG_F[k]) return LOG_F[k]; const p=pFind(k); if(p) return p.l; if(k.startsWith("qual.")){ const q=pFind(k.slice(5)); return (q?q.l:k.slice(5))+" (sinal)"; } return k; }
 function logPhoto(id){ return id?`<img class="lg-th" src="${esc(imgURL(String(id)))}" alt="" loading="lazy" onerror="this.outerHTML='(foto apagada)'">`:"—"; }
 function logVal(k,v){
   if(v==null||v===""||v===false&&k!=="wish") return "—";
@@ -2197,7 +2299,7 @@ function logLine(c){
   return `<li>${esc(logLabel(c.k))}: ${logVal(c.k,c.o)} → ${logVal(c.k,c.n)}</li>`;
 }
 function logCreate(e){ const d=(e.changes||[])[0]||{};
-  if(e.entity==="test"){ const p=PARAMS.filter(x=>d[x.k]!=null&&d[x.k]!=="").map(x=>`${esc(x.l)} <span class="num">${String(d[x.k]).replace(".",",")}</span>`).join(" · "); return (p?`<li>${p}</li>`:"")+(d.obs?`<li>${logVal("obs",d.obs)}</li>`:""); }
+  if(e.entity==="test"){ const p=allP().filter(x=>d[x.k]!=null&&d[x.k]!=="").map(x=>`${esc(x.l)} <span class="num">${String(d[x.k]).replace(".",",")}</span>`).join(" · "); return (p?`<li>${p}</li>`:"")+(d.obs?`<li>${logVal("obs",d.obs)}</li>`:""); }
   if(e.entity==="coral"){ const b=[d.group&&esc(GROUP_LABEL[d.group]||d.group),d.species&&esc(d.species),d.origin&&esc(d.origin)].filter(Boolean).join(" · "); return (d.wish?"<li>Na Wishlist</li>":"")+(b?`<li>${b}</li>`:""); }
   return ""; }
 function logName(e){ if(e.entity==="test"){ const [d,t]=String(e.name||"").split(" "); return "Teste de "+fmtDate(d)+(t?" "+esc(t):""); } return esc(e.name||"(sem nome)")+(e.entity==="tank"?" (aquário)":""); }
@@ -2887,7 +2989,7 @@ function tgInfoHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g); if(lo==null||hi==n
 function tgSync(){ const g=S.tg; if(!g||g.mode!=="one") return; const v=$("#tg-vis"); if(v) v.innerHTML=tgVisHTML(g); const i=$("#tg-info"); if(i) i.innerHTML=tgInfoHTML(g);
   [["lo","#tg-lo"],["hi","#tg-hi"]].forEach(([k,id])=>{ const e=$(id); if(e&&(S.tgDrag||document.activeElement!==e)) e.value=g[k]; }); }
 function modalTargets(){ const g=S.tg, t=curTank()||{};
-  if(g.mode==="one"){ const p=tgP(g.k), u=p.u?` (${p.u})`:"", [lo,hi]=tgRange(g), okr=lo!=null&&hi!=null&&lo<hi;
+  if(g.mode==="one"){ const p=tgP(g.k), u=p.u?` (${esc(p.u)})`:"", [lo,hi]=tgRange(g), okr=lo!=null&&hi!=null&&lo<hi;
     const chips=[{k:"default",l:"Padrão",v:PD[p.k]}].concat(TG_PRESETS.map(x=>({k:x.k,l:x.l,v:tgResolve(x)[p.k]})));
     return `<div class="overlay" data-act="bgclose"><div class="modal narrow tgm" role="dialog" aria-modal="true" aria-label="Alvo de ${esc(p.l)}">
       <div class="mhead"><h2>Alvo de ${esc(p.l)}</h2><button class="btn" data-act="close">${g.from?"Voltar":"Fechar"}</button></div>
@@ -2943,6 +3045,157 @@ document.addEventListener("pointermove",e=>{ const d=S.tgDrag, g=S.tg; if(!d||!g
   if(d.w==="lo") v=Math.min(v,+(hi-step).toFixed(p.d)); else v=Math.max(v,+(lo+step).toFixed(p.d));
   g[d.w]=tgFmt(p,v); tgSync(); });
 const tgEnd=()=>{ S.tgDrag=null; }; document.addEventListener("pointerup",tgEnd); document.addEventListener("pointercancel",tgEnd);
+/* campos do teste: os visíveis na ordem do aquário; ocultos só aparecem se este registro já tem valor neles ou ao tocar em "Mostrar ocultos" */
+function tFields(t){ const AP=allP(), shown=AP.filter(p=>!p.hid||t[p.k]!=null), rest=AP.filter(p=>p.hid&&t[p.k]==null);
+  const fld=(p,hide)=>`<div class="field${hide?" t-hidf":""}"${hide?" hidden":""}><label for="t-${p.k}">${esc(p.l)}${p.u?` (${esc(p.u)})`:""}</label><input id="t-${p.k}" name="${p.k}" inputmode="decimal" autocomplete="off" value="${t[p.k]!=null?esc(((t.qual||{})[p.k]||"")+String(t[p.k]).replace(".",",")):""}"><span class="hint">${p.ok?"alvo "+esc(p.alvo):"sem alvo"}</span></div>`;
+  const fi=shown.findIndex(p=>p.mine), head=fi>0&&shown.slice(fi).every(p=>p.mine);
+  return shown.map((p,i)=>(head&&i===fi?`<div class="field wide t-subh">Seus parâmetros</div>`:"")+fld(p)).join("")+rest.map(p=>fld(p,true)).join("")
+    +(rest.length?`<div class="field wide"><button type="button" class="btn sm ghost" onclick="document.querySelectorAll('.t-hidf').forEach(e=>e.hidden=false);this.parentNode.remove()">Mostrar ocultos (${rest.length})</button></div>`:""); }
+/* ---------- editar a lista de parâmetros do aquário (v1.182) ---------- */
+function plOpen(){ const t=curTank(); if(!t||S.ro) return; const c=pCfg(t);
+  S.pl={order:allP(t).map(p=>p.k), hidden:c.hidden.filter(k=>allP(t).some(p=>p.k===k)), custom:clone(c.custom), addOthers:[], copyAll:false};
+  S.pl.orig=JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom]); S.confirm={}; S.modalKind="plist"; renderModal(); }
+const plDirty=()=>!!S.pl&&(JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom])!==S.pl.orig||S.pl.copyAll||S.pl.addOthers.length>0);
+function plDef(k){ return PARAMS.find(p=>p.k===k)||(S.pl&&S.pl.custom.find(c=>c.k===k))||null; }
+function modalPList(){ const g=S.pl, t=curTank(); if(!g||!t) return "";
+  const rows=g.order.map((k,i)=>{ const p=plDef(k); if(!p) return ""; const mine=/^x_/.test(k), hid=g.hidden.includes(k), u=p.u==="ppm"||p.u==="dKH"||p.u==="°C"||mine?p.u:"";
+    return `<li class="pl-row${hid?" off":""}"><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">seu</span>`:""}${hid?` <span class="small muted">oculto</span>`:""}</span>
+      <span class="pl-b"><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="-1" ${i?"":"disabled"} aria-label="Subir ${esc(p.l)}">↑</button><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="1" ${i<g.order.length-1?"":"disabled"} aria-label="Descer ${esc(p.l)}">↓</button>
+      <button type="button" class="btn sm ghost" data-act="plhide" data-k="${esc(k)}" aria-pressed="${hid}">${hid?"Mostrar":"Ocultar"}</button>${mine?`<button type="button" class="btn sm" data-act="pledit" data-k="${esc(k)}">Editar</button>`:""}</span></li>`; }).join("");
+  const others=(S.tanks||[]).filter(x=>x.id!==t.id).length;
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Parâmetros do aquário">
+    <div class="mhead"><h2>Parâmetros do aquário</h2><button class="btn" data-act="close">Fechar</button></div>
+    <div class="mbody">
+      <p class="small muted" style="margin-top:0">Vale só para <b>${esc(t.name||"este aquário")}</b>. As setas mudam a ordem. Ocultar tira do teste, dos gráficos e do Painel sem apagar o que já foi registrado.</p>
+      <ul class="pl-list">${rows}</ul>
+      <div class="toolbar" style="margin-top:10px"><button type="button" class="btn" data-act="pladd">+ Adicionar parâmetro</button>
+        ${others?`<button type="button" class="btn ghost" data-act="plcopy" aria-pressed="${g.copyAll}">${g.copyAll?"Vai copiar ao salvar ✓":S.confirm.plcopy?"Toque de novo para confirmar":"Copiar esta lista para os outros aquários"}</button>`:""}</div>
+      ${g.copyAll?`<p class="small muted">Ao salvar, os outros ${others===1?"aquário recebe":others+" aquários recebem"} esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá.</p>`:""}
+      <p class="small muted">Os 10 parâmetros de sempre podem ser ocultados, mas não apagados nem renomeados. Os seus podem ser editados ou apagados no Editar.</p>
+      <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="plsave" ${S.saving?"disabled":""}>${S.saving?"Salvando…":"Salvar"}</button></div>
+    </div></div></div>`; }
+async function tankPut(t,params){ const d=Object.assign({},t); delete d.id; delete d.position; d.params=params; d.updatedAt=new Date().toISOString();
+  const {error}=await S.sb.from("tanks").upsert({id:t.id,data:d,position:t.position||0,updated_at:d.updatedAt}); if(error) throw error; }
+function plClean(g){ const keys=new Set(PARAMS.map(p=>p.k).concat(g.custom.map(c=>c.k))); const order=g.order.filter(k=>keys.has(k)); keys.forEach(k=>{ if(!order.includes(k)) order.push(k); });
+  const isDef=order.join()===PARAMS.map(p=>p.k).concat(g.custom.map(c=>c.k)).join();
+  return {custom:g.custom, order:isDef?[]:order, hidden:g.hidden.filter(k=>keys.has(k))}; }
+async function plSave(back){ const g=S.pl, t=curTank(); if(!g||!t||S.saving) return; S.saving=true; renderModal();
+  try{ const mine=plClean(g); await tankPut(t,mine);
+    const others=(S.tanks||[]).filter(x=>x.id!==t.id);
+    for(const o of others){ if(!g.copyAll&&!g.addOthers.length) break; const oc=pCfg(o); let custom=oc.custom.slice();
+      const put=def=>{ const i=custom.findIndex(c=>c.k===def.k); if(i<0) custom.push(clone(def)); else if(g.copyAll) custom[i]=clone(def); };
+      if(g.copyAll){ mine.custom.forEach(put); await tankPut(o,{custom,order:mine.order.length?mine.order.concat(custom.map(c=>c.k).filter(k=>!mine.order.includes(k))):[],hidden:mine.hidden.slice()}); }
+      else { g.addOthers.forEach(k=>{ const def=mine.custom.find(c=>c.k===k); if(def) put(def); }); await tankPut(o,Object.assign({},oc,{custom})); } }
+    await loadTanks(); S.saving=false; toast(g.copyAll?"Lista salva e copiada":"Parâmetros salvos"); if(back==="test"){ S.pl=null; S.modalKind="test"; renderModal(); } else closeModalNow(); }
+  catch(e){ S.saving=false; toast(errMsg(e),true); renderModal(); } }
+/* formulário de um parâmetro próprio (novo ou editar) */
+function pfOpen(k,from){ if(from==="chart"||!S.pl) plOpen(); const c=k&&S.pl.custom.find(x=>x.k===k);
+  S.pf=c?{k:c.k,el:"",l:c.l,s:c.s||"",u:c.u||"",d:Number.isInteger(+c.d)?+c.d:2,lo:c.ok?String(c.ok[0]).replace(".",","):"",hi:c.ok?String(c.ok[1]).replace(".",","):"",others:false,from}
+    :{k:null,el:"",l:"",s:"",u:"mg/L",d:2,lo:"",hi:"",others:false,from:from||"plist"};
+  S.confirm={}; S.modalKind="pform"; renderModal(); }
+function pfRead(){ const f=$("#pform"); if(!f||!S.pf) return; const fd=new FormData(f); ["l","s","u","lo","hi"].forEach(k=>{ if(fd.has(k)) S.pf[k]=String(fd.get(k)||""); }); if(fd.has("d")) S.pf.d=+fd.get("d"); S.pf.others=!!fd.get("others"); }
+function modalPForm(){ const f=S.pf, g=S.pl; if(!f||!g) return ""; const isNew=!f.k, have=new Set(g.custom.map(c=>c.k));
+  const opts=ELEM.slice().sort((a,b)=>a.l.localeCompare(b.l,"pt")).map(e=>{ const k="x_"+e.s.toLowerCase(); return `<option value="${e.s}" ${f.el===e.s?"selected":""} ${have.has(k)?"disabled":""}>${esc(e.l)} (${e.s})${have.has(k)?" · já na lista":""}</option>`; }).join("");
+  const others=(S.tanks||[]).filter(x=>x.id!==S.tank).length;
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${isNew?"Adicionar parâmetro":"Editar parâmetro"}">
+    <div class="mhead"><h2>${isNew?"Adicionar parâmetro":"Editar parâmetro"}</h2><button class="btn" data-act="pfback">Voltar</button></div>
+    <form class="mbody" id="pform"><div class="form">
+      ${isNew?`<div class="field wide"><label for="pf-el">Elemento</label><select id="pf-el" data-pf="el"><option value="">Escolha um elemento…</option>${opts}<option value="__o" ${f.el==="__o"?"selected":""}>Outro: digitar nome e unidade</option></select></div>`:""}
+      ${!isNew||f.el?`<div class="field"><label for="pf-l">Nome</label><input id="pf-l" name="l" required maxlength="40" value="${esc(f.l)}"></div>
+      <div class="field"><label for="pf-s">Sigla (opcional)</label><input id="pf-s" name="s" maxlength="6" value="${esc(f.s)}" placeholder="Sr"></div>
+      <div class="field"><label for="pf-u">Unidade</label><input id="pf-u" name="u" maxlength="12" list="pf-ul" value="${esc(f.u)}"><datalist id="pf-ul"><option value="mg/L"><option value="µg/L"><option value="ppm"><option value="ppb"><option value="dKH"></datalist></div>
+      <div class="field"><label for="pf-d">Casas decimais</label><select id="pf-d" name="d">${[0,1,2,3].map(n=>`<option value="${n}" ${+f.d===n?"selected":""}>${n}</option>`).join("")}</select></div>
+      <div class="field wide"><span class="lbl">Faixa ideal (opcional)</span></div>
+      <div class="field"><label for="pf-lo">Mínimo</label><input id="pf-lo" name="lo" inputmode="decimal" autocomplete="off" value="${esc(f.lo)}"></div>
+      <div class="field"><label for="pf-hi">Máximo</label><input id="pf-hi" name="hi" inputmode="decimal" autocomplete="off" value="${esc(f.hi)}"></div>`:""}
+    </div>
+    ${!isNew||f.el?`<p class="small muted">Em branco, o app só registra e desenha o gráfico, sem cor de alerta. O app não sugere faixa sozinho; ao importar um laudo ICP você pode usar a faixa de referência do laboratório.${isNew?"":" Mudar a unidade não converte os valores já registrados."}</p>
+    ${isNew&&others?`<label class="tpa-ck"><input type="checkbox" name="others" ${f.others?"checked":""}> Adicionar também nos outros aquários</label>`:""}`:""}
+    <div class="toolbar" style="justify-content:space-between;margin-top:10px">
+      ${isNew?"<span></span>":`<button type="button" class="btn ghost danger" data-act="pfdel">${S.confirm.pfdel?"Toque de novo para apagar":"Apagar parâmetro"}</button>`}
+      <button type="submit" class="btn primary" ${!isNew||f.el?"":"disabled"}>${isNew?"Adicionar":"Pronto"}</button></div>
+    ${!isNew&&S.confirm.pfdel?`<p class="small muted">Apagar tira o parâmetro da lista. Os valores já registrados ficam guardados nos testes e voltam se você adicionar o mesmo elemento de novo. Ocultar é o caminho mais seguro.</p>`:""}
+    </form></div></div>`; }
+function pfSubmit(){ const f=S.pf, g=S.pl; if(!f||!g) return; pfRead();
+  const l=f.l.trim(); if(!l){ toast("Informe o nome.",true); return; }
+  const a=parseNum(f.lo), b=parseNum(f.hi); if(a.bad||b.bad){ toast("Faixa inválida.",true); return; }
+  if((a.v==null)!==(b.v==null)){ toast("Informe o mínimo e o máximo, ou deixe os dois em branco.",true); return; }
+  if(a.v!=null&&a.v>b.v){ toast("O mínimo precisa ser menor que o máximo.",true); return; }
+  let k=f.k; if(!k){ k=f.el&&f.el!=="__o"?"x_"+f.el.toLowerCase():"x_o"+Date.now().toString(36); if(g.custom.some(c=>c.k===k)){ toast(l+" já está na lista.",true); return; } }
+  const def={k,l,s:f.s.trim(),u:f.u.trim(),d:Math.max(0,Math.min(3,+f.d||0)),ok:a.v!=null?[a.v,b.v]:null};
+  const i=g.custom.findIndex(c=>c.k===k); if(i>=0) g.custom[i]=def; else { g.custom.push(def); if(!g.order.includes(k)) g.order.push(k); g.hidden=g.hidden.filter(x=>x!==k); if(f.others) g.addOthers.push(k); }
+  const from=f.from; S.pf=null; S.confirm={};
+  if(from==="chart"){ S.modalKind="plist"; plSave(); return; } S.modalKind="plist"; renderModal(); }
+
+/* ---------- importar laudo ICP (v1.182, etapa 2a): o PDF é lido no próprio aparelho (pdf.js em vendor/pdfjs), nada é enviado.
+   Só PDF com texto. Revisão obrigatória: nada é salvo antes de tocar em Salvar. O laudo inteiro fica em tests.data.icp = {lab, date, rows:[{s,v,q,u,ref}]}. */
+async function icpText(file){ const base=new URL("vendor/pdfjs/",location.href).href;
+  const pdfjs=await import(base+"pdf.min.js"); pdfjs.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+  const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise; const lines=[];
+  for(let n=1;n<=Math.min(doc.numPages,12);n++){ const tc=await (await doc.getPage(n)).getTextContent(); const rows=[];
+    for(const it of tc.items){ if(!it.str||!it.str.trim()) continue; const y=it.transform[5], x=it.transform[4]; let r=rows.find(r=>Math.abs(r.y-y)<3); if(!r){ r={y,it:[]}; rows.push(r); } r.it.push({x,s:it.str}); }
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>lines.push(r.it.sort((a,b)=>a.x-b.x).map(i=>i.s.trim()).join("  "))); }
+  try{ doc.destroy(); }catch(_){} return lines; }
+async function icpImport(file){ if(!file) return; if(!S.db||S.ro){ toast("Banco indisponível nesta visualização.",true); return; }
+  if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){ toast("Escolha um arquivo PDF. Foto do laudo ainda não é lida pelo app.",true); return; }
+  if(file.size>15e6){ toast("PDF grande demais (máx. 15 MB).",true); return; }
+  toast("Lendo o laudo…"); let lines;
+  try{ lines=await icpText(file); }catch(e){ toast("Não consegui abrir este PDF"+(e&&e.name==="PasswordException"?" (tem senha).":"."),true); return; }
+  const chars=lines.join("").replace(/\s/g,"").length;
+  if(chars<40){ toast("Este PDF é uma imagem, sem texto. Por enquanto o app só lê PDF com texto.",true); return; }
+  const P=icpParse(lines); if(!P.rows.length){ toast("Não reconheci as medições deste laudo.",true); return; }
+  icpPrep(P); S.editTest=null; S.testDirty=false; S.modalKind="icp"; renderModal(); }
+const icpFmt=v=>v==null?"–":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:4});
+const icpRound=v=>v==null?null:+Number(v).toPrecision(6);
+function icpPrep(P){ const AP=allP();
+  const rows=P.rows.map(r=>{ const key=r.fix||("x_"+r.s.toLowerCase()), p=AP.find(x=>x.k===key)||null; let val=null, why="", on=false;
+    if(r.fix==="sg"){ if(r.u==="PSU"&&r.v!=null){ val=+(1+r.v*0.000754).toFixed(4); why="Desmarcado: o laudo dá salinidade em PSU e o app usa densidade (≈ "+fmt(val,3)+" a 25 °C)"; } else why="Unidade que o app não converte"; }
+    else if(p){ val=icpRound(icpConv(r.v,r.u,p.u||"")); if(r.v==null) why=r.nd?"Não detectado e o laudo não dá o limite":"Sem valor"; else if(val==null) why=`Unidade diferente: laudo em ${r.u}, app em ${p.u||"sem unidade"}`; else on=true; }
+    else { val=r.v; if(r.v==null) why=r.nd?"Não detectado":"Sem valor"; }
+    return {s:r.s, name:p?p.l:r.name, raw:r.v, q:r.q, u:r.u, ref:r.ref, refTxt:r.refTxt, key, has:!!p, hid:!!(p&&p.hid), pu:p?p.u:r.u, val, on, track:false, why, nd:r.nd}; });
+  S.icp={lab:P.lab, date:P.date||today(), rdate:P.date, rows, useRef:false}; }
+function icpSame(){ const d=S.icp&&S.icp.date; const ts=S.tests.filter(t=>t.date===d).sort((a,b)=>tkey(a)<tkey(b)?-1:1); return ts[ts.length-1]||null; }
+/* faixas do laboratório que dá para adotar: parâmetros próprios marcados, sem faixa, com faixa "mín - máx" no laudo */
+function icpRefs(){ const I=S.icp; if(!I) return []; const AP=allP(); return I.rows.filter(r=>r.on&&r.ref&&/^x_/.test(r.key)&&(r.track||!(AP.find(p=>p.k===r.key)||{}).ok)).map(r=>({r,ok:[icpRound(icpConv(r.ref[0],r.u,r.pu)),icpRound(icpConv(r.ref[1],r.u,r.pu))]})).filter(x=>x.ok[0]!=null&&x.ok[1]!=null); }
+function modalIcp(){ const I=S.icp; if(!I) return ""; const same=icpSame(), dd=x=>x?x.split("-").reverse().join("/"):"";
+  const line=(r,i)=>{ const ex=same&&r.on&&same[r.key]!=null?`Já há ${esc(fmtV(pFind(r.key)||{k:r.key,d:2},same))} neste dia: substitui`:"";
+    const sub=[r.hid?"oculto no aquário":"", r.track?"cria o parâmetro":"", ex, !r.on||!r.has&&!r.track?r.why:"", r.ref&&r.on?"ref. do laudo "+r.refTxt:""].filter(Boolean).join(" · ");
+    const shown=r.val==null?(r.nd?"n.d.":"–"):(r.q||"")+icpFmt(r.val)+(r.key==="sg"?"":" "+esc(r.has?r.pu:r.u));
+    return `<li class="icp-row${r.on?"":" off"}"><label class="icp-ck"><input type="checkbox" data-icp="${i}" ${r.on?"checked":""} ${r.val==null?"disabled":""}><span><b>${esc(r.name)}</b> <span class="muted small">${esc(r.s)}</span>${sub?`<span class="small muted icp-sub">${sub}</span>`:""}</span></label>
+      <span class="icp-v num">${shown}${r.key!=="sg"&&r.raw!=null&&r.val!=null&&Math.abs(r.val-r.raw)>1e-9?`<span class="small muted">laudo ${icpFmt(r.raw)} ${esc(r.u)}</span>`:""}${r.key==="sg"&&r.raw!=null?`<span class="small muted">laudo ${icpFmt(r.raw)} PSU</span>`:""}</span>
+      ${!r.has&&r.val!=null?`<button type="button" class="btn sm ${r.track?"":"ghost"}" data-act="icptrack" data-i="${i}" aria-pressed="${r.track}">${r.track?"Acompanhando":"Acompanhar"}</button>`:""}</li>`; };
+  const A=I.rows.map((r,i)=>[r,i]), mine=A.filter(([r])=>r.has||r.track), rest=A.filter(([r])=>!r.has&&!r.track), nOn=I.rows.filter(r=>r.on).length;
+  const showAll=S.icpAll||rest.length<=6, refs=icpRefs();
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Revisar laudo ICP">
+    <div class="mhead"><h2>Revisar laudo ICP</h2><button class="btn" data-act="close">Cancelar</button></div>
+    <div class="mbody">
+      <p class="small muted" style="margin-top:0">${I.lab?"Laboratório: <b>"+esc(I.lab)+"</b> · ":""}${I.rdate?"data do laudo "+dd(I.rdate):"o laudo não traz data reconhecível"}. Lido do texto do PDF, no seu aparelho. Confira cada linha antes de salvar.</p>
+      <div class="form"><div class="field"><label for="icp-d">Data do registro</label><input id="icp-d" type="date" data-icpd="1" value="${esc(I.date)}" required></div></div>
+      <p class="small ${same?"":"muted"}">${same?`Já existe um registro em ${dd(I.date)}: os valores marcados entram nele.`:"Vai criar um registro novo nesta data."}</p>
+      <h3 class="icp-h">Vão para os seus parâmetros <span class="muted small">(${nOn} marcados)</span></h3>
+      <ul class="icp-list">${mine.map(([r,i])=>line(r,i)).join("")||`<li class="small muted">Nenhuma linha do laudo corresponde aos parâmetros deste aquário ainda.</li>`}</ul>
+      ${rest.length?`<h3 class="icp-h">Ainda não acompanhados <span class="muted small">(${rest.length})</span></h3>
+      <p class="small muted">Acompanhar cria o parâmetro neste aquário. Os não marcados ficam guardados no registro como anexo do laudo.</p>
+      <ul class="icp-list">${(showAll?rest:rest.slice(0,6)).map(([r,i])=>line(r,i)).join("")}</ul>
+      ${showAll?"":`<button type="button" class="btn sm ghost" data-act="icpall">Mostrar os outros ${rest.length-6}</button>`}`:""}
+      ${refs.length?`<label class="tpa-ck" style="margin-top:12px"><input type="checkbox" data-icpref="1" ${I.useRef?"checked":""}> Usar a faixa de referência do laboratório em ${refs.length===1?"1 parâmetro sem faixa":refs.length+" parâmetros sem faixa"} (${refs.map(x=>esc(x.r.name)).join(", ")})</label>`:""}
+      <p class="small muted">Nada é salvo antes de você tocar em Salvar.</p>
+      <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="icpsave" ${S.saving||!nOn?"disabled":""}>${S.saving?"Salvando…":"Salvar"}</button></div>
+    </div></div></div>`; }
+async function icpSave(){ const I=S.icp, t=curTank(); if(!I||!t||S.saving||!S.db) return; if(!I.date){ toast("Informe a data.",true); return; }
+  const same=icpSame(); const on=I.rows.filter(r=>r.on&&r.val!=null); if(!on.length){ toast("Marque ao menos uma linha.",true); return; }
+  const out=same?(()=>{ const o=clone(same); delete o.id; return o; })():{date:I.date,time:"",obs:"",qual:{}}; out.qual=out.qual||{};
+  on.forEach(r=>{ out[r.key]=r.val; if(r.q) out.qual[r.key]=r.q; else delete out.qual[r.key]; });
+  const tag="Laudo ICP"+(I.lab?" "+I.lab:""); if(!String(out.obs||"").includes("Laudo ICP")) out.obs=(out.obs?out.obs+" · ":"")+tag;
+  out.icp={lab:I.lab, date:I.rdate||null, rows:I.rows.map(r=>({s:r.s,v:r.raw,q:r.q||"",u:r.u,ref:r.ref||null}))}; out.updatedAt=new Date().toISOString();
+  const cfg=pCfg(t), news=I.rows.filter(r=>r.on&&r.track&&!cfg.custom.some(c=>c.k===r.key)); let changed=false;
+  news.forEach(r=>{ const e=icpEl(r.s); cfg.custom.push({k:r.key,l:e?e.l:r.name,s:r.s,u:r.u==="mg/L"||r.u==="µg/L"?r.u:(e?e.u:r.u),d:e?e.d:2,ok:null}); changed=true; });
+  if(I.useRef) icpRefs().forEach(({r,ok})=>{ const c=cfg.custom.find(x=>x.k===r.key); if(c&&!cpOk(c)){ c.ok=ok; changed=true; } });
+  S.saving=true; renderModal();
+  try{ await S.db.doc("tests/"+(same?same.id:rid("t"))).set(out); if(changed){ if(cfg.order.length) news.forEach(r=>{ if(!cfg.order.includes(r.key)) cfg.order.push(r.key); }); await tankPut(t,cfg); await loadTanks(); }
+    S.saving=false; S.icp=null; S.icpAll=false; toast(same?"Laudo juntado ao registro de "+I.date.split("-").reverse().join("/"):"Laudo salvo"); closeModalNow(); }
+  catch(e){ S.saving=false; toast(errMsg(e),true); renderModal(); } }
+
 function modalTest(){
   const P=!S.editTest&&S.testPre; const t=S.editTest||Object.assign({date:today(),time:"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Teste de água">
@@ -2952,7 +3205,8 @@ function modalTest(){
       <div class="form">
         <div class="field"><label for="t-date">Data</label><input id="t-date" name="date" type="date" required value="${esc(t.date)}"></div>
         <div class="field"><label for="t-time">Hora</label><input id="t-time" name="time" placeholder="~20h30" value="${esc(t.time||"")}"></div>
-        ${PE().map(p=>`<div class="field"><label for="t-${p.k}">${p.l}${p.u?` (${p.u})`:""}</label><input id="t-${p.k}" name="${p.k}" inputmode="decimal" autocomplete="off" value="${t[p.k]!=null?esc(((t.qual||{})[p.k]||"")+String(t[p.k]).replace(".",",")):""}"><span class="hint">alvo ${p.alvo}</span></div>`).join("")}
+        ${isNew&&!S.ro?`<div class="field wide"><button type="button" class="btn" data-act="icpimport">Importar laudo ICP (PDF)</button></div>`:""}
+        ${tFields(t)}
         <div class="field wide tpa-f"><label class="tpa-ck"><input type="checkbox" id="t-tpa" name="tpa" ${t.tpa?"checked":""} onchange="document.getElementById('t-tpal-f').hidden=!this.checked"> Fiz TPA</label>
           <div id="t-tpal-f" ${t.tpa?"":"hidden"}><label for="t-tpal">Litros trocados</label><input id="t-tpal" name="tpal" inputmode="decimal" autocomplete="off" placeholder="ex.: 20" value="${t.tpaL!=null?esc(String(t.tpaL).replace(".",",")):""}"></div></div>
         <div class="field wide"><label for="t-obs">Observações</label><textarea id="t-obs" name="obs" placeholder="TPA, dosagens, novos corais, comportamento…">${esc(t.obs||"")}</textarea></div>
@@ -3023,7 +3277,7 @@ function renderModal(){
   edUnderSync();
   if(!S.modalKind){ m.innerHTML=""; document.body.style.overflow=""; modalHistSync(); return; }
   const ov=m.querySelector(".overlay"); const sc=usc!=null?usc:ov?ov.scrollTop:0; const md0=ov&&ov.querySelector(":scope>.modal"); const msc=md0?md0.scrollTop:0;
-  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): modalNewCoral();
+  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): S.modalKind==="plist"?modalPList(): S.modalKind==="pform"?modalPForm(): S.modalKind==="icp"?modalIcp(): modalNewCoral();
   document.body.style.overflow="hidden"; const nov=m.querySelector(".overlay");
   if(nov){ if(S.modalKind==="coral"&&u&&u.firstChild){ nov.classList.add("ed-stack"); if(S.edIn) nov.classList.add("ed-in"); } nov.scrollTop=sc; const md=nov.querySelector(":scope>.modal"); if(md&&nov.classList.contains("ed-stack")) md.scrollTop=msc; }
   S.edIn=false; setupCarousel(); modalHistSync();
@@ -3048,11 +3302,14 @@ function closeModal(){
   if(S.modalKind==="tanks"){ const go=()=>{ S.tkOrder=null; closeModalNow(); }; if(orderDirty()) askDiscard(go); else go(); return; }
   if(S.modalKind==="test"){ if(S.testDirty) askDiscard(closeModalNow); else closeModalNow(); return; }
   if(S.modalKind==="rem"){ if(rmDirty()) askDiscard(closeModalNow); else closeModalNow(); return; }
+  if(S.modalKind==="plist"){ if(S.saving) return; if(plDirty()) askDiscard(closeModalNow); else closeModalNow(); return; }
+  if(S.modalKind==="pform"){ A.pfback(); return; }
+  if(S.modalKind==="icp"){ if(S.saving) return; askDiscard(closeModalNow); return; }
   if(S.modalKind==="targets"){ const back=()=>{ if(S.tg&&S.tg.mode==="one"&&S.tg.from==="all"&&S.tgAll){ S.tg=S.tgAll; S.tgAll=null; renderModal(); tgShowSel(); } else closeModalNow(); }; if(tgDirty()) askDiscard(back); else back(); return; }
   if(S.modalKind==="coral"&&coralChanged()){ askDiscard(async()=>{ if(!S.isNew) await discardCoral(); closeModalNow(true); }); return; }
   closeModalNow(true); }
 /* back=true: se a edição foi aberta pela ficha-resumo (e o habitante continua no aquário), volta para a ficha em vez de fechar tudo */
-function closeModalNow(back){ const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.rm=null; S.rmOrig=null; S.rmp=null; S.rmLink=null; S.testPre=null; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
+function closeModalNow(back){ const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.rm=null; S.rmOrig=null; S.rmp=null; S.pl=null; S.pf=null; S.icp=null; S.icpAll=false; S.rmLink=null; S.testPre=null; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
 
 /* ---------- saving ---------- */
 const saveT={}, pending={}, chains={};
@@ -3458,7 +3715,22 @@ const A = {
   rsall(){ S.rsAll=true; renderModal(); },
   close(){ closeModal(); },
   bgclose(el,e){ if(e.target===el) closeModal(); },
-  ptg(el){ openTargets("one",el.dataset.k); },
+  plist(){ plOpen(); },
+  plmove(el){ const g=S.pl; if(!g) return; const k=el.dataset.k, d=+el.dataset.d, i=g.order.indexOf(k), j=i+d; if(i<0||j<0||j>=g.order.length) return; g.order.splice(i,1); g.order.splice(j,0,k); renderModal(); const b=document.querySelector(`[data-act="plmove"][data-k="${k}"][data-d="${d}"]`); if(b&&!b.disabled) b.focus(); },
+  plhide(el){ const g=S.pl; if(!g) return; const k=el.dataset.k; g.hidden=g.hidden.includes(k)?g.hidden.filter(x=>x!==k):g.hidden.concat(k); renderModal(); },
+  pledit(el){ pfOpen(el.dataset.k,"plist"); },
+  pladd(){ pfOpen(null,"plist"); },
+  plcopy(){ const g=S.pl; if(!g) return; if(g.copyAll){ g.copyAll=false; S.confirm={}; } else if(S.confirm.plcopy){ g.copyAll=true; S.confirm={}; } else S.confirm={plcopy:true}; renderModal(); },
+  plsave(){ plSave(); },
+  pfback(){ if(!S.pf) return; const from=S.pf.from; S.pf=null; S.confirm={}; if(from==="chart"){ closeModalNow(); return; } S.modalKind="plist"; renderModal(); },
+  pfdel(){ const f=S.pf, g=S.pl; if(!f||!g||!f.k) return; if(!S.confirm.pfdel){ pfRead(); S.confirm={pfdel:true}; renderModal(); return; }
+    g.custom=g.custom.filter(c=>c.k!==f.k); g.order=g.order.filter(k=>k!==f.k); g.hidden=g.hidden.filter(k=>k!==f.k); g.addOthers=g.addOthers.filter(k=>k!==f.k); const from=f.from; S.pf=null; S.confirm={}; S.modalKind="plist"; if(from==="chart") plSave(); else renderModal(); },
+  icpimport(){ if(!S.db||S.ro){ toast("Banco indisponível nesta visualização.",true); return; } const go=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="application/pdf,.pdf"; i.style.display="none"; document.body.appendChild(i); i.addEventListener("change",()=>{ const f=i.files&&i.files[0]; i.remove(); if(f) icpImport(f); }); i.click(); };
+    if(S.testDirty) askDiscard(go); else go(); },
+  icptrack(el){ const r=S.icp&&S.icp.rows[+el.dataset.i]; if(!r) return; r.track=!r.track; r.on=r.track; r.pu=r.u; renderModal(); },
+  icpall(){ S.icpAll=true; renderModal(); },
+  icpsave(){ icpSave(); },
+  ptg(el){ const k=el.dataset.k; if(/^x_/.test(k)) pfOpen(k,"chart"); else openTargets("one",k); },
   tgpresets(){ if(S.modalKind==="targets"&&tgDirty()) askDiscard(()=>openTargets("all")); else openTargets("all"); },
   tgrow(el){ const g=S.tg; if(!g||g.mode!=="all") return; S.tgAll=g; S.tg=tgOne(el.dataset.k,g.vals[el.dataset.k],"all"); renderModal(); tgShowSel(); },
   tgtype(el){ const g=S.tg; if(!g||g.mode!=="all") return; const sc=el.parentNode.scrollLeft; const k=el.dataset.v; if(k==="custom") return; const pr=TG_PRESETS.find(x=>x.k===k); g.vals=pr?tgResolve(pr):tgDef(); renderModal(); const c=$(".tg-cards"); if(c) c.scrollLeft=sc; },
@@ -3580,6 +3852,10 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   const t=e.target;
+  if(t.dataset.icp!=null&&S.icp){ const r=S.icp.rows[+t.dataset.icp]; if(r){ r.on=t.checked; if(!r.has){ r.track=t.checked; r.pu=r.u; } } renderModal(); return; }
+  if(t.dataset.icpd!=null&&S.icp){ S.icp.date=t.value; renderModal(); return; }
+  if(t.dataset.icpref!=null&&S.icp){ S.icp.useRef=t.checked; return; }
+  if(t.dataset.pf==="el"&&S.pf){ pfRead(); const e2=ELEM.find(x=>x.s===t.value); S.pf.el=t.value; if(e2){ S.pf.l=e2.l; S.pf.s=e2.s; S.pf.u=e2.u; S.pf.d=e2.d; } else if(t.value==="__o"){ S.pf.l=""; S.pf.s=""; S.pf.u=""; S.pf.d=2; } renderModal(); const n=$("#pf-l"); if(n&&t.value==="__o") n.focus(); return; }
   if(t.dataset.rmp!=null&&S.rmp){ S.rmp[t.dataset.rmp]=t.checked; renderModal(); return; }
   if(t.dataset.rm&&S.rm){ const k=t.dataset.rm; if(t.type==="checkbox") S.rm[k]=t.checked; else S.rm[k]=t.value;
     if(k==="act"){ if(S.rm.act==="test"&&!(S.rm.params||[]).length) S.rm.params=["kh"]; renderModal(); } else if(k==="every"){ const n=parseInt(t.value,10); if(n>=1&&n<=365) S.rm.every=n; renderModal(); } return; }
@@ -3640,12 +3916,15 @@ document.addEventListener("submit", async e=>{
   if(fm.id==="tankform"){ await saveTank(); return; }
   if(fm.id==="tgform"){ await saveTargets(); return; }
   if(fm.id==="remform"){ await rmSubmit(); return; }
+  if(fm.id==="pform"){ pfSubmit(); return; }
   if(fm.id==="testform"){
     if(!S.db){ toast("Banco indisponível nesta visualização.",true); return; }
     const out={date:fd.get("date"), time:String(fd.get("time")||"").trim(), obs:String(fd.get("obs")||"").trim(), qual:{}};
-    for(const p of PARAMS){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(`Valor inválido em ${p.l}.`,true); return; } if(r.v!=null){ out[p.k]=r.v; if(r.q) out.qual[p.k]=r.q; } }
+    const AP=allP();
+    for(const p of AP){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(`Valor inválido em ${p.l}.`,true); return; } if(r.v!=null){ out[p.k]=r.v; if(r.q) out.qual[p.k]=r.q; } }
     if(!out.date){ toast("Informe a data.",true); return; }
-    const hasP=PARAMS.some(p=>out[p.k]!=null);
+    if(S.editTest){ const o=S.editTest; Object.keys(o).forEach(k=>{ if(k==="icp"||(/^x_/.test(k)&&!AP.some(p=>p.k===k))){ out[k]=o[k]; if(o.qual&&o.qual[k]) out.qual[k]=o.qual[k]; } }); }
+    const hasP=Object.keys(out).some(k=>(/^x_/.test(k)||PARAMS.some(p=>p.k===k))&&out[k]!=null);
     if(fd.get("tpa")){ const r=parseNum(fd.get("tpal")); if(r.bad||r.v==null||!(r.v>0)){ toast("Informe os litros da TPA.",true); return; } out.tpa=true; out.tpaL=r.v; }
     else if(!hasP){ toast("Informe ao menos um parâmetro ou marque TPA.",true); return; }
     const id=(S.editTest&&S.editTest.id)||rid("t"); out.updatedAt=new Date().toISOString();
@@ -3953,14 +4232,14 @@ function heroScroll(){ const root=document.documentElement; if(!root.classList.c
 const AQ_ORDER=["kh","ca","mg","no3","po4","sg","ph","temp","nh3","no2"];
 const AQ_LAB={kh:"KH",ca:"Ca",mg:"Mg",no3:"NO₃",po4:"PO₄",sg:"Sal",ph:"pH",temp:"Temp",nh3:"NH₃",no2:"NO₂"};
 function aqInfo(t){ const tests=(S.allTests||[]).filter(x=>tankOf("tests",x.id)===t.id).sort((a,b)=>tkey(a)<tkey(b)?-1:1);
-  const chips=[]; AQ_ORDER.forEach(k=>{ const p=effParam(PARAMS.find(q=>q.k===k),t.targets); for(let i=tests.length-1;i>=0;i--){ const r=tests[i]; if(r[k]!=null){ chips.push({p,r,st:status(p,r[k],(r.qual||{})[k])}); break; } } });
+  const AP=allP(t), chips=[]; AQ_ORDER.map(k=>AP.find(q=>q.k===k)).concat(AP.filter(q=>q.mine)).forEach(p=>{ if(!p||p.hid) return; const k=p.k; for(let i=tests.length-1;i>=0;i--){ const r=tests[i]; if(r[k]!=null){ chips.push({p,r,st:status(p,r[k],(r.qual||{})[k])}); break; } } });
   const lt=tests.filter(hasParams).pop()||null;
   const hab=(S.allCorals||[]).filter(c=>!c.wish&&!c.gone&&tankOf("corals",c.id)===t.id).reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
   return {chips,last:lt,hab}; }
 function vAquarios(){ const ts=S.tanks||[], off=!!S.off;
   const arr=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const cards=ts.map(t=>{ const I=aqInfo(t), sel=t.id===S.tank;
-    const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${SLAB[st]} (alvo ${esc(p.alvo)})"><span class="l">${AQ_LAB[p.k]}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
+    const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${p.ok?SLAB[st]+" (alvo "+esc(p.alvo)+")":"sem alvo"}"><span class="l">${esc(AQ_LAB[p.k]||p.s||p.l)}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
     const meta=[t.liters?`${fmt(t.liters,0)} L`:"",`${I.hab} ${I.hab===1?"habitante":"habitantes"}`].filter(Boolean).join(" · ");
     const when=I.last?`Último teste ${fmtDate(I.last.date)}${agoTxt(I.last.date)?" · "+agoTxt(I.last.date):""}`:"Nenhum teste ainda";
     return `<article class="card aq-card${sel?" sel":""}" aria-label="${esc(t.name)}">
