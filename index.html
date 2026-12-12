@@ -884,6 +884,68 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .libbtn{text-decoration:none;color:inherit;margin-left:auto}
 .sechead .libbtn+.toolbar{margin-left:0}
 @media (max-width:599px){.lgrid .lc-open .info{padding:8px 10px 4px}.lgrid .lc-open .name{font-size:14px}.lc-btns{padding:4px 8px 8px;gap:5px}.lc-btns .btn{font-size:12.5px}.ph .lfar{font-size:10.5px;padding:2px 6px}}
+/* lembretes (v1.180) */
+.rm-card{padding:0;overflow:hidden}
+.rm-hd{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rm-hd b{font-size:1rem;margin-right:auto}
+.rm-chev{display:inline-flex;width:22px;height:22px;color:var(--muted);transition:transform .2s}.rm-chev svg{width:22px;height:22px}.rm-chev.up{transform:rotate(180deg)}
+.rm-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+.card>.rm-row:first-child{border-top:0}
+.rm-row.done .rm-n{text-decoration:line-through;color:var(--muted)}
+.rm-ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;position:relative}
+.rm-ck::before{content:"";position:absolute;inset:-12px}
+.rm-ck span{display:grid;place-items:center}.rm-ck svg{width:12px;height:12px}
+.rm-ck.on{background:var(--ok);border-color:var(--ok)}
+.rm-bd{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--band);color:var(--accent)}
+.rm-bd.mu{color:var(--muted)}.rm-bd.ok{background:var(--ok-bg);color:var(--ok)}
+.rm-bd .rs-ic{width:17px;height:17px}.rm-bd .cico{width:19px;height:19px}
+.rm-tx,.rm-tx0{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rm-tx0{cursor:default}
+.rm-n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-m{font-size:.82rem;color:var(--muted)}
+.rm-bad{color:var(--bad);font-weight:600}.rm-warn{color:var(--warn-num,var(--warn));font-weight:600}
+.rm-lk{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;font-size:.88rem;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:none}
+.rm-lk svg{width:16px;height:16px}.rm-lk.mu{color:var(--muted)}
+.rm-more,.rm-card>a.rm-lk{display:flex;padding:10px 14px;border-top:1px solid var(--line)}
+.rm-soon{padding:9px 14px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}.rm-soon b{color:var(--ink);font-weight:600}
+.rm-ft{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line)}
+.rm-slim{display:flex;align-items:center;gap:10px;padding:10px 14px;color:inherit;text-decoration:none}
+.rm-slim .rm-tx0{cursor:pointer}.rm-cv{display:inline-flex;color:var(--muted)}.rm-cv svg{width:18px;height:18px}
+.rm-empty{display:flex;align-items:center;gap:10px;padding:12px 14px}.rm-empty>div{flex:1}
+.rm-v .rm-back{display:inline-flex;align-items:center;gap:2px;color:var(--accent);text-decoration:none;font-size:.9rem;font-weight:600;margin-bottom:4px}.rm-back svg{width:18px;height:18px}
+.rm-seg{margin:6px 0 4px}
+.rm-sec{margin-top:16px}.rm-lb{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.rm-sec .card{padding:0;overflow:hidden}.rm-sec .card+.card{margin-top:8px}
+.rm-acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px 74px}
+.rm-strip{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 6px!important;margin-bottom:8px}
+.rm-day{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;color:var(--muted)}.rm-day b{font-size:.95rem;color:var(--ink)}
+.rm-day i{width:6px;height:6px;border-radius:50%}.rm-day i.on{background:var(--accent)}
+.rm-start{display:flex;flex-direction:column;gap:8px;padding:16px}
+.rm-note{margin-top:14px}
+.rm-flb{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.rm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rm-mod .pill,.rm-chips .pill{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pill.acc{color:var(--accent);border-color:var(--accent)}
+.rm-num input{width:64px;display:inline-block}label.rm-num{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:400;white-space:nowrap}
+.rm-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.rm-icb{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.rm-icb .rs-ic{width:20px;height:20px}.rm-icb .cico{width:22px;height:22px}
+.rm-icb[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent);background:var(--band)}
+.rm-seg2{margin-bottom:8px}
+.rm-wds{display:flex;gap:6px}.rm-wd{width:38px;height:38px;padding:0!important;display:grid;place-items:center}
+.rm-opts{padding:0!important;overflow:hidden}
+.rm-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;font-weight:400}
+.rm-opt:first-child{border-top:0}.rm-opt input{margin-top:3px;width:auto}.rm-opt>span{display:flex;flex-direction:column}
+.rm-sub{margin-top:8px}
+.rm-sw{display:flex!important;align-items:center;gap:8px;font-weight:400!important}.rm-sw input{width:auto}
+.rm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.rm-stats>div{background:var(--band);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}.rm-stats span{font-size:.74rem;color:var(--muted)}
+.rm-hr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}.rm-hr:first-child{border-top:0}
+.rm-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.rm-dot.done{background:var(--ok)}.rm-dot.snooze{background:var(--warn)}
+.rm-pk{cursor:pointer}.rm-pk input{width:auto;flex:none}.rm-pk.had{opacity:.55;cursor:default}
+.rm-stick{position:sticky;bottom:0;background:var(--surface);padding:10px 0;margin-top:12px;border-top:1px solid var(--line)}
+.t-rmlink{background:var(--band);border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1131,7 +1193,7 @@ const OFF=(()=>{
   const get=(st,k)=>tx(st,"readonly",s=>s.get(k)), put=(st,k,v)=>tx(st,"readwrite",s=>s.put(v,k)), del=(st,k)=>tx(st,"readwrite",s=>s.delete(k)), keys=st=>tx(st,"readonly",s=>s.getAllKeys());
   const canSave=()=>!S.ro&&!S.off&&!!S.session&&!S.session.offline&&!!S.session.user&&!!S.session.user.id&&S.tanksLoaded&&!!S.dataReady&&!!S.tanksFresh;
   function snapNow(){ if(!canSave()) return Promise.resolve(); const g=gen, u=S.session.user, at=new Date().toISOString();
-    const snap={v:1,uid:u.id,email:u.email||"",at,tank:S.tank,tanks:S.tanks,tests:S.allTests,testTank:[...S.rowTank.tests],corals:S.allCorals,coralTank:[...S.rowTank.corals]};
+    const snap={v:1,uid:u.id,email:u.email||"",at,tank:S.tank,tanks:S.tanks,tests:S.allTests,testTank:[...S.rowTank.tests],corals:S.allCorals,coralTank:[...S.rowTank.corals],rems:S.allRems||[],remTank:[...(S.rowTank.reminders||new Map())]};
     return put("kv","snap",snap).then(()=>{ if(g!==gen) return del("kv","snap"); S.offAt=at; syncPhotos(); }).catch(()=>{}); }
   function saveSoon(){ if(!canSave()) return; clearTimeout(saveT); saveT=setTimeout(snapNow,1200); }
   function refs(){ const out=new Set(); const add=v=>{ if(typeof v==="string"&&v&&!/^(https?:|data:|blob:)/.test(v)) out.add(v); };
@@ -1175,7 +1237,7 @@ async function enterOffline(uid){
   S.off=true; S.offAt=snap.at; document.documentElement.classList.add("off");
   if(!S.session) S.session={offline:true,user:{id:snap.uid,email:snap.email||""}};
   if(!S.dataReady||!S.tanksFresh){ S.tanks=snap.tanks||[]; S.tanksLoaded=true; S.allTests=snap.tests||[]; S.allCorals=snap.corals||[];
-    S.rowTank.tests=new Map(snap.testTank||[]); S.rowTank.corals=new Map(snap.coralTank||[]);
+    S.rowTank.tests=new Map(snap.testTank||[]); S.rowTank.corals=new Map(snap.coralTank||[]); S.allRems=snap.rems||[]; S.rowTank.reminders=new Map(snap.remTank||[]); S.remsReady=true;
     if(!S.tank||!S.tanks.some(t=>t.id===S.tank)) S.tank=snap.tank||((S.tanks[0]||{}).id)||""; applyTank(); }
   await OFF.urlsLoad(); setBanner(""); const rt=document.getElementById("retry"); if(rt) rt.hidden=true;
   if(["log","lixeira","compartilhar"].includes(S.view)) route(); else render(); return true; }
@@ -1254,6 +1316,191 @@ function lastCards(){
   const c2=`<a class="card pn-lc"${lh}><span class="pn-lk">Última TPA</span><span class="pn-lv num">${a?esc(String(a.tpaL).replace(".",","))+" L":"—"}</span><span class="pn-ls small muted">${a?fmtDate(a.date)+(m>0?" · há "+m+(m===1?" dia":" dias"):" · hoje"):"Nenhuma TPA registrada"}</span></a>`;
   return c1+c2;
 }
+/* ---------- lembretes (v1.179, etapa 1: só dentro do app) ----------
+   Tabela reminders (mesmo formato de tests): data = {name, icon, mode:"int"|"dias", every, days:[0-6], next:"AAAA-MM-DD", time, act:"none"|"tpa"|"test", liters, params:[], panel, paused, obs, log:[{d,t,k,prev,tid}]}
+   Feito ou pulado: o próximo conta a partir do dia em que foi feito (atrasos não se acumulam). Por dias da semana: o próximo dia marcado. */
+const RM_IC=["drop","chem","tank","flow","temp","sun","care","corais","peixes","invert","alga","wild"];
+const RM_ICL={drop:"Gota",chem:"Frasco de teste",tank:"Aquário",flow:"Fluxo de água",temp:"Raio",sun:"Sol",care:"Coração",corais:"Corais",peixes:"Peixes",invert:"Invertebrados",alga:"Alga",wild:"Globo"};
+const RM_WD=["dom.","seg.","ter.","qua.","qui.","sex.","sáb."], RM_WD1=["D","S","T","Q","Q","S","S"], RM_INT=[1,2,3,7,14,30,60];
+const RM_PRONTOS=[
+  {g:"Água",items:[{n:"TPA",ic:"drop",e:14,act:"tpa",l:20,on:1},{n:"Repor o reservatório do topoff",ic:"drop",e:7,on:1},{n:"Conferir a salinidade",ic:"chem",e:7,act:"test",p:["sg"]}]},
+  {g:"Testes",items:[{n:"Testar KH",ic:"chem",e:3,act:"test",p:["kh"],on:1},{n:"Testar Ca e Mg",ic:"chem",e:7,act:"test",p:["ca","mg"]},{n:"Testar NO3 e PO4",ic:"chem",e:7,act:"test",p:["no3","po4"]}]},
+  {g:"Limpeza",items:[{n:"Limpar o vidro",ic:"tank",e:3,on:1},{n:"Limpar o sump",ic:"flow",e:30},{n:"Limpar tampa e luminária (sal)",ic:"sun",e:14}]},
+  {g:"Filtragem",items:[{n:"Trocar os filter socks",ic:"flow",e:3,on:1},{n:"Limpar o copo do skimmer",ic:"flow",e:7,on:1},{n:"Trocar o carvão ativado",ic:"flow",e:30},{n:"Trocar o GFO",ic:"flow",e:30},{n:"Podar a chaeto do refúgio",ic:"alga",e:14}]},
+  {g:"Equipamentos",items:[{n:"Limpar bombas de circulação e retorno",ic:"temp",e:90},{n:"Calibrar a sonda de pH",ic:"chem",e:30},{n:"Calibrar o refratômetro",ic:"chem",e:30},{n:"Trocar pré-filtros do RO/DI",ic:"drop",e:90}]},
+  {g:"Corais e dosagem",items:[{n:"Alimentar os corais",ic:"corais",mode:"dias",days:[1,5]},{n:"Repor os recipientes da dosadora",ic:"drop",e:30},{n:"Dosagem manual",ic:"drop",e:1}]}];
+function rmIco(k){ return CAT_ICON[k]?catIcon(k):rsI(RS_IC[k]?k:"drop"); }
+function rmBadge(r,muted){ return `<span class="rm-bd${muted?" mu":""}" aria-hidden="true">${rmIco(r.icon||"drop")}</span>`; }
+function rmAdd(iso,n){ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function rmDiff(a,b){ return Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/864e5); } /* dias de a até b */
+function rmWd(iso){ return new Date(iso+"T12:00:00").getDay(); }
+function rmNow(){ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+/* próximo dia depois de "from" (o dia em que foi feito) */
+function rmNextAfter(r,from){ if(r.mode==="dias"){ const ds=(r.days||[]).length?r.days:[rmWd(from)]; for(let i=1;i<=7;i++){ const d=rmAdd(from,i); if(ds.includes(rmWd(d))) return d; } return rmAdd(from,7); }
+  return rmAdd(from,Math.max(1,+r.every||1)); }
+function rmEveryTxt(r){ if(r.mode==="dias"){ const ds=(r.days||[]).slice().sort(); return ds.length===7?"Todo dia":ds.length?ds.map(i=>RM_WD[i].replace(".","")).join(", ").replace(/^./,c=>c.toUpperCase()):"Sem dia marcado"; }
+  const n=Math.max(1,+r.every||1); return n===1?"Todo dia":"A cada "+n+" dias"; }
+function rmActTxt(r){ return r.act==="tpa"?"registra a TPA":r.act==="test"?"registra o teste":""; }
+function rmMeta(r){ return [rmEveryTxt(r),r.time||"",rmActTxt(r)].filter(Boolean).join(" · "); }
+function rmMine(){ return (S.allRems||[]).filter(r=>tankOf("reminders",r.id)===S.tank); }
+/* situação: late (atrasado, n dias), today, soon (n dias), later, paused */
+function rmState(r){ if(r.paused) return {k:"paused"}; if(!r.next) return {k:"later",n:999}; const n=rmDiff(today(),r.next);
+  return n<0?{k:"late",n:-n}:n===0?{k:"today",n:0}:n<=7?{k:"soon",n}:{k:"later",n}; }
+function rmLast(r){ const l=r.log||[]; return l.length?l[l.length-1]:null; }
+function rmDoneToday(r){ const e=rmLast(r); return !!e&&e.d===today()&&e.k==="done"; }
+function rmPending(list){ return list.filter(r=>{ const s=rmState(r); return s.k==="late"||s.k==="today"; }).sort((a,b)=>(a.next<b.next?-1:a.next>b.next?1:String(a.time||"99").localeCompare(String(b.time||"99")))); }
+function rmWhen(r){ const s=rmState(r); if(s.k==="late") return {t:s.n===1?"Atrasado 1 dia":"Atrasado "+s.n+" dias",c:"bad"}; if(s.k==="today") return {t:r.time?"Hoje às "+r.time:"Hoje",c:"warn"};
+  if(s.k==="soon") return {t:s.n===1?"Amanhã":"Em "+s.n+" dias",c:"neutral"}; if(s.k==="paused") return {t:"Pausado",c:"neutral"}; return {t:r.next?fmtDate(r.next,true):"Sem data",c:"neutral"}; }
+function rmCk(r,done){ const lab=done?"Desfazer: "+r.name:"Marcar como feito: "+r.name;
+  return `<button type="button" class="rm-ck edit${done?" on":""}" data-act="${done?"rmundo":"rmdone"}" data-id="${esc(r.id)}" aria-label="${esc(lab)}"><span aria-hidden="true">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':""}</span></button>`; }
+function rmRow(r,o){ o=o||{}; const done=!!o.done, w=rmWhen(r);
+  const meta=done?"Feito hoje"+(rmLast(r).t?" às "+rmLast(r).t:""):o.meta!=null?o.meta:(o.showWhen&&w.c!=="neutral"?`<span class="rm-${w.c}">${w.t}</span>`:rmMeta(r));
+  const right=o.right!=null?o.right:done?"":(o.chip?`<span class="chip ${w.c}">${o.chip===true?w.t:o.chip}</span>`:"");
+  return `<div class="rm-row${done?" done":""}">${o.noCk?"":rmCk(r,done)}${rmBadge(r,done||r.paused)}<button type="button" class="rm-tx" data-act="rmedit" data-id="${esc(r.id)}"><span class="rm-n">${esc(r.name)}</span><span class="rm-m">${meta}</span></button>${right}</div>`; }
+/* card do Painel: recolhido mostra só o atrasado há mais tempo; o toque no título abre e fecha (fica lembrado neste aparelho) */
+function rmCard(){ if(S.ro||!S.remsReady) return ""; const mine=rmMine(); const act=mine.filter(r=>!r.paused&&r.panel!==false);
+  if(!mine.length) return S.remsErr?"":`<section class="sec"><div class="card rm-empty"><span class="rm-bd" aria-hidden="true">${rmIco("drop")}</span><div><b>Lembretes</b><div class="small muted">TPA, testes e limpezas no dia certo.</div></div><a class="btn sm edit" href="#lembretes">Começar</a></div></section>`;
+  const pend=rmPending(act), doneT=act.filter(r=>rmDoneToday(r)&&!pend.includes(r));
+  if(!pend.length){ const nx=act.filter(r=>r.next).sort((a,b)=>a.next<b.next?-1:1)[0];
+    return `<section class="sec"><a class="card rm-slim" href="#lembretes"><span class="rm-bd ok" aria-hidden="true">${rsI("ok")}</span><span class="rm-tx0"><b>Nada para hoje</b><span class="small muted">${nx?esc(nx.name)+" "+(rmDiff(today(),nx.next)===1?"amanhã":"em "+rmDiff(today(),nx.next)+" dias"):"Nenhum lembrete ativo"}</span></span><span class="rm-cv" aria-hidden="true">${aIco("chev")}</span></a></section>`; }
+  const open=!!S.rmOpen, late=pend.filter(r=>rmState(r).k==="late").length, hoje=pend.length-late;
+  const chips=(late?`<span class="chip bad">${late} ${late===1?"atrasado":"atrasados"}</span>`:"")+(hoje?`<span class="chip warn">${hoje} hoje</span>`:"");
+  const first=pend[0], rest=pend.slice(1), more=rest.length;
+  const soon=act.filter(r=>rmState(r).k==="soon").sort((a,b)=>a.next<b.next?-1:1).slice(0,3);
+  const soonTxt=soon.map(r=>{ const n=rmDiff(today(),r.next); return esc(r.name)+" "+(n===1?"amanhã":RM_WD[rmWd(r.next)]); }).join(" · ");
+  return `<section class="sec"><div class="card rm-card">
+    <button type="button" class="rm-hd" data-act="rmtoggle" aria-expanded="${open}"><b>Lembretes</b>${chips}<span class="rm-chev${open?" up":""}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+    ${rmRow(first,{showWhen:true})}
+    ${open?rest.map(r=>rmRow(r,{showWhen:true})).join("")+doneT.map(r=>rmRow(r,{done:true,right:""})).join("")
+      +(soonTxt?`<div class="rm-soon"><b>Próximos:</b> ${soonTxt}</div>`:"")
+      +`<div class="rm-ft"><button type="button" class="rm-lk mu" data-act="rmtoggle">Recolher</button><a class="rm-lk" href="#lembretes">Ver todos</a></div>`
+      :(more?`<button type="button" class="rm-lk rm-more" data-act="rmtoggle" aria-expanded="false">Mais ${more} para hoje <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`
+        :`<a class="rm-lk" href="#lembretes">Ver todos os lembretes</a>`)}
+  </div></section>`; }
+/* tela Lembretes (#lembretes): pendentes, todos e histórico */
+function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
+  const segB=(k,l)=>`<button type="button" data-act="rmtab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`;
+  let body="";
+  if(S.remsErr) body=`<div class="card empty-state">${esc(S.remsErr)}</div>`;
+  else if(!mine.length) body=`<div class="card rm-start"><b>Nenhum lembrete neste aquário ainda</b><span class="small muted">Comece pelos prontos (TPA, testes, vidro, filtros) ou crie um do zero. O próximo de cada um conta a partir do dia em que você fizer.</span>
+      <div class="toolbar"><button class="btn primary edit" data-act="rmprontos">Escolher lembretes prontos</button><button class="btn edit" data-act="rmnew">Criar do zero</button></div></div>`;
+  else if(tab==="pend"){ const act=mine.filter(r=>!r.paused);
+    const late=act.filter(r=>rmState(r).k==="late").sort((a,b)=>a.next<b.next?-1:1), hoje=act.filter(r=>rmState(r).k==="today"||(rmDoneToday(r)&&rmState(r).k!=="late"&&rmState(r).k!=="today")), soon=act.filter(r=>rmState(r).k==="soon"&&!rmDoneToday(r)).sort((a,b)=>a.next<b.next?-1:1);
+    const sec=(t,h)=>h?`<section class="rm-sec"><h3 class="rm-lb">${t}</h3>${h}</section>`:"";
+    const lateH=late.map(r=>`<div class="card">${rmRow(r,{chip:rmState(r).n===1?"1 dia":rmState(r).n+" dias"})}<div class="rm-acts edit"><button class="btn sm primary" data-act="rmdone" data-id="${esc(r.id)}">Feito</button><button class="btn sm" data-act="rmsnooze" data-id="${esc(r.id)}">Adiar 1 dia</button><button class="btn sm" data-act="rmskip" data-id="${esc(r.id)}">Pular</button></div></div>`).join("");
+    const hojeH=hoje.length?`<div class="card">${hoje.map(r=>rmDoneToday(r)&&rmState(r).k!=="today"?rmRow(r,{done:true}):rmRow(r,{chip:"hoje"})).join("")}</div>`:"";
+    const days=Array.from({length:7},(_,i)=>rmAdd(today(),i+1));
+    const strip=soon.length?`<div class="card rm-strip">${days.map(d=>{ const has=soon.some(r=>r.next===d); return `<div class="rm-day"><span>${RM_WD[rmWd(d)].replace(".","")}</span><b class="num">${+d.slice(8)}</b><i class="${has?"on":""}"></i></div>`; }).join("")}</div>`:"";
+    const soonH=soon.length?`${strip}<div class="card">${soon.map(r=>rmRow(r,{noCk:true,chip:rmDiff(today(),r.next)===1?"amanhã":"em "+rmDiff(today(),r.next)+" dias"})).join("")}</div>`:"";
+    const paused=mine.filter(r=>r.paused);
+    body=(late.length||hoje.length||soon.length)?sec("Atrasados",lateH)+sec("Hoje, "+RM_WD[rmWd(today())]+" "+(+today().slice(8)),hojeH)+sec("Próximos 7 dias",soonH)
+      :`<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>Nada para os próximos 7 dias</b><div class="small muted">Veja todos os lembretes na aba Todos.</div></div></div>`;
+    body+=sec("Pausados",paused.length?`<div class="card">${paused.map(r=>rmRow(r,{noCk:true,meta:rmEveryTxt(r)+" · pausado",chip:false,right:""})).join("")}</div>`:""); }
+  else if(tab==="todos"){ const all=mine.slice().sort((a,b)=>abc(a.name,b.name));
+    body=`<div class="card">${all.map(r=>rmRow(r,{noCk:true,meta:rmMeta(r)+(r.paused?" · pausado":""),chip:r.paused?"Pausado":(r.next?fmtDate(r.next,true):"—")})).join("")}</div>
+      <div class="toolbar"><button class="btn edit" data-act="rmprontos">Adicionar lembretes prontos</button></div>`; }
+  else { const ev=[]; mine.forEach(r=>(r.log||[]).forEach(e=>ev.push({r,e}))); ev.sort((a,b)=>(a.e.d+(a.e.t||""))<(b.e.d+(b.e.t||""))?1:-1);
+    const byD=new Map(); ev.slice(0,120).forEach(x=>{ if(!byD.has(x.e.d)) byD.set(x.e.d,[]); byD.get(x.e.d).push(x); });
+    const lab=d=>{ const n=rmDiff(d,today()); return n===0?"Hoje":n===1?"Ontem":RM_WD[rmWd(d)].replace(/^./,c=>c.toUpperCase())+" "+fmtDate(d,true); };
+    const kTxt=e=>e.k==="done"?"Feito"+(e.t?" às "+e.t:""):e.k==="skip"?"Pulado":"Adiado para o dia seguinte";
+    const kTone=e=>e.k==="done"?"ok":e.k==="skip"?"neutral":"warn";
+    body=byD.size?[...byD].map(([d,xs])=>`<section class="rm-sec"><h3 class="rm-lb">${lab(d)}</h3><div class="card">${xs.map(({r,e})=>`<div class="rm-row">${rmBadge(r,e.k!=="done")}<button type="button" class="rm-tx" data-act="rmedit" data-id="${esc(r.id)}"><span class="rm-n">${esc(r.name)}</span><span class="rm-m">${kTxt(e)}</span></button><span class="chip ${kTone(e)}">${e.k==="done"?"feito":e.k==="skip"?"pulado":"adiado"}</span></div>`).join("")}</div></section>`).join("")
+      :`<div class="card empty-state">Quando você marcar um lembrete como feito, ele aparece aqui.</div>`; }
+  return `<section class="sec rm-v">
+    <a class="rm-back" href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Painel</a>
+    <div class="sechead"><h2>Lembretes</h2><div class="toolbar"><button class="btn primary edit" data-act="rmnew">+ Novo</button></div></div>
+    ${mine.length?`<div class="seg rm-seg" role="group" aria-label="Ver">${segB("pend","Pendentes")}${segB("todos","Todos ("+mine.length+")")}${segB("hist","Histórico")}</div>`:""}
+    ${body}
+    ${mine.length&&tab==="pend"?`<p class="small muted rm-note">Se você fizer com atraso, o próximo conta a partir do dia em que fez. Lembretes por dias da semana seguem fixos. Avisos no celular vêm na próxima etapa.</p>`:""}
+  </section>`; }
+/* gravar */
+async function rmSave(r){ if(!S.db) throw new Error("Banco indisponível nesta visualização."); const id=r.id||rid("r"); const d=clone(r); delete d.id; d.updatedAt=new Date().toISOString();
+  if(d.log&&d.log.length>200) d.log=d.log.slice(-200); await S.db.doc("reminders/"+id).set(d); return id; }
+function rmGet(id){ return (S.allRems||[]).find(r=>r.id===id)||null; }
+async function rmMark(id,k,extra,quiet){ const r0=rmGet(id); if(!r0) return; const r=clone(r0); const e=Object.assign({d:today(),t:rmNow(),k,prev:r.next||""},extra||{});
+  r.log=(r.log||[]).concat([e]); r.next=k==="snooze"?rmAdd(today(),1):rmNextAfter(r,today());
+  try{ await rmSave(r); const n=rmDiff(today(),r.next); if(quiet) return;
+    toast(k==="done"?`Feito. Próximo: ${n===1?"amanhã":fmtDate(r.next,true)}`:k==="skip"?`Pulado. Próximo: ${fmtDate(r.next,true)}`:"Adiado para amanhã"); }
+  catch(err){ toast(errMsg(err),true); } }
+async function rmUndo(id){ const r0=rmGet(id); const e=r0&&rmLast(r0); if(!e) return; const r=clone(r0); r.log=r.log.slice(0,-1); if(e.prev) r.next=e.prev;
+  try{ await rmSave(r); toast("Desfeito"); }catch(err){ toast(errMsg(err),true); } }
+/* marcar como feito: se o lembrete registra TPA ou teste, abre o formulário já preenchido; salvar o registro conclui o lembrete */
+function rmDone(id){ const r=rmGet(id); if(!r) return; if(r.act==="tpa"||r.act==="test"){ S.editTest=null; S.testDirty=false; S.rmLink=id; S.testPre={tpa:r.act==="tpa",tpaL:r.act==="tpa"?(+r.liters||null):null,params:r.act==="test"?(r.params||[]):[]}; S.modalKind="test"; renderModal(); return; }
+  rmMark(id,"done"); }
+/* depois de salvar um teste novo: conclui o lembrete que abriu o formulário e os outros vencidos do mesmo tipo */
+async function rmAfterTest(out,tid){ const link=S.rmLink; S.rmLink=null; S.testPre=null; if(!S.allRems) return [];
+  const hasP=k=>out[k]!=null, done=[];
+  for(const r of rmMine()){ if(r.paused) continue; const st=rmState(r); const due=st.k==="late"||st.k==="today";
+    const fits=r.act==="tpa"?!!out.tpa:r.act==="test"?((r.params||[]).length?(r.params||[]).some(hasP):PARAMS.some(p=>hasP(p.k))):false;
+    if(r.id===link||(due&&fits&&out.date===today())){ await rmMark(r.id,"done",{tid},true); done.push(r.name); } }
+  return done; }
+/* formulário de criar e editar */
+function rmBlank(){ return {name:"",icon:"drop",mode:"int",every:7,days:[rmWd(today())],next:today(),time:"",act:"none",liters:"",params:[],panel:true,paused:false,obs:"",log:[]}; }
+function rmOpenNew(pre){ const r=rmBlank(); if(pre) rmApplyPre(r,pre); S.rm=r; S.rmOrig=JSON.stringify(r); S.confirm.rm=false; S.modalKind="rem"; renderModal(); }
+function rmOpenEdit(id){ const r=rmGet(id); if(!r) return; S.rm=clone(r); S.rmOrig=JSON.stringify(S.rm); S.confirm.rm=false; S.modalKind="rem"; renderModal(); }
+function rmApplyPre(r,p){ r.name=p.n; r.icon=p.ic; r.mode=p.mode||"int"; r.every=p.e||7; r.days=p.days||[rmWd(today())]; r.act=p.act||"none"; r.liters=p.l||""; r.params=p.p||[]; r.next=rmFirstNext(r); }
+/* primeira data: conta do último registro quando existe (TPA ou o parâmetro do teste); senão, hoje mais o intervalo */
+function rmFirstNext(r){ if(r.mode==="dias") return r.days.includes(rmWd(today()))?today():rmNextAfter(r,today());
+  let last=null; if(r.act==="tpa"){ const a=lastTpaRec(); last=a&&a.date; } else if(r.act==="test"){ const ts=sortedTests().filter(t=>(r.params||[]).some(k=>t[k]!=null)); last=ts.length?ts[ts.length-1].date:null; }
+  if(last){ const n=rmNextAfter(r,last); return n<today()?today():n; } return rmNextAfter(r,today()); }
+function rmDirty(){ return S.modalKind==="rem"&&S.rm&&JSON.stringify(S.rm)!==S.rmOrig; }
+function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
+  const pre=isNew?`<div class="field wide"><span class="rm-flb">Prontos</span><div class="rm-chips">${RM_PRONTOS.flatMap(g=>g.items).filter(p=>p.on).map(p=>`<button type="button" class="pill" data-act="rmpre" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join("")}<button type="button" class="pill acc" data-act="rmprontos">Ver todos</button></div></div>`:"";
+  const icons=RM_IC.map(k=>`<button type="button" class="rm-icb" data-act="rmicon" data-v="${k}" aria-pressed="${r.icon===k}" aria-label="${RM_ICL[k]}" title="${RM_ICL[k]}">${rmIco(k)}</button>`).join("");
+  const intP=RM_INT.map(n=>`<button type="button" class="pill" data-act="rmevery" data-v="${n}" aria-pressed="${+r.every===n}">${n===1?"Todo dia":n+" dias"}</button>`).join("");
+  const wd=RM_WD1.map((l,i)=>`<button type="button" class="pill rm-wd" data-act="rmday" data-v="${i}" aria-pressed="${(r.days||[]).includes(i)}" aria-label="${RM_WD[i]}">${l}</button>`).join("");
+  const radio=(v,t,s)=>`<label class="rm-opt"><input type="radio" name="rmact" data-rm="act" value="${v}" ${r.act===v?"checked":""}><span><b>${t}</b><span class="small muted">${s}</span></span></label>`;
+  const stats=!isNew?(()=>{ const l=r.log||[], dn=l.filter(e=>e.k==="done"); return `<div class="rm-stats"><div><b class="num">${dn.length}</b><span>${dn.length===1?"vez feita":"vezes feitas"}</span></div><div><b class="num">${dn.length?fmtDate(dn[dn.length-1].d,true):"—"}</b><span>última vez</span></div><div><b class="num">${r.next?fmtDate(r.next,true):"—"}</b><span>próxima</span></div></div>`; })():"";
+  const hist=!isNew&&(r.log||[]).length?`<div class="field wide"><span class="rm-flb">Histórico deste lembrete</span><div class="card">${r.log.slice(-6).reverse().map(e=>`<div class="rm-hr"><i class="rm-dot ${e.k}"></i><span><b>${e.k==="done"?"Feito":e.k==="skip"?"Pulado":"Adiado"}</b><span class="small muted"> ${RM_WD[rmWd(e.d)]} ${fmtDate(e.d,true)}${e.t?" às "+e.t:""}</span></span></div>`).join("")}</div></div>`:"";
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow rm-mod" role="dialog" aria-modal="true" aria-label="${isNew?"Novo lembrete":"Editar lembrete"}">
+    <div class="mhead"><h2>${isNew?"Novo lembrete":"Editar lembrete"}</h2><button class="btn" data-act="close">Fechar</button></div>
+    <form class="mbody" id="remform">${stats}
+      <div class="form">
+        ${pre}
+        <div class="field wide"><label for="rm-name">Nome</label><input id="rm-name" data-rm="name" required maxlength="60" value="${esc(r.name)}" placeholder="Ex.: Limpar o sump"></div>
+        <div class="field wide"><span class="rm-flb">Ícone</span><div class="rm-icons" role="group" aria-label="Ícone">${icons}</div></div>
+        <div class="field wide"><span class="rm-flb">Repetir</span>
+          <div class="seg rm-seg2" role="group" aria-label="Repetir"><button type="button" data-act="rmmode" data-v="int" aria-pressed="${segOn("int")}">A cada N dias</button><button type="button" data-act="rmmode" data-v="dias" aria-pressed="${segOn("dias")}">Dias da semana</button></div>
+          ${r.mode==="dias"?`<div class="rm-wds">${wd}</div><span class="hint">Segue fixo nesses dias, mesmo se você fizer com atraso.</span>`
+            :`<div class="rm-chips">${intP}<label class="rm-num"><input type="number" min="1" max="365" inputmode="numeric" data-rm="every" value="${esc(r.every)}" aria-label="Outro intervalo em dias"> dias</label></div><span class="hint">${+r.every===1?"Todo dia.":"A cada "+(+r.every||1)+" dias, contando do dia em que você fizer."}</span>`}</div>
+        <div class="field"><label for="rm-next">Próxima vez</label><input id="rm-next" type="date" data-rm="next" value="${esc(r.next)}"></div>
+        <div class="field"><label for="rm-time">Horário (opcional)</label><input id="rm-time" type="time" data-rm="time" value="${esc(r.time)}"></div>
+        <div class="field wide"><span class="rm-flb">Ao marcar como feito</span><div class="card rm-opts">
+          ${radio("none","Só marcar como feito","Fica no histórico do lembrete.")}
+          ${radio("tpa","Registrar uma TPA","Abre “Registrar teste ou TPA” com Fiz TPA marcado.")}
+          ${radio("test","Registrar um teste","Abre o formulário do teste. Salvar o teste conclui o lembrete.")}</div>
+          ${r.act==="tpa"?`<label class="rm-num rm-sub">Litros de cada TPA <input inputmode="decimal" data-rm="liters" value="${esc(r.liters)}" placeholder="20"></label>`:""}
+          ${r.act==="test"?`<div class="rm-chips rm-sub">${PE().map(p=>`<button type="button" class="pill" data-act="rmparam" data-v="${p.k}" aria-pressed="${(r.params||[]).includes(p.k)}">${p.l}</button>`).join("")}</div><span class="hint">Marque os parâmetros deste teste. Salvar um teste com algum deles também conclui o lembrete.</span>`:""}</div>
+        <div class="field wide"><label class="rm-sw"><input type="checkbox" data-rm="panel" ${r.panel!==false?"checked":""}> <span>Mostrar no Painel</span></label></div>
+        <div class="field wide"><label for="rm-obs">Observações</label><textarea id="rm-obs" data-rm="obs" placeholder="Ex.: desligar o retorno antes">${esc(r.obs)}</textarea></div>
+        ${hist}
+      </div>
+      <div class="toolbar" style="justify-content:space-between">
+        ${isNew?"<span></span>":`<span class="toolbar"><button type="button" class="btn ghost" data-act="rmpause">${r.paused?"Retomar":"Pausar"}</button><button type="button" class="btn ghost danger" data-act="rmdel">${S.confirm.rm?"Toque de novo para excluir":"Excluir"}</button></span>`}
+        <button type="submit" class="btn primary" ${S.saving?"disabled":""}>${isNew?"Criar":"Salvar"}</button></div>
+    </form></div></div>`; }
+function modalRmProntos(){ const P=S.rmp||{}; const have=new Set(rmMine().map(r=>normTxt(r.name)));
+  const n=Object.values(P).filter(Boolean).length;
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow rm-mod" role="dialog" aria-modal="true" aria-label="Lembretes prontos">
+    <div class="mhead"><h2>Lembretes prontos</h2><button class="btn" data-act="close">Fechar</button></div>
+    <div class="mbody"><p class="small muted">Marque os que fazem sentido para este aquário. Dá para mudar o intervalo e o ícone de cada um depois.</p>
+      ${RM_PRONTOS.map(g=>`<section class="rm-sec"><h3 class="rm-lb">${g.g}</h3><div class="card">${g.items.map(p=>{ const had=have.has(normTxt(p.n)); const r={icon:p.ic,mode:p.mode,every:p.e,days:p.days,act:p.act};
+        return `<label class="rm-row rm-pk${had?" had":""}"><input type="checkbox" data-rmp="${esc(p.n)}" ${P[p.n]?"checked":""} ${had?"disabled":""}>${rmBadge(r)}<span class="rm-tx0"><span class="rm-n">${esc(p.n)}</span><span class="rm-m">${had?"Já está nos seus lembretes":rmEveryTxt(r)+(rmActTxt(r)?" · "+rmActTxt(r):"")}</span></span></label>`; }).join("")}</div></section>`).join("")}
+      <div class="toolbar rm-stick" style="justify-content:space-between"><span class="small muted">${n} ${n===1?"selecionado":"selecionados"}</span><button type="button" class="btn primary" data-act="rmpadd" ${n&&!S.saving?"":"disabled"}>Adicionar ${n||""}</button></div>
+    </div></div></div>`; }
+async function rmProntosAdd(){ const P=S.rmp||{}; const names=Object.keys(P).filter(k=>P[k]); if(!names.length||S.saving) return; S.saving=true; renderModal();
+  try{ for(const nm of names){ const p=RM_PRONTOS.flatMap(g=>g.items).find(x=>x.n===nm); if(!p) continue; const r=rmBlank(); rmApplyPre(r,p); await rmSave(r); }
+    S.saving=false; S.rmp=null; closeModalNow(); toast(names.length===1?"Lembrete adicionado":names.length+" lembretes adicionados"); S.rmTab="pend"; if(location.hash!=="#lembretes") location.hash="#lembretes"; else render(); }
+  catch(err){ S.saving=false; renderModal(); toast(errMsg(err),true); } }
+async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(r.name||"").trim(); if(!r.name){ toast("Dê um nome ao lembrete.",true); return; }
+  if(r.mode==="dias"&&!(r.days||[]).length){ toast("Marque pelo menos um dia da semana.",true); return; }
+  if(r.mode!=="dias"){ const n=parseInt(r.every,10); if(!(n>=1&&n<=365)){ toast("O intervalo vai de 1 a 365 dias.",true); return; } r.every=n; }
+  if(!r.next){ toast("Escolha a data da próxima vez.",true); return; }
+  if(r.act==="tpa"&&r.liters!==""&&r.liters!=null){ const v=parseNum(r.liters); if(v.bad||!(v.v>0)){ toast("Litros inválidos.",true); return; } r.liters=v.v; }
+  if(r.act==="test"&&!(r.params||[]).length){ toast("Marque ao menos um parâmetro do teste.",true); return; }
+  S.saving=true; renderModal(); const isNew=!r.id;
+  try{ await rmSave(r); S.saving=false; closeModalNow(); toast(isNew?"Lembrete criado":"Lembrete salvo"); }catch(err){ S.saving=false; renderModal(); toast(errMsg(err),true); } }
+
 function vPainel(){
   const ts = sortedTests(); const last = lastTestRec();
   /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
@@ -1277,6 +1524,7 @@ function vPainel(){
     <div class="sechead"><h2>Painel</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">Registrar teste ou TPA</button></div></div>
     ${dayN(today())!=null?`<p class="small muted" style="margin:-4px 0 0">Dia ${dayN(today())} desde a ciclagem</p>`:""}
   </section>
+  ${rmCard()}
   <section class="sec pn-two">${lastCards()}</section>
   <section class="sec"><h2>${alerts.length?"Precisa de atenção":"Parâmetros"}</h2>${alertHTML}</section>
   <section class="sec">
@@ -1626,7 +1874,7 @@ function vHabitantes(){
 function themePref(){ try{ return localStorage.getItem("ty-theme")||"system"; }catch(e){ return "system"; } }
 function applyTheme(t){ const r=document.documentElement; if(t==="light"||t==="dark") r.setAttribute("data-theme",t); else r.removeAttribute("data-theme"); try{ if(t==="system") localStorage.removeItem("ty-theme"); else localStorage.setItem("ty-theme",t); }catch(e){} }
 /* v1.176: tela Conta em lista agrupada (perfil no topo, seções, Sair neutro, Excluir conta só com aviso) */
-const AIC={tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
+const AIC={bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   ex:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
   backup:'<path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1-1 7"/><path d="M12 12v8M9 15l3-3 3 3"/>',
@@ -1681,7 +1929,8 @@ function vConta(){
       aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Criar, editar e mudar a ordem",v:nT,act:"tpedit",dis:off})+
       aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
       aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG||"",href:"#ex"})+
-      aRow({ic:"book",tone:"teal",t:"Biblioteca de animais",s:"Fichas e fotos de todas as espécies",v:libAll().length,href:libHref()}))}
+      aRow({ic:"book",tone:"teal",t:"Biblioteca de animais",s:"Fichas e fotos de todas as espécies",v:libAll().length,href:libHref()})+
+      aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
     ${aSec("Seus dados",
       aRow({ic:"backup",tone:"blue",t:"Backup",s:"Automático aos domingos",href:"#backup"})+
       aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr||"",href:"#lixeira",dis:off})+
@@ -1780,7 +2029,7 @@ async function trashRestore(path){ const T=S.trash; const r=T&&T.rows.find(x=>x.
   }catch(e){ T.busyP=null; render(); toast(errMsg(e),true); } }
 /* ---------- compartilhamento por link (v1.161) ----------
    Dono: tabela shares (RLS só do dono). Visitante: função share_view(token) devolve só o aquário escolhido e as páginas marcadas (v1.176), sem valores pagos, preços e ex-habitantes. */
-const OFF_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose"]);
+const OFF_OK=new Set(["rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose"]);
 const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish"]);
 /* v1.176: o dono escolhe quais páginas o link mostra (qualquer combinação de Painel, Parâmetros, Habitantes e Wishlist).
    Links antigos sem páginas seguem o escopo: tudo = Parâmetros e Habitantes. O visitante cai na primeira página liberada. */
@@ -1945,8 +2194,8 @@ function render(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar();
     if(!S.share){ $("#nav").hidden=true; $("#tankpick").hidden=true; return; } }
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
-  const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="log"||v==="ex"||v==="lixeira"||v==="compartilhar"||v==="backup"||v==="sobre"?"conta":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:"conta"):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="biblioteca")?vNoTank(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="biblioteca"?vBiblioteca(): vPainel();
+  const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="log"||v==="ex"||v==="lixeira"||v==="compartilhar"||v==="backup"||v==="sobre"?"conta":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:"conta"):v)?"page":"false"));
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="biblioteca")?vNoTank(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -2615,10 +2864,11 @@ document.addEventListener("pointermove",e=>{ const d=S.tgDrag, g=S.tg; if(!d||!g
   g[d.w]=tgFmt(p,v); tgSync(); });
 const tgEnd=()=>{ S.tgDrag=null; }; document.addEventListener("pointerup",tgEnd); document.addEventListener("pointercancel",tgEnd);
 function modalTest(){
-  const t=S.editTest||{date:today(),time:"",qual:{}}; const isNew=!t.id;
+  const P=!S.editTest&&S.testPre; const t=S.editTest||Object.assign({date:today(),time:"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Teste de água">
     <div class="mhead"><h2>${isNew?"Registrar teste ou TPA":"Editar registro"}</h2><button class="btn" data-act="close">Fechar</button></div>
     <form class="mbody" id="testform">
+      ${rmL?`<div class="t-rmlink">Lembrete: <b>${esc(rmL.name)}</b>. Salvar este registro marca o lembrete como feito.</div>`:""}
       <div class="form">
         <div class="field"><label for="t-date">Data</label><input id="t-date" name="date" type="date" required value="${esc(t.date)}"></div>
         <div class="field"><label for="t-time">Hora</label><input id="t-time" name="time" placeholder="~20h30" value="${esc(t.time||"")}"></div>
@@ -2693,7 +2943,7 @@ function renderModal(){
   edUnderSync();
   if(!S.modalKind){ m.innerHTML=""; document.body.style.overflow=""; modalHistSync(); return; }
   const ov=m.querySelector(".overlay"); const sc=usc!=null?usc:ov?ov.scrollTop:0; const md0=ov&&ov.querySelector(":scope>.modal"); const msc=md0?md0.scrollTop:0;
-  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): modalNewCoral();
+  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): modalNewCoral();
   document.body.style.overflow="hidden"; const nov=m.querySelector(".overlay");
   if(nov){ if(S.modalKind==="coral"&&u&&u.firstChild){ nov.classList.add("ed-stack"); if(S.edIn) nov.classList.add("ed-in"); } nov.scrollTop=sc; const md=nov.querySelector(":scope>.modal"); if(md&&nov.classList.contains("ed-stack")) md.scrollTop=msc; }
   S.edIn=false; setupCarousel(); modalHistSync();
@@ -2717,11 +2967,12 @@ function closeModal(){
   if(S.modalKind==="tank"){ if(tkDirty()) askDiscard(()=>closeTankForm()); else closeTankForm(); return; }
   if(S.modalKind==="tanks"){ const go=()=>{ S.tkOrder=null; closeModalNow(); }; if(orderDirty()) askDiscard(go); else go(); return; }
   if(S.modalKind==="test"){ if(S.testDirty) askDiscard(closeModalNow); else closeModalNow(); return; }
+  if(S.modalKind==="rem"){ if(rmDirty()) askDiscard(closeModalNow); else closeModalNow(); return; }
   if(S.modalKind==="targets"){ const back=()=>{ if(S.tg&&S.tg.mode==="one"&&S.tg.from==="all"&&S.tgAll){ S.tg=S.tgAll; S.tgAll=null; renderModal(); tgShowSel(); } else closeModalNow(); }; if(tgDirty()) askDiscard(back); else back(); return; }
   if(S.modalKind==="coral"&&coralChanged()){ askDiscard(async()=>{ if(!S.isNew) await discardCoral(); closeModalNow(true); }); return; }
   closeModalNow(true); }
 /* back=true: se a edição foi aberta pela ficha-resumo (e o habitante continua no aquário), volta para a ficha em vez de fechar tudo */
-function closeModalNow(back){ const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
+function closeModalNow(back){ const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.rm=null; S.rmOrig=null; S.rmp=null; S.rmLink=null; S.testPre=null; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
 
 /* ---------- saving ---------- */
 const saveT={}, pending={}, chains={};
@@ -3139,6 +3390,22 @@ const A = {
     const [lo,hi]=tgRange(g); let v=+(cur+d*step).toFixed(p.d); v=Math.max(0,v); if(w==="lo"&&hi!=null) v=Math.min(v,+(hi-step).toFixed(p.d)); if(w==="hi"&&lo!=null) v=Math.max(v,+(lo+step).toFixed(p.d));
     g[w]=tgFmt(p,v); tgSync(); },
   newtest(){ S.editTest=null; S.testDirty=false; S.modalKind="test"; renderModal(); },
+  rmtoggle(){ S.rmOpen=!S.rmOpen; try{ localStorage.setItem("ty-rm-open",S.rmOpen?"1":"0"); }catch(_){} render(); },
+  rmtab(el){ S.rmTab=el.dataset.v; render(); },
+  rmdone(el){ rmDone(el.dataset.id); }, rmundo(el){ rmUndo(el.dataset.id); },
+  rmsnooze(el){ rmMark(el.dataset.id,"snooze"); }, rmskip(el){ rmMark(el.dataset.id,"skip"); },
+  rmedit(el){ rmOpenEdit(el.dataset.id); }, rmnew(){ rmOpenNew(); },
+  rmprontos(){ if(S.modalKind==="rem"&&rmDirty()){ askDiscard(()=>{ S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); }); return; } S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); },
+  rmpadd(){ rmProntosAdd(); },
+  rmpre(el){ const p=RM_PRONTOS.flatMap(g=>g.items).find(x=>x.n===el.dataset.n); if(p&&S.rm){ rmApplyPre(S.rm,p); renderModal(); } },
+  rmicon(el){ if(S.rm){ S.rm.icon=el.dataset.v; renderModal(); } },
+  rmevery(el){ if(S.rm){ S.rm.every=+el.dataset.v; renderModal(); } },
+  rmmode(el){ if(S.rm){ S.rm.mode=el.dataset.v; if(S.rm.mode==="dias"&&!(S.rm.days||[]).length) S.rm.days=[rmWd(S.rm.next||today())]; renderModal(); } },
+  rmday(el){ if(!S.rm) return; const d=+el.dataset.v, a=new Set(S.rm.days||[]); a.has(d)?a.delete(d):a.add(d); S.rm.days=[...a].sort(); renderModal(); },
+  rmparam(el){ if(!S.rm) return; const k=el.dataset.v, a=new Set(S.rm.params||[]); a.has(k)?a.delete(k):a.add(k); S.rm.params=PE().map(p=>p.k).filter(x=>a.has(x)); renderModal(); },
+  async rmpause(){ if(!S.rm||!S.rm.id||S.saving) return; const r0=rmGet(S.rm.id); if(!r0) return; const r=clone(r0); r.paused=!r.paused; if(!r.paused&&r.next&&r.next<today()) r.next=today();
+    S.saving=true; try{ await rmSave(r); S.saving=false; closeModalNow(); toast(r.paused?"Lembrete pausado":"Lembrete retomado"); }catch(e){ S.saving=false; renderModal(); toast(errMsg(e),true); } },
+  async rmdel(){ if(!S.rm||!S.rm.id) return; if(!armConfirm("rm")){ renderModal(); return; } try{ await S.db.doc("reminders/"+S.rm.id).delete(); closeModalNow(); toast("Lembrete excluído"); }catch(e){ toast(errMsg(e),true); } },
   edittest(el){ const t=S.tests.find(x=>x.id===el.dataset.id); if(!t) return; S.editTest=clone(t); S.testDirty=false; S.modalKind="test"; renderModal(); },
   async deltest(){ if(!armConfirm("test")){ renderModal(); return; } const id=S.editTest.id; try{ await S.db.doc("tests/"+id).delete(); toast("Teste apagado"); closeModalNow(); }catch(e){ toast(errMsg(e),true); } },
   mergeopen(){ mergeSheet(); },
@@ -3217,6 +3484,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.tpOpen){ S.tp
 document.addEventListener("input", e=>{
   const t=e.target;
   if(t.closest&&t.closest("#testform")){ S.testDirty=true; return; }
+  if(t.dataset.rm&&S.rm&&t.type!=="checkbox"&&t.type!=="radio"){ S.rm[t.dataset.rm]=t.value; return; }
   if(t.dataset.tg&&S.tg){ S.tg[t.dataset.tg]=t.value; tgSync(); return; }
   if((t.id==="pmin"||t.id==="pmax")&&S.F[S.view]){ S.F[S.view][t.id]=t.value; S.F[S.view].noprice=false; saveF(); render(); return; }
   if(t.id==="q"){ if(S.F[S.view]){ S.F[S.view].q=t.value; render(); } return; }
@@ -3232,6 +3500,9 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   const t=e.target;
+  if(t.dataset.rmp!=null&&S.rmp){ S.rmp[t.dataset.rmp]=t.checked; renderModal(); return; }
+  if(t.dataset.rm&&S.rm){ const k=t.dataset.rm; if(t.type==="checkbox") S.rm[k]=t.checked; else S.rm[k]=t.value;
+    if(k==="act"){ if(S.rm.act==="test"&&!(S.rm.params||[]).length) S.rm.params=["kh"]; renderModal(); } else if(k==="every"){ const n=parseInt(t.value,10); if(n>=1&&n<=365) S.rm.every=n; renderModal(); } return; }
   if(t.dataset.shr && S.shr){ S.shr[t.dataset.shr]=t.value; return; }
   if(t.dataset.she && S.shr && S.shr.ed){ S.shr.ed[t.dataset.she]=t.value; return; }
   if(t.dataset.fk && S.F[S.view]){ S.F[S.view][t.dataset.fk]=t.value; saveF(); render(); return; }
@@ -3288,6 +3559,7 @@ document.addEventListener("submit", async e=>{
   }
   if(fm.id==="tankform"){ await saveTank(); return; }
   if(fm.id==="tgform"){ await saveTargets(); return; }
+  if(fm.id==="remform"){ await rmSubmit(); return; }
   if(fm.id==="testform"){
     if(!S.db){ toast("Banco indisponível nesta visualização.",true); return; }
     const out={date:fd.get("date"), time:String(fd.get("time")||"").trim(), obs:String(fd.get("obs")||"").trim(), qual:{}};
@@ -3297,7 +3569,10 @@ document.addEventListener("submit", async e=>{
     if(fd.get("tpa")){ const r=parseNum(fd.get("tpal")); if(r.bad||r.v==null||!(r.v>0)){ toast("Informe os litros da TPA.",true); return; } out.tpa=true; out.tpaL=r.v; }
     else if(!hasP){ toast("Informe ao menos um parâmetro ou marque TPA.",true); return; }
     const id=(S.editTest&&S.editTest.id)||rid("t"); out.updatedAt=new Date().toISOString();
-    try{ await S.db.doc("tests/"+id).set(out); toast("Teste salvo"); closeModalNow(); }catch(err){ toast(errMsg(err),true); }
+    const isNewT=!S.editTest;
+    try{ await S.db.doc("tests/"+id).set(out); }catch(err){ toast(errMsg(err),true); return; }
+    let rd=[]; if(isNewT){ try{ rd=await rmAfterTest(out,id); }catch(_){} } else { S.rmLink=null; S.testPre=null; }
+    toast(rd.length?(rd.length===1?"Salvo. Lembrete concluído: "+rd[0]:"Salvo. "+rd.length+" lembretes concluídos"):"Teste salvo"); closeModalNow();
   }
   if(fm.id==="coralform"){
     if(!S.db){ toast("Banco indisponível nesta visualização.",true); return; }
@@ -3312,7 +3587,7 @@ document.addEventListener("submit", async e=>{
 });
 
 /* ---------- aquários ---------- */
-S.rowTank={tests:new Map(),corals:new Map()};
+S.rowTank={tests:new Map(),corals:new Map(),reminders:new Map()}; S.allRems=[]; S.rmOpen=(()=>{ try{ return localStorage.getItem("ty-rm-open")==="1"; }catch(_){ return false; } })();
 const tankOf=(col,id)=>S.rowTank[col].get(id)||"";
 function curTank(){ return S.tanks.find(t=>t.id===S.tank)||null; }
 function applyTank(){
@@ -3643,7 +3918,7 @@ Object.assign(A,{
 ["libopen","libcat","libflt","libclr","libmore","libown"].forEach(k=>OFF_OK.add(k));
 function route(){ let h=location.hash.replace("#",""); if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
   if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true; S.view=nv; safeRender(); }
 window.addEventListener("hashchange", route);
@@ -3657,12 +3932,12 @@ function askConflict(gone){ return new Promise(res=>{ const host=document.create
   host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${esc(body)}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="fresh">${gone?"Não salvar":"Ver a versão nova"}</button><button class="btn ghost" type="button" data-cf="keep">${gone?"Salvar mesmo assim":"Salvar a minha"}</button></div></div></div></div>`;
   host.addEventListener("click",e=>{ const a=e.target.closest("[data-cf]"); if(!a) return; if(a.dataset.cf==="bg"&&e.target!==a) return; e.stopPropagation(); host.remove(); res(a.dataset.cf==="keep"?"keep":"fresh"); }); }); }
 function makeDB(sb){
-  const L={tests:[],corals:[]}, C={tests:new Map(),corals:new Map()}, T={tests:new Map(),corals:new Map()}, U={tests:new Map(),corals:new Map()};
+  const L={tests:[],corals:[],reminders:[]}, C={tests:new Map(),corals:new Map(),reminders:new Map()}, T={tests:new Map(),corals:new Map(),reminders:new Map()}, U={tests:new Map(),corals:new Map(),reminders:new Map()};
   const emit=col=>{ S.rowTank[col]=T[col]; const docs=[...C[col].entries()].map(([id,d])=>({id,exists:true,data:()=>d})); L[col].forEach(f=>f({docs,metadata:{fromCache:false}})); };
   async function load(col){ if(S.session&&S.session.offline) throw new Error("Sem conexão."); const {data,error}=await sb.from(col).select("id,data,tank_id,updated_at"); if(error) throw error; C[col]=new Map(data.map(r=>[r.id,r.data])); T[col]=new Map(data.map(r=>[r.id,r.tank_id])); U[col]=new Map(data.map(r=>[r.id,r.updated_at])); emit(col); }
   return {
-    load, reload(){ return Promise.all(["tests","corals"].map(c=>load(c).catch(()=>{}))); },
-    reset(){ C.tests=new Map(); C.corals=new Map(); T.tests=new Map(); T.corals=new Map(); U.tests=new Map(); U.corals=new Map(); emit("tests"); emit("corals"); },
+    load, reload(){ return Promise.all(["tests","corals","reminders"].map(c=>load(c).catch(()=>{}))); },
+    reset(){ ["tests","corals","reminders"].forEach(c=>{ C[c]=new Map(); T[c]=new Map(); U[c]=new Map(); emit(c); }); },
     collection(col){ return { onSnapshot(next,err){ L[col].push(next); load(col).catch(e=>err&&err(e)); return ()=>{}; } }; },
     doc(path){ const [col,id]=path.split("/"); return {
       async set(data,toTank){ if(S.off) throw new Error("Sem conexão: não dá para salvar agora."); const tank_id=toTank||T[col].get(id)||S.tank; if(!tank_id) throw new Error("Selecione um aquário primeiro.");
@@ -3684,7 +3959,7 @@ function makeDB(sb){
 async function loadShare(sb){
   const {data,error}=await sb.rpc("share_view",{p_token:String(RO_TOKEN||"")}); if(error) throw error;
   const R=document.documentElement.classList;
-  if(!data||!data.tank){ S.roDead=true; S.share=null; S.allTests=[]; S.allCorals=[]; S.tests=[]; S.corals=[]; S.modalKind=null; renderModal(); render(); return; }
+  if(!data||!data.tank){ S.roDead=true; S.share=null; S.allTests=[]; S.allCorals=[]; S.allRems=[]; S.tests=[]; S.corals=[]; S.modalKind=null; renderModal(); render(); return; }
   S.roDead=false; S.share={scope:data.scope,pages:shPagesOf({pages:data.pages,scope:data.scope}),expires:data.expires_at||null}; SH_PAGES.forEach(([k])=>R.toggle("ro-no-"+k,!S.share.pages.includes(k)));
   const tk=data.tank; S.tanks=[Object.assign({},tk.data||{},{id:tk.id,position:0})]; S.tank=tk.id; S.tanksLoaded=true;
   const T=data.tests||[], C=data.corals||[];
@@ -3720,6 +3995,8 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
     const timer=setTimeout(()=>offOr(()=>fail("Os dados ainda não chegaram. Verifique a conexão.")),navigator.onLine===false?1500:10000);
     let gt=false,gc=false; const done=()=>{ if(gt&&gc){ clearTimeout(timer); if(!S.off) setBanner(""); S.dataReady=true; offCheck(); let pv=null; try{ pv=sessionStorage.getItem("ty-ptr"); sessionStorage.removeItem("ty-ptr"); }catch(e){} if(pv) toast(pv!==APP_VERSION?"App atualizado para "+APP_VERSION:"Atualizado"); } };
     S.db.collection("tests").onSnapshot(s=>{ S.allTests=s.docs.map(d=>Object.assign({id:d.id},d.data())); applyTank(); gt=true; done(); render(); if(S.dataReady) offCheck(); }, e=>{ clearTimeout(timer); offOr(()=>setBanner(errMsg(e))); });
+    S.db.collection("reminders").onSnapshot(s=>{ S.allRems=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.remsReady=true; S.remsErr=null; render(); if(S.modalKind==="rem"||S.modalKind==="rmprontos") renderModal(); if(S.dataReady) offCheck(); },
+      e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?"Os lembretes ainda não foram ativados no banco de dados.":"Não consegui carregar os lembretes agora."; render(); });
     S.db.collection("corals").onSnapshot(s=>{
       S.allCorals=s.docs.map(d=>normCoral(Object.assign({id:d.id},d.data()))); applyTank(); gc=true; done(); if(S.pendingOpen) setTimeout(tryPendingOpen,0);
       if(gc&&S.session&&!S.allCorals.length&&!S.allTests.length&&!S.tanks.length) setBanner("Nenhum dado visível para esta conta. Confira se entrou com o e-mail certo.");
@@ -3753,14 +4030,14 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
     if(S.session&&S.session.offline){
       if(sess&&sess.user&&sess.user.id===S.session.user.id){ S.session=sess; start(); render(); return; }
       if(sess||ev==="SIGNED_OUT"){ S.off=false; document.documentElement.classList.remove("off"); S.session=null; S.dataReady=false; S.tanksFresh=false;
-        S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; renderModal();
+        S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.allRems=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; renderModal();
         if(sess){ OFF.clear(); S.session=sess; start(); } render(); }
       return; }
     if(ev==="SIGNED_IN"&&sess&&sess.user) OFF.load().then(sn=>{ if(sn&&sn.uid!==sess.user.id) OFF.clear(); });
     const had=!!S.session; S.session=sess;
     if(ev==="PASSWORD_RECOVERY"){ S.recovery=true; S.recoveryForced=true; }
     if(sess && !had){ setBanner(""); start(); }
-    if(!sess && had){ S.off=false; document.documentElement.classList.remove("off"); S.dataReady=false; S.tanksFresh=false; S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; S.draft=null; renderModal(); }
+    if(!sess && had){ S.off=false; document.documentElement.classList.remove("off"); S.dataReady=false; S.tanksFresh=false; S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.allRems=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; S.draft=null; renderModal(); }
     render(); });
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && S.session && !S.modalKind){ if(S.session.offline){ reconnect(); return; } S.db.reload(); loadTanks().catch(()=>{}); } });
 })();
