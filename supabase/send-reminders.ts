@@ -54,7 +54,8 @@ async function sendPush(sub, payload, vapid, subject, ttl = 86400) {
 // Edge Function "send-reminders" (verify_jwt false; a função confere quem chama).
 // - pg_cron a cada 5 min chama com o header x-push-key (chave só no Vault, conferida por public.push_key_ok).
 //   Envia um aviso para cada lembrete que venceu (sem hora marcada = 09:00, horário de Brasília) e ainda não foi avisado.
-//   Vários de uma vez viram um aviso só. Cada lembrete|data|hora é avisado uma vez (tabela push_sent).
+//   Vários de uma vez viram um aviso só. Cada lembrete é avisado uma vez por dia (tabela push_sent); se continuar atrasado,
+//   o aviso volta no dia seguinte na mesma hora, com "Atrasado N dias" (pedido de 13/12).
 // - O app chama com o login do dono e {mode:"test", endpoint} para mandar um aviso de teste a este aparelho.
 // As chaves de envio (VAPID) são criadas aqui no primeiro uso e ficam em push_vapid, que só o servidor lê.
 
@@ -137,8 +138,9 @@ Deno.serve(async (req) => {
     const d = r.data || {};
     if (d.paused || !d.next || !/^\d{4}-\d\d-\d\d$/.test(d.next)) continue;
     const t = /^\d\d:\d\d$/.test(d.time || "") ? d.time : DEFAULT_TIME;
-    if (d.next > now.date || (d.next === now.date && t > now.time)) continue;
-    due.push({ id: r.id, tank: r.tank_id, name: d.name || "Lembrete", next: d.next, time: d.time || "", key: `${r.id}|${d.next}|${t}` });
+    // vence no dia e na hora; se continuar atrasado, avisa de novo todo dia na mesma hora (um aviso por lembrete por dia)
+    if (d.next > now.date || t > now.time) continue;
+    due.push({ id: r.id, tank: r.tank_id, name: d.name || "Lembrete", next: d.next, time: d.time || "", key: `${r.id}|${d.next}|${t}|${now.date}` });
   }
   if (!due.length) return json({ subs: subs.length, due: 0 });
   const { data: sent } = await sb.from("push_sent").select("key").in("key", due.map((x) => x.key));
