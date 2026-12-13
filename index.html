@@ -1042,6 +1042,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 .or-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.or-h .rs-h{margin:0}
 .or-mini{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden}
 .or-mini svg,.or-mapw svg{display:block;width:100%;height:auto}
+.or-mini svg{max-height:280px}
 .or-line{margin:0;color:var(--ink)}
 .or-land{fill:var(--muted);opacity:.13}
 .or-pt{fill:var(--accent)}.or-gs{stop-color:var(--accent)}
@@ -1106,7 +1107,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.184";
+const APP_VERSION="v1.186";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2687,10 +2688,11 @@ function modalResumo(){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c) retur
     <div class="mhead"><div style="min-width:0"><h2>${esc(c.name||"Sem nome")}</h2><span class="small muted">Resumo</span></div>
       <div class="toolbar">${G?"":`<button class="btn primary rs-pen" data-act="rsedit" aria-label="Editar ficha" title="Editar ficha">${rsI("pen")}<span>Editar</span></button>`}<button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}${orBox(c)}</div>
+      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${G?exBox(c):""}
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(c,info)}</div>${G||!roHab()?"":rsCompatHTML(c,info,cp)}`:`<div class="card rs-empty"><b>Resumo ainda não pesquisado</b><p class="small muted">${c.species?`A espécie “${esc(c.species)}” ainda não está na base.`:"Este habitante não tem espécie cadastrada."}${S.ro?"":" Toque em Editar para conferir a espécie."} Espécies novas entram na base nas próximas versões.</p></div>`}
+        ${orBox(c)}
         <p class="small muted rs-src">Fonte: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders). Valores de referência; ainda em revisão.</p>
       </div></div></div></div></div>`; }
 function openResumo(id){ const c=S.allCorals.find(x=>x.id===id); if(!c) return; closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.rsId=id; S.rsAll=false; S.modalKind="resumo"; renderModal(); }
@@ -4386,9 +4388,10 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   return `<div class="overlay rs-glass" data-act="bgclose">${rsBg(vc,K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">Biblioteca</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}${m.photo?`<div class="toolbar">${lightSeg()}</div>`:`<p class="small muted lib-nophoto">Ainda sem foto. Quando você cadastrar esta espécie, a sua foto aparece aqui.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}${orBox(vc)}</div>
+      <div class="photo">${main}${m.photo?`<div class="toolbar">${lightSeg()}</div>`:`<p class="small muted lib-nophoto">Ainda sem foto. Quando você cadastrar esta espécie, a sua foto aparece aqui.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(vc,info)}</div>${cmp}`:`<div class="card rs-empty"><b>Ficha ainda não pesquisada</b><p class="small muted">Esta espécie está na lista do app, mas os dados dela ainda não entraram na base.</p></div>`}
+        ${orBox(vc)}
         <p class="small muted rs-src">Fonte: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders). Valores de referência; ainda em revisão.</p>
       </div></div></div>
     ${S.ro?"":`<div class="mfoot lib-foot"><button type="button" class="btn lb-w${nw?" on":""}" data-act="libwish" data-k="${esc(it.key)}">${nw?IC_LIBOK+"Ver na Wishlist":IC_LIBHEART+"Adicionar à Wishlist"}</button><button type="button" class="btn primary" data-act="libtank" data-k="${esc(it.key)}">${IC_LIBPLUS}Adicionar ao aquário</button></div>`}
