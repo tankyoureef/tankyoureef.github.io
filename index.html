@@ -1155,11 +1155,12 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 
 <script src="supabase.js"></script>
 <script src="especies.js?v=46"></script>
+<script src="fotos.js?v=1"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.196";
+const APP_VERSION="v1.197";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2775,8 +2776,9 @@ function rsCompatHTML(c,ci,cp){ const k=rsKind(c,ci&&ci.d); const tk=curTank(); 
     ${cp.far.length?`<div class="card rs-far"><div class="rs-ch bad">${rsI("no")}${farT}<span class="num">${cp.far.length}</span></div>${rsList(cp.far,false,all?0:6)}${!all&&cp.far.length>6?`<button class="btn sm rs-allbtn" data-act="rsall">Ver todos (${cp.far.length})</button>`:""}</div>`:""}</div></div>`; }
 /* fundo desfocado da ficha-resumo (v1.73): a claridade média da foto (16×16 px, uma vez por foto) deixa o véu mais forte em fotos claras */
 const RS_LUM={};
-function rsBg(c,K){ const pk=coverFor(c,S.light); if(!pk) return `<div class="rs-bg" aria-hidden="true"><i class="k-${K.k}"></i><b></b></div>`;
-  const url=imgURL(pk.id); if(RS_LUM[url]==null){ RS_LUM[url]=.5; const im=new Image(); im.crossOrigin="anonymous";
+function rsBg(c,K){ const pk=coverFor(c,S.light); return rsBgUrl(pk?imgURL(pk.id):"",K); }
+function rsBgUrl(url,K){ if(!url) return `<div class="rs-bg" aria-hidden="true"><i class="k-${K.k}"></i><b></b></div>`;
+  if(RS_LUM[url]==null){ RS_LUM[url]=.5; const im=new Image(); im.crossOrigin="anonymous";
     im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=cv.height=16; const g=cv.getContext("2d"); g.drawImage(im,0,0,16,16); const d=g.getImageData(0,0,16,16).data; let t=0; for(let j=0;j<d.length;j+=4) t+=(.2126*d[j]+.7152*d[j+1]+.0722*d[j+2])/255;
       RS_LUM[url]=+(t/256).toFixed(2); const bg=document.querySelector("#modal .rs-bg"); if(bg&&bg.dataset.u===url) bg.style.setProperty("--rs-l",RS_LUM[url]); }catch(e){} }; im.src=url; }
   return `<div class="rs-bg" aria-hidden="true" data-u="${esc(url)}" style="--rs-l:${RS_LUM[url]}"><i style="background-image:url('${esc(url)}')"></i><b></b></div>`; }
@@ -4446,8 +4448,13 @@ function libGet(key){ return libAll().find(x=>x.key===key)||null; }
 /* animais dele com essa espécie: habitantes de todos os aquários e Wishlist */
 function libMine(it){ const k=it.key; const has=[], wish=[];
   for(const c of (S.allCorals||[])){ if(c.gone) continue; const sp=spKeyNorm(String(c.species||"").replace(/\(.*$/,"")); if(sp!==k) continue; (c.wish?wish:has).push(c); }
-  return {has,wish,photo:has.concat(wish).find(c=>coverFor(c,S.light))||null}; }
-function libVC(it,m){ const o=m&&m.photo; return {id:"__lib",name:it.name,species:it.label,group:it.g,cover:o?o.cover||{}:{},gallery:o?o.gallery||[]:[],frags:[]}; }
+  return {has,wish}; }
+/* A biblioteca só mostra a foto de referência da espécie (fotos.js, img/especies). As fotos dele ficam só em Habitantes. */
+function libVC(it){ return {id:"__lib",name:it.name,species:it.label,group:it.g,cover:{},gallery:[],frags:[]}; }
+function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u}:null; }
+function libPh(it,tags){ const r=spRef(it.key); return r?`<div class="ph lib-ref"><img src="${esc(r.f)}" alt="${esc(it.name)}" loading="lazy">${tags||""}</div>`
+  :`<div class="ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${tags||""}</div>`; }
+function libCred(r){ return `<p class="small muted prg-cred">Foto: ${r.a?esc(r.a)+" · ":""}${esc(r.l)} · <a href="${esc(r.u)}" target="_blank" rel="noopener">fonte</a>. Abre fora do app.</p>`; }
 function libL(){ const tk=curTank(); return tk&&+tk.liters>0?+tk.liters:0; }
 function libCare(d){ return d&&d.care!=null?["Iniciante","Moderado","Avançado"][d.care]||"":""; }
 function libReefOk(it){ const d=it.d; if(!d) return false; if(d.reef!=null) return d.reef===0; return d.t==="coral"||d.t==="alga"; }
@@ -4460,10 +4467,10 @@ function libFilter(){ const L=S.lib||(S.lib={cat:"",q:"",ini:false,reef:false,fi
   return {L,rows}; }
 function libMeta(it){ const d=it.d; if(!d) return "Ficha ainda não pesquisada";
   return [libCare(d), d.adult?`${d.adult} cm`:"", d.minL?`${d.minL} L`:""].filter(Boolean).join(" · "); }
-function libCard(it){ const m=libMine(it), vc=libVC(it,m), k=esc(it.key), nh=m.has.reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
+function libCard(it){ const m=libMine(it), vc=libVC(it), k=esc(it.key), nh=m.has.reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
   const st=nh?`<span class="tag ltag own">No aquário${nh>1?` · ${nh}`:""}</span>`:m.wish.length?`<span class="tag ltag wl">Na Wishlist</span>`:"";
   let far=""; if(it.d&&roHab()&&(S.corals||[]).length){ const f=farolOf(vc); if(f.s===2) far=`<span class="tag lfar f-bad" title="Não compatível com o meu aquário"><i></i>Não compatível</span>`; }
-  const ph=m.photo?photoBox(vc,S.light,st+far):`<div class="ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${st}${far}</div>`;
+  const ph=libPh(it,st+far);
   const wl=m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${esc(it.name)} já está na Wishlist">${IC_LIBOK}Wishlist</button>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="Adicionar ${esc(it.name)} à Wishlist">${IC_LIBHEART}Wishlist</button>`;
   return `<div class="lcard"><button type="button" class="lc-open" data-act="libopen" data-k="${k}" aria-label="Abrir a ficha de ${esc(it.name)}">${ph}<span class="info"><span class="name">${esc(it.name)}</span>${normTxt(it.name)!==normTxt(it.sci)?`<span class="sci">${esc(it.sci)}</span>`:""}<span class="stats">${esc(libMeta(it))}</span></span></button>
     ${S.ro?"":`<div class="lc-btns">${wl}<button type="button" class="btn sm lb-a" data-act="libtank" data-k="${k}" aria-label="Adicionar ${esc(it.name)} ao aquário">${IC_LIBPLUS}Aquário</button></div>`}</div>`; }
@@ -4492,21 +4499,21 @@ function libGridRender(){ const g=$("#libgrid"); if(g) g.innerHTML=libGridHTML()
 let libT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="lib-q") return; const L=S.lib; if(!L) return; L.q=e.target.value; L.n=LIB_PAGE; clearTimeout(libT); libT=setTimeout(libGridRender,120); });
 /* ficha da biblioteca: mesma ficha-resumo dos habitantes, montada a partir da espécie */
-function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMine(it), vc=libVC(it,m), K=it.K, info=spInfo(vc);
-  const main=m.photo?photoBox(vc,S.light):`<div class="ph empty k-${K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(K.k)}</div>`;
+function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMine(it), vc=libVC(it), ref=spRef(it.key), K=it.K, info=spInfo(vc);
+  const main=libPh(it);
   const nh=m.has.length, nw=m.wish.length;
   const chips=[nh?`<span class="chip acc">No aquário${nh>1?` · ${nh}`:""}</span>`:"", nw?`<span class="chip acc">Na Wishlist</span>`:"", `<span class="chip neutral">${esc(GROUP_SHORT[it.g]||K.l)}</span>`].join("");
   const aka=it.al.filter(a=>normTxt(a)!==normTxt(it.name));
   const cp=info?rsCompat(vc,info):{near:[],far:[]};
   const cmp=info&&roHab()?rsCompatHTML(vc,info,cp).replace(/<button class="rs-mapbtn"[^>]*>[\s\S]*?<\/button>/,""):"";
   const lvl=info?(info.lvl!=="sp"?`<span class="small muted">Consenso do gênero · não é recomendação desta espécie</span>`:info.d.ver===2?`<span class="small muted">Consenso da comunidade · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:info.d.ver?`<span class="small muted">Verificado · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:`<span class="small muted">Consenso do gênero · a revisar</span>`):"";
-  const ownBtns=(nh||nw)?`<div class="lib-own">${m.has.concat(m.wish).slice(0,4).map(c=>`<button type="button" class="rs-pchip" data-act="libown" data-id="${esc(c.id)}">${rsAv(c)}${esc(c.name||it.name)}${c.wish?' <small class="muted">· Wishlist</small>':""}</button>`).join("")}</div>`:"";
+  const ownBtns=(nh||nw)?`<div class="lib-own">${m.has.concat(m.wish).slice(0,4).map(c=>`<button type="button" class="rs-pchip" data-act="libown" data-id="${esc(c.id)}">${esc(c.name||it.name)}${c.wish?' <small class="muted">· Wishlist</small>':""}</button>`).join("")}</div>`:"";
   const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(it.name)}</h2></div><div class="small muted"><i>${esc(it.sci)}</i></div>${akaLine(aka,it.key)}
     <div class="rs-chips" style="margin-top:8px">${chips}${legChip(legOf(vc))}</div>${ownBtns}`;
-  return `<div class="overlay rs-glass" data-act="bgclose">${rsBg(vc,K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
+  return `<div class="overlay rs-glass" data-act="bgclose">${rsBgUrl(ref?ref.f:"",K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">Biblioteca</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}${m.photo?`<div class="toolbar">${lightSeg()}</div>`:`<p class="small muted lib-nophoto">Ainda sem foto. Quando você cadastrar esta espécie, a sua foto aparece aqui.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
+      <div class="photo">${main}${ref?libCred(ref):`<p class="small muted lib-nophoto">Ainda sem foto de referência desta espécie.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(vc,info)}</div>${cmp}`:`<div class="card rs-empty"><b>Ficha ainda não pesquisada</b><p class="small muted">Esta espécie está na lista do app, mas os dados dela ainda não entraram na base.</p></div>`}
         ${orBox(vc)}
@@ -4580,8 +4587,8 @@ function parBox(src,tank){ if(!src||S.ro) return ""; const L=parFind(src); if(!L
   return `<div class="card par-card"><h3 class="rs-h">${tank?"Parecidos para a Wishlist":"Parecidos"}</h3>
     <details class="par-why"><summary>Por quê?</summary><p class="small muted">Primeiro entram as espécies do mesmo gênero e do mesmo grupo do app; depois as de porte adulto parecido (até 30% de diferença) com a mesma dieta e a mesma posição no aquário. Temperamento e cuidado só dizem o que muda.</p></details>
     <div class="par-list">${L.map(x=>parRow(x,tank)).join("")}</div></div>`; }
-function parRow(x,tank){ const it=x.it, m=libMine(it), p=m.photo?coverFor(m.photo,S.light):null;
-  const ph=p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:`<i class="k-${it.K.k}">${catIcon(it.K.k)}</i>`;
+function parRow(x,tank){ const it=x.it, m=libMine(it), r=spRef(it.key);
+  const ph=r?`<img src="${esc(r.f)}" alt="" loading="lazy">`:`<i class="k-${it.K.k}">${catIcon(it.K.k)}</i>`;
   const k=esc(it.key);
   const b=!tank?"":m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${esc(it.name)} já está na Wishlist">${IC_LIBOK}Na Wishlist</button>`
     :m.has.length?`<span class="small muted par-has">No aquário</span>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="Adicionar ${esc(it.name)} à Wishlist">${IC_LIBHEART}Wishlist</button>`;
