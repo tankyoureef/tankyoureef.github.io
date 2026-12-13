@@ -895,9 +895,9 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 /* v1.193: pausar e excluir direto da lista */
 .rm-tools{display:flex;gap:2px;flex:none;margin-right:-6px}
 .rm-ib{width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
-.rm-ib svg{width:18px;height:18px}.rm-ib:hover{background:var(--band)}
-.rm-ib.del:hover{color:var(--bad)}
-.rm-ib.conf{width:auto;padding:0 10px;background:var(--bad);color:#fff;font-size:13px;font-weight:600}
+.rm-ib svg{width:18px;height:18px}
+@media(hover:hover){.rm-ib:hover{background:var(--band)}.rm-ib.del:hover{color:var(--bad)}}
+.rm-ib.conf,.rm-ib.conf:hover{width:auto;padding:0 10px;background:var(--bad);color:#fff;font-size:13px;font-weight:600}
 .rm-ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;position:relative}
 .rm-ck::before{content:"";position:absolute;inset:-12px}
 .rm-ck span{display:grid;place-items:center}.rm-ck svg{width:12px;height:12px}
