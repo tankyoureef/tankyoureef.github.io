@@ -1114,7 +1114,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.190";
+const APP_VERSION="v1.191";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -1646,7 +1646,7 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
   let body="";
   if(S.remsErr) body=`<div class="card empty-state">${esc(S.remsErr)}</div>`;
   else if(!mine.length) body=`<div class="card rm-start"><b>Nenhum lembrete neste aquário ainda</b><span class="small muted">Comece pelos prontos (TPA, testes, vidro, filtros) ou crie um do zero. O próximo de cada um conta a partir do dia em que você fizer.</span>
-      <div class="toolbar"><button class="btn primary edit" data-act="rmprontos">Escolher lembretes prontos</button><button class="btn edit" data-act="rmnew">Criar do zero</button></div></div>`;
+      <div class="toolbar"><button class="btn primary edit" data-act="rmprontos">Criar lembrete pronto</button><button class="btn edit" data-act="rmnew">Criar do zero</button></div></div>`;
   else if(tab==="pend"){ const act=mine.filter(r=>!r.paused);
     const late=act.filter(r=>rmState(r).k==="late").sort((a,b)=>a.next<b.next?-1:1), hoje=act.filter(r=>rmState(r).k==="today"||(rmDoneToday(r)&&rmState(r).k!=="late"&&rmState(r).k!=="today")), soon=act.filter(r=>rmState(r).k==="soon"&&!rmDoneToday(r)).sort((a,b)=>a.next<b.next?-1:1);
     const sec=(t,h)=>h?`<section class="rm-sec"><h3 class="rm-lb">${t}</h3>${h}</section>`:"";
@@ -1671,7 +1671,7 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
       :`<div class="card empty-state">Quando você marcar um lembrete como feito, ele aparece aqui.</div>`; }
   return `<section class="sec rm-v">
     <a class="rm-back" href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Painel</a>
-    <div class="sechead"><h2>Lembretes</h2><div class="toolbar"><button class="btn primary edit" data-act="rmnew">+ Novo</button></div></div>
+    <div class="sechead"><h2>Lembretes</h2>${(mine.length||S.remsErr)?`<div class="toolbar"><button class="btn primary edit" data-act="rmnew">+ Novo</button></div>`:""}</div>
     ${mine.length?`<div class="seg rm-seg" role="group" aria-label="Ver">${segB("pend","Pendentes")}${segB("todos","Todos ("+mine.length+")")}${segB("hist","Histórico")}</div>`:""}
     ${body}
     ${mine.length&&tab==="pend"?`<p class="small muted rm-note">Se você fizer com atraso, o próximo conta a partir do dia em que fez. Lembretes por dias da semana seguem fixos.</p>`:""}
