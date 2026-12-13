@@ -1064,6 +1064,37 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .or-mini svg,.or-mapw svg{display:block;width:100%;height:auto}
 .or-mini svg{max-height:280px}
 .or-line{margin:0;color:var(--ink)}
+/* parecidos, apelidos e fontes (biblioteca etapa 3) */
+.par-card{display:grid;gap:8px;padding:12px;position:relative}
+.par-card>.rs-h{margin:0;padding-right:84px}
+.par-why{margin-top:-8px}
+.par-why summary{position:absolute;top:12px;right:12px;list-style:none;cursor:pointer;color:var(--accent);font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.par-why summary::-webkit-details-marker{display:none}
+.par-why p{margin:8px 0 0}
+.par-list{display:grid;gap:10px}
+.par-it{display:flex;align-items:center;gap:10px;min-width:0}
+.par-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.par-ph{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;display:grid}
+.par-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.par-ph i{display:grid;place-items:center;color:#fff}.par-ph .cico{width:58%;height:58%}
+.par-tx{display:grid;gap:1px;min-width:0}
+.par-tx b{font-weight:600;line-height:1.25}
+.par-tx i{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.par-tx span{font-size:13px;color:var(--muted);line-height:1.3}
+.par-it .btn{flex:none;padding:4px 8px;font-size:13px;min-height:34px;gap:4px;white-space:nowrap}
+.par-has{flex:none}
+.lib-aka{margin-top:2px}
+.rs-src a{color:var(--accent)}
+.cats .prg-cat{border-style:dashed}
+#libgrid{min-width:0}
+.prg{display:grid;gap:12px;min-width:0}
+.prg-sub{margin:0}
+.prg-ks{margin-top:-2px}
+.prg-tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.prg-tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.prg-tag.bad{--c:var(--bad)}.prg-tag.warn{--c:var(--warn-fill)}.prg-tag.ok{--c:var(--ok)}
+.prg-p{margin:0;line-height:1.5}
+.prg-cred{margin:6px 0 0}
 .or-land{fill:var(--muted);opacity:.13}
 .or-pt{fill:var(--accent)}.or-gs{stop-color:var(--accent)}
 .or-ring{fill:none;stroke:var(--accent);transform-box:fill-box;transform-origin:center;animation:orPulse 2.4s ease-out infinite}
@@ -2766,7 +2797,8 @@ function modalResumo(){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c) retur
         ${G?exBox(c):""}
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(c,info)}</div>${G||!roHab()?"":rsCompatHTML(c,info,cp)}`:`<div class="card rs-empty"><b>Resumo ainda não pesquisado</b><p class="small muted">${c.species?`A espécie “${esc(c.species)}” ainda não está na base.`:"Este habitante não tem espécie cadastrada."}${S.ro?"":" Toque em Editar para conferir a espécie."} Espécies novas entram na base nas próximas versões.</p></div>`}
         ${orBox(c)}
-        <p class="small muted rs-src">Fonte: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders). Valores de referência; ainda em revisão.</p>
+        ${parBox(parSrc(parKeyOf(c),c.group,K,info&&info.d),true)}
+        ${srcLinks(String(c.species||"").replace(/\s*\(.*$/,""),K)}
       </div></div></div></div></div>`; }
 function openResumo(id){ const c=S.allCorals.find(x=>x.id===id); if(!c) return; closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.rsId=id; S.rsAll=false; S.modalKind="resumo"; renderModal(); }
 function rsMapBox(){ const m=$("#modal .modal.rs"); const vw=window.innerWidth, vh=window.innerHeight;
@@ -3385,7 +3417,7 @@ function renderModal(){
   edUnderSync();
   if(!S.modalKind){ m.innerHTML=""; document.body.style.overflow=""; modalHistSync(); return; }
   const ov=m.querySelector(".overlay"); const sc=usc!=null?usc:ov?ov.scrollTop:0; const md0=ov&&ov.querySelector(":scope>.modal"); const msc=md0?md0.scrollTop:0;
-  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): S.modalKind==="plist"?modalPList(): S.modalKind==="pform"?modalPForm(): S.modalKind==="icp"?modalIcp(): modalNewCoral();
+  m.innerHTML = S.modalKind==="lib"?modalLib(): S.modalKind==="praga"?modalPraga(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): S.modalKind==="plist"?modalPList(): S.modalKind==="pform"?modalPForm(): S.modalKind==="icp"?modalIcp(): modalNewCoral();
   document.body.style.overflow="hidden"; const nov=m.querySelector(".overlay");
   if(nov){ if(S.modalKind==="coral"&&u&&u.firstChild){ nov.classList.add("ed-stack"); if(S.edIn) nov.classList.add("ed-in"); } nov.scrollTop=sc; const md=nov.querySelector(":scope>.modal"); if(md&&nov.classList.contains("ed-stack")) md.scrollTop=msc; }
   S.edIn=false; setupCarousel(); modalHistSync();
@@ -4438,22 +4470,22 @@ const IC_LIBHEART=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
 const IC_LIBOK='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IC_LIBPLUS='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const IC_BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>';
-function libGridHTML(){ const {L,rows}=libFilter(); const shown=rows.slice(0,L.n);
+function libGridHTML(){ if(S.lib&&S.lib.cat==="pragas") return prgHTML(); const {L,rows}=libFilter(); const shown=rows.slice(0,L.n);
   const lit=libL(), any=L.cat||L.q||L.ini||L.reef||L.fit||L.mine;
   return `<div class="small muted lib-count" aria-live="polite">${rows.length.toLocaleString("pt-BR")} ${rows.length===1?"espécie":"espécies"}${any?` <button type="button" class="linklike" data-act="libclr">Limpar filtros</button>`:""}</div>
     ${shown.length?`<div class="grid lgrid">${shown.map(libCard).join("")}</div>`:`<div class="card empty-state">Nenhuma espécie com esses filtros${L.q?` para “${esc(L.q)}”`:""}.${L.fit&&lit?` O filtro “Cabe em ${lit} L” usa a litragem do aquário ${esc((curTank()||{}).name||"")}.`:""}</div>`}
     ${rows.length>shown.length?`<div class="lib-more"><button type="button" class="btn" data-act="libmore">Mostrar mais ${Math.min(LIB_PAGE,rows.length-shown.length)}</button></div>`:""}`; }
-function vBiblioteca(){ const {L}=libFilter(); const all=libAll(); const cnt=k=>all.filter(it=>it.K===k).length; const lit=libL(); const from=S.libFrom&&S.libFrom!=="biblioteca"?S.libFrom:"conta";
+function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const all=libAll(); const cnt=k=>all.filter(it=>it.K===k).length; const lit=libL(); const from=S.libFrom&&S.libFrom!=="biblioteca"?S.libFrom:"conta";
   const b=(v,l,n)=>`<button data-act="libcat" data-v="${v}" aria-pressed="${(L.cat||"")===v}">${l}<span class="n">${n}</span></button>`;
   const t=(k,l)=>`<button type="button" data-act="libflt" data-f="${k}" aria-pressed="${!!L[k]}">${l}</button>`;
   return `<section class="sec lib">
     <div class="lg-top"><a class="btn sm ghost" href="#${esc(from)}" aria-label="Voltar">←</a><h2>Biblioteca</h2></div>
     <p class="small muted lib-sub">Todas as espécies da base do app. Toque num card para ver a ficha, ou adicione direto à Wishlist ou ao aquário.</p>
-    <div class="cats" role="group" aria-label="Categoria">${b("","Todos",all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}</div>
-    <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="Buscar por nome popular ou científico" value="${esc(L.q)}" aria-label="Buscar espécie" autocomplete="off"></div>
-    <div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${S.ro?"":t("mine","Que já tenho")}</div>
+    <div class="cats" role="group" aria-label="Categoria">${b("","Todos",all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}${b("pragas","Caronas e pragas",PRAGAS.length).replace('<button ','<button class="prg-cat" ')}</div>
+    <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
+    ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
-    <p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos: as suas, quando você tem a espécie.</p>
+    ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos: as suas, quando você tem a espécie.</p>`}
   </section>`; }
 function libGridRender(){ const g=$("#libgrid"); if(g) g.innerHTML=libGridHTML(); else render(); }
 let libT=null;
@@ -4468,7 +4500,7 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   const cmp=info&&roHab()?rsCompatHTML(vc,info,cp).replace(/<button class="rs-mapbtn"[^>]*>[\s\S]*?<\/button>/,""):"";
   const lvl=info?(info.lvl!=="sp"?`<span class="small muted">Consenso do gênero · não é recomendação desta espécie</span>`:info.d.ver===2?`<span class="small muted">Consenso da comunidade · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:info.d.ver?`<span class="small muted">Verificado · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:`<span class="small muted">Consenso do gênero · a revisar</span>`):"";
   const ownBtns=(nh||nw)?`<div class="lib-own">${m.has.concat(m.wish).slice(0,4).map(c=>`<button type="button" class="rs-pchip" data-act="libown" data-id="${esc(c.id)}">${rsAv(c)}${esc(c.name||it.name)}${c.wish?' <small class="muted">· Wishlist</small>':""}</button>`).join("")}</div>`:"";
-  const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(it.name)}</h2></div><div class="small muted"><i>${esc(it.sci)}</i>${aka.length?` · também chamado de ${esc(aka.join(", "))}`:""}</div>
+  const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(it.name)}</h2></div><div class="small muted"><i>${esc(it.sci)}</i></div>${akaLine(aka,it.key)}
     <div class="rs-chips" style="margin-top:8px">${chips}${legChip(legOf(vc))}</div>${ownBtns}`;
   return `<div class="overlay rs-glass" data-act="bgclose">${rsBg(vc,K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">Biblioteca</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
@@ -4477,7 +4509,8 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
       <div style="display:grid;gap:16px;align-content:start">
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(vc,info)}</div>${cmp}`:`<div class="card rs-empty"><b>Ficha ainda não pesquisada</b><p class="small muted">Esta espécie está na lista do app, mas os dados dela ainda não entraram na base.</p></div>`}
         ${orBox(vc)}
-        <p class="small muted rs-src">Fonte: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders). Valores de referência; ainda em revisão.</p>
+        ${parBox(parSrc(it.key,it.g,K,info&&info.d),false)}
+        ${srcLinks(it.sci,K)}
       </div></div></div>
     ${S.ro?"":`<div class="mfoot lib-foot"><button type="button" class="btn lb-w${nw?" on":""}" data-act="libwish" data-k="${esc(it.key)}">${nw?IC_LIBOK+"Ver na Wishlist":IC_LIBHEART+"Adicionar à Wishlist"}</button><button type="button" class="btn primary" data-act="libtank" data-k="${esc(it.key)}">${IC_LIBPLUS}Adicionar ao aquário</button></div>`}
   </div></div>`; }
@@ -4500,6 +4533,141 @@ Object.assign(A,{
   libmore(){ S.lib.n+=LIB_PAGE; libGridRender(); },
 });
 ["libopen","libcat","libflt","libclr","libmore","libown"].forEach(k=>OFF_OK.add(k));
+/* ---------- Parecidos, apelidos e fontes (biblioteca etapa 3) ----------
+   Parecidos: até 4 espécies da base, por peso. Alto: mesmo gênero e mesmo grupo do app. Médio: porte adulto a até 30% e mesma dieta e posição
+   (nos corais, que não têm porte nem dieta na base, posição e luz). Baixo: temperamento e cuidado, só para dizer o que muda.
+   Cada parecido ganha uma frase curta do porquê e do que muda. Parecido só de aparência ("mesma cor") fica de fora. */
+const PAR_CACHE={};
+function parKeyOf(c){ return spKeyNorm(String((c&&c.species)||"").replace(/\(.*$/,"").replace(/\/.*$/,"")).replace(/ (sp|spp)\.?$/,"").trim(); }
+function parFoodEq(a,b){ if(!a||!b) return false; let i=0,u=0; for(let j=0;j<Math.max(a.length,b.length);j++){ const x=!!a[j], y=!!b[j]; if(x&&y) i++; if(x||y) u++; } return u>0&&i/u>=.75; }
+function parPosEq(a,b){ if(!a||!b) return false; const aa=a.alt||[], bb=b.alt||[]; return aa.some(x=>bb.includes(x))&&(a.base||"")===(b.base||""); }
+function parLt(d){ return d&&d.light?(+d.light[0]||0)+(+d.light[1]||0):null; }
+function parCmp(src,it){ const da=src.d||{}, db=it.d, ga=src.key.split(" ")[0];
+  const gen=ga===it.key.split(" ")[0], grp=!!src.g&&it.g===src.g;
+  const size=da.adult>0&&db.adult>0&&Math.abs(db.adult-da.adult)<=.3*da.adult;
+  const coral=!da.adult&&!da.food, lt=parLt(da)!=null&&parLt(da)===parLt(db);
+  const dp=coral?parPosEq(da.pos,db.pos)&&lt:parFoodEq(da.food,db.food)&&parPosEq(da.pos,db.pos);
+  return {gen,grp,size,dp,coral}; }
+function parFind(src){ const ck=src.key+"|"+(src.g||""); if(PAR_CACHE[ck]) return PAR_CACHE[ck];
+  const da=src.d||{}, ga=src.key.split(" ")[0], out=[];
+  libAll().forEach((it,i)=>{ if(it.key===src.key||it.key===ga||it.K!==src.K||!it.d) return; const r=parCmp(src,it), db=it.d;
+    if(!r.gen&&!r.grp&&!(r.dp&&(r.size||r.coral))) return;
+    let s=(r.gen?100:0)+(r.grp?60:0)+(r.size?25:0)+(r.dp?20:0);
+    if(da.care!=null&&db.care!=null) s-=3*Math.abs(da.care-db.care); if(da.temper!=null&&db.temper!=null) s-=2*Math.abs(da.temper-db.temper);
+    if(!it.key.includes(" ")) s-=8;
+    out.push({it,s,i,r}); });
+  out.sort((a,b)=>b.s-a.s||a.i-b.i);
+  /* no máximo 2 de cada gênero de fora, e nunca o gênero sozinho junto de uma espécie dele */
+  const pick=[], per={};
+  for(const x of out){ if(pick.length>=4) break; const g=x.it.key.split(" ")[0];
+    if(g!==ga&&(per[g]||0)>=2) continue; if(pick.some(y=>y.it.key.split(" ")[0]===g&&(!y.it.key.includes(" ")||!x.it.key.includes(" ")))) continue;
+    per[g]=(per[g]||0)+1; pick.push(x); }
+  return PAR_CACHE[ck]=pick.map(x=>({it:x.it,why:parWhy(src,x.it,x.r)})); }
+function parWhy(src,it,r){ const da=src.d||{}, db=it.d, fem=!!(it.K&&it.K.fem), o=w=>fem?w.replace(/o$/,"a"):w;
+  const ch=[r.gen?"Mesmo gênero":r.grp?"Mesmo grupo":r.coral?"Mesma posição e luz":r.size&&r.dp?"Mesmo porte e dieta":"Mesma dieta e posição"];
+  if((r.gen||r.grp)&&r.size) ch.push("mesmo porte");
+  if(da.reef===0&&db.reef===2) ch.push("não é reef safe"); else if(da.reef===0&&db.reef===1) ch.push("cautela com corais"); else if(da.reef>0&&db.reef===0) ch.push("reef safe");
+  if(da.care!=null&&db.care!=null){ if(db.care<da.care) ch.push("mais fácil"); else if(db.care>da.care) ch.push("mais difícil"); else if(da.care===2) ch.push(o("também avançado")); }
+  if(!r.size&&da.adult>0&&db.adult>0) ch.push(db.adult>da.adult?`cresce até ${db.adult} cm`:`fica em ${db.adult} cm`);
+  if(da.temper!=null&&db.temper!=null&&db.temper!==da.temper) ch.push(db.temper>da.temper?o("mais agressivo"):o("menos agressivo"));
+  const la=parLt(da), lb=parLt(db); if(la!=null&&lb!=null&&la!==lb) ch.push(lb>la?"pede mais luz":"pede menos luz");
+  const parts=ch.slice(0,3);
+  if(parts.length<3&&db.minL&&da.minL&&db.minL!==da.minL) parts.push(`${db.minL.toLocaleString("pt-BR")} L`);
+  return parts.join(", "); }
+function parSrc(key,g,K,d){ return key&&!/^outr/.test(key)&&d?{key,g,K,d}:null; }
+function parBox(src,tank){ if(!src||S.ro) return ""; const L=parFind(src); if(!L.length) return "";
+  return `<div class="card par-card"><h3 class="rs-h">${tank?"Parecidos para a Wishlist":"Parecidos"}</h3>
+    <details class="par-why"><summary>Por quê?</summary><p class="small muted">Primeiro entram as espécies do mesmo gênero e do mesmo grupo do app; depois as de porte adulto parecido (até 30% de diferença) com a mesma dieta e a mesma posição no aquário. Temperamento e cuidado só dizem o que muda.</p></details>
+    <div class="par-list">${L.map(x=>parRow(x,tank)).join("")}</div></div>`; }
+function parRow(x,tank){ const it=x.it, m=libMine(it), p=m.photo?coverFor(m.photo,S.light):null;
+  const ph=p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:`<i class="k-${it.K.k}">${catIcon(it.K.k)}</i>`;
+  const k=esc(it.key);
+  const b=!tank?"":m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${esc(it.name)} já está na Wishlist">${IC_LIBOK}Na Wishlist</button>`
+    :m.has.length?`<span class="small muted par-has">No aquário</span>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="Adicionar ${esc(it.name)} à Wishlist">${IC_LIBHEART}Wishlist</button>`;
+  return `<div class="par-it"><button type="button" class="par-open" data-act="libopen" data-k="${k}" aria-label="Abrir a ficha de ${esc(it.name)}: ${esc(x.why)}"><span class="par-ph">${ph}</span><span class="par-tx"><b>${esc(it.name)}</b>${normTxt(it.name)!==normTxt(it.sci)?`<i>${esc(it.sci)}</i>`:""}<span>${esc(x.why)}</span></span></button>${b}</div>`; }
+/* ---------- Caronas e pragas (biblioteca etapa 3) ----------
+   Área separada da biblioteca: o que chega de carona na rocha viva ou nos corais, para reconhecer pela foto.
+   k: "praga" (tirar), "dep" (depende), "bem" (inofensivo ou útil). ic: ícone da categoria no lugar da foto. ph: foto de referência, quando houver. */
+const PRAGAS=[
+  {id:"aiptasia",n:"Aiptasia",s:"Exaiptasia diaphana",k:"praga",ic:"anem",r:"Anêmona pequena, marrom-clara e meio transparente, com tentáculos finos e compridos. Encolhe para dentro da rocha quando tocada.",f:"Tire logo no começo, uma a uma, com produto próprio para aiptasia aplicado direto nela. Raspar ou picar espalha pedaços que viram novas anêmonas. Peixe-lima, camarão peppermint e o nudibrânquio Berghia comem.",c:"Majano, que tem tentáculos curtos com ponta arredondada."},
+  {id:"majano",n:"Majano",s:"Anemonia majano",k:"praga",ic:"anem",r:"Anêmona pequena, verde ou marrom, muitas vezes com pontas lilás. Tentáculos curtos e grossos, com ponta arredondada, em grupos.",f:"Mesmo método da aiptasia, com produto próprio aplicado direto nela. Poucos peixes comem.",c:"Aiptasia, de tentáculos finos e compridos."},
+  {id:"hidroide",n:"Hidroides",s:"Myrionema amboinense",k:"praga",ic:"anem",r:"Pólipos marrons minúsculos, de menos de 1 cm, com tentáculos finos, que se espalham em tapete pela rocha e queimam os corais vizinhos.",f:"Pasta ou produto próprio para aiptasia, ou raspar a área. Excesso de nutrientes ajuda a espalhar."},
+  {id:"planaria",n:"Planária vermelha",s:"Convolutriloba retrogemma",k:"praga",ic:"invert",r:"Verme achatado cor de ferrugem, de 3 a 6 mm, com a cauda em três pontas. Aparece em manchas sobre a areia, a rocha e os corais.",f:"Sifone o máximo que puder e use produto próprio contra planária. Elas soltam toxina ao morrer: tenha carvão ativado e uma troca de água prontos."},
+  {id:"aefw",n:"Platelminto de acropora",s:"Prosthiostomum acroporae",k:"praga",ic:"invert",r:"Verme achatado quase invisível, da cor da acropora. Deixa mordidas em meia-lua no tecido e cachos de ovos marrons na base dos galhos.",f:"Dip em todas as acroporas novas, raspe os ovos e repita o dip depois de uma semana. Quarentena antes de entrar no aquário."},
+  {id:"redbugs",n:"Red bugs",s:"Tegastes acroporanus",k:"praga",ic:"invert",r:"Copépodes minúsculos, amarelos com uma mancha vermelha, parados sobre acroporas que deixam de abrir os pólipos.",f:"Precisa de tratamento antiparasitário específico, de preferência num aquário separado. Peça orientação numa loja de confiança."},
+  {id:"men",n:"Nudibrânquio de montipora",s:"Phestilla subodiosa",k:"praga",ic:"invert",r:"Lesma branca de até 1 cm, escondida embaixo das placas de montipora, que perdem tecido de baixo para cima. Deixa espirais de ovos brancos.",f:"Dip da montipora, retire as lesmas à mão e raspe os ovos. Repita até sumirem."},
+  {id:"pycno",n:"Aranha-do-mar",s:"Pycnogonida",k:"praga",ic:"invert",r:"Bicho de corpo fino com oito patas compridas, do tamanho de um grão. Vive em zoas e palys, que passam a ficar fechados.",f:"Dip das colônias e retirada à mão, olhando de perto com lanterna."},
+  {id:"fogo",n:"Verme-de-fogo",s:"Hermodice carunculata",k:"praga",ic:"invert",r:"Verme grosso, de até 30 cm, com cerdas brancas nos lados e tufos vermelhos nas costas. Come corais e anêmonas.",f:"Armadilha com isca à noite, ou retirada com pinça e luva. As cerdas queimam a pele.",c:"Verme cerdoso comum, mais fino e pequeno."},
+  {id:"bobbit",n:"Verme-bobbit",s:"Eunice aphroditois",k:"praga",ic:"invert",r:"Verme muito comprido que vive dentro da rocha e, à noite, mostra só a cabeça com cinco antenas. Peixes somem sem explicação.",f:"Isole a rocha onde ele mora e use isca ou produto aplicado no buraco. É difícil de tirar inteiro."},
+  {id:"vermetideo",n:"Vermetídeo",s:"Vermetidae",k:"praga",ic:"invert",r:"Caramujo que vive num tubo calcário preso na rocha e solta fios de muco na água. Os corais em volta ficam irritados e fechados.",f:"Cubra a abertura do tubo com cola de coral ou quebre o tubo."},
+  {id:"piramide",n:"Caramujo-pirâmide",s:"Pyramidellidae",k:"praga",ic:"invert",r:"Caramujos brancos de 2 a 5 mm, de concha cônica, que sobem à noite na borda das tridacnas para sugar.",f:"Tire a tridacna e escove a concha com cuidado. O bodião-seis-listras come."},
+  {id:"peludo",n:"Caranguejo peludo",s:"Pilumnidae",k:"praga",ic:"invert",r:"Caranguejo marrom coberto de pelos curtos, com pinças fortes de ponta escura. Chega na rocha viva e belisca corais e caramujos.",f:"Armadilha com isca à noite, ou retire a rocha onde ele mora.",c:"Caranguejo-esmeralda, verde e liso."},
+  {id:"tamarutaca",n:"Tamarutaca",s:"Stomatopoda",k:"praga",ic:"invert",r:"Camarão colorido de olhos em bastão, que dá estalos altos. Peixes pequenos e caramujos somem.",f:"Armadilha com isca à noite ou isolar a rocha. Pode cortar o dedo: use luva.",c:"Camarão-pistola, que também estala."},
+  {id:"isopode",n:"Isópode parasita",s:"Cirolanidae",k:"praga",ic:"invert",r:"Parece um tatuzinho cinza de 5 a 10 mm. Nada rápido à noite e ataca peixes, que aparecem com feridas.",f:"Armadilha com isca à noite. Não confundir com anfípodes, que são inofensivos.",c:"Anfípodes, mais finos e curvados."},
+  {id:"cyano",n:"Cianobactéria",s:"Cyanobacteria",k:"praga",ic:"alga",r:"Película lisa vermelha, roxa ou verde-escura sobre a areia e a rocha, com bolhas presas. Sai inteira quando sifonada.",f:"Sifone, aumente o fluxo nos cantos e confira nitrato e fosfato. Produto antibiótico só como último recurso."},
+  {id:"dino",n:"Dinoflagelados",s:"Dinophyceae",k:"praga",ic:"alga",r:"Película marrom com bolhas e fios, que some à noite e volta quando a luz acende.",f:"Confirme no microscópio antes de tratar. Não deixe nitrato e fosfato zerarem e reduza a luz por uns dias."},
+  {id:"valonia",n:"Alga-bolha",s:"Valonia ventricosa",k:"praga",ic:"alga",r:"Bolhas verdes brilhantes, do tamanho de uma ervilha, presas na rocha.",f:"Tire inteira, sem estourar, para não soltar esporos. O caranguejo-esmeralda come."},
+  {id:"bryopsis",n:"Bryopsis",s:"Bryopsis",k:"praga",ic:"alga",r:"Tufos verdes macios em forma de pena ou pinheirinho, que crescem rápido na rocha.",f:"Arranque e reduza nutrientes. Muitos aquaristas usam magnésio alto por algumas semanas."},
+  {id:"cabelo",n:"Alga-cabelo",s:"Derbesia",k:"praga",ic:"alga",r:"Fios verdes finos e compridos, como cabelo, que balançam com a corrente.",f:"Arranque à mão e confira o fosfato. Ouriços, caramujos turbo e peixes-coelho comem."},
+  {id:"cerdoso",n:"Verme cerdoso",s:"Eurythoe complanata",k:"dep",ic:"invert",r:"Verme fino, rosado ou alaranjado, de cerdas brancas, que sai à noite para comer restos.",f:"Poucos são sinal de aquário vivo. Muitos indicam sobra de comida. Não toque sem luva.",c:"Verme-de-fogo, grosso e com tufos vermelhos."},
+  {id:"pistola",n:"Camarão-pistola",s:"Alpheus",k:"dep",ic:"invert",r:"Camarão de uma pinça grande que estala, morador de toca na areia ou na rocha.",f:"Quase sempre inofensivo, e alguns formam par com gobies. Pode mexer na areia e derrubar corais soltos.",c:"Tamarutaca, de olhos em bastão."},
+  {id:"asterina",n:"Asterina",s:"Aquilonastra",k:"dep",ic:"invert",r:"Estrelas minúsculas, de até 1 cm, bege, muitas vezes com braços desiguais, no vidro e na rocha.",f:"Quase sempre inofensivas e comem algas. Algumas beliscam zoas e acroporas: retire se perceber dano."},
+  {id:"lapa",n:"Lapas",s:"Fissurellidae",k:"dep",ic:"invert",r:"Concha baixa em forma de chapéu, com um furo no topo, presa na rocha.",f:"Quase sempre comem algas. Retire se crescerem muito ou se aparecerem perto de corais com dano."},
+  {id:"diatomacea",n:"Diatomáceas",s:"Bacillariophyceae",k:"dep",ic:"alga",r:"Pó marrom fino sobre a areia e o vidro, comum nos primeiros meses do aquário.",f:"Passa sozinho com o aquário maduro. Sifone e use água de osmose."},
+  {id:"coralina",n:"Alga coralina",s:"Corallinales",k:"bem",ic:"alga",r:"Crosta dura rosa, roxa ou vermelha que cobre a rocha e o vidro.",f:"Sinal de cálcio, alcalinidade e magnésio bons. Só raspe do vidro."},
+  {id:"pods",n:"Copépodes e anfípodes",s:"Copepoda e Amphipoda",k:"bem",ic:"invert",r:"Bichinhos brancos de 1 a 5 mm que correm pelo vidro e pela rocha à noite.",f:"Comida viva para mandarins e outros peixes. Não precisa fazer nada."},
+  {id:"mysis",n:"Mysis",s:"Mysidae",k:"bem",ic:"invert",r:"Camarõezinhos transparentes, de olhos escuros, que nadam em grupo nos cantos com pouca luz.",f:"Comida viva para peixes. Não precisa fazer nada."},
+  {id:"espanador",n:"Espanadores pequenos",s:"Sabellidae",k:"bem",ic:"invert",r:"Leques de 2 a 5 mm saindo de tubos de muco na rocha. Fecham quando passa uma sombra.",f:"Filtram a água e são inofensivos."},
+  {id:"spirorbis",n:"Spirorbídeos",s:"Spirorbinae",k:"bem",ic:"invert",r:"Tubinhos brancos enrolados como caracol, de 1 a 3 mm, no vidro e nos equipamentos.",f:"Inofensivos. Só raspe do vidro."},
+  {id:"sycon",n:"Esponja sycon",s:"Sycon",k:"bem",ic:"invert",r:"Tubinhos brancos ou bege, com uma franja na ponta, em lugares com sombra.",f:"Filtram a água e são inofensivas."},
+  {id:"ascidia",n:"Ascídias",s:"Ascidiacea",k:"bem",ic:"invert",r:"Bolsinhas gelatinosas com dois furos, transparentes ou coloridas, presas na rocha.",f:"Filtram a água e são inofensivas."},
+  {id:"stomatella",n:"Stomatella",s:"Stomatella varia",k:"bem",ic:"invert",r:"Caramujo achatado de concha pequena, que não cobre o corpo todo. Solta a ponta da cauda quando pego.",f:"Come algas e se reproduz no aquário. Ótima limpadora."},
+  {id:"ofiuro",n:"Ofiúros pequenos",s:"Ophiuroidea",k:"bem",ic:"invert",r:"Braços finos e listrados que saem dos buracos da rocha à noite.",f:"Comem restos e são inofensivos."},
+  {id:"quiton",n:"Quítons",s:"Polyplacophora",k:"bem",ic:"invert",r:"Bicho oval e achatado, com oito placas nas costas, grudado na rocha.",f:"Comem algas e são inofensivos."},
+];
+const PRG_K={praga:["Praga","bad"],dep:["Depende","warn"],bem:["Do bem","ok"]};
+const PRG_IC={anem:"anem",invert:"invert",alga:"alga"};
+function prgTxt(p){ return p._t||(p._t=normTxt([p.n,p.s,p.r,p.c||""].join(" "))); }
+function prgPh(p,big){ if(p.ph) return `<div class="ph prg-ph"><img src="${esc(p.ph.f)}" alt="${esc(p.n)}" loading="lazy"></div>`;
+  return `<div class="ph empty prg-ph k-${p.ic}" role="img" aria-label="${esc(p.n)}, sem foto ainda">${catIcon(p.ic)}</div>`; }
+function prgTag(p){ const t=PRG_K[p.k]; return `<span class="prg-tag ${t[1]}">${t[0]}</span>`; }
+function prgHTML(){ const L=S.lib, q=normTxt(L.q).trim(), f=L.pk||"";
+  const rows=PRAGAS.filter(p=>(!f||p.k===f)&&(!q||q.split(/\s+/).every(w=>prgTxt(p).includes(w))));
+  const c=k=>PRAGAS.filter(p=>p.k===k).length;
+  const t=(k,l,n)=>`<button type="button" data-act="prgk" data-k="${k}" aria-pressed="${f===k}">${l}<span class="n">${n}</span></button>`;
+  return `<div class="prg"><p class="small muted prg-sub">O que chega de carona na rocha viva ou nos corais. Toque num card para ver como reconhecer e o que fazer.</p>
+    <div class="cats prg-ks" role="group" aria-label="Tipo">${t("","Todos",PRAGAS.length)}${t("praga","Pragas",c("praga"))}${t("dep","Depende",c("dep"))}${t("bem","Do bem",c("bem"))}</div>
+    ${rows.length?`<div class="grid lgrid">${rows.map(p=>`<div class="lcard"><button type="button" class="lc-open" data-act="prgopen" data-id="${p.id}" aria-label="Ver ${esc(p.n)}">${prgPh(p)}<span class="info"><span class="name">${esc(p.n)}</span><span class="sci">${esc(p.s)}</span><span class="stats">${prgTag(p)}</span></span></button></div>`).join("")}</div>`
+      :`<div class="card empty-state">Nada encontrado${L.q?` para “${esc(L.q)}”`:""}.</div>`}
+    <p class="small muted lib-src">Textos: consenso do hobby. Na dúvida, compare com a foto e pergunte numa loja de confiança antes de tratar.</p></div>`; }
+function modalPraga(){ const p=PRAGAS.find(x=>x.id===S.prgId); if(!p) return "";
+  return `<div class="overlay" data-act="bgclose"><div class="modal rs prg-m" role="dialog" aria-modal="true" aria-label="${esc(p.n)}">
+    <div class="mhead"><div style="min-width:0"><h2>${esc(p.n)}</h2><span class="small muted">Caronas e pragas</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
+    <div class="mbody"><div class="cols">
+      <div class="photo">${prgPh(p,true)}${p.ph?`<p class="small muted prg-cred">Foto: ${esc(p.ph.a)} · ${esc(p.ph.l)} · Wikimedia Commons</p>`:`<p class="small muted lib-nophoto">Foto de referência ainda não incluída.</p>`}
+        <div class="rs-headm"><div class="small muted"><i>${esc(p.s)}</i></div><div class="rs-chips" style="margin-top:8px">${prgTag(p)}</div></div></div>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="rs-sec"><h3 class="rs-h">Como reconhecer</h3><p class="prg-p">${esc(p.r)}</p></div>
+        <div class="rs-sec"><h3 class="rs-h">O que fazer</h3><p class="prg-p">${esc(p.f)}</p></div>
+        ${p.c?`<div class="rs-sec"><h3 class="rs-h">Pode confundir com</h3><p class="prg-p">${esc(p.c)}</p></div>`:""}
+        ${srcLinks(/^[A-Z][a-z]+( [a-z]+)?$/.test(p.s)?p.s:"",null,true)}
+      </div></div></div></div></div>`; }
+Object.assign(A,{
+  prgk(el){ S.lib.pk=el.dataset.k; libGridRender(); },
+  prgopen(el){ closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.prgId=el.dataset.id; S.modalKind="praga"; renderModal(); },
+});
+["prgk","prgopen"].forEach(k=>OFF_OK.add(k));
+/* nomes científicos antigos: sinônimos aceitos no GBIF em que o gênero mudou e o epíteto ficou (os dois mais recentes), gerados uma vez */
+const SP_OLDSCI={"abudefduf saxatilis":["Chaetodon saxatilis","Glyphidodon saxatilis"],"acanthastrea echinata":["Astraea echinata","Astrea echinata"],"acanthostracion quadricornis":["Lactophrys quadricornis","Ostracion quadricornis"],"acanthurus achilles":["Hepatus achilles","Teuthis achilles"],"acanthurus bahianus":["Hepatus bahianus","Teuthis bahianus"],"acanthurus chirurgus":["Chaetodon chirurgus"],"acanthurus coeruleus":["Teuthis coeruleus"],"acanthurus leucosternon":["Hepatus leucosternon","Rhombotides leucosternon"],"acanthurus lineatus":["Chaetodon lineatus","Ctenodon lineatus"],"acanthurus nigricans":["Chaetodon nigricans"],"acanthurus nigrofuscus":["Chaetodon nigrofuscus"],"acanthurus olivaceus":["Hepatus olivaceus","Rhombotides olivaceus"],"acanthurus pyroferus":["Hepatus pyroferus"],"acanthurus sohal":["Aspisurus sohar","Chaetodon sohal"],"acanthurus triostegus":["Chaetodon triostegus","Hepatus triostegus"],"acreichthys tomentosus":["Balistes tomentosus","Monacanthus tomentosus"],"acropora abrotanoides":["Heteropora abrotanoides","Madrepora abrotanoides"],"acropora aspera":["Madrepora aspera"],"acropora carduus":["Madrepora carduus"],"acropora cytherea":["Madrepora cytherea"],"acropora digitifera":["Madrepora digitifera"],"acropora echinata":["Madrepora echinata"],"acropora gemmifera":["Madrepora gemmifera"],"acropora granulosa":["Madrepora granulosa"],"acropora humilis":["Madrepora humilis"],"acropora hyacinthus":["Madrepora hyacinthus"],"acropora latistella":["Madrepora latistella"],"acropora loripes":["Madrepora loripes"],"acropora microclados":["Heteropora microclados","Madrepora microclados"],"acropora millepora":["Heteropora millepora","Madrepora millepora"],"acropora nana":["Madrepora nana"],"acropora sarmentosa":["Madrepora sarmentosa"],"acropora secale":["Madrepora secale"],"acropora spathulata":["Madrepora spathulata"],"acropora subulata":["Madrepora subulata"],"acropora tenuis":["Madrepora tenuis"],"acropora tortuosa":["Madrepora tortuosa"],"acropora valida":["Madrepora valida"],"actinopyga agassizii":["Muelleria agassizii","Mulleria agassizii"],"afrocucumis africana":["Cucumaria africana","Pseudocucumis africana"],"amblycirrhitus pinos":["Pseudocirrhites pinos"],"amblyeleotris wheeleri":["Cryptocentrus wheeleri"],"amblygobius phalaena":["Gobius phalaena"],"amphiprion akallopisos":["Phalerebus akallopisos"],"amphiprion clarkii":["Anthias clarkii"],"amphiprion ephippium":["Lutianus ephippium","Lutjanus ephippium"],"amphiprion percula":["Actinicola percula","Lutjanus percula"],"amphiprion perideraion":["Prochilus perideraion"],"ancylomenes pedersoni":["Periclimenes pedersoni"],"apogon maculatus":["Monoprion maculatus"],"arothron hispidus":["Crayracion hispidus","Dilobomycter hispidus"],"arothron meleagris":["Tetraodon meleagris","Tetrodon meleagris"],"arothron nigropunctatus":["Tetraodon nigropunctatus","Tetrodon nigropunctatus"],"atrosalarias fuscus":["Salarias fuscus"],"balistapus undulatus":["Balistes undulatus"],"balistoides conspicillum":["Balistapus conspicillum","Balistes conspicillum"],"bartholomea annulata":["Actinia annulata","Aiptasia annulata"],"bodianus pulchellus":["Cossyphus pulchellus"],"bodianus rufus":["Labrus rufus"],"bohadschia argus":["Holothuria argus"],"calcinus elegans":["Pagurus elegans"],"calcinus laevimanus":["Pagurus laevimanus"],"calloplesiops altivelis":["Plesiops altivelis"],"camposcia retusa":["Maia retuja","Maia retusa"],"canthigaster solandri":["Tetrodon solandri"],"canthigaster valentini":["Tetraodon valentini"],"caulerpa prolifera":["Fucus prolifera"],"centropyge acanthops":["Holacanthus acanthops","Xiphipops acanthops"],"centropyge bicolor":["Chaetodon bicolor","Holacanthus bicolor"],"centropyge heraldi":["Pomacanthus heraldi"],"centropyge potteri":["Holacanthus potteri"],"centropyge vrolikii":["Holacanthus vrolikii"],"cephalopholis miniata":["Perca miniata"],"chaetodon auriga":["Anisochaetodon auriga","Linophora auriga"],"chaetodon kleinii":["Anisochaetodon kleinii"],"chaetodon lunula":["Chaetodontops lunula","Pomacentrus lunula"],"chelmon rostratus":["Chaetodon rostratus"],"chromis cyanea":["Azurina cyanea","Furcaria cyanea"],"chromis multilineata":["Azurina multilineata"],"chromis viridis":["Pomacentrus viridis"],"chrysiptera parasema":["Abudefduf parasema"],"chrysiptera springeri":["Glyphidodontops springeri"],"chrysiptera taupou":["Abudefduf taupou"],"clibanarius tricolor":["Pagurus tricolor"],"colochirus quadrangularis":["Pentacta quadrangularis"],"colochirus robustus":["Pentacta robustus"],"condylactis gigantea":["Anthea gigantea"],"conomurex luhuanus":["Strombus luhuanus"],"coris gaimard":["Julis gaimard"],"cryptocentrus cinctus":["Smilogobius cinctus"],"ctenochaetus striatus":["Acanthurus striatus"],"ctenochaetus strigosus":["Acanthurus strigosus"],"ctenoides scaber":["Lima scabra","Ostrea scabra"],"dascyllus aruanus":["Chaetodon aruanus","Tetradrachmum aruanum"],"dascyllus trimaculatus":["Pomacentrus trimaculatus"],"dendrochirus zebra":["Brachirus zebra","Brachyrus zebra"],"diodon hystrix":["Paradiodon hystrix"],"discosoma neglecta":["Isaura neglecta","Paradiscosoma neglecta"],"doryrhamphus janssi":["Dentirostrum janssi","Dunckerocampus janssi"],"dunckerocampus dactyliophorus":["Doryhamphus dactyliophorus","Doryramphus dactyliophorus"],"echidna nebulosa":["Muraena nebulosa","Poecilophis nebulosa"],"echinometra lucunter":["Cidaris lucunter","Echinus lucunter"],"ecsenius bicolor":["Salarias bicolor"],"ecsenius gravieri":["Salarias gravieri"],"elacatinus evelynae":["Gobiosoma evelynae"],"elacatinus oceanops":["Gobiosoma oceanops"],"elacatinus puncticulatus":["Gobiosoma puncticulatum","Tigrigobius puncticulatus"],"elysia crispata":["Tridachia crispata"],"entacmaea quadricolor":["Actinia quadricolor","Cereactis quadricolor"],"equetus lanceolatus":["Chaetodon lanceolatus"],"euapta lappa":["Synapta lappa"],"eucidaris tribuloides":["Cidarites tribuloides"],"euphyllia glabrescens":["Caryophyllia glabrescens","Leptosmilia glabrescens"],"genicanthus lamarck":["Holacanthus lamarck"],"gobiodon citrinus":["Gobius citrinus"],"gobiodon histrio":["Gobius histrio"],"gymnomuraena zebra":["Echidna zebra","Gymnothorax zebra"],"gymnothorax funebris":["Lycodontis funebris"],"gymnothorax moringa":["Lycodontis moringa","Muraena moringa"],"halichoeres melanurus":["Julis melanurus","Platyglossus melanurus"],"halichoeres ornatissimus":["Julis ornatissimus"],"heniochus acuminatus":["Chaetodon acuminatus"],"heteractis aurora":["Actinia aurora"],"hippopus hippopus":["Chama hippopus"],"holacanthus ciliaris":["Angelichthys ciliaris","Chaetodon ciliaris"],"holacanthus tricolor":["Chaetodon tricolor"],"holocentrus adscensionis":["Perca adscensionis"],"holothuria atra":["Halodeima atra","Ludwigothuria atra"],"holothuria edulis":["Halodeima edulis"],"holothuria floridana":["Cuvieria floridana"],"holothuria grisea":["Ludwigothuria grisea"],"holothuria leucospilota":["Mertensiothuria leucospilota","Stichopus leucospilota"],"holothuria mexicana":["Ludwigothuria mexicana"],"homophyllia australis":["Caryophyllia australis","Isophyllia australis"],"homophyllia bowerbanki":["Acanthastraea bowerbanki","Acanthastrea bowerbanki"],"hydnophora rigida":["Merulina rigida"],"isostichopus badionotus":["Stichopus badionotus"],"koumansetta rainfordi":["Amblygobius rainfordi"],"labroides dimidiatus":["Cossyphus dimidiatus","Fissilabrus dimidiatus"],"lactophrys trigonus":["Ostracion trigonus"],"linckia laevigata":["Asterias laevigata"],"lybia tessellata":["Grapse tessellata","Melia tessellata"],"lysmata amboinensis":["Hippolysmata amboinensis"],"lysmata grabhami":["Hippolysmata grabhami"],"lysmata wurdemanni":["Hippolysmata wurdemanni","Hippolyte wurdemanni"],"lytechinus variegatus":["Echinus variegatus","Psammechinus variegatus"],"macropharyngodon meleagris":["Julis meleagris"],"maguimithrax spinosissimus":["Damithrax spinosissimus","Maia spinosissimus"],"meiacanthus atrodorsalis":["Petroscirtes atrodorsalis"],"meiacanthus grammistes":["Blennechis grammistes"],"meiacanthus oualanensis":["Petroscirtes oualanensis"],"melichthys niger":["Balistes niger"],"melichthys vidua":["Balistes vidua"],"mespilia globulus":["Echinus globulus"],"micromussa amakusensis":["Acanthastrea amakusensis"],"micromussa multipunctata":["Montastraea multipunctata","Montastrea multipunctata"],"microspathodon chrysurus":["Glyphisodon chrysurus"],"mithraculus sculptus":["Maia sculptus","Mithrax sculptus"],"montipora danae":["Porites danai"],"montipora digitata":["Manopora digitata"],"montipora foliosa":["Madrepora foliosa","Manopora foliosa"],"montipora hispida":["Manopora hispida"],"montipora monasteriata":["Madrepora monasteriata"],"montipora nodosa":["Manopora nodosa"],"montipora tuberculosa":["Manopora tuberculosa","Porites tuberculosa"],"montipora verrucosa":["Manopora verrucosa","Porites verrucosa"],"naso elegans":["Aspisurus elegans"],"naso lituratus":["Acanthurus lituratus","Callicanthus lituratus"],"naso unicornis":["Acanthurus unicornis","Chaetodon unicornis"],"naso vlamingii":["Naseus vlamingii"],"neoglyphidodon oxyodon":["Glyphisodon oxyodon","Paraglyphidodon oxyodon"],"novaculichthys taeniourus":["Hemipteronotus taeniourus","Labrus taeniourus"],"odonus niger":["Xenodon niger"],"ophiarachna incrassata":["Ophiura incrassata"],"ophioblennius atlanticus":["Blennius atlanticus","Cynoscartes atlanticus"],"opistognathus aurifrons":["Gnathypops aurifrons"],"oxymonacanthus longirostris":["Balistes longirostris"],"paracanthurus hepatus":["Acanthurus hepatus","Teuthis hepatus"],"paracirrhites arcatus":["Amblycirrhitus arcatus","Cirrhites arcatus"],"paracirrhites forsteri":["Grammistes forsteri"],"pareques acuminatus":["Equetus acuminatus","Grammistes acuminatus"],"pavona cactus":["Lophoseris cactus","Madrepora cactus"],"percnon gibbesi":["Acanthopus gibbesi"],"pocillopora damicornis":["Acropora damicornis","Madrepora damicornis"],"pocillopora verrucosa":["Madrepora verrucosa"],"pomacanthus annularis":["Chaetodon annularis","Pomacanthodes annularis"],"pomacanthus arcuatus":["Chaetodon arcuatus"],"pomacanthus imperator":["Acanthochaetodon imperator","Chaetodon imperator"],"pomacanthus maculosus":["Chaetodon maculosus","Pomacanthodes maculosus"],"pomacanthus navarchus":["Arusetta navarchus","Euxiphipops navarchus"],"pomacanthus paru":["Chaetodon paru"],"pomacanthus xanthometopon":["Euxiphipops xanthometopon"],"premnas biaculeatus":["Abudefduf biaculeatus","Amphiprion biaculeatus"],"prionurus laticlavius":["Naseus laticlavius","Xesurus laticlavius"],"protoreaster nodosus":["Oreaster nodosus","Pentaceros nodosus"],"pseudanthias bicolor":["Anthias bicolor","Mirolabrichthys bicolor"],"pseudanthias dispar":["Anthias dispar","Mirolabrichthys dispar"],"pseudanthias evansi":["Anthias evansi","Mirolabrichthys evansi"],"pseudanthias pleurotaenia":["Anthias pleurotaenia"],"pseudanthias squamipinnis":["Franzia squamipinnis","Serranus squamipinnis"],"pseudanthias tuka":["Anthias tuka","Mirolabrichthys tuka"],"pseudocheilinus hexataenia":["Cheilinus hexataenia","Pseudolabrus hexataenia"],"pseudocolochirus violaceus":["Colochirus violaceus"],"ptereleotris evides":["Encaeura evides","Pterelossus evides"],"ptereleotris zebra":["Pogonoculius zebra"],"pterois antennata":["Pteropterus antennata","Scorpaena antennata"],"pterois radiata":["Pteropterus radiata"],"pterois volitans":["Gasterosteus volitans","Scorpaena volitans"],"rhinecanthus aculeatus":["Balistapus aculeatus","Balistes aculeatus"],"rhinecanthus assasi":["Balistes assasi"],"ricordea yuma":["Actinodiscus yuma","Discosoma yuma"],"sabellastarte magnifica":["Tubularia magnifica"],"sabellastarte spectabilis":["Sabella spectabilis"],"salarias fasciatus":["Blennius fasciatus"],"sarcophyton glaucum":["Alcyonium glaucum"],"saron marmoratus":["Hippolyte marmoratus","Palaemon marmoratus"],"siganus unimaculatus":["Lo unimaculatus"],"siganus vulpinus":["Amphacanthus vulpinus","Lo vulpinus"],"stenopus hispidus":["Palaemon hispidus"],"stenorhynchus seticornis":["Cancer seticornis"],"stichodactyla gigantea":["Actinia gigantea","Discosoma gigantea"],"stichodactyla haddoni":["Discosoma haddoni","Stoichactis haddoni"],"stylophora pistillata":["Madrepora pistillata","Matrepora pistillata"],"synchiropus picturatus":["Callionymus picturatus","Pterosynchiropus picturatus"],"synchiropus splendidus":["Callionymus splendidus","Neosynchiropus splendidus"],"thalassoma bifasciatum":["Chlorichthys bifasciatus","Labrus bifasciatus"],"thelenota ananas":["Holothuria ananas","Trepang ananas"],"thor amboinensis":["Hippolyte amboinensis"],"tridacna derasa":["Chama derasa","Tridachnes derasa"],"tridacna maxima":["Chama maxima","Tridachnes maxima"],"valenciennea puellaris":["Eleotriodes puellaris","Eleotrioides puellaris"],"valenciennea sexguttata":["Eleotris sexguttata"],"xanthichthys auromarginatus":["Balistes auromarginatus"],"zanclus cornutus":["Chaetodon cornutus"],"zebrasoma desjardinii":["Acanthurus desjardinii"],"zebrasoma flavescens":["Acanthurus flavescens"],"zebrasoma gemmatum":["Acanthurus gemmatus"],"zebrasoma rostratum":["Acanthurus rostratus"],"zebrasoma scopas":["Acanthurus scopas"],"zebrasoma xanthurum":["Acanthurus xanthurus"]};
+/* "Também conhecido como": nomes populares da lista de espécies e nomes científicos antigos (sinônimos do GBIF em que só o gênero mudou) */
+function akaLine(aka,key){ const old=(typeof SP_OLDSCI!=="undefined"&&SP_OLDSCI[key])||[]; if(!aka.length&&!old.length) return "";
+  return `${aka.length?`<div class="small muted lib-aka">Também conhecido como ${esc(aka.join(", "))}</div>`:""}${old.length?`<div class="small muted lib-aka">${old.length>1?"Nomes científicos antigos":"Nome científico antigo"}: <i>${old.map(esc).join("</i>, <i>")}</i></div>`:""}`; }
+/* Fontes com link: Wikipédia e, só para peixes, FishBase, montados a partir do nome científico; abrem fora do app */
+function srcLinks(sci,K,plain){ const nm=String(sci||"").replace(/\s*\/.*$/,"").trim(), k=spKeyNorm(nm), ok=/^[a-z]+( [a-z-]+)?$/.test(k)&&!/ (sp|spp)\.?$/.test(k)&&!/^outr/.test(k);
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`, ws=nm.split(/\s+/);
+  const fb=ok&&K&&K.k==="peixes"?a(ws.length>1?`https://www.fishbase.se/summary/${encodeURIComponent(ws[0])}-${encodeURIComponent(ws[1])}.html`:`https://www.fishbase.se/identification/SpeciesList.php?genus=${encodeURIComponent(ws[0])}`,"FishBase"):"";
+  const wk=ok?a(`https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(nm)}&go=Ir`,"Wikipédia"):"";
+  return `<p class="small muted rs-src">Fontes: ${[fb,wk,plain?"consenso do hobby":"consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders)"].filter(Boolean).join(" · ")}.${fb||wk?" Os links abrem fora do app.":""}${plain?"":" Valores de referência; ainda em revisão."}</p>`; }
 /* ---------- Origem no mapa (v1.184, biblioteca etapa 2) ----------
    De onde vem cada espécie: regiões marinhas a partir dos registros do OBIS e do GBIF, gravadas em origens.js (carrega só quando uma ficha abre; o sw.js guarda para usar sem internet).
    Mapa-múndi apagado centrado no Indo-Pacífico, oceano aceso em ciano, pontos pulsando devagar (parados com movimento reduzido). */
