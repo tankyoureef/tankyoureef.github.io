@@ -1107,7 +1107,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.186";
+const APP_VERSION="v1.187";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -3487,7 +3487,7 @@ function compactDataURL(cv){
   for(const [n,q] of [[800,0.8],[800,0.68],[640,0.68],[520,0.6]]){ const d=scaled(cv,Math.min(n,cv.width)).toDataURL("image/jpeg",q); if(d.length<230000) return d; }
   return null;
 }
-/* v1.186: r = largura/altura do recorte (1 para habitantes, 4/3 para a foto do aquário) */
+/* v1.187: r = largura/altura do recorte (1 para habitantes, 4/3 para a foto do aquário) */
 function openCropper(src,r){ r=r>0?r:1; return new Promise(resolve=>{
   const host=$("#cropper"); let img=src;
   host.innerHTML=`<div class="overlay crop-ov"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Recortar foto">
