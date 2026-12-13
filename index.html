@@ -2531,6 +2531,17 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
   if(S.fsOpen) drawFS();
 }
 
+/* v1.202: a busca de Habitantes e Wishlist troca só a lista, não a tela inteira. O campo fica como está (no iPhone a tela não pula para ele),
+   os cards que continuam aparecendo são os mesmos (as fotos não recarregam) e a página não encolhe por baixo de onde a pessoa está, então o topo não sobe nem desce. */
+function keepH(el){ if(!el) return; const d=document.documentElement; const need=Math.ceil(scrollY+innerHeight-(d.scrollHeight-el.offsetHeight)); el.style.minHeight=need>0?need+"px":""; el.style.alignContent=need>0?"start":""; }
+function habQuick(){ const sec=document.querySelector("#view>.sec"), fb=sec&&sec.querySelector(".fbar");
+  if(!fb||(S.view!=="habitantes"&&S.view!=="wishlist")) return render();
+  const tmp=document.createElement("div"); tmp.innerHTML=vHabitantes(); const ns=tmp.querySelector(".sec"), nf=ns&&ns.querySelector(".fbar"); if(!nf) return render();
+  const old=new Map(); sec.querySelectorAll(".grid>[data-id]").forEach(n=>old.set(n.dataset.id,n));
+  ns.querySelectorAll(".grid>[data-id]").forEach(n=>{ const o=old.get(n.dataset.id); if(o) n.replaceWith(o); });
+  keepH(sec);
+  [...fb.children].forEach(ch=>{ if(!ch.classList.contains("frow")) ch.remove(); }); [...nf.children].forEach(ch=>{ if(!ch.classList.contains("frow")) fb.appendChild(ch); });
+  while(fb.nextSibling) fb.nextSibling.remove(); while(nf.nextSibling) sec.appendChild(nf.nextSibling); }
 /* ---------- coral modal ---------- */
 function coralNavIds(){ const seen=new Set(); return [...document.querySelectorAll("a.ccard[data-id]")].map(a=>a.dataset.id).filter(id=>id&&!seen.has(id)&&seen.add(id)); }
 function navTarget(dir){ const R=S.modalKind==="resumo"; if((!R&&(S.modalKind!=="coral"||!S.draft||S.isNew||S.saving))||$("#cropper").innerHTML) return {ok:false};
@@ -4004,7 +4015,7 @@ document.addEventListener("input", e=>{
   if(t.dataset.rm&&S.rm&&t.type!=="checkbox"&&t.type!=="radio"){ S.rm[t.dataset.rm]=t.value; return; }
   if(t.dataset.tg&&S.tg){ S.tg[t.dataset.tg]=t.value; tgSync(); return; }
   if((t.id==="pmin"||t.id==="pmax")&&S.F[S.view]){ S.F[S.view][t.id]=t.value; S.F[S.view].noprice=false; saveF(); render(); return; }
-  if(t.id==="q"){ if(S.F[S.view]){ S.F[S.view].q=t.value; render(); } return; }
+  if(t.id==="q"){ if(S.F[S.view]){ S.F[S.view].q=t.value; habQuick(); } return; }
   if(t.dataset.nc && S.nc && t.tagName!=="SELECT"){ S.nc[t.dataset.nc]=t.value; return; }
   if(t.dataset.tk && S.tk){ S.tk[t.dataset.tk]=t.value; tkLiveUpdate(); return; }
   if(t.id==="tk-delname" && S.tk){ const b=$("#tk-delgo"); if(b) b.disabled=t.value.trim()!==String(S.tk.origName||"").trim(); return; }
@@ -4522,7 +4533,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div id="libgrid">${libGridHTML()}</div>
     ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos de referência do iNaturalist, com o crédito de cada autor na ficha.</p>`}
   </section>`; }
-function libGridRender(){ const g=$("#libgrid"); if(g) g.innerHTML=libGridHTML(); else render(); }
+function libGridRender(){ const g=$("#libgrid"); if(g){ keepH(g); g.innerHTML=libGridHTML(); } else render(); }
 let libT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="lib-q") return; const L=S.lib; if(!L) return; L.q=e.target.value; L.n=LIB_PAGE; clearTimeout(libT); libT=setTimeout(libGridRender,120); });
 /* ficha da biblioteca: mesma ficha-resumo dos habitantes, montada a partir da espécie */
