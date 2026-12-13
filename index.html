@@ -981,7 +981,7 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 html.dr-open,html.dr-open body{overflow:hidden}
 /* v1.181: foto do aquário de fundo no Painel */
 /* v1.187: a foto 4:3 começa logo abaixo do nome do app (--hOff); acima dela e no começo dela, degradê escuro */
-/* v1.191: a foto segue o tema: no modo claro o degradê sai do fundo claro e os botões ficam escuros; no escuro, como antes */
+/* v1.192: a foto segue o tema: no modo claro o degradê sai do fundo claro e os botões ficam escuros; no escuro, como antes */
 :root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phWm:drop-shadow(0 1px 6px rgba(255,255,255,.7));--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}}
 :root[data-theme="dark"]{--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}
@@ -1121,7 +1121,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.191";
+const APP_VERSION="v1.192";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
