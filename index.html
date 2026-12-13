@@ -879,6 +879,10 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .lib-own{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lib-own .rs-pchip{cursor:pointer;font:inherit;color:inherit}
 .lib-nophoto{margin:8px 0 0}
+.ph.lib-ph{aspect-ratio:4/3}
+.lib-zoom{display:block;padding:0;border:0;cursor:zoom-in;font:inherit;color:inherit}
+.lib-zi{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#fff;z-index:2}
+.lib-zi svg{width:16px;height:16px}
 .lib-foot{justify-content:stretch}
 .lib-foot .btn{flex:1 1 160px}
 .libbtn{text-decoration:none;color:inherit;margin-left:auto}
@@ -1104,6 +1108,10 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .or-oc{font-weight:700;fill:var(--muted);opacity:.45}.or-oc.on{fill:var(--accent);opacity:1}
 .or-box2{fill:none;stroke:var(--accent);stroke-dasharray:6 5;opacity:.8}
 .or-pl{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-linejoin:round}
+.or-hit{fill:transparent;cursor:pointer;pointer-events:all}
+.or-tipg{pointer-events:none}.or-sel{fill:none;stroke:var(--ink)}
+.or-tipb{fill:rgba(5,12,24,.9);stroke:var(--accent);stroke-width:.6px;vector-effect:non-scaling-stroke}
+.or-tipt{fill:#fff;font-weight:600}
 .or-lead{stroke:var(--muted);opacity:.7}
 #ormap{position:fixed;inset:0;z-index:80}
 .or-ov{position:absolute;inset:0;background:rgba(3,8,14,.6)}
@@ -1155,12 +1163,12 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 
 <script src="supabase.js"></script>
 <script src="especies.js?v=46"></script>
-<script src="fotos.js?v=1"></script>
+<script src="fotos.js?v=2"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.197";
+const APP_VERSION="v1.198";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2591,7 +2599,7 @@ function openViewer(ids,i){ if(!ids||!ids.length) return; const host=$("#viewer"
   stage.addEventListener("pointerup",up); stage.addEventListener("pointercancel",up);
   stage.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(S.vw.s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY); apply(false); },{passive:false});
   vwShow(); requestAnimationFrame(()=>v.classList.add("on")); }
-function vwShow(){ const w=S.vw; if(!w) return; w.s=1; w.x=0; w.y=0; w.img.src=imgURL(w.ids[w.i]); w.img.alt=`Foto ${w.i+1} de ${w.ids.length}`; w.apply(false);
+function vwShow(){ const w=S.vw; if(!w) return; w.s=1; w.x=0; w.y=0; const id=w.ids[w.i]; w.img.src=/^(img\/|data:)/.test(id)?id:imgURL(id); /* v1.198: a biblioteca abre a foto de referência inteira */ w.img.alt=`Foto ${w.i+1} de ${w.ids.length}`; w.apply(false);
   const c=$("#viewer .vw-count"); if(c) c.textContent=w.ids.length>1?`${w.i+1} / ${w.ids.length}`:""; }
 function vwGo(d){ const w=S.vw; if(!w||w.ids.length<2) return; w.i=(w.i+d+w.ids.length)%w.ids.length; vwShow(); }
 function closeViewer(){ const w=S.vw; if(!w) return; S.vw=null; $("#viewer").innerHTML=""; if(w.hist){ S.ignorePop=true; history.back(); } }
@@ -4451,9 +4459,12 @@ function libMine(it){ const k=it.key; const has=[], wish=[];
   return {has,wish}; }
 /* A biblioteca só mostra a foto de referência da espécie (fotos.js, img/especies). As fotos dele ficam só em Habitantes. */
 function libVC(it){ return {id:"__lib",name:it.name,species:it.label,group:it.g,cover:{},gallery:[],frags:[]}; }
-function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u}:null; }
-function libPh(it,tags){ const r=spRef(it.key); return r?`<div class="ph lib-ref"><img src="${esc(r.f)}" alt="${esc(it.name)}" loading="lazy">${tags||""}</div>`
-  :`<div class="ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${tags||""}</div>`; }
+function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u,p:r.p||""}:null; }
+/* v1.198: quadro 4:3 (a maioria das fotos de referência já é 4:3 ou mais larga); p = ponto de foco quando o centro corta o animal */
+function libPh(it,tags,big){ const r=spRef(it.key); if(!r) return `<div class="ph lib-ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${tags||""}</div>`;
+  const im=`<img src="${esc(r.f)}" alt="${esc(it.name)}" loading="lazy"${r.p?` style="object-position:${esc(r.p)}"`:""}>`;
+  return big?`<button type="button" class="ph lib-ph lib-ref lib-zoom" data-act="libfoto" data-k="${esc(it.key)}" aria-label="Ver a foto inteira de ${esc(it.name)}">${im}<span class="lib-zi" aria-hidden="true">${rsI("fit")}</span>${tags||""}</button>`
+    :`<div class="ph lib-ph lib-ref">${im}${tags||""}</div>`; }
 function libCred(r){ return `<p class="small muted prg-cred">Foto: ${r.a?esc(r.a)+" · ":""}${esc(r.l)} · <a href="${esc(r.u)}" target="_blank" rel="noopener">fonte</a>. Abre fora do app.</p>`; }
 function libL(){ const tk=curTank(); return tk&&+tk.liters>0?+tk.liters:0; }
 function libCare(d){ return d&&d.care!=null?["Iniciante","Moderado","Avançado"][d.care]||"":""; }
@@ -4493,14 +4504,14 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
     ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
-    ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos: as suas, quando você tem a espécie.</p>`}
+    ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos de referência do iNaturalist, com o crédito de cada autor na ficha.</p>`}
   </section>`; }
 function libGridRender(){ const g=$("#libgrid"); if(g) g.innerHTML=libGridHTML(); else render(); }
 let libT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="lib-q") return; const L=S.lib; if(!L) return; L.q=e.target.value; L.n=LIB_PAGE; clearTimeout(libT); libT=setTimeout(libGridRender,120); });
 /* ficha da biblioteca: mesma ficha-resumo dos habitantes, montada a partir da espécie */
 function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMine(it), vc=libVC(it), ref=spRef(it.key), K=it.K, info=spInfo(vc);
-  const main=libPh(it);
+  const main=libPh(it,"",true);
   const nh=m.has.length, nw=m.wish.length;
   const chips=[nh?`<span class="chip acc">No aquário${nh>1?` · ${nh}`:""}</span>`:"", nw?`<span class="chip acc">Na Wishlist</span>`:"", `<span class="chip neutral">${esc(GROUP_SHORT[it.g]||K.l)}</span>`].join("");
   const aka=it.al.filter(a=>normTxt(a)!==normTxt(it.name));
@@ -4535,12 +4546,13 @@ Object.assign(A,{
     const w=libMine(it).wish[0]; if(w){ openResumo(w.id); return; } libDraft(it,true); },
   libtank(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; } libDraft(it,false); },
   libown(el){ openResumo(el.dataset.id); },
+  libfoto(el){ const r=spRef(el.dataset.k); if(r) openViewer([r.f],0); },
   libcat(el){ const L=S.lib; L.cat=el.dataset.v; L.n=LIB_PAGE; render(); },
   libflt(el){ const L=S.lib, k=el.dataset.f; L[k]=!L[k]; L.n=LIB_PAGE; render(); },
   libclr(){ const L=S.lib; Object.assign(L,{cat:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); render(); },
   libmore(){ S.lib.n+=LIB_PAGE; libGridRender(); },
 });
-["libopen","libcat","libflt","libclr","libmore","libown"].forEach(k=>OFF_OK.add(k));
+["libopen","libcat","libflt","libclr","libmore","libown","libfoto"].forEach(k=>OFF_OK.add(k));
 /* ---------- Parecidos, apelidos e fontes (biblioteca etapa 3) ----------
    Parecidos: até 4 espécies da base, por peso. Alto: mesmo gênero e mesmo grupo do app. Médio: porte adulto a até 30% e mesma dieta e posição
    (nos corais, que não têm porte nem dieta na base, posição e luz). Baixo: temperamento e cuidado, só para dizer o que muda.
@@ -4705,7 +4717,10 @@ let OR_UID=0;
 function orSVG(d,mode,vb,dw){ const O=window.SPORIG, u=vb[2]/(dw||280), id="orG"+(++OR_UID), r=(n)=>+(n*u).toFixed(2);
   const glow=d.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?8:15)}" fill="url(#${id})"/>`).join("");
   const dots=d.pts.map((p,i)=>`<circle class="or-pt" cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?1.6:2.3)}"/>`+(i%2?"":`<circle class="or-ring" cx="${p[0]}" cy="${p[1]}" r="${r(3)}" stroke-width="${r(.8)}" style="animation-delay:${(i%5)*.45}s"/>`)).join("");
-  let extra="";
+  let extra="", hits="";
+  /* v1.198: cada ponto ganha uma área de toque com o nome da região mais próxima (entre as regiões da espécie); o toque mostra o nome */
+  if(mode!=="mini"){ const rn=p=>{ let best="",bd=1e9; d.regs.forEach(rg=>{ const R=O.R[rg]; const dd=Math.hypot(p[0]-R[2],p[1]-R[3]); if(dd<bd){ bd=dd; best=R[0]; } }); return best; };
+    hits=d.pts.map(p=>{ const n=rn(p); return n?`<circle class="or-hit" cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?7:11)}" data-rg="${esc(n)}"><title>${esc(n)}</title></circle>`:""; }).join(""); }
   if(mode==="world"){ const b=orBBox(d.pts,1.25,70);
     extra=Object.entries(O.OC).map(([k,v])=>`<text class="or-oc${d.ocs.includes(k)?" on":""}" x="${v[1]}" y="${v[2]}" font-size="${r(11.5)}" text-anchor="${v[3]}">${v[0]}</text>`).join("")
       +`<rect class="or-box2" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="${r(4)}" stroke-width="${r(1)}"/>`; }
@@ -4719,7 +4734,7 @@ function orSVG(d,mode,vb,dw){ const O=window.SPORIG, u=vb[2]/(dw||280), id="orG"
       const ax0=a.right?a.x:a.x-a.tw, bx0=b.right?b.x:b.x-b.tw; if(ax0<bx0+b.tw&&bx0<ax0+a.tw&&Math.abs(a.y-b.y)<H){ const dy=(H-Math.abs(a.y-b.y))/2+.5; if(a.y<=b.y){ a.y-=dy; b.y+=dy; } else { a.y+=dy; b.y-=dy; } moved=true; } }
       L.forEach(l=>{ l.y=Math.min(Math.max(l.y,vb[1]+H),vb[1]+vb[3]-r(5)); }); if(!moved) break; }
     extra=L.map(l=>`<line class="or-lead" x1="${l.p[0]}" y1="${l.p[1]}" x2="${(l.right?l.x-r(2):l.x+r(2)).toFixed(1)}" y2="${(l.y-fs*.35).toFixed(1)}" stroke-width="${r(.7)}"/><text class="or-pl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" font-size="${fs}" stroke-width="${r(2.6)}" text-anchor="${l.right?"start":"end"}">${esc(l.nm)}</text>`).join(""); }
-  return `<defs><radialGradient id="${id}"><stop offset="0" class="or-gs" stop-opacity=".5"/><stop offset="1" class="or-gs" stop-opacity="0"/></radialGradient></defs><path class="or-land" d="${O.land}"/><g>${glow}</g>${dots}${extra}`; }
+  return `<defs><radialGradient id="${id}"><stop offset="0" class="or-gs" stop-opacity=".5"/><stop offset="1" class="or-gs" stop-opacity="0"/></radialGradient></defs><path class="or-land" d="${O.land}"/><g>${glow}</g>${dots}${extra}${hits}<g class="or-tipg"></g>`; }
 /* caixa "De onde vem" da ficha (biblioteca e animal do aquário) */
 function orBox(c){ if(!orKey(c)) return "";
   if(!window.SPORIG){ orLoad().then(ok=>{ const el=document.querySelector('#modal [data-orwait]'); if(el) el.outerHTML=ok?orBox(c):""; }); return `<div class="card or-card" data-orwait><h3 class="rs-h">De onde vem</h3><p class="small muted">Carregando o mapa…</p></div>`; }
@@ -4744,7 +4759,12 @@ function orOpen(sp,name,g){ const c={species:sp,name,group:g}; const d=orData(c)
       <div class="or-cap">De perto</div><div class="or-mapw"><svg viewBox="${zb.join(" ")}" role="img" aria-label="Mapa aproximado com os lugares onde vive">${orSVG(d,"zoom",zb,dw)}</svg></div>
       <div class="or-facts">${facts}</div>
       <p class="small muted or-src">${d.gen?`Mapa do gênero ${esc(d.gen)}, juntando as espécies dele. `:""}Regiões a partir de ${d.n.toLocaleString("pt-BR")} registros na natureza (${esc(d.src.replace("+"," e "))}). O mapa mostra onde ${d.gen?"o gênero":"a espécie"} vive, não de onde veio o seu animal.</p></div></div>`;
-  document.body.appendChild(el); el.addEventListener("click",e=>{ if(e.target.closest('[data-or="x"]')) orClose(); }); const b=el.querySelector('.btn[data-or="x"]'); if(b) b.focus(); }
+  document.body.appendChild(el); el.addEventListener("click",e=>{ if(e.target.closest('[data-or="x"]')){ orClose(); return; } const h=e.target.closest(".or-hit"); orTip(h,el); }); const b=el.querySelector('.btn[data-or="x"]'); if(b) b.focus(); }
+/* v1.198: nome do lugar ao tocar num ponto; some ao tocar fora ou em outro mapa */
+function orTip(h,root){ root.querySelectorAll(".or-tipg").forEach(g=>g.innerHTML=""); if(!h) return; const svg=h.ownerSVGElement, g=svg&&svg.querySelector(".or-tipg"); if(!g) return;
+  const vb=svg.viewBox.baseVal, u=vb.width/(svg.clientWidth||vb.width), fs=13*u, nm=h.dataset.rg, cx=+h.getAttribute("cx"), cy=+h.getAttribute("cy");
+  const tw=nm.length*fs*.56+fs*1.2, th=fs*1.9; let x=Math.min(Math.max(cx-tw/2,vb.x+2*u),vb.x+vb.width-tw-2*u), y=cy-th-9*u; if(y<vb.y+2*u) y=cy+9*u;
+  g.innerHTML=`<circle class="or-sel" cx="${cx}" cy="${cy}" r="${(6*u).toFixed(2)}" stroke-width="${(1.6*u).toFixed(2)}"/><rect class="or-tipb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="${(th/2).toFixed(1)}"/><text class="or-tipt" x="${(x+tw/2).toFixed(1)}" y="${(y+th/2+fs*.36).toFixed(1)}" font-size="${fs.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
 function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
 Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
