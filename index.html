@@ -981,22 +981,29 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 html.dr-open,html.dr-open body{overflow:hidden}
 /* v1.181: foto do aquário de fundo no Painel */
 /* v1.187: a foto 4:3 começa logo abaixo do nome do app (--hOff); acima dela e no começo dela, degradê escuro */
-#hero{--hOff:58px;--hImg:clamp(240px,75vw,470px);position:fixed;top:0;left:0;right:0;height:calc(var(--hOff) + var(--hImg));z-index:0;overflow:hidden;background:#03080f;pointer-events:none}
+/* v1.191: a foto segue o tema: no modo claro o degradê sai do fundo claro e os botões ficam escuros; no escuro, como antes */
+:root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phWm:drop-shadow(0 1px 6px rgba(255,255,255,.7));--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}}
+:root[data-theme="dark"]{--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}
+:root[data-theme="light"]{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phWm:drop-shadow(0 1px 6px rgba(255,255,255,.7));--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+#hero{--hOff:58px;--hImg:clamp(240px,75vw,470px);position:fixed;top:0;left:0;right:0;height:calc(var(--hOff) + var(--hImg));z-index:0;overflow:hidden;background:var(--hBase);pointer-events:none}
 #hero[hidden]{display:none}
 #hero img{position:absolute;left:0;top:var(--hOff);width:100%;height:var(--hImg);object-fit:cover;object-position:50% 50%;display:block;will-change:transform}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#03080f 0,#03080f var(--hOff),rgba(3,8,15,.86) calc(var(--hOff) + 8%),rgba(3,8,15,.55) calc(var(--hOff) + 24%),rgba(3,8,15,.18) calc(var(--hOff) + 40%),rgba(3,8,15,0) calc(var(--hOff) + 52%))}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) var(--hOff),rgba(var(--hRGB),.86) calc(var(--hOff) + 8%),rgba(var(--hRGB),.55) calc(var(--hOff) + 24%),rgba(var(--hRGB),.18) calc(var(--hOff) + 40%),rgba(var(--hRGB),0) calc(var(--hOff) + 52%))}
 @media (min-width:900px){#hero{--hImg:clamp(300px,48vh,440px)}}
 html.has-hero header{background:transparent;border-bottom-color:transparent}
 html.has-hero header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--line);opacity:var(--hdrA,0);pointer-events:none}
-html.has-hero main{position:relative;z-index:1;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.28);min-height:calc(100vh - 40px)}
-html.onphoto header{color:#fff;--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}
-html.onphoto header .wm{filter:drop-shadow(0 1px 6px rgba(0,0,0,.45))}
-html.onphoto nav a{color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.55)}
-html.onphoto nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--accent);border-bottom-width:4px;font-weight:700}
-html.onphoto .tpbtn,html.onphoto .menubtn{background:transparent;border-color:transparent;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-html.onphoto .menubtn svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
-html.onphoto .tpbtn .tkth{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
-html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
+html.has-hero main{position:relative;z-index:1;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:var(--phMainSh);min-height:calc(100vh - 40px)}
+html.onphoto header{color:var(--phInk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]).onphoto header{--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}}
+:root[data-theme="dark"].onphoto header{--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}
+html.onphoto header .wm{filter:var(--phWm)}
+html.onphoto nav a{color:var(--phInk2);text-shadow:var(--phSh)}
+html.onphoto nav a[aria-current="page"]{color:var(--phInk);border-bottom-color:var(--accent);border-bottom-width:4px;font-weight:700}
+html.onphoto .tpbtn,html.onphoto .menubtn{background:transparent;border-color:transparent;color:var(--phInk);text-shadow:var(--phSh)}
+html.onphoto .menubtn svg{filter:var(--phDrop)}
+html.onphoto .tpbtn .tkth{box-shadow:0 0 0 2px var(--phRing)}
+html.onphoto .tpbtn .car{color:var(--phCar)}
 /* v1.181: Meus aquários em carrossel */
 .aq{display:grid;gap:12px}
 .aq-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
