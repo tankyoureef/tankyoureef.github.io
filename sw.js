@@ -25,3 +25,21 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); return r; })));
   }
 });
+
+/* v1.187: avisos de lembrete. O servidor manda {title, body, tag, url}; tocar no aviso abre o app nos Lembretes. */
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
+  const title = d.title || "Tank You";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "", tag: d.tag || "ty-rm", renotify: true, icon: "icons/icon-v3-192.png", badge: "icons/favicon-v3-32.png", lang: "pt-BR",
+    data: { url: d.url || "./#lembretes" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./#lembretes", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    const w = ws.find(c => c.url.startsWith(self.registration.scope));
+    if (w) return w.focus().then(c => (c || w).navigate ? (c || w).navigate(url) : null).catch(() => clients.openWindow(url));
+    return clients.openWindow(url);
+  }));
+});

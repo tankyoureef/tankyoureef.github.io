@@ -922,6 +922,7 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .rm-day i{width:6px;height:6px;border-radius:50%}.rm-day i.on{background:var(--accent)}
 .rm-start{display:flex;flex-direction:column;gap:8px;padding:16px}
 .rm-note{margin-top:14px}
+.rm-push{display:flex;flex-direction:column;gap:10px}.rm-push-t{display:flex;gap:10px;align-items:flex-start}.rm-push-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:var(--accent)}.rm-push-ic svg{width:17px;height:17px}.rm-push .rm-acts{display:flex;gap:8px;flex-wrap:wrap}
 .rm-flb{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
 /* parâmetros próprios e laudo ICP (v1.182) */
 .pl-list,.icp-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1589,6 +1590,54 @@ function rmCard(){ if(S.ro||!S.remsReady) return ""; const mine=rmMine(); const 
         :`<a class="rm-lk" href="#lembretes">Ver todos os lembretes</a>`)}
   </div></section>`; }
 /* tela Lembretes (#lembretes): pendentes, todos e histórico */
+/* v1.187: avisos de lembrete no celular (Web Push). Quem envia é o servidor (função send-reminders, a cada 5 min); aqui o aparelho só se inscreve. */
+function pushIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }
+function pushStandalone(){ return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true; }
+function pushOk(){ return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window; }
+function pushDevice(){ const u=navigator.userAgent; const os=/Android/.test(u)?"Android":pushIOS()?(/iPad/.test(u)?"iPad":"iPhone"):/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Computador";
+  const br=/Edg\//.test(u)?"Edge":/SamsungBrowser/.test(u)?"Samsung":/Firefox\//.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"Navegador"; return os+" · "+br; }
+function pushB64(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; const b=atob(t), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function pushReady(){ return Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,6000)).then(()=>{ throw new Error("O app ainda está terminando de instalar. Feche, abra de novo e tente outra vez."); })]); }
+async function pushCheck(){ const P=S.push=S.push||{}; if(P.checking) return; P.checking=true;
+  try{ if(!pushOk()){ P.st="unsup"; return; } P.perm=Notification.permission;
+    const reg=await pushReady(); const sub=await reg.pushManager.getSubscription(); P.endpoint=sub?sub.endpoint:"";
+    if(S.sb&&S.session){ const {data,error}=await S.sb.from("push_subs").select("endpoint,device,last_ok,last_err"); if(!error) P.list=data||[]; }
+    P.st=sub&&(P.list||[]).some(x=>x.endpoint===sub.endpoint)?"on":"off"; }
+  catch(e){ P.st=P.st||"off"; }
+  finally{ P.checking=false; P.checked=true; if(S.view==="lembretes") render(); } }
+async function pushOn(){ const P=S.push=S.push||{}; if(P.busy) return;
+  let perm; try{ perm=await Notification.requestPermission(); }catch(e){ perm=Notification.permission; } /* pedido direto do toque (o iPhone exige) */
+  P.perm=perm; if(perm!=="granted"){ render(); return; }
+  P.busy=true; render();
+  try{ let pub=(await S.sb.rpc("push_public_key")).data;
+    if(!pub){ const r=await S.sb.functions.invoke("send-reminders",{body:{mode:"key"}}); pub=r.data&&r.data.pub; }
+    if(!pub) throw new Error("não consegui a chave de envio");
+    const reg=await pushReady(); let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(pub)});
+    const j=sub.toJSON(); const {error}=await S.sb.from("push_subs").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:pushDevice(),last_err:null},{onConflict:"endpoint"}); if(error) throw error;
+    P.endpoint=j.endpoint; P.st="on"; P.busy=false; await pushCheck(); await pushTest(true); }
+  catch(e){ toast("Não deu para ligar os avisos: "+(e&&e.message||e)); }
+  finally{ P.busy=false; render(); } }
+async function pushTest(auto){ const P=S.push||{}; if(!P.endpoint) return;
+  try{ const {data,error}=await S.sb.functions.invoke("send-reminders",{body:{mode:"test",endpoint:P.endpoint}}); if(error) throw error;
+    toast(data&&data.ok?(auto?"Avisos ligados. Mandei um aviso de teste para este aparelho.":"Aviso de teste enviado."):"O aviso de teste não saiu. Tente de novo em instantes."); }
+  catch(e){ toast("O aviso de teste não saiu: "+(e&&e.message||e)); } }
+async function pushOff(){ const P=S.push=S.push||{}; if(P.busy) return; P.busy=true; render();
+  try{ const reg=await pushReady(); const sub=await reg.pushManager.getSubscription(); const ep=sub?sub.endpoint:P.endpoint;
+    if(sub) await sub.unsubscribe().catch(()=>{}); if(ep){ const {error}=await S.sb.from("push_subs").delete().eq("endpoint",ep); if(error) throw error; }
+    P.endpoint=""; P.st="off"; toast("Avisos desligados neste aparelho."); }
+  catch(e){ toast("Não deu para desligar: "+(e&&e.message||e)); }
+  finally{ P.busy=false; render(); pushCheck(); } }
+function pushCard(){ if(S.ro||S.off) return ""; const P=S.push||{}; if(!P.checked&&!P.checking&&pushOk()) setTimeout(pushCheck,0);
+  let txt, btns="";
+  if(!pushOk()) txt=pushIOS()&&!pushStandalone()?"No iPhone, os avisos só funcionam com o Tank You na tela de início. No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início, e abra o app por lá."
+    :pushIOS()?"Este iPhone precisa do iOS 16.4 ou mais novo para receber avisos.":"Este navegador não recebe avisos. No celular, use o Chrome no Android ou o app na tela de início do iPhone.";
+  else if(P.perm==="denied") txt="Os avisos estão bloqueados para o Tank You neste aparelho. Libere nas configurações de notificação do celular e volte aqui.";
+  else if(!P.checked) txt="Conferindo este aparelho…";
+  else if(P.st==="on"){ txt="Ligados neste aparelho. Com hora marcada, o aviso chega até 5 minutos depois dela; sem hora, chega às 9h."; btns=`<button class="btn sm" data-act="pushtest">Enviar teste</button><button class="btn sm" data-act="pushoff">Desligar</button>`; }
+  else { txt="Receba um aviso no celular quando um lembrete vencer, mesmo com o app fechado."; btns=`<button class="btn sm primary" data-act="pushon">Ligar avisos neste aparelho</button>`; }
+  const others=(P.list||[]).filter(x=>x.endpoint!==P.endpoint).length;
+  return `<section class="rm-sec"><h3 class="rm-lb">Avisos no celular</h3><div class="card rm-push"><div class="rm-push-t"><span class="rm-push-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AIC.bell}</svg></span><span class="small">${esc(txt)}</span></div>${others?`<div class="small muted">Também ligados em ${others===1?"outro aparelho":others+" outros aparelhos"}.</div>`:""}${btns?`<div class="rm-acts">${P.busy?'<span class="small muted">Um instante…</span>':btns}</div>`:""}</div></section>`; }
 function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
   const segB=(k,l)=>`<button type="button" data-act="rmtab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`;
   let body="";
@@ -1622,7 +1671,8 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
     <div class="sechead"><h2>Lembretes</h2><div class="toolbar"><button class="btn primary edit" data-act="rmnew">+ Novo</button></div></div>
     ${mine.length?`<div class="seg rm-seg" role="group" aria-label="Ver">${segB("pend","Pendentes")}${segB("todos","Todos ("+mine.length+")")}${segB("hist","Histórico")}</div>`:""}
     ${body}
-    ${mine.length&&tab==="pend"?`<p class="small muted rm-note">Se você fizer com atraso, o próximo conta a partir do dia em que fez. Lembretes por dias da semana seguem fixos. Avisos no celular vêm na próxima etapa.</p>`:""}
+    ${mine.length&&tab==="pend"?`<p class="small muted rm-note">Se você fizer com atraso, o próximo conta a partir do dia em que fez. Lembretes por dias da semana seguem fixos.</p>`:""}
+    ${mine.length?pushCard():""}
   </section>`; }
 /* gravar */
 async function rmSave(r){ if(!S.db) throw new Error("Banco indisponível nesta visualização."); const id=r.id||rid("r"); const d=clone(r); delete d.id; d.updatedAt=new Date().toISOString();
@@ -3785,6 +3835,7 @@ const A = {
   rmtoggle(){ S.rmOpen=!S.rmOpen; try{ localStorage.setItem("ty-rm-open",S.rmOpen?"1":"0"); }catch(_){} render(); },
   rmtab(el){ S.rmTab=el.dataset.v; render(); },
   rmdone(el){ rmDone(el.dataset.id); }, rmundo(el){ rmUndo(el.dataset.id); },
+  pushon(){ pushOn(); }, pushoff(){ pushOff(); }, pushtest(){ pushTest(); },
   rmsnooze(el){ rmMark(el.dataset.id,"snooze"); }, rmskip(el){ rmMark(el.dataset.id,"skip"); },
   rmedit(el){ rmOpenEdit(el.dataset.id); }, rmnew(){ rmOpenNew(); },
   rmprontos(){ if(S.modalKind==="rem"&&rmDirty()){ askDiscard(()=>{ S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); }); return; } S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); },
@@ -4492,7 +4543,9 @@ function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
 Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
 OFF_OK.add("orabrir"); RO_OK.add("orabrir");
-function route(){ let h=location.hash.replace("#",""); if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
+function route(){ let h=location.hash.replace("#","");
+  if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.187: aviso do celular abre no aquário do lembrete */
+    if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
   if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes","aquarios"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
