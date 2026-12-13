@@ -1011,15 +1011,17 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 .aq-ph .aq-emo{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;opacity:.9}
 .aq-ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,16,.42) 0%,rgba(2,8,16,0) 32%,rgba(2,8,16,0) 52%,rgba(2,8,16,.8) 100%)}
 .aq-chips{position:absolute;z-index:1;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
-.aq-chip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 9px 4px 8px;border-radius:9px;background:rgba(4,12,22,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:12.5px;line-height:1.25;white-space:nowrap}
-.aq-chip::before{content:"";width:7px;height:7px;border-radius:50%;align-self:center;background:var(--c,#cbd5e1);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
-.aq-chip .l{color:rgba(255,255,255,.78)}
+.aq-chip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 9px;border-radius:9px;background:rgba(8,12,18,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--c,rgba(255,255,255,.28));color:#fff;font-size:12.5px;line-height:1.25;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.aq-chip .l{color:#fff}
 .aq-chip b{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
-.aq-chip.ok{--c:#a3e635;border-color:rgba(163,230,53,.45);background:rgba(36,58,10,.48)}
-.aq-chip.warn{--c:#fbbf24;border-color:rgba(251,191,36,.6);background:rgba(70,46,4,.55)}
-.aq-chip.bad{--c:#fb7185;border-color:rgba(251,113,133,.7);background:rgba(84,12,26,.58)}
-.aq-chip.none{--c:transparent}
-.aq-chip.none::before{display:none}
+.aq-chip.ok{--c:#a3e635}
+.aq-chip.warn{--c:#fbbf24}
+.aq-chip.bad{--c:#fb7185}
+.aq-chip.none{--c:rgba(255,255,255,.28)}
+.aq-chips{transition:opacity .2s ease}
+.aq.aq-off .aq-chips,.aq.aq-off .aq-leg{display:none}
+.aq-eye{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+.aq-eye svg{width:21px;height:21px}
 .aq-cap{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;color:#fff;display:grid;gap:1px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .aq-cap b{font-size:19px;font-weight:800;font-family:var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aq-cap span{font-size:13px;color:rgba(255,255,255,.86)}
@@ -1038,7 +1040,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 .aq-dots i.on{background:var(--accent);width:18px;border-radius:4px}
 .aq-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
 .aq-leg span{display:inline-flex;align-items:center;gap:6px}
-.aq-leg span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.aq-leg span[class]::before{content:"";width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:2px solid var(--c)}
 .aq-leg .ok{--c:var(--ok)}.aq-leg .warn{--c:var(--warn-fill)}.aq-leg .bad{--c:var(--bad)}
 @media (prefers-reduced-motion: reduce){.dr-panel,.dr-bg{transition:none}.aq-track{scroll-behavior:auto}}
 /* origem no mapa (v1.184) */
@@ -1111,7 +1113,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.189";
+const APP_VERSION="v1.190";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4302,8 +4304,10 @@ Object.assign(A,{
   aqprev(){ aqStep(-1); }, aqnext(){ aqStep(1); },
   aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; scrollTo(0,0); toast("Aquário: "+((curTank()||{}).name||"")); },
   aqedit(el){ openTankForm(el.dataset.id,null); },
+  aqeye(el){ const h=!aqHidden(); try{ localStorage.setItem("ty-aq-hide",h?"1":"0"); }catch(_){}
+    const sec=el.closest(".aq"); if(sec) sec.classList.toggle("aq-off",h); el.outerHTML=aqEyeBtn(h); const b=document.querySelector(".aq-eye"); if(b) b.focus(); },
 });
-["menuopen","drclose","aqprev","aqnext","aqgo"].forEach(k=>OFF_OK.add(k));
+["menuopen","drclose","aqprev","aqnext","aqgo","aqeye"].forEach(k=>OFF_OK.add(k));
 /* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer */
 function heroOn(){ const t=curTank(); const v=S.view==="conta"?S.under:S.view;
   return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&MAINV.includes(v)&&!$("#nav").hidden); }
@@ -4328,7 +4332,10 @@ function aqInfo(t){ const tests=(S.allTests||[]).filter(x=>tankOf("tests",x.id)=
   const lt=tests.filter(hasParams).pop()||null;
   const hab=(S.allCorals||[]).filter(c=>!c.wish&&!c.gone&&tankOf("corals",c.id)===t.id).reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
   return {chips,last:lt,hab}; }
-function vAquarios(){ const ts=S.tanks||[], off=!!S.off;
+function aqHidden(){ try{ return localStorage.getItem("ty-aq-hide")==="1"; }catch(_){ return false; } }
+function aqEyeBtn(h){ const svg=h?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a16.6 16.6 0 0 1-3 3.8"/><path d="M6.6 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  return `<button type="button" class="btn sm ghost aq-eye" data-act="aqeye" aria-pressed="${h?"true":"false"}" aria-label="${h?"Mostrar parâmetros nas fotos":"Esconder parâmetros das fotos"}" title="${h?"Mostrar parâmetros":"Esconder parâmetros"}">${svg}</button>`; }
+function vAquarios(){ const ts=S.tanks||[], off=!!S.off, hid=aqHidden();
   const arr=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const cards=ts.map(t=>{ const I=aqInfo(t), sel=t.id===S.tank;
     const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${p.ok?SLAB[st]+" (alvo "+esc(p.alvo)+")":"sem alvo"}"><span class="l">${esc(AQ_LAB[p.k]||p.s||p.l)}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
@@ -4342,8 +4349,8 @@ function vAquarios(){ const ts=S.tanks||[], off=!!S.off;
         ${off?"":`<button type="button" class="btn sm ghost" data-act="aqedit" data-id="${esc(t.id)}" aria-label="Editar ${esc(t.name)}">Editar</button>`}
         <button type="button" class="btn sm primary" data-act="aqgo" data-id="${esc(t.id)}">${sel?"Abrir Painel":"Ver Painel"}</button></div></article>`; }).join("");
   const add=off?"":`<button type="button" class="aq-new" data-act="tpnew"><span class="pl" aria-hidden="true">+</span>Novo aquário</button>`;
-  return `<section class="sec aq">
-    <div class="aq-head"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Meus aquários</h2>${ts.length>1&&!off?`<button type="button" class="btn sm ghost" data-act="tpedit">Mudar a ordem</button>`:""}</div>
+  return `<section class="sec aq${hid?" aq-off":""}">
+    <div class="aq-head"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Meus aquários</h2>${ts.length?aqEyeBtn(hid):""}${ts.length>1&&!off?`<button type="button" class="btn sm ghost" data-act="tpedit">Mudar a ordem</button>`:""}</div>
     ${ts.length?`<div class="aq-leg" aria-hidden="true"><span class="ok">No alvo</span><span class="warn">Atenção</span><span class="bad">Fora do alvo</span><span>Último valor de cada parâmetro</span></div>`:""}
     <div class="aq-wrap"><button type="button" class="aq-arr p" data-act="aqprev" aria-label="Aquário anterior">${arr("M15 6l-6 6 6 6")}</button>
       <div class="aq-track" tabindex="0" aria-label="Aquários, passe para o lado">${cards}${add}</div>
