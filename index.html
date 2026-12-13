@@ -1111,7 +1111,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.187";
+const APP_VERSION="v1.188";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -1590,7 +1590,7 @@ function rmCard(){ if(S.ro||!S.remsReady) return ""; const mine=rmMine(); const 
         :`<a class="rm-lk" href="#lembretes">Ver todos os lembretes</a>`)}
   </div></section>`; }
 /* tela Lembretes (#lembretes): pendentes, todos e histórico */
-/* v1.187: avisos de lembrete no celular (Web Push). Quem envia é o servidor (função send-reminders, a cada 5 min); aqui o aparelho só se inscreve. */
+/* v1.188: avisos de lembrete no celular (Web Push). Quem envia é o servidor (função send-reminders, a cada 5 min); aqui o aparelho só se inscreve. */
 function pushIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }
 function pushStandalone(){ return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true; }
 function pushOk(){ return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window; }
@@ -4544,7 +4544,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElemen
 Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
 OFF_OK.add("orabrir"); RO_OK.add("orabrir");
 function route(){ let h=location.hash.replace("#","");
-  if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.187: aviso do celular abre no aquário do lembrete */
+  if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.188: aviso do celular abre no aquário do lembrete */
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
   if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes","aquarios"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }

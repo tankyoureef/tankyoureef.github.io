@@ -1,4 +1,4 @@
-const CACHE = "tankyou-v187";
+const CACHE = "tankyou-v188";
 const SHELL = ["./", "index.html", "supabase.js", "icons/icon-v3-192.png", "icons/icon-v3-512.png", "icons/apple-touch-icon-v3.png", "icons/mark.png", "icons/favicon-v3-32.png", "icons/y-coral.png", "especies.js?v=46", "origens.js?v=1"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -26,7 +26,7 @@ self.addEventListener("fetch", e => {
   }
 });
 
-/* v1.187: avisos de lembrete. O servidor manda {title, body, tag, url}; tocar no aviso abre o app nos Lembretes. */
+/* v1.188: avisos de lembrete. O servidor manda {title, body, tag, url}; tocar no aviso abre o app nos Lembretes. */
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
   const title = d.title || "Tank You";

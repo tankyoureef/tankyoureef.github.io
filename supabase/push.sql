@@ -1,4 +1,4 @@
--- Tank You v1.187: avisos de lembrete no celular (Web Push). Aplicado no projeto dkypcjxvtvgsbdovlkpk em 2026-12-13.
+-- Tank You v1.188: avisos de lembrete no celular (Web Push). Aplicado no projeto dkypcjxvtvgsbdovlkpk em 2026-12-13.
 create table if not exists public.push_subs (
   endpoint text primary key,
   p256dh text not null,

@@ -50,7 +50,7 @@ async function sendPush(sub, payload, vapid, subject, ttl = 86400) {
   return { status: r.status, txt };
 }
 
-// Tank You: avisos de lembrete no celular (v1.187).
+// Tank You: avisos de lembrete no celular (v1.188).
 // Edge Function "send-reminders" (verify_jwt false; a função confere quem chama).
 // - pg_cron a cada 5 min chama com o header x-push-key (chave só no Vault, conferida por public.push_key_ok).
 //   Envia um aviso para cada lembrete que venceu (sem hora marcada = 09:00, horário de Brasília) e ainda não foi avisado.
