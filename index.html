@@ -1079,6 +1079,8 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .par-why summary::-webkit-details-marker{display:none}
 .par-why p{margin:8px 0 0}
 .par-list{display:grid;gap:10px}
+.par-card:not(.open) .par-it:nth-child(n+5){display:none}
+.par-more{justify-self:start}
 .par-it{display:flex;align-items:center;gap:10px;min-width:0}
 .par-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
 .par-ph{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;display:grid}
@@ -1170,7 +1172,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.200";
+const APP_VERSION="v1.201";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4374,7 +4376,7 @@ Object.assign(A,{
   aqeye(el){ const h=!aqHidden(); try{ localStorage.setItem("ty-aq-hide",h?"1":"0"); }catch(_){}
     const sec=el.closest(".aq"); if(sec) sec.classList.toggle("aq-off",h); el.outerHTML=aqEyeBtn(h); const b=document.querySelector(".aq-eye"); if(b) b.focus(); },
 });
-["menuopen","drclose","aqprev","aqnext","aqgo","aqeye"].forEach(k=>OFF_OK.add(k));
+["menuopen","drclose","aqprev","aqnext","aqgo","aqeye","parmore"].forEach(k=>OFF_OK.add(k));
 /* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer */
 function heroOn(){ const t=curTank(); const v=S.view==="conta"?S.under:S.view;
   return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&MAINV.includes(v)&&!$("#nav").hidden); }
@@ -4559,6 +4561,7 @@ Object.assign(A,{
   libown(el){ openResumo(el.dataset.id); },
   libfoto(el){ const r=spRef(el.dataset.k); if(r) openViewer([r.f],0); },
   libcat(el){ const L=S.lib; L.cat=el.dataset.v; L.grp=""; L.n=LIB_PAGE; render(); libChipView(".lib .cats"); libChipView(".lib-grp"); },
+  parmore(el){ const c=el.closest(".par-card"); const o=!c.classList.contains("open"); c.classList.toggle("open",o); el.setAttribute("aria-expanded",o); el.textContent=o?"Ver menos":`Ver todos (${el.dataset.n})`; if(!o) c.scrollIntoView({block:"nearest"}); },
   libgrp(el){ const L=S.lib; L.grp=L.grp===el.dataset.v?"":el.dataset.v; L.n=LIB_PAGE; render(); libChipView(".lib .cats"); libChipView(".lib-grp"); },
   libflt(el){ const L=S.lib, k=el.dataset.f; L[k]=!L[k]; L.n=LIB_PAGE; render(); },
   libclr(){ const L=S.lib; Object.assign(L,{cat:"",grp:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); render(); },
@@ -4566,7 +4569,7 @@ Object.assign(A,{
 });
 ["libopen","libcat","libflt","libclr","libmore","libown","libfoto"].forEach(k=>OFF_OK.add(k));
 /* ---------- Parecidos, apelidos e fontes (biblioteca etapa 3) ----------
-   Parecidos: até 4 espécies da base, por peso. Alto: mesmo gênero e mesmo grupo do app. Médio: porte adulto a até 30% e mesma dieta e posição
+   Parecidos: todas as espécies da base que se encaixam, por peso; 4 à vista e o resto em "Ver todos" (v1.201). Alto: mesmo gênero e mesmo grupo do app. Médio: porte adulto a até 30% e mesma dieta e posição
    (nos corais, que não têm porte nem dieta na base, posição e luz). Baixo: temperamento e cuidado, só para dizer o que muda.
    Cada parecido ganha uma frase curta do porquê e do que muda. Parecido só de aparência ("mesma cor") fica de fora. */
 const PAR_CACHE={};
@@ -4590,11 +4593,12 @@ function parFind(src){ const ck=src.key+"|"+(src.g||""); if(PAR_CACHE[ck]) retur
     out.push({it,s,i,r}); });
   out.sort((a,b)=>b.s-a.s||a.i-b.i);
   /* no máximo 2 de cada gênero de fora, e nunca o gênero sozinho junto de uma espécie dele */
-  const pick=[], per={};
-  for(const x of out){ if(pick.length>=4) break; const g=x.it.key.split(" ")[0];
-    if(g!==ga&&(per[g]||0)>=2) continue; if(pick.some(y=>y.it.key.split(" ")[0]===g&&(!y.it.key.includes(" ")||!x.it.key.includes(" ")))) continue;
-    per[g]=(per[g]||0)+1; pick.push(x); }
-  return PAR_CACHE[ck]=pick.map(x=>({it:x.it,why:parWhy(src,x.it,x.r)})); }
+  /* v1.201: mostra todos. Os 4 primeiros seguem a regra antiga (no máximo 2 de cada gênero de fora); o resto vem depois, pela ordem de peso */
+  const pick=[], rest=[], per={};
+  for(const x of out){ const g=x.it.key.split(" ")[0];
+    if(pick.concat(rest).some(y=>y.it.key.split(" ")[0]===g&&(!y.it.key.includes(" ")||!x.it.key.includes(" ")))) continue;
+    if(pick.length<4&&(g===ga||(per[g]||0)<2)){ per[g]=(per[g]||0)+1; pick.push(x); } else rest.push(x); }
+  return PAR_CACHE[ck]=pick.concat(rest).map(x=>({it:x.it,why:parWhy(src,x.it,x.r)})); }
 function parWhy(src,it,r){ const da=src.d||{}, db=it.d, fem=!!(it.K&&it.K.fem), o=w=>fem?w.replace(/o$/,"a"):w;
   const ch=[r.gen?"Mesmo gênero":r.grp?"Mesmo grupo":r.coral?"Mesma posição e luz":r.size&&r.dp?"Mesmo porte e dieta":"Mesma dieta e posição"];
   if((r.gen||r.grp)&&r.size) ch.push("mesmo porte");
@@ -4610,7 +4614,9 @@ function parSrc(key,g,K,d){ return key&&!/^outr/.test(key)&&d?{key,g,K,d}:null; 
 function parBox(src,tank){ if(!src||S.ro) return ""; const L=parFind(src); if(!L.length) return "";
   return `<div class="card par-card"><h3 class="rs-h">${tank?"Parecidos para a Wishlist":"Parecidos"}</h3>
     <details class="par-why"><summary>Por quê?</summary><p class="small muted">Primeiro entram as espécies do mesmo gênero e do mesmo grupo do app; depois as de porte adulto parecido (até 30% de diferença) com a mesma dieta e a mesma posição no aquário. Temperamento e cuidado só dizem o que muda.</p></details>
-    <div class="par-list">${L.map(x=>parRow(x,tank)).join("")}</div></div>`; }
+    <div class="par-list">${L.map(x=>parRow(x,tank)).join("")}</div>
+    ${L.length>PAR_TOP?`<button type="button" class="btn sm par-more" data-act="parmore" aria-expanded="false" data-n="${L.length}">Ver todos (${L.length})</button>`:""}</div>`; }
+const PAR_TOP=4;
 function parRow(x,tank){ const it=x.it, m=libMine(it), r=spRef(it.key);
   const ph=r?`<img src="${esc(r.f)}" alt="" loading="lazy">`:`<i class="k-${it.K.k}">${catIcon(it.K.k)}</i>`;
   const k=esc(it.key);
