@@ -679,7 +679,7 @@ span.price{color:var(--sec);font-weight:700}
 .tkrow .mv .btn{min-width:38px;padding:4px 8px}
 .tkrow.sel{border-color:var(--accent)}
 .tkphoto{display:flex;align-items:center;gap:12px}
-.tkphoto .ph{width:96px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.tkphoto .ph{width:128px;aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
 .dangerbox{padding:12px 14px;display:grid;gap:10px;border-color:var(--bad)}
 .dangerbox ul{margin:0;padding-left:18px}
 #tankform .form{align-items:start}
@@ -979,19 +979,22 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .dr-body .acct{max-width:none}
 html.dr-open,html.dr-open body{overflow:hidden}
 /* v1.181: foto do aquário de fundo no Painel */
-#hero{position:fixed;top:0;left:0;right:0;height:clamp(300px,56vh,470px);z-index:0;overflow:hidden;background:#04101c;pointer-events:none}
+/* v1.187: a foto 4:3 começa logo abaixo do nome do app (--hOff); acima dela e no começo dela, degradê escuro */
+#hero{--hOff:58px;--hImg:clamp(240px,75vw,470px);position:fixed;top:0;left:0;right:0;height:calc(var(--hOff) + var(--hImg));z-index:0;overflow:hidden;background:#03080f;pointer-events:none}
 #hero[hidden]{display:none}
-#hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block;will-change:transform}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,16,.66) 0%,rgba(2,8,16,.22) 34%,rgba(2,8,16,0) 58%)}
-@media (min-width:900px){#hero{height:clamp(300px,48vh,440px)}}
+#hero img{position:absolute;left:0;top:var(--hOff);width:100%;height:var(--hImg);object-fit:cover;object-position:50% 50%;display:block;will-change:transform}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#03080f 0,#03080f var(--hOff),rgba(3,8,15,.86) calc(var(--hOff) + 8%),rgba(3,8,15,.55) calc(var(--hOff) + 24%),rgba(3,8,15,.18) calc(var(--hOff) + 40%),rgba(3,8,15,0) calc(var(--hOff) + 52%))}
+@media (min-width:900px){#hero{--hImg:clamp(300px,48vh,440px)}}
 html.has-hero header{background:transparent;border-bottom-color:transparent}
 html.has-hero header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--line);opacity:var(--hdrA,0);pointer-events:none}
 html.has-hero main{position:relative;z-index:1;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.28);min-height:calc(100vh - 40px)}
 html.onphoto header{color:#fff;--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}
 html.onphoto header .wm{filter:drop-shadow(0 1px 6px rgba(0,0,0,.45))}
 html.onphoto nav a{color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.55)}
-html.onphoto nav a[aria-current="page"]{color:#fff;border-bottom-color:#fff}
-html.onphoto .tpbtn,html.onphoto .menubtn{background:rgba(6,14,26,.42);border-color:rgba(255,255,255,.28);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.onphoto nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--accent);border-bottom-width:4px;font-weight:700}
+html.onphoto .tpbtn,html.onphoto .menubtn{background:transparent;border-color:transparent;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+html.onphoto .menubtn svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+html.onphoto .tpbtn .tkth{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 /* v1.181: Meus aquários em carrossel */
 .aq{display:grid;gap:12px}
@@ -1002,7 +1005,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 .aq-track::-webkit-scrollbar{display:none}
 .aq-card{flex:0 0 min(84vw,380px);scroll-snap-align:start;display:grid;gap:0;padding:0;overflow:hidden;border-radius:20px}
 .aq-card.sel{outline:2px solid var(--accent);outline-offset:-2px}
-.aq-ph{position:relative;aspect-ratio:1/1;background:radial-gradient(120% 90% at 50% 100%,#0c3a5c,#050d1a 70%);overflow:hidden}
+.aq-ph{position:relative;aspect-ratio:4/3;background:radial-gradient(120% 90% at 50% 100%,#0c3a5c,#050d1a 70%);overflow:hidden}
 .aq-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .aq-ph .aq-emo{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;opacity:.9}
 .aq-ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,16,.42) 0%,rgba(2,8,16,0) 32%,rgba(2,8,16,0) 52%,rgba(2,8,16,.8) 100%)}
@@ -1107,7 +1110,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.186";
+const APP_VERSION="v1.187";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -3487,26 +3490,27 @@ function compactDataURL(cv){
   for(const [n,q] of [[800,0.8],[800,0.68],[640,0.68],[520,0.6]]){ const d=scaled(cv,Math.min(n,cv.width)).toDataURL("image/jpeg",q); if(d.length<230000) return d; }
   return null;
 }
-function openCropper(src){ return new Promise(resolve=>{
+/* v1.187: r = largura/altura do recorte (1 para habitantes, 4/3 para a foto do aquário) */
+function openCropper(src,r){ r=r>0?r:1; return new Promise(resolve=>{
   const host=$("#cropper"); let img=src;
   host.innerHTML=`<div class="overlay crop-ov"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Recortar foto">
     <div class="mhead"><h2>Recortar foto</h2><button class="btn" id="cr-cancel" type="button">Cancelar</button></div>
     <div class="mbody">
-      <div class="cropbox"><canvas id="cr-cv" aria-label="Área de recorte quadrada"></canvas></div>
+      <div class="cropbox" style="aspect-ratio:${r===1?"1/1":r.toFixed(4)+"/1"}"><canvas id="cr-cv" aria-label="Área de recorte ${r===1?"quadrada":"horizontal, proporção 4:3"}"></canvas></div>
       <div class="toolbar"><label for="cr-zoom" class="small muted">Zoom</label><input id="cr-zoom" type="range" min="1" max="5" step="0.01" value="1" style="flex:1;min-width:120px">
         <button class="btn sm" id="cr-rot" type="button">Girar 90°</button></div>
       <span class="small muted">Arraste a foto para posicionar. Dê zoom com dois dedos ou com o controle.</span>
       <div class="toolbar" style="justify-content:flex-end"><button class="btn primary" id="cr-ok" type="button">Usar esta foto</button></div>
     </div></div></div>`;
   const cv=$("#cr-cv"), ctx=cv.getContext("2d"), box=cv.parentElement, zin=$("#cr-zoom");
-  const dpr=Math.min(2,window.devicePixelRatio||1); let V=0, base=1, z=1, ox=0, oy=0;
-  const sz=()=>{ V=box.clientWidth||320; cv.width=cv.height=Math.round(V*dpr); cv.style.width=cv.style.height=V+"px"; base=Math.max(V/img.width,V/img.height); };
-  const clamp=()=>{ const s=base*z; ox=Math.min(0,Math.max(V-img.width*s,ox)); oy=Math.min(0,Math.max(V-img.height*s,oy)); };
-  const center=()=>{ const s=base*z; ox=(V-img.width*s)/2; oy=(V-img.height*s)/2; };
-  const draw=()=>{ clamp(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle="#000"; ctx.fillRect(0,0,V,V); ctx.imageSmoothingQuality="high";
+  const dpr=Math.min(2,window.devicePixelRatio||1); let V=0, VH=0, base=1, z=1, ox=0, oy=0;
+  const sz=()=>{ V=box.clientWidth||320; VH=V/r; cv.width=Math.round(V*dpr); cv.height=Math.round(VH*dpr); cv.style.width=V+"px"; cv.style.height=VH+"px"; base=Math.max(V/img.width,VH/img.height); };
+  const clamp=()=>{ const s=base*z; ox=Math.min(0,Math.max(V-img.width*s,ox)); oy=Math.min(0,Math.max(VH-img.height*s,oy)); };
+  const center=()=>{ const s=base*z; ox=(V-img.width*s)/2; oy=(VH-img.height*s)/2; };
+  const draw=()=>{ clamp(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle="#000"; ctx.fillRect(0,0,V,VH); ctx.imageSmoothingQuality="high";
     const s=base*z; ctx.drawImage(img,ox,oy,img.width*s,img.height*s);
     ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; ctx.beginPath();
-    for(let i=1;i<3;i++){ ctx.moveTo(V*i/3,0); ctx.lineTo(V*i/3,V); ctx.moveTo(0,V*i/3); ctx.lineTo(V,V*i/3); } ctx.stroke(); };
+    for(let i=1;i<3;i++){ ctx.moveTo(V*i/3,0); ctx.lineTo(V*i/3,VH); ctx.moveTo(0,VH*i/3); ctx.lineTo(V,VH*i/3); } ctx.stroke(); };
   const zoomAt=(nz,px,py)=>{ nz=Math.min(5,Math.max(1,nz)); const s0=base*z, s1=base*nz; ox=px-(px-ox)*s1/s0; oy=py-(py-oy)*s1/s0; z=nz; zin.value=z; draw(); };
   sz(); center(); draw();
   const pts=new Map(); let pinch=null;
@@ -3518,21 +3522,21 @@ function openCropper(src){ return new Promise(resolve=>{
     if(pinch){ ox+=mx-pinch.mx; oy+=my-pinch.my; zoomAt(z*d/pinch.d,mx,my); } pinch={d,mx,my}; });
   const up=e=>{ pts.delete(e.pointerId); pinch=null; }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   cv.addEventListener("wheel",e=>{ e.preventDefault(); const p=pos(e); zoomAt(z*Math.exp(-e.deltaY*0.0015),p.x,p.y); },{passive:false});
-  zin.addEventListener("input",()=>zoomAt(+zin.value,V/2,V/2));
-  $("#cr-rot").addEventListener("click",()=>{ const r=document.createElement("canvas"); r.width=img.height; r.height=img.width; const c=r.getContext("2d"); c.translate(r.width,0); c.rotate(Math.PI/2); c.drawImage(img,0,0); img=r; base=Math.max(V/img.width,V/img.height); z=1; zin.value=1; center(); draw(); });
-  const onResize=()=>{ const s=base*z, fx=(V/2-ox)/s, fy=(V/2-oy)/s; sz(); const s2=base*z; ox=V/2-fx*s2; oy=V/2-fy*s2; draw(); };
+  zin.addEventListener("input",()=>zoomAt(+zin.value,V/2,VH/2));
+  $("#cr-rot").addEventListener("click",()=>{ const rc=document.createElement("canvas"); rc.width=img.height; rc.height=img.width; const c=rc.getContext("2d"); c.translate(rc.width,0); c.rotate(Math.PI/2); c.drawImage(img,0,0); img=rc; base=Math.max(V/img.width,VH/img.height); z=1; zin.value=1; center(); draw(); });
+  const onResize=()=>{ const s=base*z, fx=(V/2-ox)/s, fy=(VH/2-oy)/s; sz(); const s2=base*z; ox=V/2-fx*s2; oy=VH/2-fy*s2; draw(); };
   window.addEventListener("resize",onResize);
   const finish=v=>{ window.removeEventListener("resize",onResize); host.innerHTML=""; resolve(v); };
   $("#cr-cancel").addEventListener("click",()=>finish(null));
-  $("#cr-ok").addEventListener("click",()=>{ const s=base*z; const OUT=Math.max(600,Math.min(1200,Math.round(V/s))); const k=OUT/V;
-    const o=document.createElement("canvas"); o.width=o.height=OUT; const c=o.getContext("2d"); c.imageSmoothingQuality="high";
+  $("#cr-ok").addEventListener("click",()=>{ const s=base*z; const OUT=Math.max(r===1?600:800,Math.min(r===1?1200:1600,Math.round(V/s))); const k=OUT/V;
+    const o=document.createElement("canvas"); o.width=OUT; o.height=Math.round(OUT/r); const c=o.getContext("2d"); c.imageSmoothingQuality="high";
     c.drawImage(img,ox*k,oy*k,img.width*s*k,img.height*s*k); finish(o); });
 }); }
-async function uploadPhoto(){
+async function uploadPhoto(r){
   if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return null; }
   const f=await pickFile(); if(!f) return null;
   let src; try{ src=await loadImage(f); }catch(e){ toast("Formato de imagem não suportado. Use JPG ou PNG.",true); return null; }
-  const cv=await openCropper(src); if(!cv) return null;
+  const cv=await openCropper(src,r); if(!cv) return null;
   return uploadCanvas(cv);
 }
 function addCover(l,id){ A._addcover(l,id); }
@@ -4153,7 +4157,7 @@ Object.assign(A,{
   tksaveorder(){ saveOrder(); },
   tkemoji(el){ if(!S.tk) return; S.tk.emoji=el.dataset.v; renderModal(); },
   tkopen(el){ if(orderDirty()){ toast("Salve ou descarte a nova ordem primeiro.",true); return; } openTankForm(el.dataset.id,"tanks"); },
-  async tkphoto(){ const id=await uploadPhoto(); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; renderModal(); toast("Foto enviada. Toque em Salvar para manter."); },
+  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; renderModal(); toast("Foto enviada. Toque em Salvar para manter."); },
   tkphotodel(){ if(!S.tk) return; S.tk.photo=""; renderModal(); },
   tkdel(){ if(!S.tk) return; S.tk.del=true; renderModal(); setTimeout(()=>{ const i=$("#tk-delname"); if(i){ i.scrollIntoView({block:"center"}); } },60); },
   tkdelcancel(){ if(!S.tk) return; S.tk.del=false; renderModal(); },
@@ -4251,13 +4255,14 @@ Object.assign(A,{
 ["menuopen","drclose","aqprev","aqnext","aqgo"].forEach(k=>OFF_OK.add(k));
 /* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer */
 function heroOn(){ const t=curTank(); const v=S.view==="conta"?S.under:S.view;
-  return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&v==="painel"&&!$("#nav").hidden); }
+  return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&MAINV.includes(v)&&!$("#nav").hidden); }
 function heroSync(){ const h=$("#hero"); if(!h) return; const on=heroOn(), root=document.documentElement;
   if(on){ const t=curTank(), img=h.querySelector("img"); if(img.dataset.hero!==t.photo){ img.dataset.hero=t.photo; img.onerror=()=>{ S.heroBad=t.photo; heroSync(); }; img.src=imgURL(t.photo); } }
   const was=!h.hidden; h.hidden=!on; root.classList.toggle("has-hero",on); if(!on) root.classList.remove("onphoto");
   heroLayout(); if(on&&!was) heroScroll(); }
 function heroLayout(){ const mn=document.querySelector("main"); if(!document.documentElement.classList.contains("has-hero")){ mn.style.marginTop=""; return; }
-  const H=$("#hero").offsetHeight, hh=document.querySelector("header").offsetHeight; S.heroTop=Math.max(24,Math.round(H*.74-hh)); mn.style.marginTop=S.heroTop+"px"; heroScroll(); }
+  const hero=$("#hero"), br=document.querySelector("header .brand"); if(br) hero.style.setProperty("--hOff",Math.round(br.getBoundingClientRect().bottom+6)+"px");
+  const H=hero.offsetHeight, hh=document.querySelector("header").offsetHeight; S.heroTop=Math.max(24,Math.round(H-24-hh)); mn.style.marginTop=S.heroTop+"px"; heroScroll(); }
 function heroScroll(){ const root=document.documentElement; if(!root.classList.contains("has-hero")) return; const h=$("#hero"), img=h.querySelector("img"), H=h.offsetHeight, y=Math.max(0,scrollY);
   h.style.opacity=String(Math.max(0,1-y/(H*.8)).toFixed(3));
   img.style.transform=matchMedia("(prefers-reduced-motion: reduce)").matches?"":`translate3d(0,${(-y*.4).toFixed(1)}px,0) scale(${(1+Math.min(y,H)/H*.06).toFixed(3)})`;
