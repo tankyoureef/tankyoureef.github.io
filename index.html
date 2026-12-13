@@ -4477,13 +4477,13 @@ function libMine(it){ const k=it.key; const has=[], wish=[];
   return {has,wish}; }
 /* A biblioteca só mostra a foto de referência da espécie (fotos.js, img/especies). As fotos dele ficam só em Habitantes. */
 function libVC(it){ return {id:"__lib",name:it.name,species:it.label,group:it.g,cover:{},gallery:[],frags:[]}; }
-function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u,p:r.p||""}:null; }
+function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u,p:r.p||"",e:!!r.e}:null; }
 /* v1.198: quadro 4:3 (a maioria das fotos de referência já é 4:3 ou mais larga); p = ponto de foco quando o centro corta o animal */
 function libPh(it,tags,big){ const r=spRef(it.key); if(!r) return `<div class="ph lib-ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${tags||""}</div>`;
   const im=`<img src="${esc(r.f)}" alt="${esc(it.name)}" loading="lazy"${r.p?` style="object-position:${esc(r.p)}"`:""}>`;
   return big?`<button type="button" class="ph lib-ph lib-ref lib-zoom" data-act="libfoto" data-k="${esc(it.key)}" aria-label="Ver a foto inteira de ${esc(it.name)}">${im}<span class="lib-zi" aria-hidden="true">${rsI("fit")}</span>${tags||""}</button>`
     :`<div class="ph lib-ph lib-ref">${im}${tags||""}</div>`; }
-function libCred(r){ return `<p class="small muted prg-cred">Foto: ${r.a?esc(r.a)+" · ":""}${esc(r.l)} · <a href="${esc(r.u)}" target="_blank" rel="noopener">fonte</a>. Abre fora do app.</p>`; }
+function libCred(r){ return `<p class="small muted prg-cred">Foto: ${r.a?esc(r.a)+" · ":""}${esc(r.l)}${r.e?" · fundo trocado por preto":""} · <a href="${esc(r.u)}" target="_blank" rel="noopener">fonte</a>. Abre fora do app.</p>`; }
 function libL(){ const tk=curTank(); return tk&&+tk.liters>0?+tk.liters:0; }
 function libCare(d){ return d&&d.care!=null?["Iniciante","Moderado","Avançado"][d.care]||"":""; }
 function libReefOk(it){ const d=it.d; if(!d) return false; if(d.reef!=null) return d.reef===0; return d.t==="coral"||d.t==="alga"; }
