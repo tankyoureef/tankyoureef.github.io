@@ -892,6 +892,12 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .rm-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
 .card>.rm-row:first-child{border-top:0}
 .rm-row.done .rm-n{text-decoration:line-through;color:var(--muted)}
+/* v1.193: pausar e excluir direto da lista */
+.rm-tools{display:flex;gap:2px;flex:none;margin-right:-6px}
+.rm-ib{width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.rm-ib svg{width:18px;height:18px}.rm-ib:hover{background:var(--band)}
+.rm-ib.del:hover{color:var(--bad)}
+.rm-ib.conf{width:auto;padding:0 10px;background:var(--bad);color:#fff;font-size:13px;font-weight:600}
 .rm-ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;position:relative}
 .rm-ck::before{content:"";position:absolute;inset:-12px}
 .rm-ck span{display:grid;place-items:center}.rm-ck svg{width:12px;height:12px}
@@ -1121,7 +1127,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.192";
+const APP_VERSION="v1.193";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -1578,7 +1584,11 @@ function rmCk(r,done){ const lab=done?"Desfazer: "+r.name:"Marcar como feito: "+
 function rmRow(r,o){ o=o||{}; const done=!!o.done, w=rmWhen(r);
   const meta=done?"Feito hoje"+(rmLast(r).t?" às "+rmLast(r).t:""):o.meta!=null?o.meta:(o.showWhen&&w.c!=="neutral"?`<span class="rm-${w.c}">${w.t}</span>`:rmMeta(r));
   const right=o.right!=null?o.right:done?"":(o.chip?`<span class="chip ${w.c}">${o.chip===true?w.t:o.chip}</span>`:"");
-  return `<div class="rm-row${done?" done":""}">${o.noCk?"":rmCk(r,done)}${rmBadge(r,done||r.paused)}<button type="button" class="rm-tx" data-act="rmedit" data-id="${esc(r.id)}"><span class="rm-n">${esc(r.name)}</span><span class="rm-m">${meta}</span></button>${right}</div>`; }
+  return `<div class="rm-row${done?" done":""}">${o.noCk?"":rmCk(r,done)}${rmBadge(r,done||r.paused)}<button type="button" class="rm-tx" data-act="rmedit" data-id="${esc(r.id)}"><span class="rm-n">${esc(r.name)}</span><span class="rm-m">${meta}</span></button>${right}${o.tools&&!S.ro?rmTools(r):""}</div>`; }
+function rmTools(r){ const del=S.rmqDel===r.id;
+  const pz=r.paused?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+  return `<span class="rm-tools edit"><button type="button" class="rm-ib" data-act="rmqpause" data-id="${esc(r.id)}" aria-label="${r.paused?"Retomar":"Pausar"} ${esc(r.name)}" title="${r.paused?"Retomar":"Pausar"}">${pz}</button>`
+    +`<button type="button" class="rm-ib del${del?" conf":""}" data-act="rmqdel" data-id="${esc(r.id)}" aria-label="${del?"Toque de novo para excluir":"Excluir"} ${esc(r.name)}" title="Excluir">${del?"Excluir?":aIco("trash")}</button></span>`; }
 /* card do Painel: recolhido mostra só o atrasado há mais tempo; o toque no título abre e fecha (fica lembrado neste aparelho) */
 function rmCard(){ if(S.ro||!S.remsReady) return ""; const mine=rmMine(); const act=mine.filter(r=>!r.paused&&r.panel!==false);
   if(!mine.length) return S.remsErr?"":`<section class="sec"><div class="card rm-empty"><span class="rm-bd" aria-hidden="true">${rmIco("drop")}</span><div><b>Lembretes</b><div class="small muted">TPA, testes e limpezas no dia certo.</div></div><a class="btn sm edit" href="#lembretes">Começar</a></div></section>`;
@@ -1657,17 +1667,17 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
   else if(tab==="pend"){ const act=mine.filter(r=>!r.paused);
     const late=act.filter(r=>rmState(r).k==="late").sort((a,b)=>a.next<b.next?-1:1), hoje=act.filter(r=>rmState(r).k==="today"||(rmDoneToday(r)&&rmState(r).k!=="late"&&rmState(r).k!=="today")), soon=act.filter(r=>rmState(r).k==="soon"&&!rmDoneToday(r)).sort((a,b)=>a.next<b.next?-1:1);
     const sec=(t,h)=>h?`<section class="rm-sec"><h3 class="rm-lb">${t}</h3>${h}</section>`:"";
-    const lateH=late.map(r=>`<div class="card">${rmRow(r,{chip:rmState(r).n===1?"1 dia":rmState(r).n+" dias"})}<div class="rm-acts edit"><button class="btn sm primary" data-act="rmdone" data-id="${esc(r.id)}">Feito</button><button class="btn sm" data-act="rmsnooze" data-id="${esc(r.id)}">Adiar 1 dia</button><button class="btn sm" data-act="rmskip" data-id="${esc(r.id)}">Pular</button></div></div>`).join("");
-    const hojeH=hoje.length?`<div class="card">${hoje.map(r=>rmDoneToday(r)&&rmState(r).k!=="today"?rmRow(r,{done:true}):rmRow(r,{chip:"hoje"})).join("")}</div>`:"";
+    const lateH=late.map(r=>`<div class="card">${rmRow(r,{chip:rmState(r).n===1?"1 dia":rmState(r).n+" dias",tools:true})}<div class="rm-acts edit"><button class="btn sm primary" data-act="rmdone" data-id="${esc(r.id)}">Feito</button><button class="btn sm" data-act="rmsnooze" data-id="${esc(r.id)}">Adiar 1 dia</button><button class="btn sm" data-act="rmskip" data-id="${esc(r.id)}">Pular</button></div></div>`).join("");
+    const hojeH=hoje.length?`<div class="card">${hoje.map(r=>rmDoneToday(r)&&rmState(r).k!=="today"?rmRow(r,{done:true,tools:true}):rmRow(r,{chip:"hoje",tools:true})).join("")}</div>`:"";
     const days=Array.from({length:7},(_,i)=>rmAdd(today(),i+1));
     const strip=soon.length?`<div class="card rm-strip">${days.map(d=>{ const has=soon.some(r=>r.next===d); return `<div class="rm-day"><span>${RM_WD[rmWd(d)].replace(".","")}</span><b class="num">${+d.slice(8)}</b><i class="${has?"on":""}"></i></div>`; }).join("")}</div>`:"";
-    const soonH=soon.length?`${strip}<div class="card">${soon.map(r=>rmRow(r,{noCk:true,chip:rmDiff(today(),r.next)===1?"amanhã":"em "+rmDiff(today(),r.next)+" dias"})).join("")}</div>`:"";
+    const soonH=soon.length?`${strip}<div class="card">${soon.map(r=>rmRow(r,{noCk:true,chip:rmDiff(today(),r.next)===1?"amanhã":"em "+rmDiff(today(),r.next)+" dias",tools:true})).join("")}</div>`:"";
     const paused=mine.filter(r=>r.paused);
     body=(late.length||hoje.length||soon.length)?sec("Atrasados",lateH)+sec("Hoje, "+RM_WD[rmWd(today())]+" "+(+today().slice(8)),hojeH)+sec("Próximos 7 dias",soonH)
       :`<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>Nada para os próximos 7 dias</b><div class="small muted">Veja todos os lembretes na aba Todos.</div></div></div>`;
-    body+=sec("Pausados",paused.length?`<div class="card">${paused.map(r=>rmRow(r,{noCk:true,meta:rmEveryTxt(r)+" · pausado",chip:false,right:""})).join("")}</div>`:""); }
+    body+=sec("Pausados",paused.length?`<div class="card">${paused.map(r=>rmRow(r,{noCk:true,meta:rmEveryTxt(r)+" · pausado",chip:false,right:"",tools:true})).join("")}</div>`:""); }
   else if(tab==="todos"){ const all=mine.slice().sort((a,b)=>abc(a.name,b.name));
-    body=`<div class="card">${all.map(r=>rmRow(r,{noCk:true,meta:rmMeta(r)+(r.paused?" · pausado":""),chip:r.paused?"Pausado":(r.next?fmtDate(r.next,true):"—")})).join("")}</div>
+    body=`<div class="card">${all.map(r=>rmRow(r,{noCk:true,meta:rmMeta(r)+(r.paused?" · pausado":""),chip:r.paused?"Pausado":(r.next?fmtDate(r.next,true):"—"),tools:true})).join("")}</div>
       <div class="toolbar"><button class="btn edit" data-act="rmprontos">Adicionar lembretes prontos</button></div>`; }
   else { const ev=[]; mine.forEach(r=>(r.log||[]).forEach(e=>ev.push({r,e}))); ev.sort((a,b)=>(a.e.d+(a.e.t||""))<(b.e.d+(b.e.t||""))?1:-1);
     const byD=new Map(); ev.slice(0,120).forEach(x=>{ if(!byD.has(x.e.d)) byD.set(x.e.d,[]); byD.get(x.e.d).push(x); });
@@ -3848,6 +3858,10 @@ const A = {
   pushon(){ pushOn(); }, pushoff(){ pushOff(); }, pushtest(){ pushTest(); },
   rmsnooze(el){ rmMark(el.dataset.id,"snooze"); }, rmskip(el){ rmMark(el.dataset.id,"skip"); },
   rmedit(el){ rmOpenEdit(el.dataset.id); }, rmnew(){ rmOpenNew(); },
+  async rmqpause(el){ const r0=rmGet(el.dataset.id); if(!r0) return; const r=clone(r0); r.paused=!r.paused; if(!r.paused&&r.next&&r.next<today()) r.next=today();
+    try{ await rmSave(r); toast(r.paused?"Lembrete pausado":"Lembrete retomado"); }catch(e){ toast(errMsg(e),true); } },
+  async rmqdel(el){ const id=el.dataset.id; if(S.rmqDel!==id){ S.rmqDel=id; clearTimeout(S.rmqDelT); S.rmqDelT=setTimeout(()=>{ if(S.rmqDel===id){ S.rmqDel=null; render(); } },4000); render(); return; }
+    S.rmqDel=null; clearTimeout(S.rmqDelT); try{ await S.db.doc("reminders/"+id).delete(); toast("Lembrete excluído"); }catch(e){ toast(errMsg(e),true); render(); } },
   rmprontos(){ if(S.modalKind==="rem"&&rmDirty()){ askDiscard(()=>{ S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); }); return; } S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); },
   rmpadd(){ rmProntosAdd(); },
   rmpre(el){ const p=RM_PRONTOS.flatMap(g=>g.items).find(x=>x.n===el.dataset.n); if(p&&S.rm){ rmApplyPre(S.rm,p); renderModal(); } },
