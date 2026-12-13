@@ -856,6 +856,8 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .lib{display:grid;gap:12px}
 .lib .lib-sub{margin:-4px 0 0}
 .lib-frow .search{max-width:none;flex:1 1 100%}
+.lib-grp{margin-top:6px}
+.lib-grp button{font-size:13px;padding:5px 11px;min-height:32px}
 .lib-count{display:flex;gap:10px;align-items:center}
 .linklike{border:0;background:none;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .lcard{display:grid;grid-template-rows:1fr auto;overflow:hidden;border:1px solid var(--line);background:var(--surface);border-radius:14px;min-width:0}
@@ -1168,7 +1170,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.199";
+const APP_VERSION="v1.200";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4470,7 +4472,7 @@ function libL(){ const tk=curTank(); return tk&&+tk.liters>0?+tk.liters:0; }
 function libCare(d){ return d&&d.care!=null?["Iniciante","Moderado","Avançado"][d.care]||"":""; }
 function libReefOk(it){ const d=it.d; if(!d) return false; if(d.reef!=null) return d.reef===0; return d.t==="coral"||d.t==="alga"; }
 function libFilter(){ const L=S.lib||(S.lib={cat:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); const fk=L.cat?catByKey(L.cat):null; const q=normTxt(L.q).trim(); const lit=libL();
-  let rows=libAll().filter(it=>(!fk||it.K===fk)&&(!L.ini||(it.d&&it.d.care===0))&&(!L.reef||libReefOk(it))&&(!L.fit||!lit||(it.d&&(!it.d.minL||it.d.minL<=lit))));
+  let rows=libAll().filter(it=>(!fk||it.K===fk)&&(!L.grp||it.g===L.grp)&&(!L.ini||(it.d&&it.d.care===0))&&(!L.reef||libReefOk(it))&&(!L.fit||!lit||(it.d&&(!it.d.minL||it.d.minL<=lit))));
   if(L.mine) rows=rows.filter(it=>{ const m=libMine(it); return m.has.length||m.wish.length; });
   if(q){ const ws=q.split(/\s+/); rows=rows.filter(it=>ws.every(w=>it.txt.includes(w)));
     const st=it=>{ const n=normTxt(it.name), s=normTxt(it.sci); return n.startsWith(q)||s.startsWith(q)?0:it.al.some(a=>normTxt(a).startsWith(q))?1:2; };
@@ -4489,8 +4491,16 @@ const IC_LIBHEART=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
 const IC_LIBOK='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IC_LIBPLUS='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const IC_BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>';
+/* v1.200: filtro por tipo dentro da categoria (LPS, SPS, cirurgiões, borboletas...), pelos grupos que o app já usa */
+const LIB_GSHORT={zoa:"Zoas e palys",nps:"NPS",gatilho:"Gatilhos e peixes-lima",peixe_outros:"Outros",inv_outros:"Outros"};
+function libGrpRow(L,all){ if(!L.cat||L.cat==="pragas") return ""; const K=catByKey(L.cat); if(!K||K.groups.length<2) return "";
+  const gs=K.groups.map(g=>[g,all.filter(it=>it.g===g).length]).filter(x=>x[1]>0); if(gs.length<2) return "";
+  const lb=g=>LIB_GSHORT[g]||String(GROUP_LABEL[g]||g).replace(/\s*\(.*\)\s*$/,"");
+  return `<div class="cats lib-grp" role="group" aria-label="Tipo de ${esc(K.one)}"><button data-act="libgrp" data-v="" aria-pressed="${!L.grp}">Todos os tipos</button>${gs.map(([g,n])=>`<button data-act="libgrp" data-v="${g}" aria-pressed="${L.grp===g}">${esc(lb(g))}<span class="n">${n}</span></button>`).join("")}</div>`; }
+/* depois de redesenhar, deixa o chip escolhido à vista na fileira que rola de lado */
+function libChipView(sel){ const b=document.querySelector(sel+' [aria-pressed="true"]'); if(!b) return; const r=b.parentElement; r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2); }
 function libGridHTML(){ if(S.lib&&S.lib.cat==="pragas") return prgHTML(); const {L,rows}=libFilter(); const shown=rows.slice(0,L.n);
-  const lit=libL(), any=L.cat||L.q||L.ini||L.reef||L.fit||L.mine;
+  const lit=libL(), any=L.cat||L.grp||L.q||L.ini||L.reef||L.fit||L.mine;
   return `<div class="small muted lib-count" aria-live="polite">${rows.length.toLocaleString("pt-BR")} ${rows.length===1?"espécie":"espécies"}${any?` <button type="button" class="linklike" data-act="libclr">Limpar filtros</button>`:""}</div>
     ${shown.length?`<div class="grid lgrid">${shown.map(libCard).join("")}</div>`:`<div class="card empty-state">Nenhuma espécie com esses filtros${L.q?` para “${esc(L.q)}”`:""}.${L.fit&&lit?` O filtro “Cabe em ${lit} L” usa a litragem do aquário ${esc((curTank()||{}).name||"")}.`:""}</div>`}
     ${rows.length>shown.length?`<div class="lib-more"><button type="button" class="btn" data-act="libmore">Mostrar mais ${Math.min(LIB_PAGE,rows.length-shown.length)}</button></div>`:""}`; }
@@ -4501,6 +4511,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div class="lg-top"><a class="btn sm ghost" href="#${esc(from)}" aria-label="Voltar">←</a><h2>Biblioteca</h2></div>
     <p class="small muted lib-sub">Todas as espécies da base do app. Toque num card para ver a ficha, ou adicione direto à Wishlist ou ao aquário.</p>
     <div class="cats" role="group" aria-label="Categoria">${b("","Todos",all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}${b("pragas","Caronas e pragas",PRAGAS.length).replace('<button ','<button class="prg-cat" ')}</div>
+    ${libGrpRow(L,all)}
     <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
     ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
@@ -4547,9 +4558,10 @@ Object.assign(A,{
   libtank(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; } libDraft(it,false); },
   libown(el){ openResumo(el.dataset.id); },
   libfoto(el){ const r=spRef(el.dataset.k); if(r) openViewer([r.f],0); },
-  libcat(el){ const L=S.lib; L.cat=el.dataset.v; L.n=LIB_PAGE; render(); },
+  libcat(el){ const L=S.lib; L.cat=el.dataset.v; L.grp=""; L.n=LIB_PAGE; render(); libChipView(".lib .cats"); },
+  libgrp(el){ const L=S.lib; L.grp=L.grp===el.dataset.v?"":el.dataset.v; L.n=LIB_PAGE; render(); libChipView(".lib-grp"); },
   libflt(el){ const L=S.lib, k=el.dataset.f; L[k]=!L[k]; L.n=LIB_PAGE; render(); },
-  libclr(){ const L=S.lib; Object.assign(L,{cat:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); render(); },
+  libclr(){ const L=S.lib; Object.assign(L,{cat:"",grp:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); render(); },
   libmore(){ S.lib.n+=LIB_PAGE; libGridRender(); },
 });
 ["libopen","libcat","libflt","libclr","libmore","libown","libfoto"].forEach(k=>OFF_OK.add(k));
