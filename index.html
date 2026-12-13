@@ -1089,7 +1089,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
   </div>
 </header>
 <main>
-  <div class="banner" id="banner">Carregando seus dados…</div>
+  <div class="banner" id="banner">Carregando meus dados…</div>
   <div class="robar" id="robar"></div>
   <div class="offbar" id="offbar" role="status"></div>
   <div id="retry" hidden><button class="btn primary" type="button" onclick="location.reload()">Tentar de novo</button></div>
@@ -1111,7 +1111,7 @@ html.onphoto .tpbtn .car{color:rgba(255,255,255,.75)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.188";
+const APP_VERSION="v1.189";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -1746,7 +1746,7 @@ function modalRmProntos(){ const P=S.rmp||{}; const have=new Set(rmMine().map(r=
     <div class="mhead"><h2>Lembretes prontos</h2><button class="btn" data-act="close">Fechar</button></div>
     <div class="mbody"><p class="small muted">Marque os que fazem sentido para este aquário. Dá para mudar o intervalo e o ícone de cada um depois.</p>
       ${RM_PRONTOS.map(g=>`<section class="rm-sec"><h3 class="rm-lb">${g.g}</h3><div class="card">${g.items.map(p=>{ const had=have.has(normTxt(p.n)); const r={icon:p.ic,mode:p.mode,every:p.e,days:p.days,act:p.act};
-        return `<label class="rm-row rm-pk${had?" had":""}"><input type="checkbox" data-rmp="${esc(p.n)}" ${P[p.n]?"checked":""} ${had?"disabled":""}>${rmBadge(r)}<span class="rm-tx0"><span class="rm-n">${esc(p.n)}</span><span class="rm-m">${had?"Já está nos seus lembretes":rmEveryTxt(r)+(rmActTxt(r)?" · "+rmActTxt(r):"")}</span></span></label>`; }).join("")}</div></section>`).join("")}
+        return `<label class="rm-row rm-pk${had?" had":""}"><input type="checkbox" data-rmp="${esc(p.n)}" ${P[p.n]?"checked":""} ${had?"disabled":""}>${rmBadge(r)}<span class="rm-tx0"><span class="rm-n">${esc(p.n)}</span><span class="rm-m">${had?"Já está nos meus lembretes":rmEveryTxt(r)+(rmActTxt(r)?" · "+rmActTxt(r):"")}</span></span></label>`; }).join("")}</div></section>`).join("")}
       <div class="toolbar rm-stick" style="justify-content:space-between"><span class="small muted">${n} ${n===1?"selecionado":"selecionados"}</span><button type="button" class="btn primary" data-act="rmpadd" ${n&&!S.saving?"":"disabled"}>Adicionar ${n||""}</button></div>
     </div></div></div>`; }
 async function rmProntosAdd(){ const P=S.rmp||{}; const names=Object.keys(P).filter(k=>P[k]); if(!names.length||S.saving) return; S.saving=true; renderModal();
@@ -2012,7 +2012,7 @@ function farolOf(c){ const info=spInfo(c); if(!info) return {s:-1,why:["Espécie
   const cp=rsCompat(c,info); let sv=0; const why=[], items=[];
   const tpl=(t,o)=>{ let x=String(t||""); [[c.name,"{c}"],[o.name,"{o}"]].forEach(([n,k])=>{ if(n&&n.length>2) x=x.split(n).join(k); }); return x; };
   let wn=0; cp.far.forEach(r=>{ const x=farolSev(c,info.d,r), w=!!r.o.wish; if(w) wn++; else sv=Math.max(sv,x); why.push((x===2?"Não compatível":"Atenção")+": "+(r.o.name||"?")+(w?" (Wishlist)":"")+" · "+r.why); items.push({sev:x,txt:tpl(r.why,r.o),name:(r.o.name||"?")+(w?" (Wishlist)":""),w}); });
-  const tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0; if(L&&info.d.minL&&L<info.d.minL){ sv=Math.max(sv,1); why.push(`Atenção: pede pelo menos ${info.d.minL} L (seu: ${L} L)`); items.push({sev:1,txt:`Pede pelo menos ${info.d.minL} L (seu aquário: ${L} L)`,name:""}); }
+  const tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0; if(L&&info.d.minL&&L<info.d.minL){ sv=Math.max(sv,1); why.push(`Atenção: pede pelo menos ${info.d.minL} L (meu: ${L} L)`); items.push({sev:1,txt:`Pede pelo menos ${info.d.minL} L (meu aquário: ${L} L)`,name:""}); }
   return {s:sv,why,items,wn}; }
 const FAROL_K=["ok","warn","bad"];
 function farolKey(c){ const f=farolOf(c); return f.s<0?"none":FAROL_K[f.s]; }
@@ -2193,7 +2193,7 @@ function vConta(){
       aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
       aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG||"",href:"#ex"})+
       aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
-    ${aSec("Seus dados",
+    ${aSec("Meus dados",
       aRow({ic:"backup",tone:"blue",t:"Backup",s:"Automático aos domingos",href:"#backup"})+
       aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr||"",href:"#lixeira",dis:off})+
       aRow({ic:"history",tone:"blue",t:"Histórico de alterações",s:"Tudo o que mudou, com data e hora",href:"#log",dis:off}))}
@@ -2687,7 +2687,7 @@ function rsPos(p){ if(!p) return ""; const W=300,H=118,sY=84,alt=p.alt||[];
 const RS_FOOD=["Ração","Congelado","Vivo","Artêmia","Alga","Microvida","Detritos","Plâncton","Outros"];
 function rsFood(f,fn){ if(!f) return ""; return `<div class="rs-sec"><h3 class="rs-h">O que come</h3><div class="rs-chips">${RS_FOOD.map((l,i)=>f[i]?`<span class="chip ok">✓ ${l}</span>`:i<5?`<span class="chip neutral off">${l}</span>`:"").join("")}</div>${fn?`<p class="small rs-fn">${esc(fn)}</p>`:""}</div>`; }
 function rsBody(c,info){ const d=info.d, k=d.t, tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0;
-  const lit={i:"tank",l:"Litragem mín.",v:d.minL,u:"L",ok:L?L>=d.minL:undefined,s:L?`seu: ${L} L`:"",f:d.minL>0?["minL",[d.minL<=100?0:d.minL<=300?1:2]]:null};
+  const lit={i:"tank",l:"Litragem mín.",v:d.minL,u:"L",ok:L?L>=d.minL:undefined,s:L?`meu: ${L} L`:"",f:d.minL>0?["minL",[d.minL<=100?0:d.minL<=300?1:2]]:null};
   const adult={i:"size",l:"Adulto",v:d.adult?d.adult:"espalha",u:d.adult?"cm":"",f:d.adult>0?["size",[d.adult<=10?0:d.adult<=30?1:2]]:null};
   const C3=["ok","warn","bad"]; let t="";
   if(k==="coral"){ const sc=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),
@@ -3066,7 +3066,7 @@ function tgVisHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g), ok=lo!=null&&hi!=nu
   return `<div class="tg-bar"><div class="tg-tr" data-k="${p.k}"><div class="tg-band" style="left:${L}%;width:${Math.max(0,H-L)}%"></div>${last?`<i class="tg-pt s-${st}" style="left:${tgPct(ax,last.v)}%"></i>`:""}
     <button type="button" class="tg-h" data-w="lo" style="left:${L}%" aria-label="Mínimo"></button><button type="button" class="tg-h" data-w="hi" style="left:${H}%" aria-label="Máximo"></button></div></div>
     <div class="tg-ticks" aria-hidden="true">${ticks}</div>
-    <div class="small muted tg-stat">${last?`Sua última leitura: <b style="color:var(--ink)">${esc((last.q||"")+fmt(last.v,p.d))}${esc(u)}</b> · <span class="chip ${st==="none"?"neutral":st}">${SLAB[st]}</span>`:"Ainda sem leituras deste parâmetro."}</div>`; }
+    <div class="small muted tg-stat">${last?`Minha última leitura: <b style="color:var(--ink)">${esc((last.q||"")+fmt(last.v,p.d))}${esc(u)}</b> · <span class="chip ${st==="none"?"neutral":st}">${SLAB[st]}</span>`:"Ainda sem leituras deste parâmetro."}</div>`; }
 function tgInfoHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g); if(lo==null||hi==null||!(lo<hi)) return "Informe um mínimo menor que o máximo."; const e=effParam(p,{[p.k]:[lo,hi]}); const u=p.k==="temp"?" °C":"";
   return `Atenção a partir de ${fmtT(e.w[0],p.d)} e até ${fmtT(e.w[1],p.d)}${u} · Padrão do app: ${esc(p.alvo)}`; }
 /* atualiza barra, status e campos sem redesenhar o modal (usado ao digitar, arrastar e nos botões − e +) */
@@ -3103,7 +3103,7 @@ function modalTargets(){ const g=S.tg, t=curTank()||{};
       <p class="small muted" style="margin:0">${esc(t.name||"Este aquário")} · escolha um tipo e ajuste o que quiser. Seus testes não mudam.</p>
       <div class="tg-sec"><span class="flabel">Tipo de aquário</span>
         <div class="tg-cards" role="radiogroup" aria-label="Tipo de aquário">${cards.map(c=>`<button type="button" class="tg-card" role="radio" aria-checked="${type===c.k}" data-act="tgtype" data-v="${c.k}"><b>${esc(c.l)}</b><span class="small num">KH ${esc(alvoTxt(tgP("kh"),c.v.kh[0],c.v.kh[1]))}</span><span class="small num">NO₃ ${esc(alvoTxt(tgP("no3"),c.v.no3[0],c.v.no3[1]))}</span></button>`).join("")}</div>
-        ${type==="custom"?`<span class="small tgc">Pessoal: seus valores não batem com nenhum tipo.</span>`:`<span class="small muted">Os valores são referências comuns do hobby, não uma regra.</span>`}</div>
+        ${type==="custom"?`<span class="small tgc">Pessoal: meus valores não batem com nenhum tipo.</span>`:`<span class="small muted">Os valores são referências comuns do hobby, não uma regra.</span>`}</div>
       <div class="tg-sec"><span class="flabel">Faixas deste aquário</span><div class="tg-rows">${rows}</div>
         <span class="small muted">Toque numa linha para ajustar. O traço colorido é a sua última leitura.</span></div>
       <div class="tg-foot"><button type="button" class="btn ghost" data-act="tgresetall">Restaurar tudo</button><button type="submit" class="btn primary" ${dirty&&!S.saving?"":"disabled"}>Salvar alvos</button></div>
@@ -3133,7 +3133,7 @@ const tgEnd=()=>{ S.tgDrag=null; }; document.addEventListener("pointerup",tgEnd)
 function tFields(t){ const AP=allP(), shown=AP.filter(p=>!p.hid||t[p.k]!=null), rest=AP.filter(p=>p.hid&&t[p.k]==null);
   const fld=(p,hide)=>`<div class="field${hide?" t-hidf":""}"${hide?" hidden":""}><label for="t-${p.k}">${esc(p.l)}${p.u?` (${esc(p.u)})`:""}</label><input id="t-${p.k}" name="${p.k}" inputmode="decimal" autocomplete="off" value="${t[p.k]!=null?esc(((t.qual||{})[p.k]||"")+String(t[p.k]).replace(".",",")):""}"><span class="hint">${p.ok?"alvo "+esc(p.alvo):"sem alvo"}</span></div>`;
   const fi=shown.findIndex(p=>p.mine), head=fi>0&&shown.slice(fi).every(p=>p.mine);
-  return shown.map((p,i)=>(head&&i===fi?`<div class="field wide t-subh">Seus parâmetros</div>`:"")+fld(p)).join("")+rest.map(p=>fld(p,true)).join("")
+  return shown.map((p,i)=>(head&&i===fi?`<div class="field wide t-subh">Meus parâmetros</div>`:"")+fld(p)).join("")+rest.map(p=>fld(p,true)).join("")
     +(rest.length?`<div class="field wide"><button type="button" class="btn sm ghost" onclick="document.querySelectorAll('.t-hidf').forEach(e=>e.hidden=false);this.parentNode.remove()">Mostrar ocultos (${rest.length})</button></div>`:""); }
 /* ---------- editar a lista de parâmetros do aquário (v1.182) ---------- */
 function plOpen(){ const t=curTank(); if(!t||S.ro) return; const c=pCfg(t);
@@ -3143,7 +3143,7 @@ const plDirty=()=>!!S.pl&&(JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom])!
 function plDef(k){ return PARAMS.find(p=>p.k===k)||(S.pl&&S.pl.custom.find(c=>c.k===k))||null; }
 function modalPList(){ const g=S.pl, t=curTank(); if(!g||!t) return "";
   const rows=g.order.map((k,i)=>{ const p=plDef(k); if(!p) return ""; const mine=/^x_/.test(k), hid=g.hidden.includes(k), u=p.u==="ppm"||p.u==="dKH"||p.u==="°C"||mine?p.u:"";
-    return `<li class="pl-row${hid?" off":""}"><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">seu</span>`:""}${hid?` <span class="small muted">oculto</span>`:""}</span>
+    return `<li class="pl-row${hid?" off":""}"><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">meu</span>`:""}${hid?` <span class="small muted">oculto</span>`:""}</span>
       <span class="pl-b"><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="-1" ${i?"":"disabled"} aria-label="Subir ${esc(p.l)}">↑</button><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="1" ${i<g.order.length-1?"":"disabled"} aria-label="Descer ${esc(p.l)}">↓</button>
       <button type="button" class="btn sm ghost" data-act="plhide" data-k="${esc(k)}" aria-pressed="${hid}">${hid?"Mostrar":"Ocultar"}</button>${mine?`<button type="button" class="btn sm" data-act="pledit" data-k="${esc(k)}">Editar</button>`:""}</span></li>`; }).join("");
   const others=(S.tanks||[]).filter(x=>x.id!==t.id).length;
@@ -3257,7 +3257,7 @@ function modalIcp(){ const I=S.icp; if(!I) return ""; const same=icpSame(), dd=x
       <div class="form"><div class="field"><label for="icp-d">Data do registro</label><input id="icp-d" type="date" data-icpd="1" value="${esc(I.date)}" required></div></div>
       <p class="small ${same?"":"muted"}">${same?`Já existe um registro em ${dd(I.date)}: os valores marcados entram nele.`:"Vai criar um registro novo nesta data."}</p>
       ${I.rows.some(r=>r.val!=null)?`<div class="toolbar"><button type="button" class="btn sm" data-act="icpmark" aria-pressed="${allOn}">${allOn?"Desmarcar todos":"Marcar todos"}</button><span class="small muted">${allOn?"Todas as linhas com valor estão marcadas.":"Marca todas as linhas com valor, inclusive as que ainda não acompanha."}</span></div>`:""}
-      <h3 class="icp-h">Vão para os seus parâmetros <span class="muted small">(${nOn} marcados)</span></h3>
+      <h3 class="icp-h">Vão para os meus parâmetros <span class="muted small">(${nOn} marcados)</span></h3>
       <ul class="icp-list">${mine.map(([r,i])=>line(r,i)).join("")||`<li class="small muted">Nenhuma linha do laudo corresponde aos parâmetros deste aquário ainda.</li>`}</ul>
       ${rest.length?`<h3 class="icp-h">Ainda não acompanhados <span class="muted small">(${rest.length})</span></h3>
       <p class="small muted">Acompanhar cria o parâmetro neste aquário. Os não marcados ficam guardados no registro como anexo do laudo.</p>
@@ -4069,7 +4069,7 @@ function renderTankPick(){
 }
 function vNoTank(){
   return `<section class="sec"><div class="card empty-state" style="padding:24px;display:grid;gap:12px;justify-items:center;text-align:center">
-    <span style="font-size:36px">🐠</span><h2>Cadastre seu primeiro aquário</h2>
+    <span style="font-size:36px">🐠</span><h2>Cadastrar meu primeiro aquário</h2>
     <span class="small muted">Testes e habitantes ficam separados por aquário.</span>
     <button class="btn primary" data-act="tpnew">+ Novo aquário</button></div></section>`;
 }
@@ -4400,7 +4400,7 @@ function libMeta(it){ const d=it.d; if(!d) return "Ficha ainda não pesquisada";
   return [libCare(d), d.adult?`${d.adult} cm`:"", d.minL?`${d.minL} L`:""].filter(Boolean).join(" · "); }
 function libCard(it){ const m=libMine(it), vc=libVC(it,m), k=esc(it.key), nh=m.has.reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
   const st=nh?`<span class="tag ltag own">No aquário${nh>1?` · ${nh}`:""}</span>`:m.wish.length?`<span class="tag ltag wl">Na Wishlist</span>`:"";
-  let far=""; if(it.d&&roHab()&&(S.corals||[]).length){ const f=farolOf(vc); if(f.s===2) far=`<span class="tag lfar f-bad" title="Não compatível com o seu aquário"><i></i>Não compatível</span>`; }
+  let far=""; if(it.d&&roHab()&&(S.corals||[]).length){ const f=farolOf(vc); if(f.s===2) far=`<span class="tag lfar f-bad" title="Não compatível com o meu aquário"><i></i>Não compatível</span>`; }
   const ph=m.photo?photoBox(vc,S.light,st+far):`<div class="ph empty k-${it.K.k}" role="img" aria-label="${esc(it.name)}, sem foto ainda">${catIcon(it.K.k)}${st}${far}</div>`;
   const wl=m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${esc(it.name)} já está na Wishlist">${IC_LIBOK}Wishlist</button>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="Adicionar ${esc(it.name)} à Wishlist">${IC_LIBHEART}Wishlist</button>`;
   return `<div class="lcard"><button type="button" class="lc-open" data-act="libopen" data-k="${k}" aria-label="Abrir a ficha de ${esc(it.name)}">${ph}<span class="info"><span class="name">${esc(it.name)}</span>${normTxt(it.name)!==normTxt(it.sci)?`<span class="sci">${esc(it.sci)}</span>`:""}<span class="stats">${esc(libMeta(it))}</span></span></button>
