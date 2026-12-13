@@ -895,6 +895,7 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 /* v1.193: pausar e excluir direto da lista */
 .rm-tools{display:flex;gap:2px;flex:none;margin-right:-6px}
 .rm-ib{width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+/* v1.195: no celular o toque não deixa mais o "Excluir?" vermelho sobre vermelho */
 .rm-ib svg{width:18px;height:18px}
 @media(hover:hover){.rm-ib:hover{background:var(--band)}.rm-ib.del:hover{color:var(--bad)}}
 .rm-ib.conf,.rm-ib.conf:hover{width:auto;padding:0 10px;background:var(--bad);color:#fff;font-size:13px;font-weight:600}
@@ -1158,7 +1159,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.194";
+const APP_VERSION="v1.195";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
