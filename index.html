@@ -1171,7 +1171,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <script src="supabase.js"></script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=1"></script>
+<script src="uso.js?v=2"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
@@ -1440,7 +1440,7 @@ const S = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const rid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const rid = p => p + Date.now().toString(36) + (window.crypto&&crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join("").slice(0,10) : Math.random().toString(36).slice(2,10));
 function today(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function fmtDate(iso, short){ if(!iso) return "—"; const [y,m,d]=iso.split("-"); return short? `${d}/${m}` : `${d}/${m}/${y.slice(2)}`; }
 function dayN(iso){ const st=(curTank()||{}).startedAt; if(!st||!iso) return null; return Math.round((Date.parse(iso)-Date.parse(st))/864e5); }
@@ -1683,7 +1683,9 @@ async function pushOn(){ const P=S.push=S.push||{}; if(P.busy) return;
     if(!pub) throw new Error("não consegui a chave de envio");
     const reg=await pushReady(); let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(pub)});
-    const j=sub.toJSON(); const {error}=await S.sb.from("push_subs").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:pushDevice(),last_err:null},{onConflict:"endpoint"}); if(error) throw error;
+    const j=sub.toJSON(); let {error}=await S.sb.rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_device:pushDevice()});
+    if(error&&(error.code==="PGRST202"||/push_subscribe/.test(error.message||""))) ({error}=await S.sb.from("push_subs").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:pushDevice(),last_err:null},{onConflict:"endpoint"}));
+    if(error) throw error;
     P.endpoint=j.endpoint; P.st="on"; P.busy=false; if(window.tyUso) tyUso.ev("ligou_avisos"); await pushCheck(); await pushTest(true); }
   catch(e){ toast("Não deu para ligar os avisos: "+(e&&e.message||e)); }
   finally{ P.busy=false; render(); } }
@@ -2505,6 +2507,7 @@ function vLogin(){
     <span class="small muted">${up?"Use o seu e-mail. Você vai receber um link de confirmação.":"Entre para ver e editar seus aquários."}</span>
     <div class="field"><label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label for="l-pass">Senha</label><input id="l-pass" name="password" type="password" minlength="8" autocomplete="${up?"new-password":"current-password"}" required></div>
+    ${up?`<div class="field"><label for="l-pass2">Repita a senha</label><input id="l-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>`:""}
     <button class="btn primary" type="submit">${up?"Criar conta":"Entrar"}</button>
     ${up?"":`<button class="btn ghost sm" type="button" data-act="authmode" data-m="forgot">Esqueci minha senha</button>`}
     <button class="btn ghost sm" type="button" data-act="authmode" data-m="${up?"login":"signup"}">${up?"Já tenho conta":"Primeiro acesso? Criar conta"}</button>
@@ -3770,7 +3773,8 @@ async function photoWebFlow(fid){
 async function uploadCanvas(cv){
   toast("Enviando foto…");
   const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.86));
-  const path="p/"+today()+"-"+rid("")+".jpg";
+  const uid=S.session&&S.session.user&&S.session.user.id; if(!uid){ toast("Entre na sua conta para enviar fotos.",true); return null; }
+  const path=uid+"/p/"+today()+"-"+rid("")+".jpg";
   const {error}=await S.sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
   if(error){ toast(errMsg(error),true); return null; }
   if(window.tyUso) tyUso.ev("adicionou_foto");
@@ -3840,7 +3844,7 @@ const A = {
   changepass(){ S.recovery=true; S.recoveryForced=false; render(); },
   theme(el){ applyTheme(el.dataset.t); render(); },
   usostats(){ tyUso.actions.usostats(); }, usodays(el){ tyUso.actions.usodays(el); }, usomine(){ tyUso.actions.usomine(); },
-  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(error.message,true); else { toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
+  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","conta"); toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
   async savecoral(el){ await saveCoralNow(); if(!S.dirty && S.modalKind==="coral"){ closeModalNow(true); } },
   async discard(el){ await discardCoral(); if(el.dataset.close) closeModalNow(true); else renderModal(); },
   keepediting(){ S.confirmClose=false; renderModal(); },
@@ -4080,7 +4084,7 @@ document.addEventListener("submit", async e=>{
   if(fm.id==="forgotform"){
     const email=String(fd.get("email")).trim();
     const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-    if(error) toast(error.message,true); else { S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam."); }
+    if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam."); }
     return;
   }
   if(fm.id==="newpassform"){
@@ -4088,13 +4092,15 @@ document.addEventListener("submit", async e=>{
     if(a!==b){ toast("As senhas não conferem.",true); return; }
     const {error}=await S.sb.auth.updateUser({password:a});
     if(error){ toast(error.message,true); return; }
+    if(window.tyUso) tyUso.ev("trocou_senha");
     S.recovery=false; S.recoveryForced=false; setBanner(""); toast("Senha alterada"); render(); return;
   }
   if(fm.id==="loginform"){
     const email=String(fd.get("email")).trim(), password=String(fd.get("password"));
+    if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast("As senhas não conferem.",true); return; }
     if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error) toast(error.message,true); else { S.authMode="login"; render(); setBanner("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui."); } }
-    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(error) toast(error.message==="Invalid login credentials"?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":error.message,true); }
+      if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui."); } }
+    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":error.message,true); }
     return;
   }
   if(fm.id==="tankform"){ await saveTank(); return; }

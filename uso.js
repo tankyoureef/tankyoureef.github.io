@@ -8,7 +8,7 @@
 (function(){
   "use strict";
   const K_DEV="ty-dev", K_Q="ty-evq", K_ON="ty-stats", K_ADM="ty-uso-adm", MAXQ=300;
-  const EVS=new Set(["abriu_app","abriu_tela","lancou_teste","importou_icp","criou_lembrete","concluiu_lembrete","adicionou_habitante","adicionou_wishlist","adicionou_foto","criou_link","ligou_avisos","viu_link"]);
+  const EVS=new Set(["abriu_app","abriu_tela","lancou_teste","importou_icp","criou_lembrete","concluiu_lembrete","adicionou_habitante","adicionou_wishlist","adicionou_foto","criou_link","ligou_avisos","viu_link","criou_conta","senhas_diferentes","entrou","pediu_nova_senha","trocou_senha"]);
   const ls={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
   let sb=null, ver="", timer=null, busy=false, stopped=false, lastView="", hiddenAt=0, extra={};
   let q=(()=>{ try{ const a=JSON.parse(ls.get(K_Q)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
@@ -60,7 +60,7 @@
   /* ---------- página "Uso do app" (#uso) ---------- */
   const U={days:30,mine:false,data:null,err:null,busy:false,at:0};
   const NAMES={lancou_teste:"Testes lançados",importou_icp:"Laudos ICP importados",criou_lembrete:"Lembretes criados",concluiu_lembrete:"Lembretes concluídos",
-    adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados"};
+    adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados",criou_conta:"Contas criadas",senhas_diferentes:"Cadastros com senhas diferentes",entrou:"Entradas com e-mail e senha",pediu_nova_senha:"Pedidos de nova senha",trocou_senha:"Senhas trocadas"};
   const SCR={painel:"Painel",parametros:"Parâmetros",habitantes:"Habitantes",wishlist:"Wishlist",conta:"Menu e Conta",biblioteca:"Biblioteca",lembretes:"Lembretes",aquarios:"Aquários",
     compartilhar:"Compartilhamentos",log:"Histórico",lixeira:"Lixeira",ex:"Ex-habitantes",backup:"Backup",sobre:"Sobre",uso:"Uso do app"};
   const PLAT={android:"Android",iphone:"iPhone",ipad:"iPad",computador:"Computador"}, INST={app:"app na tela de início",navegador:"navegador",play:"Google Play",appstore:"App Store"};
