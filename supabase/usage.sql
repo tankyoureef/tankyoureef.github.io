@@ -1,4 +1,4 @@
--- Estatísticas de uso anônimas (proposta de 14/12/2026). Ainda NÃO aplicado no banco: só entra com o "Publicar" do Álvaro.
+-- Estatísticas de uso anônimas (v1.209). Aplicado no banco em 14/12/2026, com o "Publicar" do Álvaro.
 -- Cada aparelho manda um código aleatório (gerado no próprio aparelho, sem ligação com e-mail, conta ou user_id),
 -- o nome de uma ação de uma lista fixa e dados do aparelho (sistema, navegador, modelo quando o aparelho informa).
 -- Nada do que a pessoa cadastra (nomes, valores de teste, textos, fotos) entra aqui. A tabela não guarda IP.
@@ -62,6 +62,7 @@ create or replace function public.usage_admin() returns boolean language sql sta
   select coalesce(public.is_owner(), false) $$;
 revoke all on function public.usage_admin() from public;
 grant execute on function public.usage_admin() to authenticated;
+revoke execute on function public.usage_admin() from anon;
 
 -- Resumo para a página "Uso do app". p_days: período (7, 30 ou 90). p_mine: incluir os aparelhos do dono.
 create or replace function public.usage_summary(p_days integer default 30, p_mine boolean default false)
@@ -102,6 +103,7 @@ begin
 end $$;
 revoke all on function public.usage_summary(integer, boolean) from public;
 grant execute on function public.usage_summary(integer, boolean) to authenticated;
+revoke execute on function public.usage_summary(integer, boolean) from anon;
 
 -- Limpeza: apaga eventos com mais de 12 meses, todo domingo às 4h (horário do servidor, UTC).
 select cron.schedule('tankyou-usage-cleanup', '0 4 * * 0', $job$ delete from public.usage_events where at < now() - interval '12 months' $job$);
