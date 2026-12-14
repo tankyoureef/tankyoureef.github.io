@@ -1172,7 +1172,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.203";
+const APP_VERSION="v1.204";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4567,10 +4567,17 @@ function libDraft(it,wish){ const K=it.K;
   if(!wish){ newFrags(c); snapHistory(c); }
   closeRsMap(); S.editBack=null; S.merge=null; S.moveTo=null; S.draft=c; S.isNew=true; S.pendingDeletes=[]; S.dirty=true; S.confirmClose=false; S.newUploads=[]; S.webOpen=false; S.webBlob=null; S.webUrl=""; S.spOther=false; S.orOther=false; S.dipTouched=false; S.galleryPick=null; S.modalKind="coral"; S.draftOrig=JSON.stringify(c); renderModal();
   setTimeout(()=>{ const n=$("#cf-name"); if(n){ n.focus(); try{ n.select(); }catch(e){} } },60); }
+/* v1.204: o coração da biblioteca põe na Wishlist com um toque, sem abrir a ficha de edição. Já na Wishlist, o toque abre o que está lá. */
+const LIB_WBUSY=new Set();
+async function libWishNow(it,el){ if(LIB_WBUSY.has(it.key)) return; LIB_WBUSY.add(it.key); if(el) el.disabled=true;
+  const id=rid("c"); const c={wish:true,name:it.name,group:it.g,species:it.label,zone:"",priority:"media",maxPrice:"",notes:"",cover:{},gallery:[],frags:[],history:[],updatedAt:new Date().toISOString()};
+  try{ await S.db.doc("corals/"+id).set(c); toast("Adicionado à Wishlist"); }
+  catch(e){ if(el) el.disabled=false; toast(errMsg(e),true); }
+  finally{ LIB_WBUSY.delete(it.key); render(); if(S.modalKind==="lib") renderModal(); } }
 Object.assign(A,{
   libopen(el){ const it=libGet(el.dataset.k); if(!it) return; closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.rsAll=false; S.libKey=it.key; S.modalKind="lib"; renderModal(); },
   libwish(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; }
-    const w=libMine(it).wish[0]; if(w){ openResumo(w.id); return; } libDraft(it,true); },
+    const w=libMine(it).wish[0]; if(w){ openResumo(w.id); return; } libWishNow(it,el); },
   libtank(el){ const it=libGet(el.dataset.k); if(!it) return; if(!S.tanks.length){ toast("Crie um aquário antes, no menu ☰ › Aquários.",true); return; } libDraft(it,false); },
   libown(el){ openResumo(el.dataset.id); },
   libfoto(el){ const r=spRef(el.dataset.k); if(r) openViewer([r.f],0); },
