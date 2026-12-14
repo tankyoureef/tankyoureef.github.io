@@ -1,5 +1,5 @@
-const CACHE = "tankyou-v207";
-const SHELL = ["./", "index.html", "supabase.js", "icons/icon-v3-192.png", "icons/icon-v3-512.png", "icons/apple-touch-icon-v3.png", "icons/mark.png", "icons/favicon-v3-32.png", "icons/y-coral.png", "especies.js?v=47", "fotos.js?v=4", "origens.js?v=1"];
+const CACHE = "tankyou-v208";
+const SHELL = ["./", "index.html", "supabase.js", "icons/icon-v3-192.png", "icons/icon-v3-512.png", "icons/apple-touch-icon-v3.png", "icons/mark.png", "icons/favicon-v3-32.png", "icons/y-coral.png", "especies.js?v=47", "fotos.js?v=4", "origens.js?v=1", "fonts/dmsans-latin.woff2", "fonts/dmsans-latin-ext.woff2", "fonts/nunito-latin.woff2", "fonts/nunito-latin-ext.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* página: rede primeiro; sem internet, ou se a rede não responder em 4 s, abre a cópia guardada (v1.162: modo offline) */
@@ -14,7 +14,7 @@ function page(e) {
 }
 self.addEventListener("fetch", e => {
   const req = e.request; const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== location.origin) return; // Supabase e fontes vão direto à rede
+  if (req.method !== "GET" || url.origin !== location.origin) return; // Supabase vai direto à rede (as fontes agora são do próprio app)
   const isManifest = url.pathname.endsWith("manifest.webmanifest");
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   if (isManifest) {
