@@ -8,7 +8,7 @@
 (function(){
   "use strict";
   const K_DEV="ty-dev", K_Q="ty-evq", K_ON="ty-stats", K_ADM="ty-uso-adm", MAXQ=300;
-  const EVS=new Set(["abriu_app","abriu_tela","lancou_teste","importou_icp","criou_lembrete","concluiu_lembrete","adicionou_habitante","adicionou_wishlist","adicionou_foto","criou_link","ligou_avisos","viu_link"]);
+  const EVS=new Set(["abriu_app","abriu_tela","lancou_teste","importou_icp","criou_lembrete","concluiu_lembrete","adicionou_habitante","adicionou_wishlist","adicionou_foto","criou_link","ligou_avisos","viu_link","teste_na_fila","fila_enviou","fila_falhou","fila_descartou"]);
   const ls={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
   let sb=null, ver="", timer=null, busy=false, stopped=false, lastView="", hiddenAt=0, extra={};
   let q=(()=>{ try{ const a=JSON.parse(ls.get(K_Q)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
@@ -60,13 +60,14 @@
   /* ---------- página "Uso do app" (#uso) ---------- */
   const U={days:30,mine:false,data:null,err:null,busy:false,at:0};
   const NAMES={lancou_teste:"Testes lançados",importou_icp:"Laudos ICP importados",criou_lembrete:"Lembretes criados",concluiu_lembrete:"Lembretes concluídos",
-    adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados"};
+    adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados",
+    teste_na_fila:"Testes guardados sem internet",fila_enviou:"Testes guardados que subiram",fila_falhou:"Testes guardados que não subiram",fila_descartou:"Testes guardados descartados"};
   const SCR={painel:"Painel",parametros:"Parâmetros",habitantes:"Habitantes",wishlist:"Wishlist",conta:"Menu e Conta",biblioteca:"Biblioteca",lembretes:"Lembretes",aquarios:"Aquários",
     compartilhar:"Compartilhamentos",log:"Histórico",lixeira:"Lixeira",ex:"Ex-habitantes",backup:"Backup",sobre:"Sobre",uso:"Uso do app"};
   const PLAT={android:"Android",iphone:"iPhone",ipad:"iPad",computador:"Computador"}, INST={app:"app na tela de início",navegador:"navegador",play:"Google Play",appstore:"App Store"};
   const OS={android:"Android",ios:"iOS",windows:"Windows",mac:"macOS",linux:"Linux",chromeos:"ChromeOS"}, BR={chrome:"Chrome",safari:"Safari",samsung:"Samsung Internet",firefox:"Firefox",edge:"Edge",opera:"Opera",outro:"Outro"};
   const SC={pequeno:"Celular pequeno",medio:"Celular médio",grande:"Celular grande",tablet:"Tablet",computador:"Computador"};
-  const DET={pronto:"prontos",zero:"do zero",biblioteca:"pela biblioteca",manual:"à mão",upload:"enviadas do aparelho",link:"de link"};
+  const DET={pronto:"prontos",zero:"do zero",biblioteca:"pela biblioteca",manual:"à mão",upload:"enviadas do aparelho",link:"de link",sem_internet:"sem internet",rede_falhou:"a rede caiu ao salvar",recusado:"recusados pelo servidor",sem_aquario:"aquário apagado"};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const nf=n=>(+n||0).toLocaleString("pt-BR");
   async function load(force){ if(!sb||U.busy) return; if(!force&&U.data&&Date.now()-U.at<60000) return; U.busy=true; U.err=null; rr();
@@ -96,7 +97,7 @@
       </div>
       <div class="card"><h3>Pessoas ativas por semana</h3>${weeks(D.weeks)}<span class="small muted">Últimas 12 semanas, sem depender do período escolhido.</span></div>
       <div class="card"><h3>O que as pessoas fazem</h3>${bars(D.events,x=>NAMES[x.k]||x.k)}
-        ${["criou_lembrete","adicionou_habitante","adicionou_foto"].map(e=>det(e)?`<p class="small muted">${esc(NAMES[e])}: ${esc(det(e))}</p>`:"").join("")}</div>
+        ${["criou_lembrete","adicionou_habitante","adicionou_foto","teste_na_fila","fila_falhou"].map(e=>det(e)?`<p class="small muted">${esc(NAMES[e])}: ${esc(det(e))}</p>`:"").join("")}</div>
       <div class="card"><h3>Telas mais abertas</h3>${bars(D.screens,x=>SCR[x.k]||x.k)}</div>
       <div class="card"><h3>Por onde acessam</h3>${bars(D.plat,x=>{ const [p,i]=String(x.k).split("/"); return (PLAT[p]||p)+" · "+(INST[i]||i); },dv)}</div>
       <div class="card"><h3>Sistema</h3>${bars(D.os,x=>{ const [o,...v]=String(x.k).split(" "); return (OS[o]||o)+(v.join(" ")?" "+v.join(" "):""); },dv)}</div>
