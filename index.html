@@ -4966,14 +4966,15 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="";
     ${onbCta("onbnext","Começar")}</section>`;
   const ty=onbTypes().find(x=>x.k===o.type)||onbTypes()[0];
   if(o.step===1){ body=`<h1>Que tipo de aquário é?</h1>
-    <div class="field"><label for="onb-type">Tipo</label><select id="onb-type" data-onb="type">${onbTypes().map(x=>`<option value="${x.k}" ${x.k===o.type?"selected":""}>${esc(x.l)}</option>`).join("")}</select><span class="hint">${esc(ty.d)}</span></div>`;
+    <div class="field"><label for="onb-type">Tipo</label><select id="onb-type" data-onb="type">${onbTypes().filter(x=>!(o.tid&&x.k===ONB_PLAN)).map(x=>`<option value="${x.k}" ${x.k===o.type?"selected":""}>${esc(x.l)}</option>`).join("")}</select><span class="hint">${esc(ty.d)}</span></div>`;
     return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${o.type===ONB_PLAN?onbCta("onbplan","Explorar a biblioteca"):onbCta("onbnext","Continuar")}</section>`; }
   if(o.step===2){ body=`<h1>Como ele se chama e quantos litros tem?</h1>
     <div class="field"><label for="onb-name">Nome</label><input id="onb-name" data-onb="name" maxlength="60" autocomplete="off" value="${esc(o.name)}" placeholder="Display, Nano, Mudário…"></div>
     <div class="field"><label for="onb-l">Litragem</label><div class="onb-suf"><input id="onb-l" data-onb="liters" inputmode="decimal" autocomplete="off" value="${esc(o.liters)}"><span>litros</span></div></div>`;
     return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbnext","Continuar")}</section>`; }
   if(o.step===3){ const pr=TG_PRESETS.find(p=>p.k===o.type)||TG_PRESETS[0]; const v=tgResolve(pr);
-    body=`<h1>Usar as faixas ideais para ${esc(pr.l.replace(/^Tanque de /,"").toLowerCase())}?</h1>
+    const nm=pr.k==="fish"?"aquário só de peixes":pr.l.charAt(0).toLowerCase()+pr.l.slice(1);
+    body=`<h1>Usar as faixas ideais para ${esc(nm)}?</h1>
     <p class="muted">Temperatura, salinidade, KH e outros ${PARAMS.length-3} parâmetros. Dá para mudar depois em Parâmetros.</p>
     <details class="card onb-fx"><summary>Ver as ${PARAMS.length} faixas</summary><div class="onb-fl">${PARAMS.map(p=>`<div><span>${esc(p.l)}</span><b class="num">${esc(onbRng(p,v[p.k]))}</b></div>`).join("")}</div></details>`;
     return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbnext","Continuar")}</section>`; }
@@ -5022,7 +5023,7 @@ Object.assign(A,{
   onbnext(){ const o=S.onb; if(!o) return;
     if(o.step===2){ const r=parseNum(o.liters); if(r.bad||(r.v!=null&&r.v<=0)){ toast("Litragem inválida. Deixe em branco se ainda não souber.",true); return; } }
     if(o.step===0) o.step=1; else { const st=onbSteps(); o.step=st[st.indexOf(o.step)+1]||4; }
-    if(o.step===2&&!o.name){ const t=onbTypes().find(x=>x.k===o.type); o.name=o.type==="reef"?"Meu reef":"Meu aquário"; }
+    if(o.step===2&&!o.name){ o.name=o.type==="reef"?"Meu reef":"Meu aquário"; }
     render(); window.scrollTo(0,0); },
   onbback(){ const o=S.onb; if(!o) return; const st=onbSteps(), i=st.indexOf(o.step);
     if(i<=0){ if(o.tid){ onbDrop(); S.onb=null; } else o.step=0; } else o.step=st[i-1]; render(); },
@@ -5036,7 +5037,7 @@ Object.assign(A,{
     S.saving=true; render();
     try{ const {error}=await S.sb.from("tanks").upsert({id,data:d,position:S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1,updated_at:now}); if(error) throw error;
       onbEv("onb_planejando"); onbDrop(); S.onb=null; S.saving=false; await loadTanks(); setTank(id,true); applyTank();
-      S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,fit:false,mine:false},{ini:true,n:LIB_PAGE}); location.hash="#biblioteca";
+      S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,mine:false},{ini:false,fit:false,n:LIB_PAGE}); location.hash="#biblioteca";
       toast("Toque no coração para guardar na Wishlist.");
     }catch(e){ S.saving=false; toast(errMsg(e),true); render(); } },
   onbstart(){ const t=curTank(); if(!t) return; onbNew(t.id); render(); window.scrollTo(0,0); },
