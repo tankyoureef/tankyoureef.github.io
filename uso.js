@@ -8,7 +8,12 @@
 (function(){
   "use strict";
   const K_DEV="ty-dev", K_Q="ty-evq", K_ON="ty-stats", K_ADM="ty-uso-adm", MAXQ=300;
-  const EVS=new Set(["abriu_app","abriu_tela","lancou_teste","importou_icp","criou_lembrete","concluiu_lembrete","adicionou_habitante","adicionou_wishlist","adicionou_foto","criou_link","ligou_avisos","viu_link","teste_na_fila","fila_enviou","fila_falhou","fila_descartou"]);
+  /* Rastreio automático (pedido do Álvaro, 14/12): toda tela nova conta sozinha (abriu_tela, pela route()), todo botão com data-act
+     conta sozinho (toque, pelo despachante de ações) e todo registro novo no banco conta sozinho (lancou_teste, criou_lembrete…
+     ou novo_registro para coleções novas). Uma feature nova não precisa de nenhuma linha a mais para aparecer na página Uso do app;
+     nomes bonitos em NAMES, SCR e TAP são opcionais (sem nome, a página mostra o código em texto legível).
+     Nome de evento: letras minúsculas, números e _, de 3 a 31 caracteres. */
+  const EVOK=/^[a-z][a-z0-9_]{2,30}$/, TAP_SKIP=new Set(["bgclose","close","drclose","fsclose","lgclose","usodays","usomine"]);
   const ls={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
   let sb=null, ver="", timer=null, busy=false, stopped=false, lastView="", hiddenAt=0, extra={};
   let q=(()=>{ try{ const a=JSON.parse(ls.get(K_Q)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
@@ -41,9 +46,10 @@
       q=q.slice(batch.length); save(); if(q.length) soon(2000); }
     catch(e){ stopped=true; } /* banco sem a função ou fora do ar: tenta de novo só na próxima abertura do app */
     finally{ busy=false; } }
-  function ev(name,detail){ if(!isOn()||!EVS.has(name)) return;
+  function ev(name,detail){ if(!isOn()||!EVOK.test(name||"")) return;
     q.push({e:name,d:detail?String(detail).toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24):null,t:new Date().toISOString()}); save(); soon(); }
   /* tela aberta: uma vez por troca de tela */
+  function tap(act){ if(act&&!TAP_SKIP.has(act)) ev("toque",act); }
   function view(v){ if(!v||v===lastView) return; lastView=v; ev("abriu_tela",v); }
   function init(client,version,opts){ sb=client; ver=version||""; stopped=false; opts=opts||{};
     if(opts.share){ ev("viu_link"); soon(3000); return; }
@@ -59,7 +65,7 @@
 
   /* ---------- página "Uso do app" (#uso) ---------- */
   const U={days:30,mine:false,data:null,err:null,busy:false,at:0};
-  const NAMES={lancou_teste:"Testes lançados",importou_icp:"Laudos ICP importados",criou_lembrete:"Lembretes criados",concluiu_lembrete:"Lembretes concluídos",
+  const NAMES={novo_registro:"Outros registros novos",lancou_teste:"Testes lançados",importou_icp:"Laudos ICP importados",criou_lembrete:"Lembretes criados",concluiu_lembrete:"Lembretes concluídos",
     adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados",
     teste_na_fila:"Testes guardados sem internet",fila_enviou:"Testes guardados que subiram",fila_falhou:"Testes guardados que não subiram",fila_descartou:"Testes guardados descartados"};
   const SCR={painel:"Painel",parametros:"Parâmetros",habitantes:"Habitantes",wishlist:"Wishlist",conta:"Menu e Conta",biblioteca:"Biblioteca",lembretes:"Lembretes",aquarios:"Aquários",
@@ -69,6 +75,13 @@
   const SC={pequeno:"Celular pequeno",medio:"Celular médio",grande:"Celular grande",tablet:"Tablet",computador:"Computador"};
   const DET={pronto:"prontos",zero:"do zero",biblioteca:"pela biblioteca",manual:"à mão",upload:"enviadas do aparelho",link:"de link",sem_internet:"sem internet",rede_falhou:"a rede caiu ao salvar",recusado:"recusados pelo servidor",sem_aquario:"aquário apagado"};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pretty=k=>{ const t=String(k==null?"":k).replace(/_/g," ").trim(); return t?t[0].toUpperCase()+t.slice(1):"(sem nome)"; };
+  const TAP={newtest:"Novo teste",edittest:"Editar teste",deltest:"Apagar teste",savecoral:"Salvar habitante",delcoral:"Apagar habitante",removecoral:"Tirar habitante",
+    addfrag:"Adicionar frag",comprei:"Comprei (Wishlist)",wbuy:"Comprar (Wishlist)",fav:"Favoritar",rmnew:"Novo lembrete",rmprontos:"Lembretes prontos",rmedit:"Editar lembrete",
+    rmdone:"Concluir lembrete",rmsnooze:"Adiar lembrete",rmskip:"Pular lembrete",rmdel:"Apagar lembrete",libopen:"Abrir ficha da biblioteca",libwish:"Wishlist pela biblioteca",
+    libtank:"Habitante pela biblioteca",libflt:"Filtro da biblioteca",libfoto:"Foto da biblioteca",icpimport:"Importar laudo ICP",icpsave:"Salvar laudo ICP",
+    shcreate:"Criar link",shcopy:"Copiar link",pushon:"Ligar avisos",pushoff:"Desligar avisos",menuopen:"Abrir menu",tkopen:"Abrir aquário",tkphoto:"Foto do aquário",
+    theme:"Tema",exportar:"Exportar dados",signout:"Sair",usostats:"Chave de estatísticas"};
   const nf=n=>(+n||0).toLocaleString("pt-BR");
   async function load(force){ if(!sb||U.busy) return; if(!force&&U.data&&Date.now()-U.at<60000) return; U.busy=true; U.err=null; rr();
     try{ const {data,error}=await sb.rpc("usage_summary",{p_days:U.days,p_mine:U.mine}); if(error) throw error; U.data=data; U.at=Date.now(); }
@@ -96,9 +109,10 @@
         <div class="card"><b class="num">${nf(D.opens)}</b><span>aberturas do app</span><small class="muted">${dv?(D.opens/dv).toLocaleString("pt-BR",{maximumFractionDigits:1})+" por pessoa":""}</small></div>
       </div>
       <div class="card"><h3>Pessoas ativas por semana</h3>${weeks(D.weeks)}<span class="small muted">Últimas 12 semanas, sem depender do período escolhido.</span></div>
-      <div class="card"><h3>O que as pessoas fazem</h3>${bars(D.events,x=>NAMES[x.k]||x.k)}
-        ${["criou_lembrete","adicionou_habitante","adicionou_foto","teste_na_fila","fila_falhou"].map(e=>det(e)?`<p class="small muted">${esc(NAMES[e])}: ${esc(det(e))}</p>`:"").join("")}</div>
-      <div class="card"><h3>Telas mais abertas</h3>${bars(D.screens,x=>SCR[x.k]||x.k)}</div>
+      <div class="card"><h3>O que as pessoas fazem</h3>${bars((D.events||[]).filter(x=>x.k!=="toque"),x=>NAMES[x.k]||pretty(x.k))}
+        ${["criou_lembrete","adicionou_habitante","adicionou_foto","teste_na_fila","fila_falhou","novo_registro"].map(e=>det(e)?`<p class="small muted">${esc(NAMES[e]||pretty(e))}: ${esc(det(e))}</p>`:"").join("")}</div>
+      <div class="card"><h3>Telas mais abertas</h3>${bars(D.screens,x=>SCR[x.k]||pretty(x.k))}</div>
+      <div class="card"><h3>Botões mais tocados</h3>${D.taps?bars(D.taps,x=>TAP[x.k]||pretty(x.k)):`<p class="small muted">Aparece depois da próxima atualização do banco.</p>`}<span class="small muted">Conta sozinho todo botão do app, inclusive os que forem criados depois.</span></div>
       <div class="card"><h3>Por onde acessam</h3>${bars(D.plat,x=>{ const [p,i]=String(x.k).split("/"); return (PLAT[p]||p)+" · "+(INST[i]||i); },dv)}</div>
       <div class="card"><h3>Sistema</h3>${bars(D.os,x=>{ const [o,...v]=String(x.k).split(" "); return (OS[o]||o)+(v.join(" ")?" "+v.join(" "):""); },dv)}</div>
       <div class="card"><h3>Navegador</h3>${bars(D.browser,x=>BR[x.k]||x.k,dv)}</div>
@@ -124,5 +138,5 @@
 .ac-sw{width:42px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background .15s}.ac-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .ac-sw.on{background:var(--accent)}.ac-sw.on::after{transform:translateX(16px)}`;
   try{ const st=document.createElement("style"); st.textContent=css; (document.head||document.documentElement).appendChild(st); }catch(e){}
-  window.tyUso={init,checkAdmin,ev,view,flush,isOn,setOn,forget,isAdmin:()=>ls.get(K_ADM)==="1",page,actions};
+  window.tyUso={tap,init,checkAdmin,ev,view,flush,isOn,setOn,forget,isAdmin:()=>ls.get(K_ADM)==="1",page,actions};
 })();
