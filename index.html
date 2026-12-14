@@ -1172,7 +1172,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.204";
+const APP_VERSION="v1.205";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4490,10 +4490,15 @@ function libReefOk(it){ const d=it.d; if(!d) return false; if(d.reef!=null) retu
 function libFilter(){ const L=S.lib||(S.lib={cat:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); const fk=L.cat?catByKey(L.cat):null; const q=normTxt(L.q).trim(); const lit=libL();
   let rows=libAll().filter(it=>(!fk||it.K===fk)&&(!L.grp||it.g===L.grp)&&(!L.ini||(it.d&&it.d.care===0))&&(!L.reef||libReefOk(it))&&(!L.fit||!lit||(it.d&&(!it.d.minL||it.d.minL<=lit))));
   if(L.mine) rows=rows.filter(it=>{ const m=libMine(it); return m.has.length||m.wish.length; });
+  if(L.comp&&libCompOn()) rows=rows.filter(libCompOk);
   if(q){ const ws=q.split(/\s+/); rows=rows.filter(it=>ws.every(w=>it.txt.includes(w)));
     const st=it=>{ const n=normTxt(it.name), s=normTxt(it.sci); return n.startsWith(q)||s.startsWith(q)?0:it.al.some(a=>normTxt(a).startsWith(q))?1:2; };
     rows=rows.map((it,i)=>[st(it),i,it]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); }
   return {L,rows}; }
+/* v1.205: "Compatível com meu aquário" deixa só as espécies que o farol não marca como não compatíveis com os habitantes do aquário aberto.
+   Espécie sem ficha pesquisada fica de fora, porque não dá para saber. "Atenção" (amarelo) continua, como no card, que só marca o vermelho. */
+function libCompOn(){ return !S.ro&&(S.corals||[]).length>0; }
+function libCompOk(it){ if(!it.d) return false; const f=farolOf(libVC(it)); return f.s===0||f.s===1; }
 function libMeta(it){ const d=it.d; if(!d) return "Ficha ainda não pesquisada";
   return [libCare(d), d.adult?`${d.adult} cm`:"", d.minL?`${d.minL} L`:""].filter(Boolean).join(" · "); }
 function libCard(it){ const m=libMine(it), vc=libVC(it), k=esc(it.key), nh=m.has.reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0);
@@ -4516,7 +4521,7 @@ function libGrpRow(L,all){ if(!L.cat||L.cat==="pragas") return ""; const K=catBy
 /* depois de redesenhar, deixa o chip escolhido à vista na fileira que rola de lado */
 function libChipView(sel){ const b=document.querySelector(sel+' [aria-pressed="true"]'); if(!b) return; const r=b.parentElement; r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2); }
 function libGridHTML(){ if(S.lib&&S.lib.cat==="pragas") return prgHTML(); const {L,rows}=libFilter(); const shown=rows.slice(0,L.n);
-  const lit=libL(), any=L.cat||L.grp||L.q||L.ini||L.reef||L.fit||L.mine;
+  const lit=libL(), any=L.cat||L.grp||L.q||L.ini||L.reef||L.fit||L.mine||L.comp;
   return `<div class="small muted lib-count" aria-live="polite">${rows.length.toLocaleString("pt-BR")} ${rows.length===1?"espécie":"espécies"}${any?` <button type="button" class="linklike" data-act="libclr">Limpar filtros</button>`:""}</div>
     ${shown.length?`<div class="grid lgrid">${shown.map(libCard).join("")}</div>`:`<div class="card empty-state">Nenhuma espécie com esses filtros${L.q?` para “${esc(L.q)}”`:""}.${L.fit&&lit?` O filtro “Cabe em ${lit} L” usa a litragem do aquário ${esc((curTank()||{}).name||"")}.`:""}</div>`}
     ${rows.length>shown.length?`<div class="lib-more"><button type="button" class="btn" data-act="libmore">Mostrar mais ${Math.min(LIB_PAGE,rows.length-shown.length)}</button></div>`:""}`; }
@@ -4529,7 +4534,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div class="cats" role="group" aria-label="Categoria">${b("","Todos",all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}${b("pragas","Caronas e pragas",PRAGAS.length).replace('<button ','<button class="prg-cat" ')}</div>
     ${libGrpRow(L,all)}
     <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
-    ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
+    ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${libCompOn()?t("comp","Compatível com meu aquário"):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
     ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos de referência do iNaturalist, com o crédito de cada autor na ficha.</p>`}
   </section>`; }
@@ -4585,7 +4590,7 @@ Object.assign(A,{
   parmore(el){ const c=el.closest(".par-card"); const o=!c.classList.contains("open"); c.classList.toggle("open",o); el.setAttribute("aria-expanded",o); el.textContent=o?"Ver menos":`Ver todos (${el.dataset.n})`; if(!o) c.scrollIntoView({block:"nearest"}); },
   libgrp(el){ const L=S.lib; L.grp=L.grp===el.dataset.v?"":el.dataset.v; L.n=LIB_PAGE; render(); libChipView(".lib .cats"); libChipView(".lib-grp"); },
   libflt(el){ const L=S.lib, k=el.dataset.f; L[k]=!L[k]; L.n=LIB_PAGE; render(); },
-  libclr(){ const L=S.lib; Object.assign(L,{cat:"",grp:"",q:"",ini:false,reef:false,fit:false,mine:false,n:LIB_PAGE}); render(); },
+  libclr(){ const L=S.lib; Object.assign(L,{cat:"",grp:"",q:"",ini:false,reef:false,fit:false,mine:false,comp:false,n:LIB_PAGE}); render(); },
   libmore(){ S.lib.n+=LIB_PAGE; libGridRender(); },
 });
 ["libopen","libcat","libflt","libclr","libmore","libown","libfoto"].forEach(k=>OFF_OK.add(k));
