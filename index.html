@@ -1172,7 +1172,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.205";
+const APP_VERSION="v1.206";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4495,7 +4495,7 @@ function libFilter(){ const L=S.lib||(S.lib={cat:"",q:"",ini:false,reef:false,fi
     const st=it=>{ const n=normTxt(it.name), s=normTxt(it.sci); return n.startsWith(q)||s.startsWith(q)?0:it.al.some(a=>normTxt(a).startsWith(q))?1:2; };
     rows=rows.map((it,i)=>[st(it),i,it]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); }
   return {L,rows}; }
-/* v1.205: "Compatível com meu aquário" deixa só as espécies que o farol não marca como não compatíveis com os habitantes do aquário aberto.
+/* v1.205 (v1.206: texto "Compatível com minha fauna"): o filtro deixa só as espécies que o farol não marca como não compatíveis com os habitantes do aquário aberto.
    Espécie sem ficha pesquisada fica de fora, porque não dá para saber. "Atenção" (amarelo) continua, como no card, que só marca o vermelho. */
 function libCompOn(){ return !S.ro&&(S.corals||[]).length>0; }
 function libCompOk(it){ if(!it.d) return false; const f=farolOf(libVC(it)); return f.s===0||f.s===1; }
@@ -4534,7 +4534,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div class="cats" role="group" aria-label="Categoria">${b("","Todos",all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}${b("pragas","Caronas e pragas",PRAGAS.length).replace('<button ','<button class="prg-cat" ')}</div>
     ${libGrpRow(L,all)}
     <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
-    ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${libCompOn()?t("comp","Compatível com meu aquário"):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
+    ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${libCompOn()?t("comp","Compatível com minha fauna"):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
     ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos de referência do iNaturalist, com o crédito de cada autor na ficha.</p>`}
   </section>`; }
