@@ -178,7 +178,7 @@ a.btn{text-decoration:none;color:inherit}
 .offbar{font-size:13px;text-align:center;padding:6px 10px;border-radius:10px;background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--surface);color:var(--ink)}
 .offbar:empty{display:none}
 .off .edit{display:none!important}
-.off button[data-act]:not([data-act="newtest"]):not([data-act="edittest"]):not([data-act="deltest"]):not([data-act="light"]):not([data-act="usostats"]):not([data-act="orabrir"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="theme"]):not([data-act="exportar"]):not([data-act="signout"]):not([data-act="tptoggle"]):not([data-act="tpselect"]):not([data-act="gowish"]):not([data-act="exf"]){display:none!important}
+.off button[data-act]:not([data-act="newtest"]):not([data-act="edittest"]):not([data-act="deltest"]):not([data-act="light"]):not([data-act="usostats"]):not([data-act="orabrir"]):not([data-act="fsopen"]):not([data-act="fsclose"]):not([data-act="fsbg"]):not([data-act="fsrow"]):not([data-act="layout"]):not([data-act="fset"]):not([data-act="spset"]):not([data-act="spclr"]):not([data-act="fcat"]):not([data-act="fclear"]):not([data-act="open"]):not([data-act="rsmap"]):not([data-act="rsmapsel"]):not([data-act="rsall"]):not([data-act="close"]):not([data-act="carprev"]):not([data-act="carnext"]):not([data-act="gocat"]):not([data-act="rsflt"]):not([data-act="theme"]):not([data-act="exportar"]):not([data-act="signout"]):not([data-act="tptoggle"]):not([data-act="tpselect"]):not([data-act="gowish"]):not([data-act="exf"]):not([data-act="convite"]):not([data-act="pmore"]){display:none!important}
 .off [data-act="ptg"]{cursor:default}
 .off button.edit[data-act="newtest"]{display:inline-flex!important}
 .off td.edit.pend{display:table-cell!important}
@@ -542,6 +542,8 @@ html,body{overscroll-behavior-y:contain;overscroll-behavior-x:none}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .ptr.busy svg{animation-duration:2s} }
 .empty-state{padding:26px;text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
+.cv-card{padding:22px 18px;text-align:center;display:grid;gap:12px;justify-items:center}.cv-card p{margin:0;color:var(--muted);max-width:34ch}.cv-card b{color:var(--ink);font-size:16px}
+.pmore{width:100%;min-height:48px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.pmore .small{font-weight:400}
 .notes{display:grid;gap:8px}
 .note{padding:10px 14px;display:grid;gap:2px}
 .price{font-family:var(--mono);font-weight:500}
@@ -1867,6 +1869,8 @@ async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(
   S.saving=true; renderModal(); const isNew=!r.id;
   try{ await rmSave(r); S.saving=false; closeModalNow(); toast(isNew?"Lembrete criado":"Lembrete salvo"); }catch(err){ S.saving=false; renderModal(); toast(errMsg(err),true); } }
 
+/* v-núcleo: convite quando uma aba está vazia (rastreado como convite_vazio) */
+function cvCard(o){ return `<div class="card cv-card">${o.t?`<b>${o.t}</b>`:""}<p>${o.p}</p>${S.ro||!o.b?"":`<button type="button" class="btn${o.pri?" primary":""}" data-act="convite" data-v="${o.v}">${o.ic||""}${o.b}</button>`}</div>`; }
 function vPainel(){
   const ts = sortedTests(); const last = lastTestRec();
   /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
@@ -1874,7 +1878,7 @@ function vPainel(){
   const dir=(p,v)=> v>p.ok[1]?"acima do alvo":v<p.ok[0]?"abaixo do alvo":"";
   const alertHTML = alerts.length ? `<div class="pn-list">${alerts.map(({p,t,st})=>`<a class="card pn-al s-${st}"${S.ro&&!roView("parametros")?"":' href="#parametros"'}><span class="pn-n">${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</span><span class="pn-v num">${esc(fmtV(p,t))}</span><span class="pn-m"><span class="chip ${st}">${SLAB[st]}</span> ${dir(p,t[p.k])} · alvo ${esc(p.alvo)}</span>${agoLine(t.date)}</a>`).join("")}</div>`
     : (last ? `<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>Tudo no alvo</b><div class="small muted">Último teste ${fmtDate(last.date)}${agoTxt(last.date)?" · "+agoTxt(last.date):""}</div></div></div>`
-             : `<div class="card pn-ok"><div><b>Nenhum teste registrado</b><div class="small muted">Registre o primeiro para acompanhar os parâmetros.</div></div></div>`);
+             : cvCard({p:"Registre seu primeiro teste e acompanhe a evolução do seu aquário.",b:"Registrar primeiro teste",v:"painel_parametros"}));
   const cnt=list=>{ const o={}; CATS.forEach(k=>o[k.k]=0); list.forEach(c=>{ const k=catOf(c); o[k.k]+=k.qty?qtyOf(c):1; }); return o; };
   const ch=cnt(S.corals), cw=cnt(S.wish||[]);
   const tot=Object.values(ch).reduce((a,b)=>a+b,0), totw=Object.values(cw).reduce((a,b)=>a+b,0);
@@ -1895,11 +1899,11 @@ function vPainel(){
   <section class="sec"><h2>${alerts.length?"Precisa de atenção":"Parâmetros"}</h2>${alertHTML}</section>
   <section class="sec">
     <div class="sechead"><h2>Habitantes</h2><span class="pn-tot num">${tot}</span></div>
-    ${tot?`<div class="pn-cats">${cats}</div>`:`<div class="card empty-state">Nenhum habitante cadastrado ainda.</div>`}
+    ${tot?`<div class="pn-cats">${cats}</div>`:cvCard({p:S.ro?"Nenhum habitante cadastrado ainda.":"Cadastre os animais que já estão no seu aquário.",b:"Adicionar habitante",v:"painel_habitantes"})}
   </section>
   <section class="sec">
     <div class="sechead"><h2>Wishlist</h2><span class="pn-tot num">${totw}</span></div>
-    ${totw?`<div class="card pn-wish"><div class="pn-minis">${wmini}</div>${goW?`<button type="button" class="pn-go" data-act="gowish">Ver Wishlist ›</button>`:""}</div>`:`<div class="card empty-state">A Wishlist está vazia.</div>`}
+    ${totw?`<div class="card pn-wish"><div class="pn-minis">${wmini}</div>${goW?`<button type="button" class="pn-go" data-act="gowish">Ver Wishlist ›</button>`:""}</div>`:cvCard({p:S.ro?"A Wishlist está vazia.":"Favorite animais na Biblioteca para planejar as próximas compras.",b:"Abrir Biblioteca",ic:IC_BOOK,v:"painel_wishlist"})}
   </section>
   ${notes?`<section class="sec"><h2>Notas recentes</h2><div class="notes">${notes}</div></section>`:""}`;
 }
@@ -1930,8 +1934,16 @@ function chartSVG(p, pts){
 
 function vParametros(){
   const ts=sortedTests();
-  const charts = PE().map(p=>{
-    const pts = ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date}));
+  if(!ts.length) return `
+  <section class="sec">
+    <div class="sechead"><h2>Parâmetros</h2></div>
+    ${cvCard({t:"Nenhum teste ainda",p:S.ro?"Nenhum teste registrado ainda.":"Registre seu primeiro teste e acompanhe a evolução do seu aquário.",b:"Registrar primeiro teste",pri:1,v:"parametros"})}
+  </section>`;
+  /* v-núcleo: gráficos só dos parâmetros já medidos (e dos criados por você); o resto fica em "Mostrar mais" */
+  const ptsOf=p=>ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date}));
+  const nunca=PE().filter(p=>!p.mine&&!ptsOf(p).length);
+  const charts = PE().filter(p=>S.pMore||!nunca.includes(p)).map(p=>{
+    const pts = ptsOf(p);
     const lt=pts[pts.length-1]; const st=lt?status(p,lt.v,lt.q):"none";
     return `<div class="card chart"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="${p.mine?"Editar":"Editar alvo de"} ${esc(p.l)}" title="${p.mine?"Editar parâmetro":"Editar alvo"}">${IC_DOTS}</button><div class="top"><h3>${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</h3>
       <span class="v num">${lt?esc((lt.q||"")+fmt(lt.v,p.d)):"—"}</span></div>
@@ -1950,6 +1962,7 @@ function vParametros(){
     <div class="tgbar"><p class="small muted" style="margin:0">Faixa azul = alvo. Ponto cheio = última medição, colorido pelo status.</p>
       <span class="toolbar"><button class="btn sm edit" data-act="plist">Editar parâmetros</button><button class="btn sm" data-act="tgpresets" aria-label="Alvos do aquário: ${esc(tgName(curTank()))}">Alvos: ${esc(tgName(curTank()))} ›</button></span></div>
     <div class="charts ${lay("parametros")}">${charts}</div>
+    ${nunca.length?`<button type="button" class="pmore" data-act="pmore" aria-expanded="${!!S.pMore}">${S.pMore?"Mostrar menos":`Mostrar mais ${nunca.length} ${nunca.length===1?"parâmetro":"parâmetros"} <span class="small muted">· ainda sem medição</span>`}</button>`:""}
   </section>
   <section class="sec">
     <h2>Histórico de testes</h2>
@@ -2231,10 +2244,9 @@ function vHabitantes(){
       <span><span class="chip neutral">${esc(c.species?c.species.replace(/ \(.*\)$/,""):(GROUP_SHORT[c.group]||"—"))}</span>${legChip(legOf(c))}</span></div>${c.fav?`<svg class="favmark" viewBox="0 0 24 24" role="img" aria-label="Favorito"><path d="${FAV_P}"/></svg>`:""}</a>`;}).join("");
   return `<section class="sec">
     <div class="sechead"><h2>${W?"Wishlist":"Habitantes"}</h2>${S.ro?"":`<a class="btn sm libbtn" href="${libHref()}">${IC_BOOK}Biblioteca</a>`}<div class="toolbar">${W?"":lightSeg()+laySeg("habitantes")}<button class="btn primary edit" data-act="${W?"newwish":"newcoral"}">${W?"Adicionar à Wishlist":"Adicionar"}</button></div></div>
-    ${catBar()}
-    ${filterBar(W?"wishlist":"habitantes",list.length,inCat)}
+    ${!all.length&&!fk?"":catBar()+filterBar(W?"wishlist":"habitantes",list.length,inCat)}
     ${W&&all.length&&roHab()?`<div class="farol-leg small muted"><span class="farol f-ok"><i></i></span>Compatível <span class="farol f-warn"><i></i></span>Atenção <span class="farol f-bad"><i></i></span>Não compatível <span class="muted">· com os habitantes</span></div>`:""}
-    ${cards?`<div class="grid ${W?"list wlist":lay("habitantes")}">${cards}</div>`:`<div class="card empty-state">${W&&!inCat?(fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} na Wishlist.`:"A Wishlist está vazia. Toque em Adicionar à Wishlist para guardar um animal que você pretende comprar."):inCat?"Nada com esses filtros.":fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} cadastrad${fk.fem?"a":"o"} ainda.`:"Nada cadastrado ainda."}</div>`}
+    ${cards?`<div class="grid ${W?"list wlist":lay("habitantes")}">${cards}</div>`:!all.length&&!fk?(W?cvCard({t:"Sua Wishlist está vazia",p:S.ro?"Nenhum animal na Wishlist ainda.":"Abra a Biblioteca, conheça os animais e toque no coração dos que você quer ter.",b:"Abrir Biblioteca",ic:IC_BOOK,pri:1,v:"wishlist"}):cvCard({t:"Nenhum habitante ainda",p:S.ro?"Nenhum habitante cadastrado ainda.":"Cadastre os animais que já estão no seu aquário para acompanhar cada um.",b:"Adicionar habitante",pri:1,v:"habitantes"})):`<div class="card empty-state">${W&&!inCat?(fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} na Wishlist.`:"A Wishlist está vazia."):inCat?"Nada com esses filtros.":fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} cadastrad${fk.fem?"a":"o"} ainda.`:"Nada cadastrado ainda."}</div>`}
   </section>`;
 }
 
@@ -2296,11 +2308,11 @@ function vConta(){
     ${aSec("Meus aquários",
       aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Fotos e últimos parâmetros de cada um",v:nT,href:"#aquarios"})+
       aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
-      aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG||"",href:"#ex"})+
+      (nG?aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG,href:"#ex"}):"")+
       aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
     ${aSec("Meus dados",
       aRow({ic:"backup",tone:"blue",t:"Backup",s:"Automático aos domingos",href:"#backup"})+
-      aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr||"",href:"#lixeira",dis:off})+
+      (nTr?aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr,href:"#lixeira"}):"")+
       aRow({ic:"history",tone:"blue",t:"Histórico de alterações",s:"Tudo o que mudou, com data e hora",href:"#log",dis:off}))}
     ${aSec("Preferências",`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">Aparência</span><span class="ac-s">"Sistema" segue o modo claro ou escuro do celular</span></span></div>
       <div class="seg ac-seg" role="group" aria-label="Modo de exibição">${opt("system","Sistema")}${opt("light","Claro")}${opt("dark","Escuro")}</div></div>`+
@@ -2398,8 +2410,8 @@ async function trashRestore(path){ const T=S.trash; const r=T&&T.rows.find(x=>x.
   }catch(e){ T.busyP=null; render(); toast(errMsg(e),true); } }
 /* ---------- compartilhamento por link (v1.161) ----------
    Dono: tabela shares (RLS só do dono). Visitante: função share_view(token) devolve só o aquário escolhido e as páginas marcadas (v1.176), sem valores pagos, preços e ex-habitantes. */
-const OFF_OK=new Set(["newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose"]);
-const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish"]);
+const OFF_OK=new Set(["newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore"]);
+const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore"]);
 /* v1.176: o dono escolhe quais páginas o link mostra (qualquer combinação de Painel, Parâmetros, Habitantes e Wishlist).
    Links antigos sem páginas seguem o escopo: tudo = Parâmetros e Habitantes. O visitante cai na primeira página liberada. */
 const SH_PAGES=[["painel","Painel"],["parametros","Parâmetros"],["habitantes","Habitantes"],["wishlist","Wishlist"]];
@@ -3963,6 +3975,11 @@ const A = {
   tgstep(el){ const g=S.tg; if(!g||g.mode!=="one") return; const p=tgP(g.k), w=el.dataset.w, d=+el.dataset.d, step=TG_STEP[g.k]; const cur=numOrNull(g[w]); if(cur==null) return;
     const [lo,hi]=tgRange(g); let v=+(cur+d*step).toFixed(p.d); v=Math.max(0,v); if(w==="lo"&&hi!=null) v=Math.min(v,+(hi-step).toFixed(p.d)); if(w==="hi"&&lo!=null) v=Math.max(v,+(lo+step).toFixed(p.d));
     g[w]=tgFmt(p,v); tgSync(); },
+  convite(el){ const v=el.dataset.v||""; if(window.tyUso) tyUso.ev("convite_vazio",v);
+    if(/parametros$/.test(v)) return A.newtest();
+    if(/habitantes$/.test(v)) return A.newcoral();
+    location.hash=libHref(); },
+  pmore(){ S.pMore=!S.pMore; if(S.pMore&&window.tyUso) tyUso.ev("mostrar_mais","parametros"); render(); },
   newtest(){ S.editTest=null; S.testDirty=false; S.modalKind="test"; renderModal(); },
   rmtoggle(){ S.rmOpen=!S.rmOpen; try{ localStorage.setItem("ty-rm-open",S.rmOpen?"1":"0"); }catch(_){} render(); },
   rmtab(el){ S.rmTab=el.dataset.v; render(); },
