@@ -1175,12 +1175,12 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <script src="supabase.js"></script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=1"></script>
+<script src="uso.js?v=2"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.210";
+const APP_VERSION="v1.211";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4060,7 +4060,7 @@ const A = {
 A.spSug=(el)=>{ const v=el.dataset.v||""; if(el.dataset.pre==="n"){ if(S.nc){ S.nc.species=v; S.nc.spOther=false; } renderModal(); } else if(S.draft){ S.draft.species=v; S.spOther=false; renderModal(); saveCoral(); } };
 document.addEventListener("input", e=>{ const t=e.target; if(t&&t.id&&/-sp-other$/.test(t.id)){ const pre=t.id.replace(/-sp-other$/,""); const d=document.getElementById(pre+"-sp-sug"); if(d) d.innerHTML=spSugHTML(t.value,pre); } });
 document.addEventListener("click", e=>{ if(S.tpOpen&&!(e.target.closest&&e.target.closest("#tankpick"))){ S.tpOpen=false; renderTankPick(); }
-  const el=e.target.closest("[data-act]"); if(!el) return; const lk=e.target.closest("a.ccard[href]"); if(lk&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button>0)) return; const f=A[el.dataset.act]; if(!f) return; if(S.ro&&!RO_OK.has(el.dataset.act)){ e.preventDefault(); return; } if(S.off&&!OFF_OK.has(el.dataset.act)){ e.preventDefault(); toast("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar.",true); return; } if(el.dataset.act!=="bgclose") e.preventDefault(); f(el,e); });
+  const el=e.target.closest("[data-act]"); if(!el) return; const lk=e.target.closest("a.ccard[href]"); if(lk&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button>0)) return; const f=A[el.dataset.act]; if(!f) return; if(S.ro&&!RO_OK.has(el.dataset.act)){ e.preventDefault(); return; } if(S.off&&!OFF_OK.has(el.dataset.act)){ e.preventDefault(); toast("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar.",true); return; } if(el.dataset.act!=="bgclose") e.preventDefault(); if(window.tyUso&&!S.ro) tyUso.tap(el.dataset.act); f(el,e); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.tpOpen){ S.tpOpen=false; renderTankPick(); return; } if(e.key==="Escape" && S.askOpen){ askClose(); return; } if(e.key==="Escape" && S.modalKind && !$("#cropper").innerHTML) closeModal(); });
 document.addEventListener("input", e=>{
   const t=e.target;
@@ -4894,7 +4894,8 @@ function askConflict(gone){ return new Promise(res=>{ const host=document.create
 /* estatísticas de uso (uso.js): registro novo vira um evento, sem nada do conteúdo */
 function usoNew(col,d){ if(col==="tests"){ if(!(d&&d.icp)) tyUso.ev("lancou_teste"); }
   else if(col==="corals") tyUso.ev(d&&d.wish?"adicionou_wishlist":"adicionou_habitante",S.view==="biblioteca"||S.modalKind==="lib"?"biblioteca":"manual");
-  else if(col==="reminders") tyUso.ev("criou_lembrete",S.modalKind==="rmprontos"?"pronto":"zero"); }
+  else if(col==="reminders") tyUso.ev("criou_lembrete",S.modalKind==="rmprontos"?"pronto":"zero");
+  else tyUso.ev("novo_registro",col); /* coleção nova: conta sozinha, sem precisar de código novo */ }
 function askLeave(n){ return new Promise(res=>{ const host=document.createElement("div"); document.body.appendChild(host);
   const title=n===1?"Você tem 1 teste esperando internet":"Você tem "+n+" testes esperando internet";
   host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${n===1?"Ele ainda não subiu. Se você sair agora, ele se perde.":"Eles ainda não subiram. Se você sair agora, eles se perdem."}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="stay">Ficar</button><button class="btn ghost danger" type="button" data-cf="go">Sair mesmo assim</button></div></div></div></div>`;

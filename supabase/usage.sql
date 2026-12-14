@@ -31,9 +31,7 @@ revoke all on public.usage_events from anon, authenticated;
 create or replace function public.log_events(p_device text, p_ctx jsonb, p_events jsonb)
 returns integer language plpgsql security definer set search_path = public as $$
 declare
-  ok_events constant text[] := array['abriu_app','abriu_tela','lancou_teste','importou_icp','criou_lembrete','concluiu_lembrete',
-    'adicionou_habitante','adicionou_wishlist','adicionou_foto','criou_link','ligou_avisos','viu_link',
-    'teste_na_fila','fila_enviou','fila_falhou','fila_descartou'];
+  -- v1.211: qualquer nome no formato certo é aceito, para telas e features novas contarem sem mudar o banco (pedido do Álvaro, 14/12).
   e jsonb; n integer := 0; t timestamptz; v_mine boolean := false;
   c_ver text := left(p_ctx->>'v', 12);   c_plat text := left(p_ctx->>'plat', 12); c_os text := left(p_ctx->>'os', 12);
   c_osv text := left(p_ctx->>'osv', 12); c_br text := left(p_ctx->>'br', 12);    c_inst text := left(p_ctx->>'inst', 12);
@@ -45,7 +43,7 @@ begin
   if (select count(*) from usage_events where device = p_device and at > now() - interval '1 hour') > 600 then return 0; end if;
   begin v_mine := coalesce(public.is_owner(), false); exception when others then v_mine := false; end;
   for e in select * from jsonb_array_elements(p_events) limit 50 loop
-    if not ((e->>'e') = any(ok_events)) then continue; end if;
+    if coalesce(e->>'e','') !~ '^[a-z][a-z0-9_]{2,30}$' then continue; end if;
     begin t := (e->>'t')::timestamptz; exception when others then t := null; end;
     if t is null or t > now() + interval '5 minutes' or t < now() - interval '7 days' then t := now(); end if;
     insert into usage_events(at, device, event, detail, app_version, plat, os, os_version, browser, inst, screen, model, mine)
@@ -89,10 +87,12 @@ begin
     'weeks', coalesce((select jsonb_agg(jsonb_build_object('w', w, 'n', n) order by w) from wk), '[]'),
     'events', coalesce((select jsonb_agg(jsonb_build_object('k', event, 'n', n, 'dev', dv) order by n desc) from
                 (select event, count(*) n, count(distinct device) dv from per where event not in ('abriu_app','abriu_tela') group by event) s), '[]'),
+    'taps', coalesce((select jsonb_agg(jsonb_build_object('k', detail, 'n', n) order by n desc) from
+                (select detail, count(*) n from per where event = 'toque' and detail is not null group by detail order by 2 desc limit 25) s), '[]'),
     'screens', coalesce((select jsonb_agg(jsonb_build_object('k', detail, 'n', n) order by n desc) from
                 (select detail, count(*) n from per where event = 'abriu_tela' and detail is not null group by detail) s), '[]'),
     'details', coalesce((select jsonb_agg(jsonb_build_object('e', event, 'k', detail, 'n', n)) from
-                (select event, detail, count(*) n from per where event in ('criou_lembrete','adicionou_habitante','adicionou_wishlist','adicionou_foto','teste_na_fila','fila_falhou') and detail is not null group by 1, 2) s), '[]'),
+                (select event, detail, count(*) n from per where event in ('criou_lembrete','adicionou_habitante','adicionou_wishlist','adicionou_foto','teste_na_fila','fila_falhou','novo_registro') and detail is not null group by 1, 2) s), '[]'),
     'plat', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc) from (select coalesce(plat,'?') || '/' || coalesce(inst,'?') k, count(*) n from last_ctx group by 1) s), '[]'),
     'os', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc) from (select coalesce(os,'?') || ' ' || coalesce(os_version,'') k, count(*) n from last_ctx group by 1) s), '[]'),
     'browser', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc) from (select coalesce(browser,'?') k, count(*) n from last_ctx group by 1) s), '[]'),
