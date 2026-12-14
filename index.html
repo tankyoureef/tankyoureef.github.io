@@ -689,6 +689,48 @@ span.price{color:var(--sec);font-weight:700}
 .tkrow.sel{border-color:var(--accent)}
 .tkphoto{display:flex;align-items:center;gap:12px}
 .tkphoto .ph{width:128px;aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+/* v1.210: primeiro uso guiado */
+.onb{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - 170px)}
+.onb h1{margin:0;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.03em}
+.onb-c .onb-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.onb-c h1{font-size:30px;line-height:1.15}
+.onb-ic{width:96px;height:96px;border-radius:28px;background:var(--band);display:grid;place-items:center;font-size:48px}
+.onb-ic.ok{border-radius:50%;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:44px;font-weight:700}
+.onb-top{display:flex;align-items:center;justify-content:space-between}
+.onb-back{width:44px;height:44px;padding:0;font-size:24px}
+.onb-sp{width:44px}
+.onb-bar{display:flex;gap:6px}
+.onb-bar span{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.onb-bar span.on{background:var(--accent)}
+.onb-body{flex:1;display:flex;flex-direction:column;gap:20px}
+.onb-body p{margin:0}
+.onb .field label,.onb-lb{font-size:14px;font-weight:600;color:var(--ink)}
+.onb .field input,.onb .field select{min-height:52px;font-size:17px;padding:10px 14px;border-radius:12px}
+.onb .field select{font-weight:600}
+.onb .hint{font-size:13px;color:var(--muted)}
+.onb-suf{position:relative}
+.onb-suf span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.onb-fx summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center}
+.onb-fl{display:grid;gap:8px;margin-top:10px}
+.onb-fl div{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.onb-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:16px;background:var(--surface);color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.onb-pick span{font-size:32px}
+.onb-ph{position:relative}
+.onb-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
+.onb-ph .btn{position:absolute;right:10px;bottom:10px}
+.onb-seg{display:flex;gap:8px}
+.onb-seg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.onb-seg button[aria-checked=true]{border:2px solid var(--accent);font-weight:700}
+.onb-cta{display:flex;flex-direction:column;gap:4px}
+.onb-go{min-height:54px;font-size:17px;font-weight:600;border-radius:14px}
+.onb-skip{min-height:44px;color:var(--muted);font-weight:600}
+.onb-next{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 0;border:2px solid var(--accent)}
+.onb-nx{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 8px 6px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.onb-nx>span:first-child{display:grid;gap:2px}
+.onb-nx b{font-size:16px}
+.onb-k{color:var(--accent);font-weight:600}
+.onb-ar{font-size:24px;color:var(--accent)}
+.onb-x{width:44px;height:44px;padding:0;flex:none}
 .dangerbox{padding:12px 14px;display:grid;gap:10px;border-color:var(--bad)}
 .dangerbox ul{margin:0;padding-left:18px}
 #tankform .form{align-items:start}
@@ -1872,6 +1914,7 @@ async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(
 /* v-núcleo: convite quando uma aba está vazia (rastreado como convite_vazio) */
 function cvCard(o){ return `<div class="card cv-card">${o.t?`<b>${o.t}</b>`:""}<p>${o.p}</p>${S.ro||!o.b?"":`<button type="button" class="btn${o.pri?" primary":""}" data-act="convite" data-v="${o.v}">${o.ic||""}${o.b}</button>`}</div>`; }
 function vPainel(){
+  if(S.onb&&S.onb.tid) return vOnb(); if(S.onbDone) return vOnbDone();
   const ts = sortedTests(); const last = lastTestRec();
   /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
   const alerts = PE().map(p=>{ const t=latestFor(p); const st=t?status(p,t[p.k],(t.qual||{})[p.k]):"none"; return {p,t,st}; }).filter(x=>x.st==="warn"||x.st==="bad");
@@ -1894,7 +1937,7 @@ function vPainel(){
     <div class="sechead"><h2>Painel</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">Registrar teste ou TPA</button></div></div>
     ${dayN(today())!=null?`<p class="small muted" style="margin:-4px 0 0">Dia ${dayN(today())} desde a ciclagem</p>`:""}
   </section>
-  ${rmCard()}
+  ${onbCard()}${rmCard()}
   <section class="sec pn-two">${lastCards()}</section>
   <section class="sec"><h2>${alerts.length?"Precisa de atenção":"Parâmetros"}</h2>${alertHTML}</section>
   <section class="sec">
@@ -4241,12 +4284,7 @@ function renderTankPick(){
     <button type="button" role="menuitem" data-act="tpnew"><span class="ico">+</span><span class="nm">Novo aquário</span></button>
   </div>`:""}`;
 }
-function vNoTank(){
-  return `<section class="sec"><div class="card empty-state" style="padding:24px;display:grid;gap:12px;justify-items:center;text-align:center">
-    <span style="font-size:36px">🐠</span><h2>Cadastrar meu primeiro aquário</h2>
-    <span class="small muted">Testes e habitantes ficam separados por aquário.</span>
-    <button class="btn primary" data-act="tpnew">+ Novo aquário</button></div></section>`;
-}
+function vNoTank(){ if(!S.onb) onbNew(); return vOnb(); }
 /* lista para editar e reordenar */
 function openTanks(){ S.tkOrder=S.tanks.map(t=>t.id); S.modalKind="tanks"; S.confirm={}; renderModal(); }
 function orderDirty(){ return JSON.stringify(S.tkOrder||[])!==JSON.stringify(S.tanks.map(t=>t.id)); }
@@ -4278,12 +4316,12 @@ async function saveOrder(){
 /* ficha do aquário (criar e editar) */
 function openTankForm(id,from){
   const t=id?S.tanks.find(x=>x.id===id):null; const d=(t&&t.dims)||{};
-  S.tk={id:t?t.id:null, name:t?t.name||"":"", l:d.l??"", w:d.w??"", h:d.h??"", liters:t&&t.liters!=null?t.liters:"", startedAt:t?t.startedAt||"":"", photo:t?t.photo||"":"", emoji:t?t.emoji||"":"", origPhoto:t?t.photo||"":"", origName:t?t.name||"":"", uploads:[], del:false, from:from||null};
+  S.tk={id:t?t.id:null, name:t?t.name||"":"", l:d.l??"", w:d.w??"", h:d.h??"", liters:t&&t.liters!=null?t.liters:"", startedAt:t?t.startedAt||"":"", photo:t?t.photo||"":"", photoLight:t?t.photoLight||"":"", emoji:t?t.emoji||"":"", origPhoto:t?t.photo||"":"", origName:t?t.name||"":"", uploads:[], del:false, from:from||null};
   S.tkOrig=JSON.stringify(tkData()); S.confirm={}; S.modalKind="tank"; S.tpOpen=false; renderTankPick(); renderModal();
   if(!t) setTimeout(()=>{ const n=$("#tk-name"); if(n) n.focus(); },60);
 }
 function numOrNull(v){ const r=parseNum(v); return r.v==null||r.bad?null:r.v; }
-function tkData(){ const k=S.tk; const o={name:String(k.name||"").trim(), dims:{l:numOrNull(k.l),w:numOrNull(k.w),h:numOrNull(k.h)}, liters:numOrNull(k.liters), startedAt:k.startedAt||"", photo:k.photo||"", emoji:firstEmoji(k.emoji)}; if(!o.emoji) delete o.emoji; return o; }
+function tkData(){ const k=S.tk; const o={name:String(k.name||"").trim(), dims:{l:numOrNull(k.l),w:numOrNull(k.w),h:numOrNull(k.h)}, liters:numOrNull(k.liters), startedAt:k.startedAt||"", photo:k.photo||"", emoji:firstEmoji(k.emoji)}; if(!o.emoji) delete o.emoji; if(o.photo&&k.photoLight) o.photoLight=k.photoLight; return o; }
 function firstEmoji(v){ v=String(v||"").trim(); if(!v) return ""; try{ if(Intl.Segmenter){ const it=new Intl.Segmenter("pt",{granularity:"grapheme"}).segment(v)[Symbol.iterator]().next(); return it.value?it.value.segment:""; } }catch(e){} return Array.from(v).slice(0,2).join(""); }
 const TK_EMOJIS=["🐠","🐟","🐡","🦈","🐙","🦑","🦀","🦐","🐚","🪸","🐢","🌊","⭐","🏝️"];
 function tkDirty(){ return !!S.tk && JSON.stringify(tkData())!==S.tkOrig; }
@@ -4343,7 +4381,7 @@ async function saveTank(){
   const isNew=!k.id; const id=k.id||rid("k");
   const pos=isNew?(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1):(S.tanks.find(t=>t.id===id)||{}).position||0;
   d.updatedAt=new Date().toISOString();
-  const cur0=S.tanks.find(t=>t.id===id); if(cur0&&cur0.targets){ d.targets=cur0.targets; d.ttype=cur0.ttype||"custom"; }
+  const cur0=S.tanks.find(t=>t.id===id); if(cur0&&cur0.targets){ d.targets=cur0.targets; d.ttype=cur0.ttype||"custom"; } if(cur0){ if(cur0.onb) d.onb=cur0.onb; if(cur0.plan) d.plan=true; }
   S.saving=true; renderModal();
   try{
     const {error}=await S.sb.from("tanks").upsert({id,data:d,position:pos,updated_at:d.updatedAt}); if(error) throw error;
@@ -4382,7 +4420,7 @@ Object.assign(A,{
   tksaveorder(){ saveOrder(); },
   tkemoji(el){ if(!S.tk) return; S.tk.emoji=el.dataset.v; renderModal(); },
   tkopen(el){ if(orderDirty()){ toast("Salve ou descarte a nova ordem primeiro.",true); return; } openTankForm(el.dataset.id,"tanks"); },
-  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; renderModal(); toast("Foto enviada. Toque em Salvar para manter."); },
+  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; S.tk.photoLight=""; renderModal(); const l=await askLight(); if(S.tk&&S.tk.photo===id) S.tk.photoLight=l||""; toast("Foto enviada. Toque em Salvar para manter."); },
   tkphotodel(){ if(!S.tk) return; S.tk.photo=""; renderModal(); },
   tkdel(){ if(!S.tk) return; S.tk.del=true; renderModal(); setTimeout(()=>{ const i=$("#tk-delname"); if(i){ i.scrollIntoView({block:"center"}); } },60); },
   tkdelcancel(){ if(!S.tk) return; S.tk.del=false; renderModal(); },
@@ -4904,6 +4942,111 @@ function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
 Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
 OFF_OK.add("orabrir"); RO_OK.add("orabrir");
+/* v1.210: primeiro uso guiado. Aparece numa conta sem aquário e no aquário "Em planejamento".
+   Uma pergunta e um botão por tela. Nada novo no banco: nome, litragem, tipo, faixas e foto vão no próprio aquário (tanks.data).
+   onb:true liga o card "Próximo passo" no Painel; plan:true marca o aquário criado só para guardar a Wishlist de quem ainda planeja. */
+const ONB_UNK="unk", ONB_PLAN="plan";
+/* medição de uso (uso.js, v1.209): cada tela do primeiro uso conta como "abriu_tela" com o nome do passo, sem nada do conteúdo */
+function onbEv(d,ev){ try{ if(window.tyUso) tyUso.ev(ev||"abriu_tela",d); }catch(e){} }
+const ONB_STEP=["onb_convite","onb_tipo","onb_nome","onb_faixas","onb_foto"];
+function onbTypes(){ return TG_PRESETS.map(p=>({k:p.k,l:p.l,d:p.d})).concat([{k:ONB_UNK,l:"Ainda não sei",d:"Uso as faixas padrão e mudo depois."},{k:ONB_PLAN,l:"Ainda estou planejando",d:"Você favorita animais e corais agora e cria o aquário quando quiser."}]); }
+function onbNew(tid){ const t=tid?S.tanks.find(x=>x.id===tid):null;
+  S.onb={step:t?1:0, tid:t?t.id:null, type:"reef", name:t&&!t.plan?t.name||"":"", liters:t&&t.liters!=null?String(t.liters).replace(".",","):"", photo:"", light:"", uploads:[]}; }
+function onbSteps(){ return S.onb.type===ONB_UNK?[1,2,4]:[1,2,3,4]; }
+function onbRng(p,v){ const f=x=>Number(x).toLocaleString("pt-BR",{maximumFractionDigits:p.d}); const u=p.u?" "+p.u:"";
+  return (v[0]===0?`até ${f(v[1])}`:`${f(v[0])}–${f(v[1])}`)+u; }
+function onbHead(){ const o=S.onb, st=onbSteps(), i=st.indexOf(o.step)+1, n=st.length;
+  return `<div class="onb-top"><button type="button" class="btn onb-back" data-act="onbback" aria-label="Voltar">‹</button><span class="small muted">Passo ${i} de ${n}</span><span class="onb-sp"></span></div>
+  <div class="onb-bar" aria-hidden="true">${st.map((_,j)=>`<span class="${j<i?"on":""}"></span>`).join("")}</div>`; }
+function onbCta(act,label,sec){ return `<div class="onb-cta"><button type="button" class="btn primary onb-go" data-act="${act}" ${S.saving?"disabled":""}>${label}</button>${sec||""}</div>`; }
+function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="";
+  if(o.seen!==o.step){ o.seen=o.step; onbEv(ONB_STEP[o.step]+(o.tid?"_plan":"")); }
+  if(o.step===0) return `<section class="sec onb onb-c">
+    <div class="onb-mid"><span class="onb-ic" aria-hidden="true">🐠</span><h1>Vamos criar o seu aquário</h1></div>
+    ${onbCta("onbnext","Começar")}</section>`;
+  const ty=onbTypes().find(x=>x.k===o.type)||onbTypes()[0];
+  if(o.step===1){ body=`<h1>Que tipo de aquário é?</h1>
+    <div class="field"><label for="onb-type">Tipo</label><select id="onb-type" data-onb="type">${onbTypes().map(x=>`<option value="${x.k}" ${x.k===o.type?"selected":""}>${esc(x.l)}</option>`).join("")}</select><span class="hint">${esc(ty.d)}</span></div>`;
+    return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${o.type===ONB_PLAN?onbCta("onbplan","Explorar a biblioteca"):onbCta("onbnext","Continuar")}</section>`; }
+  if(o.step===2){ body=`<h1>Como ele se chama e quantos litros tem?</h1>
+    <div class="field"><label for="onb-name">Nome</label><input id="onb-name" data-onb="name" maxlength="60" autocomplete="off" value="${esc(o.name)}" placeholder="Display, Nano, Mudário…"></div>
+    <div class="field"><label for="onb-l">Litragem</label><div class="onb-suf"><input id="onb-l" data-onb="liters" inputmode="decimal" autocomplete="off" value="${esc(o.liters)}"><span>litros</span></div></div>`;
+    return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbnext","Continuar")}</section>`; }
+  if(o.step===3){ const pr=TG_PRESETS.find(p=>p.k===o.type)||TG_PRESETS[0]; const v=tgResolve(pr);
+    body=`<h1>Usar as faixas ideais para ${esc(pr.l.replace(/^Tanque de /,"").toLowerCase())}?</h1>
+    <p class="muted">Temperatura, salinidade, KH e outros ${PARAMS.length-3} parâmetros. Dá para mudar depois em Parâmetros.</p>
+    <details class="card onb-fx"><summary>Ver as ${PARAMS.length} faixas</summary><div class="onb-fl">${PARAMS.map(p=>`<div><span>${esc(p.l)}</span><b class="num">${esc(onbRng(p,v[p.k]))}</b></div>`).join("")}</div></details>`;
+    return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbnext","Continuar")}</section>`; }
+  const L=[["blue","Azul"],["white","Branca"],["ref","Da internet"]];
+  body=`<h1>Quer adicionar uma foto do aquário?</h1>
+    ${o.photo?`<div class="onb-ph"><img data-pid="${esc(o.photo)}" src="${esc(imgURL(o.photo))}" alt="Foto escolhida do aquário"><button type="button" class="btn sm" data-act="onbphoto">Trocar foto</button></div>
+    <div class="field"><span class="onb-lb" id="onb-luz">Como está a luz nesta foto?</span><div class="onb-seg" role="radiogroup" aria-labelledby="onb-luz">${L.map(([k,l])=>`<button type="button" role="radio" aria-checked="${o.light===k}" data-act="onblight" data-v="${k}"><span class="dot ${k}"></span>${l}</button>`).join("")}</div></div>`
+    :`<button type="button" class="onb-pick" data-act="onbphoto"><span aria-hidden="true">📷</span>Escolher foto</button>`}`;
+  return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbcreate",o.tid?"Salvar meu aquário":"Criar meu aquário",`<button type="button" class="btn ghost onb-skip" data-act="onbskip">Pular</button>`)}</section>`; }
+function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pronto"); }
+  return `<section class="sec onb onb-c">
+    <div class="onb-mid"><span class="onb-ic ok" aria-hidden="true">✓</span><h1>${esc(d.name||"Seu aquário")} está pronto</h1><p class="muted">Agora lance o primeiro teste para acompanhar os parâmetros.</p></div>
+    <div class="onb-cta"><button type="button" class="btn primary onb-go" data-act="onbtest">Lançar meu primeiro teste</button><button type="button" class="btn ghost onb-skip" data-act="onbdone">Agora não</button></div></section>`; }
+/* card do Painel: um passo só, o próximo */
+function onbCard(){ const t=curTank(); if(!t||!t.onb||S.ro) return "";
+  const nx=t.plan?{a:"onbstart",t:"Criar meu aquário",s:"Quando o aquário existir, preencha os dados dele."}
+    :!S.tests.length?{a:"newtest",t:"Lançar meu primeiro teste"}
+    :!S.corals.length?{a:"onblib",t:"Adicionar meus habitantes",s:"Pela biblioteca, só com animais para iniciantes."}:null;
+  if(!nx) return "";
+  return `<section class="sec"><div class="card onb-next"><button type="button" class="onb-nx" data-act="${nx.a}"><span><span class="small onb-k">Próximo passo</span><b>${nx.t}</b>${nx.s?`<span class="small muted">${nx.s}</span>`:""}</span><span class="onb-ar" aria-hidden="true">›</span></button>
+    <button type="button" class="btn ghost onb-x" data-act="onbhide" aria-label="Esconder próximo passo">✕</button></div></section>`; }
+function onbTankData(t){ const d=Object.assign({},t||{}); delete d.id; delete d.position; return d; }
+async function onbPatch(id,patch){ const t=S.tanks.find(x=>x.id===id); if(!t) return; const d=Object.assign(onbTankData(t),patch,{updatedAt:new Date().toISOString()});
+  Object.keys(d).forEach(k=>{ if(d[k]===undefined) delete d[k]; });
+  const {error}=await S.sb.from("tanks").update({data:d,updated_at:d.updatedAt}).eq("id",id); if(error) throw error; }
+function onbDrop(keep){ const o=S.onb; if(!o) return; const up=(o.uploads||[]).filter(x=>x&&x!==keep); if(up.length&&S.sb) S.sb.storage.from("photos").remove(up).catch(()=>{}); o.uploads=[]; }
+function onbGoPainel(){ if(S.view!=="painel"){ history.replaceState(null,"",location.pathname+location.search+"#painel"); S.view="painel"; } }
+async function onbSave(withPhoto){ const o=S.onb; if(!o||S.saving) return;
+  if(withPhoto&&o.photo&&!o.light){ toast("Escolha a luz da foto: azul, branca ou da internet.",true); return; }
+  const r=parseNum(o.liters); const name=String(o.name||"").trim()||"Meu aquário";
+  const cur=o.tid?S.tanks.find(x=>x.id===o.tid):null;
+  const d=Object.assign(cur?onbTankData(cur):{dims:{l:null,w:null,h:null},startedAt:""},{name,liters:r.v!=null&&!r.bad?r.v:null,onb:true,updatedAt:new Date().toISOString()});
+  delete d.plan; delete d.targets; delete d.ttype;
+  if(o.type!==ONB_UNK){ const pr=TG_PRESETS.find(p=>p.k===o.type); if(pr){ const st=tgStore(tgResolve(pr)); d.targets=st.targets; d.ttype=st.ttype; } }
+  if(withPhoto&&o.photo){ d.photo=o.photo; d.photoLight=o.light; }
+  const id=o.tid||rid("k"); const pos=cur?cur.position||0:(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1);
+  S.saving=true; render();
+  try{ const {error}=await S.sb.from("tanks").upsert({id,data:d,position:pos,updated_at:d.updatedAt}); if(error) throw error;
+    if(cur&&cur.photo&&d.photo&&cur.photo!==d.photo) trashPhotos([{path:cur.photo,kind:"tank",ref_id:id,ref_name:name}]);
+    onbDrop(d.photo); S.onb=null; S.onbDone={name}; S.saving=false;
+    onbEv(withPhoto&&d.photo?"onb_foto_enviada":"onb_foto_pulada");
+    onbEv(o.type===ONB_UNK?"onb_criou_naosei":"onb_criou_"+o.type);
+    onbGoPainel(); await loadTanks(); setTank(id);
+  }catch(e){ S.saving=false; toast(errMsg(e),true); render(); } }
+Object.assign(A,{
+  onbnext(){ const o=S.onb; if(!o) return;
+    if(o.step===2){ const r=parseNum(o.liters); if(r.bad||(r.v!=null&&r.v<=0)){ toast("Litragem inválida. Deixe em branco se ainda não souber.",true); return; } }
+    if(o.step===0) o.step=1; else { const st=onbSteps(); o.step=st[st.indexOf(o.step)+1]||4; }
+    if(o.step===2&&!o.name){ const t=onbTypes().find(x=>x.k===o.type); o.name=o.type==="reef"?"Meu reef":"Meu aquário"; }
+    render(); window.scrollTo(0,0); },
+  onbback(){ const o=S.onb; if(!o) return; const st=onbSteps(), i=st.indexOf(o.step);
+    if(i<=0){ if(o.tid){ onbDrop(); S.onb=null; } else o.step=0; } else o.step=st[i-1]; render(); },
+  async onbphoto(){ const o=S.onb; if(!o) return; const id=await uploadPhoto(4/3); if(!id||!S.onb) return; o.uploads.push(id); o.photo=id; o.light=""; render();
+    const l=await askLight(); if(l&&S.onb){ S.onb.light=l; render(); } },
+  onblight(el){ if(!S.onb) return; S.onb.light=el.dataset.v; render(); },
+  onbcreate(){ onbSave(true); },
+  onbskip(){ onbSave(false); },
+  async onbplan(){ if(S.saving) return; const id=rid("k"); const now=new Date().toISOString();
+    const d={name:"Em planejamento",dims:{l:null,w:null,h:null},liters:null,startedAt:"",photo:"",plan:true,onb:true,updatedAt:now};
+    S.saving=true; render();
+    try{ const {error}=await S.sb.from("tanks").upsert({id,data:d,position:S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1,updated_at:now}); if(error) throw error;
+      onbEv("onb_planejando"); onbDrop(); S.onb=null; S.saving=false; await loadTanks(); setTank(id,true); applyTank();
+      S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,fit:false,mine:false},{ini:true,n:LIB_PAGE}); location.hash="#biblioteca";
+      toast("Toque no coração para guardar na Wishlist.");
+    }catch(e){ S.saving=false; toast(errMsg(e),true); render(); } },
+  onbstart(){ const t=curTank(); if(!t) return; onbNew(t.id); render(); window.scrollTo(0,0); },
+  onbtest(){ onbEv("onb_teste"); S.onbDone=null; render(); A.newtest(); },
+  onbdone(){ S.onbDone=null; render(); },
+  onblib(){ onbEv("onb_habitantes"); S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,mine:false},{ini:true,fit:!!libL(),n:LIB_PAGE}); location.hash="#biblioteca"; },
+  async onbhide(){ const t=curTank(); if(!t) return; onbEv("onb_card_fechou"); try{ await onbPatch(t.id,{onb:false}); await loadTanks(); }catch(e){ toast(errMsg(e),true); } },
+});
+document.addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.onb; if(!k||!S.onb) return; S.onb[k]=e.target.value; if(k==="type") render(); });
+document.addEventListener("change",e=>{ const k=e.target.dataset&&e.target.dataset.onb; if(k!=="type"||!S.onb) return; S.onb.type=e.target.value; render(); });
 function route(){ let h=location.hash.replace("#","");
   if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.188: aviso do celular abre no aquário do lembrete */
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
