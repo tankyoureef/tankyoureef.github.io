@@ -689,6 +689,77 @@ span.price{color:var(--sec);font-weight:700}
 .tkrow.sel{border-color:var(--accent)}
 .tkphoto{display:flex;align-items:center;gap:12px}
 .tkphoto .ph{width:128px;aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+/* v1.210: primeiro uso guiado */
+.onb{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - 170px)}
+.onb h1{margin:0;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.03em}
+.onb-c .onb-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.onb-c h1{font-size:30px;line-height:1.15}
+.onb-ic{width:96px;height:96px;border-radius:28px;background:var(--band);display:grid;place-items:center;font-size:48px}
+.onb-ic.ok{border-radius:50%;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:44px;font-weight:700}
+.onb-top{display:flex;align-items:center;justify-content:space-between}
+.onb-back{width:44px;height:44px;padding:0;font-size:24px}
+.onb-sp{width:44px}
+.onb-bar{display:flex;gap:6px}
+.onb-bar span{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.onb-bar span.on{background:var(--accent)}
+.onb-body{flex:1;display:flex;flex-direction:column;gap:20px}
+.onb-body p{margin:0}
+.onb .field label,.onb-lb{font-size:14px;font-weight:600;color:var(--ink)}
+.onb .field input,.onb .field select{min-height:52px;font-size:17px;padding:10px 14px;border-radius:12px}
+.onb .field select{font-weight:600}
+.onb .hint{font-size:13px;color:var(--muted)}
+.onb-suf{position:relative}
+.onb-suf span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.onb-fx summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center}
+.onb-fl{display:grid;gap:8px;margin-top:10px}
+.onb-fl div{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.onb-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:16px;background:var(--surface);color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.onb-pick span{font-size:32px}
+.onb-ph{position:relative}
+.onb-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
+.onb-ph .btn{position:absolute;right:10px;bottom:10px}
+.onb-seg{display:flex;gap:8px}
+.onb-seg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.onb-seg button[aria-checked=true]{border:2px solid var(--accent);font-weight:700}
+.onb-cta{display:flex;flex-direction:column;gap:4px}
+.onb-go{min-height:54px;font-size:17px;font-weight:600;border-radius:14px}
+.onb-skip{min-height:44px;color:var(--muted);font-weight:600}
+.onb-next{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 0;border:2px solid var(--accent)}
+.onb-nx{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 8px 6px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.onb-nx>span:first-child{display:grid;gap:2px}
+.onb-nx b{font-size:16px}
+.onb-k{color:var(--accent);font-weight:600}
+.onb-ar{font-size:24px;color:var(--accent)}
+.onb-tip{margin:0}
+.onb-lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.onb-seg-sm{gap:4px}.onb-seg-sm button{min-height:36px;padding:0 12px;font-size:14px;flex:0 0 auto}
+.onb-link{align-self:flex-start;min-height:44px;color:var(--accent);font-weight:600;padding-left:0}
+.onb-calc{display:grid;gap:12px;padding:14px}
+.onb-calc p{margin:0}
+.onb-dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.onb-dims .field{min-width:0}
+.onb-dims .field label{font-size:13px;font-weight:500;color:var(--muted)}
+.onb .onb-dims .field input{padding-right:38px;min-width:0;width:100%}
+@media (max-width:340px){.onb-dims{grid-template-columns:1fr}}
+.onb-done{display:grid;gap:8px;justify-items:start}
+.onb-done p{margin:0}
+.onb-ic.sm{width:48px;height:48px;font-size:24px}
+.onb-opts{flex:1;display:grid;gap:10px;align-content:start}
+@media (min-width:720px){.onb-opts{grid-template-columns:1fr 1fr}}
+.onb-opt{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.onb-oi{width:44px;height:44px;flex:none;border-radius:12px;background:var(--band);display:grid;place-items:center;font-size:22px}
+.onb-ot{flex:1;display:grid;gap:2px;min-width:0}
+.onb-ot b{font-size:16px}
+.tour{position:fixed;inset:0;z-index:300}
+.tour-bg{position:absolute;inset:0}
+.tour-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(8,14,24,.66);transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.tour-box{position:fixed;background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;display:grid;gap:6px;box-shadow:0 12px 32px rgba(0,0,0,.3);transition:top .25s,left .25s}
+.tour-box h2{margin:0;font-size:19px}.tour-box p{margin:0}
+.tour-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.tour-act .btn{min-height:44px}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-box{transition:none}}
+html.touring{overflow:hidden}
+.onb-x{width:44px;height:44px;padding:0;flex:none}
 .dangerbox{padding:12px 14px;display:grid;gap:10px;border-color:var(--bad)}
 .dangerbox ul{margin:0;padding-left:18px}
 #tankform .form{align-items:start}
@@ -1212,7 +1283,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 </script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=4"></script>
+<script src="uso.js?v=5"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
@@ -1332,7 +1403,7 @@ function icpConv(v,from,to){ if(v==null) return null; const T=String(to||"").toL
 const PD=(()=>{ const o={}; PARAMS.forEach(p=>o[p.k]=p.ok.slice()); return o; })();
 /* Referências comuns do hobby (consenso de reefers, não norma). Só as faixas que mudam; o resto vem do padrão. */
 const TG_PRESETS=[
- {k:"reef",l:"Reef misto",d:"Corais variados (SPS, LPS e moles) com peixes.",v:{temp:[25,26.5],ph:[8,8.4],kh:[7.5,9],ca:[400,450],no3:[2,10],po4:[0.03,0.1]}},
+ {k:"reef",l:"Tanque misto",d:"Corais variados (SPS, LPS e moles) com peixes.",v:{temp:[25,26.5],ph:[8,8.4],kh:[7.5,9],ca:[400,450],no3:[2,10],po4:[0.03,0.1]}},
  {k:"lps",l:"Tanque de LPS",d:"Euphyllia, favias, acantastreias e afins: toleram um pouco mais de nutrientes.",v:{temp:[25,26.5],sg:[1.024,1.026],ph:[8,8.4],kh:[7,9],ca:[380,450],mg:[1250,1400],no3:[3,15],po4:[0.03,0.15]}},
  {k:"sps",l:"Tanque de SPS",d:"Acroporas e afins: parâmetros estáveis e nutrientes baixos.",v:{ph:[8.1,8.4],kh:[7,8.5],ca:[420,450],mg:[1350,1450],no3:[1,5],po4:[0.01,0.05]}},
  {k:"softs",l:"Tanque de softs",d:"Zoas, cogumelos e corais moles: aceitam mais nutrientes e variação.",v:{temp:[24,27],sg:[1.024,1.026],ph:[8,8.4],kh:[7,10],ca:[380,450],mg:[1250,1400],no3:[5,20],po4:[0.05,0.2]}},
@@ -1621,7 +1692,7 @@ function realFor(c,light){
 function photosFor(c,light){ const out=realFor(c,light); refIds(c).forEach(id=>{ if(!out.includes(id)) out.push(id); }); return out; }
 /* etiquetas sobre a foto: uma linha só no topo; à esquerda luz, data e contagem, à direita "referência". Quebra de linha em vez de sobrepor. */
 function ltTag(l){ return `<span class="tag tagl"><span class="dot ${l}"></span>${l==="blue"?"Azul":"Branca"}</span>`; }
-const REF_TAG=`<span class="tag tagref" title="Foto de referência">Ref.</span>`;
+const REF_TAG=`<span class="tag tagref" title="Foto da internet">Da internet</span>`;
 function tagRow(left,right){ return (left?`<span class="trow${right?" wref":""}">${left}</span>`:"")+(right||""); }
 function tapPh(h,attrs){ return h.replace('<div class="ph','<div '+attrs+' role="button" class="ph tap'); }
 function photoBox(c, light, extraTag, frag, rotate){
@@ -1630,7 +1701,7 @@ function photoBox(c, light, extraTag, frag, rotate){
     const list=a.map(id=>[id,light]).concat(bo.map(id=>[id,o]),rf.map(id=>[id,""]));
     if(list.length>1){
       const mixed=a.length&&bo.length;
-      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="${esc(c.name)}${l?` sob luz ${l==="blue"?"azul":"branca"}`:", foto de referência"}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${list.length} fotos</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
+      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="${esc(c.name)}${l?` sob luz ${l==="blue"?"azul":"branca"}`:", foto da internet"}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${list.length} fotos</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
     }
   }
   let pick = null;
@@ -1640,7 +1711,7 @@ function photoBox(c, light, extraTag, frag, rotate){
   if(!pick) return `<div class="ph empty k-${k.k}" aria-label="${esc(capWord(k))} sem foto" role="img">${catIcon(k.k)}${extraTag||""}</div>`;
   const isRef=isRefPh(c,pick.id);
   const tag = tagRow(pick.fallback&&!isRef ? ltTag(light==="blue"?"white":"blue") : "", isRef?REF_TAG:"");
-  return `<div class="ph"><img data-pid="${esc(pick.id)}" src="${esc(imgURL(pick.id))}" alt="${esc(c.name)}${isRef?", foto de referência":` sob luz ${(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?"azul":"branca"}`}" loading="lazy">${tag}${extraTag||""}</div>`;
+  return `<div class="ph"><img data-pid="${esc(pick.id)}" src="${esc(imgURL(pick.id))}" alt="${esc(c.name)}${isRef?", foto da internet":` sob luz ${(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?"azul":"branca"}`}" loading="lazy">${tag}${extraTag||""}</div>`;
 }
 let toastT; function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast on"+(err?" err":""); clearTimeout(toastT); toastT=setTimeout(()=>t.className="toast",err?4200:1600); }
 function errMsg(e){ const c=e&&e.code; if(e&&/^Sem conexão/.test(e.message||"")) return e.message; if(c==="conflict") return "Não salvei, porque a ficha mudou em outro aparelho."; if(c==="42501"||/row-level security|Unauthorized|403/i.test((e&&e.message)||"")) return "Sem permissão: entre com a sua conta."; if(e&&/Failed to fetch|NetworkError/i.test(e.message||"")) return "Sem conexão. Tente de novo."; if(c==="quota_exceeded") return "Espaço do banco cheio: apague registros antigos."; if(c==="invalid_argument") return "Não foi possível salvar: sem permissão de edição ou dado inválido."; if(c==="resource_exhausted") return "Muitas alterações seguidas. Espere alguns segundos."; return "Falha ao salvar. Tente de novo."; }
@@ -1907,6 +1978,7 @@ async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(
 /* v-núcleo: convite quando uma aba está vazia (rastreado como convite_vazio) */
 function cvCard(o){ return `<div class="card cv-card">${o.t?`<b>${o.t}</b>`:""}<p>${o.p}</p>${S.ro||!o.b?"":`<button type="button" class="btn${o.pri?" primary":""}" data-act="convite" data-v="${o.v}">${o.ic||""}${o.b}</button>`}</div>`; }
 function vPainel(){
+  if(S.onb&&S.onb.tid) return vOnb(); if(S.onbDone) return vOnbDone();
   const ts = sortedTests(); const last = lastTestRec();
   /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
   const alerts = PE().map(p=>{ const t=latestFor(p); const st=t?status(p,t[p.k],(t.qual||{})[p.k]):"none"; return {p,t,st}; }).filter(x=>x.st==="warn"||x.st==="bad");
@@ -1929,7 +2001,7 @@ function vPainel(){
     <div class="sechead"><h2>Painel</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">Registrar teste ou TPA</button></div></div>
     ${dayN(today())!=null?`<p class="small muted" style="margin:-4px 0 0">Dia ${dayN(today())} desde a ciclagem</p>`:""}
   </section>
-  ${rmCard()}
+  ${onbCard()}${rmCard()}
   <section class="sec pn-two">${lastCards()}</section>
   <section class="sec"><h2>${alerts.length?"Precisa de atenção":"Parâmetros"}</h2>${alertHTML}</section>
   <section class="sec">
@@ -2543,7 +2615,7 @@ function logVal(k,v){
 }
 const LIGHT={blue:"luz azul",white:"luz branca"};
 function logLine(c){
-  if(c.k==="gallery"){ const v=c.v||c.n||{}; const t=c.op==="add"?(v.ref?"Foto de referência adicionada":"Foto adicionada"):c.op==="del"?"Foto removida":"Foto alterada";
+  if(c.k==="gallery"){ const v=c.v||c.n||{}; const t=c.op==="add"?(v.ref?"Foto da internet adicionada":"Foto adicionada"):c.op==="del"?"Foto removida":"Foto alterada";
     const lt=c.op==="edit"&&c.o&&c.o.light!==v.light?`${LIGHT[c.o.light]||"—"} → ${LIGHT[v.light]||"—"}`:(LIGHT[v.light]||""); return `<li>${t}${lt?" · "+lt:""} ${logPhoto(v.id)}</li>`; }
   if(c.k==="frags"){ const v=c.v||{}; return `<li>${c.op==="add"?"Muda adicionada":"Muda removida"}: <b>${esc(v.label||"")}</b>${v.polyps!=null?` · <span class="num">${esc(v.polyps)}</span> pólipos`:""}${v.status?" · "+esc(STATUS[v.status]||v.status):""}</li>`; }
   if(c.k==="frag") return `<li><b>${esc(c.label||"Muda")}</b> · ${esc(LOG_FRAG[c.f]||c.f)}: ${logVal(c.f,c.o)} → ${logVal(c.f,c.n)}</li>`;
@@ -3052,8 +3124,8 @@ function photoCol(c,gal,main){ return `
             <button class="btn sm ghost" data-act="webtoggle" aria-expanded="${!!S.webOpen}">Buscar na internet</button>
           </div>
           ${S.webOpen?`<div class="edit">${webPanel(c)}</div>`:""}
-          <span class="small muted">Você recorta em 4:3 e escolhe se é luz azul, luz branca ou referência. As fotos antigas ficam no histórico abaixo.</span>
-          ${gal.length?`<div><h3 style="margin-bottom:6px">Histórico de fotos</h3><div class="gallery">${gal.map(gp=>`<div class="gthumb"><button class="gpick" data-act="gpick" data-id="${esc(gp.id)}" aria-label="Ver foto de ${fmtDate(gp.d)}"><img data-pid="${esc(gp.id)}" src="${esc(imgURL(gp.id))}" alt="" loading="lazy"><span>${gp.ref?"Ref":gp.light==="blue"?"Az":"Br"} ${fmtDate(gp.d,true)}</span></button><button class="gdel edit" type="button" data-act="gdel" data-id="${esc(gp.id)}" aria-label="Apagar esta foto"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg></button></div>`).join("")}</div></div>`:""}
+          <span class="small muted">Você recorta em 4:3 e escolhe se é luz azul, luz branca ou da internet. As fotos antigas ficam no histórico abaixo.</span>
+          ${gal.length?`<div><h3 style="margin-bottom:6px">Histórico de fotos</h3><div class="gallery">${gal.map(gp=>`<div class="gthumb"><button class="gpick" data-act="gpick" data-id="${esc(gp.id)}" aria-label="Ver foto de ${fmtDate(gp.d)}"><img data-pid="${esc(gp.id)}" src="${esc(imgURL(gp.id))}" alt="" loading="lazy"><span>${gp.ref?"Internet":gp.light==="blue"?"Az":"Br"} ${fmtDate(gp.d,true)}</span></button><button class="gdel edit" type="button" data-act="gdel" data-id="${esc(gp.id)}" aria-label="Apagar esta foto"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg></button></div>`).join("")}</div></div>`:""}
 `; }
 function modalCoral(){
   const c=S.draft; const t=totals(c); const gal=gallerySorted(c); const K=catOf(c); const PK=hasPolyps(c); const showFrags=K.frags||(c.frags||[]).length>0;
@@ -3566,7 +3638,7 @@ function modalNewCoral(){
         <div class="field"><label for="n-dip">Dip feito em</label><input id="n-dip" data-nc="dippedAt" type="date" value="${esc(n.dippedAt)}"></div>
       </div>
       <div class="sec"><h3>Fotos (opcional)</h3>
-        <div class="ncphotos">${ncThumb("blue")}${ncThumb("white")}</div>${(()=>{ const r=S.nc.gallery.filter(g=>g.ref).length; return r?`<span class="small muted">+ ${r} foto${r>1?"s":""} de referência</span>`:""; })()}
+        <div class="ncphotos">${ncThumb("blue")}${ncThumb("white")}</div>${(()=>{ const r=S.nc.gallery.filter(g=>g.ref).length; return r?`<span class="small muted">+ ${r} foto${r>1?"s":""} da internet</span>`:""; })()}
         <div><button class="btn sm ghost" type="button" data-act="webtoggle" aria-expanded="${!!S.webOpen}">Buscar na internet</button></div>
         ${S.webOpen?webPanel({name:n.name||""}):""}
       </div>
@@ -3835,17 +3907,17 @@ async function uploadPhoto(r){
 }
 function addCover(l,id){ A._addcover(l,id); }
 function addFragPhoto(l,fid,id){ A._addfrag(l,fid,id); }
-/* v1.174: toda foto nova, do aparelho ou de link, pergunta: luz azul, luz branca ou referência */
+/* v1.174: toda foto nova, do aparelho ou de link, pergunta: luz azul, luz branca ou da internet */
 function askLight(){ return new Promise(res=>{ const host=$("#cropper");
   host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Tipo da foto">
     <div class="mhead"><h2>Tipo da foto</h2></div>
-    <div class="mbody"><p>Essa foto foi tirada sob luz azul ou branca, ou é uma foto de referência?</p>
-      <div class="toolbar"><button class="btn" type="button" data-l="blue"><span class="dot blue"></span>Azul</button><button class="btn" type="button" data-l="white"><span class="dot white"></span>Branca</button><button class="btn" type="button" data-l="ref"><span class="dot ref"></span>Referência</button><button class="btn ghost" type="button" data-l="">Cancelar</button></div></div></div></div>`;
+    <div class="mbody"><p>Essa foto foi tirada sob luz azul ou branca, ou é uma foto da internet?</p>
+      <div class="toolbar"><button class="btn" type="button" data-l="blue"><span class="dot blue"></span>Azul</button><button class="btn" type="button" data-l="white"><span class="dot white"></span>Branca</button><button class="btn" type="button" data-l="ref"><span class="dot ref"></span>Da internet</button><button class="btn ghost" type="button" data-l="">Cancelar</button></div></div></div></div>`;
   host.querySelectorAll("button[data-l]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); host.innerHTML=""; res(b.dataset.l||null); }));
 }); }
 /* grava a foto já enviada conforme a escolha: luz azul/branca vira foto real (da muda, se pedida para uma), referência vai para a galeria do habitante */
 function placePhoto(l,id,fid,srcUrl){ if(!S.draft) return;
-  if(l==="ref"){ addRefPhoto(id,srcUrl||""); if(fid) toast("Foto de referência adicionada ao habitante. A muda continua sem foto real. Toque em Salvar alterações."); return; }
+  if(l==="ref"){ addRefPhoto(id,srcUrl||""); if(fid) toast("Foto da internet adicionada ao habitante. A muda continua sem foto real. Toque em Salvar alterações."); return; }
   const ex=srcUrl?{src:srcUrl}:null;
   if(fid) A._addfrag(l,fid,id,ex); else A._addcover(l,id,ex);
 }
@@ -3867,7 +3939,7 @@ function pickFragPhoto(f){ return new Promise(res=>{ const host=$("#cropper"); l
 /* v1.170: habitante sem foto pergunta antes de onde vem a foto: do aparelho ou link da internet */
 function photoSrcAsk(go){
   if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return; }
-  askSheet("Adicionar foto",`<p class="small muted" style="margin:0">Envie uma foto do celular ou do computador, ou use o link de uma imagem da internet. Depois do recorte você escolhe: luz azul, luz branca ou referência.</p>`,
+  askSheet("Adicionar foto",`<p class="small muted" style="margin:0">Envie uma foto do celular ou do computador, ou use o link de uma imagem da internet. Depois do recorte você escolhe: luz azul, luz branca ou da internet.</p>`,
     `<button class="btn" type="button" data-ask="dev">Foto do aparelho</button><button class="btn" type="button" data-ask="web">Link da internet</button><button class="btn ghost" type="button" data-ask="no">Cancelar</button>`, k=>go(k));
 }
 function photoGo(k,fid){ if(k==="dev") photoDevFlow(fid); else if(k==="web") photoWebFlow(fid); }
@@ -3895,7 +3967,7 @@ function photoWebAsk(c){ return new Promise(res=>{ const host=$("#cropper"); let
       <div class="small muted" id="pw-st" role="status">Cole o link: a imagem é baixada sozinha.</div>
       <img id="pw-prev" alt="" style="display:none;max-width:120px;max-height:120px;border-radius:10px">
       <div class="toolbar"><button class="btn primary" type="button" data-pw="ok" disabled>Continuar</button></div>
-      <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>referência</b>.</span>
+      <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>da internet</b>.</span>
     </div></div></div>`;
   const inp=host.querySelector("#pw-url"), st=host.querySelector("#pw-st"), im=host.querySelector("#pw-prev"), ok=host.querySelector('[data-pw="ok"]');
   const say=(m,err)=>{ st.textContent=m; st.style.color=err?"var(--bad)":""; };
@@ -3953,10 +4025,10 @@ async function importBlob(blob,srcUrl){
 }
 /* cadastro novo: luz azul/branca ocupa a vaga daquela luz; referência fica só na galeria */
 function ncPlace(l,id,srcUrl){ if(!S.nc) return; S.nc.uploads.push(id);
-  if(l==="ref"){ S.nc.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); renderModal(); toast("Foto de referência adicionada."); return; }
+  if(l==="ref"){ S.nc.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); renderModal(); toast("Foto da internet adicionada."); return; }
   S.nc.cover[l]=id; S.nc.gallery.push(Object.assign({id,light:l,d:today()},srcUrl?{src:srcUrl}:{})); renderModal(); }
 /* v1.171: foto de referência entra só na galeria do habitante, sem luz e sem virar capa de uma luz */
-function addRefPhoto(id,srcUrl){ const c=S.draft; if(!c) return; (S.newUploads=S.newUploads||[]).push(id); c.gallery=c.gallery||[]; c.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); S.galleryPick=null; S.carTo=id; renderModal(); saveCoral(0); toast("Foto de referência adicionada. Toque em Salvar alterações."); }
+function addRefPhoto(id,srcUrl){ const c=S.draft; if(!c) return; (S.newUploads=S.newUploads||[]).push(id); c.gallery=c.gallery||[]; c.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); S.galleryPick=null; S.carTo=id; renderModal(); saveCoral(0); toast("Foto da internet adicionada. Toque em Salvar alterações."); }
 function webPanel(c){
   const q=(c.name||"")+" "+catOf(c).web;
   const g="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
@@ -3968,7 +4040,7 @@ function webPanel(c){
       <input id="web-url" type="url" inputmode="url" placeholder="https://…" autocomplete="off" value="${esc(S.webUrl||"")}"></div>
     <div class="small muted" id="web-status" role="status">${S.webBlob?"Imagem pronta. Toque em Usar esta foto.":"Cole o link: a imagem é baixada sozinha."}</div><img id="web-prev" alt="" style="display:${S.webBlob?"block":"none"};max-width:120px;max-height:120px;border-radius:10px;margin:4px 0" ${S.webBlob?`src="${S.webPrev||""}"`:""}>
     <div class="row"><button class="btn sm" data-act="webimport">Usar esta foto</button></div>
-    <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>referência</b>.</span>
+    <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>da internet</b>.</span>
   </div>`;
 }
 function webSt(msg,err){ const st=document.getElementById("web-status"); if(st){ st.textContent=msg; st.style.color=err?"var(--bad)":""; } }
@@ -4164,9 +4236,9 @@ const A = {
     const g=gallerySorted(S.draft).find(x=>x.id===r); if(!g) return; const o=g.light==="blue"?"white":"blue"; const ph=Object.assign({},f.photos,{[g.light]:g.id});
     if(ph[o]&&ph[o]!==g.id&&!(S.draft.gallery||[]).some(x=>x.id===ph[o])) delete ph[o];
     f.photos=ph; f.photoDate=g.d||today(); S.light=g.light; renderModal(); saveCoral(0); toast(`Foto escolhida para ${f.label||"a muda"}. Toque em Salvar alterações.`); },
-  _addcover(l,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const c=S.draft; c.cover=Object.assign({},c.cover,{[l]:id}); c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today()},ex||{})); S.light=l; S.galleryPick=null; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto de referência adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
+  _addcover(l,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const c=S.draft; c.cover=Object.assign({},c.cover,{[l]:id}); c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today()},ex||{})); S.light=l; S.galleryPick=null; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto da internet adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
   _addfrag(l,fid,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const f=fragById(fid); if(!f) return;
-    f.photos=Object.assign({},f.photos,{[l]:id}); f.photoDate=today(); const c=S.draft; c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today(),frag:fid},ex||{})); S.light=l; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto de referência adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
+    f.photos=Object.assign({},f.photos,{[l]:id}); f.photoDate=today(); const c=S.draft; c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today(),frag:fid},ex||{})); S.light=l; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto da internet adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
   removecoral(){ goneSheet(); },
   exf(el){ S.exF=el.dataset.f||""; render(); },
   async fav(el){ const id=el.dataset.id; const c0=S.allCorals.find(x=>x.id===id); if(!c0||c0.gone||c0.wish||el._busy) return; el._busy=true;
@@ -4333,12 +4405,7 @@ function renderTankPick(){
     <button type="button" role="menuitem" data-act="tpnew"><span class="ico">+</span><span class="nm">Novo aquário</span></button>
   </div>`:""}`;
 }
-function vNoTank(){
-  return `<section class="sec"><div class="card empty-state" style="padding:24px;display:grid;gap:12px;justify-items:center;text-align:center">
-    <span style="font-size:36px">🐠</span><h2>Cadastrar meu primeiro aquário</h2>
-    <span class="small muted">Testes e habitantes ficam separados por aquário.</span>
-    <button class="btn primary" data-act="tpnew">+ Novo aquário</button></div></section>`;
-}
+function vNoTank(){ if(!S.onb) onbNew(); return vOnb(); }
 /* lista para editar e reordenar */
 function openTanks(){ S.tkOrder=S.tanks.map(t=>t.id); S.modalKind="tanks"; S.confirm={}; renderModal(); }
 function orderDirty(){ return JSON.stringify(S.tkOrder||[])!==JSON.stringify(S.tanks.map(t=>t.id)); }
@@ -4370,12 +4437,12 @@ async function saveOrder(){
 /* ficha do aquário (criar e editar) */
 function openTankForm(id,from){
   const t=id?S.tanks.find(x=>x.id===id):null; const d=(t&&t.dims)||{};
-  S.tk={id:t?t.id:null, name:t?t.name||"":"", l:d.l??"", w:d.w??"", h:d.h??"", liters:t&&t.liters!=null?t.liters:"", startedAt:t?t.startedAt||"":"", photo:t?t.photo||"":"", emoji:t?t.emoji||"":"", origPhoto:t?t.photo||"":"", origName:t?t.name||"":"", uploads:[], del:false, from:from||null};
+  S.tk={id:t?t.id:null, name:t?t.name||"":"", l:d.l??"", w:d.w??"", h:d.h??"", liters:t&&t.liters!=null?t.liters:"", startedAt:t?t.startedAt||"":"", photo:t?t.photo||"":"", photoLight:t?t.photoLight||"":"", emoji:t?t.emoji||"":"", origPhoto:t?t.photo||"":"", origName:t?t.name||"":"", uploads:[], del:false, from:from||null};
   S.tkOrig=JSON.stringify(tkData()); S.confirm={}; S.modalKind="tank"; S.tpOpen=false; renderTankPick(); renderModal();
   if(!t) setTimeout(()=>{ const n=$("#tk-name"); if(n) n.focus(); },60);
 }
 function numOrNull(v){ const r=parseNum(v); return r.v==null||r.bad?null:r.v; }
-function tkData(){ const k=S.tk; const o={name:String(k.name||"").trim(), dims:{l:numOrNull(k.l),w:numOrNull(k.w),h:numOrNull(k.h)}, liters:numOrNull(k.liters), startedAt:k.startedAt||"", photo:k.photo||"", emoji:firstEmoji(k.emoji)}; if(!o.emoji) delete o.emoji; return o; }
+function tkData(){ const k=S.tk; const o={name:String(k.name||"").trim(), dims:{l:numOrNull(k.l),w:numOrNull(k.w),h:numOrNull(k.h)}, liters:numOrNull(k.liters), startedAt:k.startedAt||"", photo:k.photo||"", emoji:firstEmoji(k.emoji)}; if(!o.emoji) delete o.emoji; if(o.photo&&k.photoLight) o.photoLight=k.photoLight; return o; }
 function firstEmoji(v){ v=String(v||"").trim(); if(!v) return ""; try{ if(Intl.Segmenter){ const it=new Intl.Segmenter("pt",{granularity:"grapheme"}).segment(v)[Symbol.iterator]().next(); return it.value?it.value.segment:""; } }catch(e){} return Array.from(v).slice(0,2).join(""); }
 const TK_EMOJIS=["🐠","🐟","🐡","🦈","🐙","🦑","🦀","🦐","🐚","🪸","🐢","🌊","⭐","🏝️"];
 function tkDirty(){ return !!S.tk && JSON.stringify(tkData())!==S.tkOrig; }
@@ -4435,7 +4502,7 @@ async function saveTank(){
   const isNew=!k.id; const id=k.id||rid("k");
   const pos=isNew?(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1):(S.tanks.find(t=>t.id===id)||{}).position||0;
   d.updatedAt=new Date().toISOString();
-  const cur0=S.tanks.find(t=>t.id===id); if(cur0&&cur0.targets){ d.targets=cur0.targets; d.ttype=cur0.ttype||"custom"; }
+  const cur0=S.tanks.find(t=>t.id===id); if(cur0&&cur0.targets){ d.targets=cur0.targets; d.ttype=cur0.ttype||"custom"; } if(cur0){ if(cur0.onb) d.onb=cur0.onb; if(cur0.plan) d.plan=true; }
   S.saving=true; renderModal();
   try{
     const {error}=await S.sb.from("tanks").upsert({id,data:d,position:pos,updated_at:d.updatedAt}); if(error) throw error;
@@ -4474,7 +4541,7 @@ Object.assign(A,{
   tksaveorder(){ saveOrder(); },
   tkemoji(el){ if(!S.tk) return; S.tk.emoji=el.dataset.v; renderModal(); },
   tkopen(el){ if(orderDirty()){ toast("Salve ou descarte a nova ordem primeiro.",true); return; } openTankForm(el.dataset.id,"tanks"); },
-  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; renderModal(); toast("Foto enviada. Toque em Salvar para manter."); },
+  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; S.tk.photoLight=""; renderModal(); const l=await askLight(); if(S.tk&&S.tk.photo===id) S.tk.photoLight=l||""; toast("Foto enviada. Toque em Salvar para manter."); },
   tkphotodel(){ if(!S.tk) return; S.tk.photo=""; renderModal(); },
   tkdel(){ if(!S.tk) return; S.tk.del=true; renderModal(); setTimeout(()=>{ const i=$("#tk-delname"); if(i){ i.scrollIntoView({block:"center"}); } },60); },
   tkdelcancel(){ if(!S.tk) return; S.tk.del=false; renderModal(); },
@@ -4717,7 +4784,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
     <div class="frow lib-frow"><input class="search" id="lib-q" type="search" placeholder="${pr?"Buscar praga ou carona":"Buscar por nome popular ou científico"}" value="${esc(L.q)}" aria-label="${pr?"Buscar praga ou carona":"Buscar espécie"}" autocomplete="off"></div>
     ${pr?"":`<div class="filters lib-flt" role="group" aria-label="Filtros">${t("ini","Iniciante")}${t("reef","Reef safe")}${lit?t("fit",`Cabe em ${lit} L`):""}${libCompOn()?t("comp","Compatível com minha fauna"):""}${S.ro?"":t("mine","Que já tenho")}</div>`}
     <div id="libgrid">${libGridHTML()}</div>
-    ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos de referência do iNaturalist, com o crédito de cada autor na ficha.</p>`}
+    ${pr?"":`<p class="small muted lib-src">Dados: consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders), ainda em revisão. Fotos da internet, do iNaturalist, com o crédito de cada autor na ficha.</p>`}
   </section>`; }
 function libGridRender(){ const g=$("#libgrid"); if(g){ keepH(g); g.innerHTML=libGridHTML(); } else render(); }
 let libT=null;
@@ -4737,7 +4804,7 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   return `<div class="overlay rs-glass" data-act="bgclose">${rsBgUrl(ref?ref.f:"",K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(it.name)} na biblioteca">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">Biblioteca</span></div><div class="toolbar"><button class="btn" data-act="close">Fechar</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}${ref?libCred(ref):`<p class="small muted lib-nophoto">Ainda sem foto de referência desta espécie.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
+      <div class="photo">${main}${ref?libCred(ref):`<p class="small muted lib-nophoto">Ainda sem foto da internet desta espécie.</p>`}<div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(vc))}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(vc,info)}</div>${cmp}`:`<div class="card rs-empty"><b>Ficha ainda não pesquisada</b><p class="small muted">Esta espécie está na lista do app, mas os dados dela ainda não entraram na base.</p></div>`}
         ${orBox(vc)}
@@ -4996,6 +5063,178 @@ function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
 Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
 OFF_OK.add("orabrir"); RO_OK.add("orabrir");
+/* v1.213: primeiro uso guiado. Aparece numa conta sem aquário e no aquário "Em planejamento".
+   Três passos (tipo, nome e volume, foto), um botão por tela. Nada novo no banco: tudo vai no próprio aquário (tanks.data).
+   O tipo escolhido define as faixas ideais sozinho (tgStore). plan:true marca o aquário criado só para guardar a Wishlist de quem ainda planeja;
+   onb:true nesse aquário mostra no Painel o card "Criar meu aquário". No fim, "Por onde você quer começar?" e o tour "Conhecer o app". */
+const ONB_PLAN="plan", GAL=3.785411784, POL=2.54;
+/* medição de uso (uso.js): cada passo conta como "abriu_tela" com o nome do passo; os botões contam sozinhos como "toque" */
+function onbEv(d,ev){ try{ if(window.tyUso) tyUso.ev(ev||"abriu_tela",d); }catch(e){} }
+const ONB_STEP=["onb_convite","onb_tipo","onb_nome","","onb_foto"];
+function onbTypes(){ return TG_PRESETS.map(p=>({k:p.k,l:p.l,d:p.d})).concat([{k:ONB_PLAN,l:"Ainda estou planejando",d:"Você favorita animais e corais agora e cria o aquário quando quiser."}]); }
+function onbNew(tid){ const t=tid?S.tanks.find(x=>x.id===tid):null;
+  S.onb={step:t?1:0, tid:t?t.id:null, type:"reef", name:t&&!t.plan?t.name||"":"", liters:t&&t.liters!=null?String(t.liters).replace(".",","):"", vu:"l", du:"cm", calc:false, dl:"", dw:"", dh:"", photo:"", light:"", uploads:[]}; }
+const ONB_STEPS=[1,2,4];
+const onbNum=x=>{ const r=parseNum(x); return r.bad||r.v==null||r.v<=0?null:r.v; };
+const onbFmtV=v=>v==null?"":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:v<10?1:0,useGrouping:false});
+/* volume bruto do vidro, na unidade escolhida (litros ou galões americanos) */
+function onbCalcV(o){ const a=onbNum(o.dl), b=onbNum(o.dw), c=onbNum(o.dh); if(a==null||b==null||c==null) return null;
+  const k=o.du==="in"?POL:1, L=a*k*b*k*c*k/1000; return o.vu==="gal"?L/GAL:L; }
+function onbHead(){ const o=S.onb, i=ONB_STEPS.indexOf(o.step)+1, n=ONB_STEPS.length;
+  return `<div class="onb-top"><button type="button" class="btn onb-back" data-act="onbback" aria-label="Voltar">‹</button><span class="small muted">Passo ${i} de ${n}</span><span class="onb-sp"></span></div>
+  <div class="onb-bar" aria-hidden="true">${ONB_STEPS.map((_,j)=>`<span class="${j<i?"on":""}"></span>`).join("")}</div>`; }
+function onbCta(act,label,sec){ return `<div class="onb-cta"><button type="button" class="btn primary onb-go" data-act="${act}" ${S.saving?"disabled":""}>${label}</button>${sec||""}</div>`; }
+function onbSeg(act,cur,opts,lab){ return `<div class="onb-seg onb-seg-sm" role="radiogroup" aria-label="${lab}">${opts.map(([k,l])=>`<button type="button" role="radio" aria-checked="${cur===k}" data-act="${act}" data-v="${k}">${l}</button>`).join("")}</div>`; }
+function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="";
+  if(o.seen!==o.step){ o.seen=o.step; onbEv(ONB_STEP[o.step]+(o.tid?"_plan":"")); }
+  if(o.step===0) return `<section class="sec onb onb-c">
+    <div class="onb-mid"><span class="onb-ic" aria-hidden="true">🐠</span><h1>Vamos criar o seu reef</h1></div>
+    ${onbCta("onbnext","Começar")}</section>`;
+  const ty=onbTypes().find(x=>x.k===o.type)||onbTypes()[0];
+  if(o.step===1){ body=`<h1>Que tipo de aquário é?</h1>
+    <div class="field"><label for="onb-type">Tipo</label><select id="onb-type" data-onb="type">${onbTypes().filter(x=>!(o.tid&&x.k===ONB_PLAN)).map(x=>`<option value="${x.k}" ${x.k===o.type?"selected":""}>${esc(x.l)}</option>`).join("")}</select>
+    <span class="hint">${esc(ty.d)}</span></div>
+    ${o.type===ONB_PLAN?"":`<p class="small muted onb-tip">O tipo define os parâmetros ideais do aquário. Dá para mudar depois em Parâmetros.</p>`}`;
+    return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${o.type===ONB_PLAN?onbCta("onbplan","Explorar a biblioteca"):onbCta("onbnext","Continuar")}</section>`; }
+  if(o.step===2){ const U=o.du==="in"?"pol":"cm";
+    const dim=(k,l)=>`<div class="field"><label for="onb-${k}">${l}</label><div class="onb-suf"><input id="onb-${k}" data-onb="${k}" inputmode="decimal" autocomplete="off" value="${esc(o[k])}"><span class="onb-du">${U}</span></div></div>`;
+    body=`<h1>Como ele se chama e qual o volume?</h1>
+    <div class="field"><label for="onb-name">Nome</label><input id="onb-name" data-onb="name" maxlength="60" autocomplete="off" value="${esc(o.name)}" placeholder="Display, Nano, Mudário…"></div>
+    <div class="field"><div class="onb-lrow"><label for="onb-l">Volume</label>${onbSeg("onbvu",o.vu,[["l","Litros"],["gal","Galões"]],"Unidade do volume")}</div>
+      <div class="onb-suf"><input id="onb-l" data-onb="liters" inputmode="decimal" autocomplete="off" value="${esc(o.liters)}"><span>${o.vu==="gal"?"galões":"litros"}</span></div></div>
+    ${o.calc?`<div class="card onb-calc"><div class="onb-lrow"><span class="onb-lb">Medidas do vidro</span>${onbSeg("onbdu",o.du,[["cm","cm"],["in","pol"]],"Unidade das medidas")}</div>
+      <div class="onb-dims">${dim("dl","Comprimento")}${dim("dw","Largura")}${dim("dh","Altura")}</div>
+      <p class="small muted">O volume acima é calculado sozinho. Rocha e areia ocupam uns 15% a 20% dele, então você pode diminuir o número.</p></div>`
+    :`<button type="button" class="btn ghost onb-link" data-act="onbcalc">Calcular pelas medidas</button>`}`;
+    return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbnext","Continuar")}</section>`; }
+  const L=[["blue","Azul"],["white","Branca"],["ref","Da internet"]];
+  body=`<h1>Que tal adicionar uma foto do seu reef agora?</h1>
+    ${o.photo?`<div class="onb-ph"><img data-pid="${esc(o.photo)}" src="${esc(imgURL(o.photo))}" alt="Foto escolhida do aquário"><button type="button" class="btn sm" data-act="onbphoto">Trocar foto</button></div>
+    <div class="field"><span class="onb-lb" id="onb-luz">Como está a luz nesta foto?</span><div class="onb-seg" role="radiogroup" aria-labelledby="onb-luz">${L.map(([k,l])=>`<button type="button" role="radio" aria-checked="${o.light===k}" data-act="onblight" data-v="${k}"><span class="dot ${k}"></span>${l}</button>`).join("")}</div></div>`
+    :`<button type="button" class="onb-pick" data-act="onbphoto"><span aria-hidden="true">📷</span>Escolher foto</button>`}`;
+  return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${onbCta("onbcreate",o.tid?"Salvar meu aquário":"Criar meu aquário",`<button type="button" class="btn ghost onb-skip" data-act="onbskip">Pular</button>`)}</section>`; }
+/* fim: "Por onde você quer começar?" */
+function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pronto"); }
+  const op=(a,ic,t,s)=>`<button type="button" class="card onb-opt" data-act="${a}"><span class="onb-oi" aria-hidden="true">${ic}</span><span class="onb-ot"><b>${t}</b><span class="small muted">${s}</span></span><span class="onb-ar" aria-hidden="true">›</span></button>`;
+  return `<section class="sec onb">
+    <div class="onb-done"><span class="onb-ic ok sm" aria-hidden="true">✓</span><p class="muted">${esc(d.name||"Seu aquário")} está pronto.</p><h1>Por onde você quer começar?</h1></div>
+    <div class="onb-opts">
+      ${op("onbtest","🧪","Registrar meu primeiro teste","Anote os parâmetros da água de hoje.")}
+      ${op("onbhab","🪸","Cadastrar meu primeiro habitante","Um coral, peixe ou invertebrado que já está no aquário.")}
+      ${op("onblib","📖","Conhecer novos animais","Veja a biblioteca e guarde os favoritos na Wishlist.")}
+      ${op("onbtour","🧭","Conhecer o app","Um passeio rápido pelas telas principais.")}
+    </div>
+    <div class="onb-cta"><button type="button" class="btn ghost onb-skip" data-act="onbdone">Agora não</button></div></section>`; }
+/* card do Painel só no aquário "Em planejamento": criar o aquário de verdade quando ele existir (as abas vazias já convidam para o resto) */
+function onbCard(){ const t=curTank(); if(!t||!t.plan||!t.onb||S.ro) return "";
+  return `<section class="sec"><div class="card onb-next"><button type="button" class="onb-nx" data-act="onbstart"><span><span class="small onb-k">Próximo passo</span><b>Criar meu aquário</b><span class="small muted">Quando o aquário existir, preencha os dados dele.</span></span><span class="onb-ar" aria-hidden="true">›</span></button>
+    <button type="button" class="btn ghost onb-x" data-act="onbhide" aria-label="Esconder próximo passo">✕</button></div></section>`; }
+function onbTankData(t){ const d=Object.assign({},t||{}); delete d.id; delete d.position; return d; }
+async function onbPatch(id,patch){ const t=S.tanks.find(x=>x.id===id); if(!t) return; const d=Object.assign(onbTankData(t),patch,{updatedAt:new Date().toISOString()});
+  Object.keys(d).forEach(k=>{ if(d[k]===undefined) delete d[k]; });
+  const {error}=await S.sb.from("tanks").update({data:d,updated_at:d.updatedAt}).eq("id",id); if(error) throw error; }
+function onbDrop(keep){ const o=S.onb; if(!o) return; const up=(o.uploads||[]).filter(x=>x&&x!==keep); if(up.length&&S.sb) S.sb.storage.from("photos").remove(up).catch(()=>{}); o.uploads=[]; }
+function onbGoPainel(){ if(S.view!=="painel"){ history.replaceState(null,"",location.pathname+location.search+"#painel"); S.view="painel"; } }
+/* volume digitado, sempre guardado em litros */
+function onbLiters(o){ const v=onbNum(o.liters); if(v==null) return null; return +(o.vu==="gal"?v*GAL:v).toFixed(1); }
+async function onbSave(withPhoto){ const o=S.onb; if(!o||S.saving) return;
+  if(withPhoto&&o.photo&&!o.light){ toast("Escolha a luz da foto: azul, branca ou da internet.",true); return; }
+  const name=String(o.name||"").trim()||"Meu reef";
+  const cur=o.tid?S.tanks.find(x=>x.id===o.tid):null;
+  const d=Object.assign(cur?onbTankData(cur):{dims:{l:null,w:null,h:null},startedAt:""},{name,liters:onbLiters(o),updatedAt:new Date().toISOString()});
+  delete d.plan; delete d.onb; delete d.targets; delete d.ttype;
+  if(o.calc){ const k=o.du==="in"?POL:1, cm=x=>{ const v=onbNum(x); return v==null?null:+(v*k).toFixed(1); }; const dm={l:cm(o.dl),w:cm(o.dw),h:cm(o.dh)}; if(dm.l&&dm.w&&dm.h) d.dims=dm; }
+  const pr=TG_PRESETS.find(p=>p.k===o.type); if(pr){ const st=tgStore(tgResolve(pr)); d.targets=st.targets; d.ttype=st.ttype; }
+  if(withPhoto&&o.photo){ d.photo=o.photo; d.photoLight=o.light; }
+  const id=o.tid||rid("k"); const pos=cur?cur.position||0:(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1);
+  S.saving=true; render();
+  try{ const {error}=await S.sb.from("tanks").upsert({id,data:d,position:pos,updated_at:d.updatedAt}); if(error) throw error;
+    if(cur&&cur.photo&&d.photo&&cur.photo!==d.photo) trashPhotos([{path:cur.photo,kind:"tank",ref_id:id,ref_name:name}]);
+    onbDrop(d.photo); S.onb=null; S.onbDone={name}; S.saving=false;
+    onbEv(withPhoto&&d.photo?"onb_foto_enviada":"onb_foto_pulada");
+    onbEv("onb_criou_"+o.type); if(o.calc) onbEv("onb_volume_medidas"); if(o.vu==="gal") onbEv("onb_volume_galoes");
+    onbGoPainel(); await loadTanks(); setTank(id);
+  }catch(e){ S.saving=false; toast(errMsg(e),true); render(); } }
+function onbLib(ini){ S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,mine:false},{ini:!!ini,fit:false,n:LIB_PAGE}); location.hash="#biblioteca"; }
+Object.assign(A,{
+  onbnext(){ const o=S.onb; if(!o) return;
+    if(o.step===2){ const r=parseNum(o.liters); if(r.bad||(r.v!=null&&r.v<=0)){ toast("Volume inválido. Deixe em branco se ainda não souber.",true); return; } }
+    if(o.step===0) o.step=1; else o.step=ONB_STEPS[ONB_STEPS.indexOf(o.step)+1]||4;
+    if(o.step===2&&!o.name) o.name="Meu reef";
+    render(); window.scrollTo(0,0); },
+  onbback(){ const o=S.onb; if(!o) return; const i=ONB_STEPS.indexOf(o.step);
+    if(i<=0){ if(o.tid){ onbDrop(); S.onb=null; } else o.step=0; } else o.step=ONB_STEPS[i-1]; render(); },
+  onbcalc(){ const o=S.onb; if(!o) return; o.calc=true; render(); const f=document.getElementById("onb-dl"); if(f) f.focus(); },
+  onbvu(el){ const o=S.onb; if(!o||o.vu===el.dataset.v) return; const v=onbNum(o.liters);
+    o.vu=el.dataset.v; if(v!=null) o.liters=onbFmtV(o.vu==="gal"?v/GAL:v*GAL); render(); },
+  onbdu(el){ const o=S.onb; if(!o||o.du===el.dataset.v) return; const k=el.dataset.v==="in"?1/POL:POL;
+    ["dl","dw","dh"].forEach(f=>{ const v=onbNum(o[f]); if(v!=null) o[f]=Number(v*k).toLocaleString("pt-BR",{maximumFractionDigits:el.dataset.v==="in"?2:1,useGrouping:false}); });
+    o.du=el.dataset.v; render(); },
+  async onbphoto(){ const o=S.onb; if(!o) return; const id=await uploadPhoto(4/3); if(!id||!S.onb) return; o.uploads.push(id); o.photo=id; o.light=""; render();
+    const l=await askLight(); if(l&&S.onb){ S.onb.light=l; render(); } },
+  onblight(el){ if(!S.onb) return; S.onb.light=el.dataset.v; render(); },
+  onbcreate(){ onbSave(true); },
+  onbskip(){ onbSave(false); },
+  async onbplan(){ if(S.saving) return; const id=rid("k"); const now=new Date().toISOString();
+    const d={name:"Em planejamento",dims:{l:null,w:null,h:null},liters:null,startedAt:"",photo:"",plan:true,onb:true,updatedAt:now};
+    S.saving=true; render();
+    try{ const {error}=await S.sb.from("tanks").upsert({id,data:d,position:S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1,updated_at:now}); if(error) throw error;
+      onbEv("onb_planejando"); onbDrop(); S.onb=null; S.saving=false; await loadTanks(); setTank(id,true); applyTank();
+      onbLib(false); toast("Toque no coração para guardar na Wishlist.");
+    }catch(e){ S.saving=false; toast(errMsg(e),true); render(); } },
+  onbstart(){ const t=curTank(); if(!t) return; onbNew(t.id); render(); window.scrollTo(0,0); },
+  onbtest(){ S.onbDone=null; render(); A.newtest(); },
+  onbhab(){ S.onbDone=null; render(); A.newcoral(); },
+  onblib(){ S.onbDone=null; onbLib(false); },
+  onbtour(){ S.onbDone=null; render(); window.scrollTo(0,0); requestAnimationFrame(()=>tourStart()); },
+  onbdone(){ S.onbDone=null; render(); },
+  async onbhide(){ const t=curTank(); if(!t) return; try{ await onbPatch(t.id,{onb:false}); await loadTanks(); }catch(e){ toast(errMsg(e),true); } },
+});
+document.addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.onb; if(!k||!S.onb) return; const o=S.onb; o[k]=e.target.value;
+  if(k==="type") render();
+  else if(k==="dl"||k==="dw"||k==="dh"){ const v=onbCalcV(o); if(v!=null){ o.liters=onbFmtV(v); const f=document.getElementById("onb-l"); if(f) f.value=o.liters; } } });
+document.addEventListener("change",e=>{ const k=e.target.dataset&&e.target.dataset.onb; if(k!=="type"||!S.onb) return; S.onb.type=e.target.value; render(); });
+
+/* ---------- tour "Conhecer o app" (v1.213) ----------
+   Fundo escurecido com um recorte em volta de cada parte do app e uma caixa de texto. Passo que não aparece na tela é pulado.
+   Conta na medição como tour_app (passo visto, concluiu ou parou). */
+const TOUR=[
+  {k:"painel",sel:'#nav a[data-v="painel"]',t:"Painel",p:"O resumo do seu aquário: o que pede atenção, seus habitantes e a Wishlist."},
+  {k:"parametros",sel:'#nav a[data-v="parametros"]',t:"Parâmetros",p:"Aqui você registra os testes da água e acompanha a evolução de cada parâmetro."},
+  {k:"habitantes",sel:'#nav a[data-v="habitantes"]',t:"Habitantes",p:"Aqui você cadastra os corais, peixes e invertebrados do seu aquário."},
+  {k:"wishlist",sel:'#nav a[data-v="wishlist"]',t:"Wishlist",p:"Os animais que você quer ter. Guarde pela Biblioteca, tocando no coração."},
+  {k:"menu",sel:"#menubtn",t:"Menu",p:"Seus aquários, lembretes, compartilhamentos, backup e preferências ficam aqui."},
+  {k:"aquario",sel:"#tankpick .tpbtn",t:"Trocar de aquário",p:"Toque aqui para trocar de aquário ou criar um novo."}];
+function tourEl(s){ const el=document.querySelector(s.sel); if(!el||el.closest("[hidden]")) return null; const r=el.getBoundingClientRect(); return r.width&&r.height?el:null; }
+function tourStart(){ if(S.tour) return; const steps=TOUR.filter(s=>tourEl(s)); if(!steps.length) return;
+  S.tour={steps,i:0}; onbEv("inicio","tour_app");
+  const host=document.createElement("div"); host.id="tour"; host.className="tour"; host.innerHTML=`<div class="tour-bg"></div><div class="tour-hole" aria-hidden="true"></div><div class="tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-p"></div>`;
+  document.body.appendChild(host); document.documentElement.classList.add("touring"); tourShow(); }
+function tourShow(){ const T=S.tour, host=document.getElementById("tour"); if(!T||!host) return; const s=T.steps[T.i], el=tourEl(s);
+  if(!el){ T.steps.splice(T.i,1); if(T.i>=T.steps.length) return tourEnd(true); return tourShow(); }
+  if(T.seen!==T.i){ T.seen=T.i; onbEv(s.k,"tour_app"); }
+  const last=T.i===T.steps.length-1, box=host.querySelector(".tour-box");
+  box.innerHTML=`<span class="small muted">${T.i+1} de ${T.steps.length}</span><h2 id="tour-t">${esc(s.t)}</h2><p id="tour-p">${esc(s.p)}</p>
+    <div class="tour-act"><button type="button" class="btn ghost" data-act="tourskip">${last?"Fechar":"Pular"}</button><button type="button" class="btn primary" data-act="tournext">${last?"Entendi":"Próximo"}</button></div>`;
+  tourPlace(); const b=box.querySelector('[data-act="tournext"]'); if(b) b.focus({preventScroll:true}); }
+function tourPlace(){ const T=S.tour, host=document.getElementById("tour"); if(!T||!host) return; const el=tourEl(T.steps[T.i]); if(!el) return;
+  const r=el.getBoundingClientRect(), pad=6, hole=host.querySelector(".tour-hole"), box=host.querySelector(".tour-box");
+  Object.assign(hole.style,{left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+pad*2)+"px",height:(r.height+pad*2)+"px"});
+  const vw=window.innerWidth, vh=window.innerHeight, bw=Math.min(340,vw-24); box.style.width=bw+"px";
+  const bh=box.offsetHeight, below=r.bottom+pad+12, above=r.top-pad-12-bh;
+  const top=below+bh<=vh-12||above<12?Math.min(below,vh-bh-12):above;
+  const left=Math.max(12,Math.min(r.left+r.width/2-bw/2,vw-bw-12));
+  box.style.top=Math.max(12,top)+"px"; box.style.left=left+"px"; }
+function tourEnd(done){ const T=S.tour; if(!T) return; S.tour=null;
+  onbEv(done?"concluiu":"parou_"+((T.steps[T.i]||{}).k||"fim"),"tour_app");
+  const host=document.getElementById("tour"); if(host) host.remove(); document.documentElement.classList.remove("touring"); }
+Object.assign(A,{
+  tournext(){ const T=S.tour; if(!T) return; if(T.i>=T.steps.length-1) return tourEnd(true); T.i++; tourShow(); },
+  tourskip(){ const T=S.tour; if(!T) return; tourEnd(T.i>=T.steps.length-1); },
+});
+["tournext","tourskip","onbtour","onbdone","onbcalc","onbvu","onbdu"].forEach(k=>OFF_OK.add(k));
+window.addEventListener("resize",()=>{ if(S.tour) tourPlace(); });
+document.addEventListener("keydown",e=>{ if(!S.tour) return; if(e.key==="Escape"){ e.stopPropagation(); tourEnd(false); } else if(e.key==="ArrowRight") A.tournext(); },true);
 function route(){ let h=location.hash.replace("#","");
   if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.188: aviso do celular abre no aquário do lembrete */
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
@@ -5192,6 +5431,7 @@ setInterval(()=>{ if(document.hidden||reduceMotion) return; document.querySelect
   addEventListener("load",()=>{ if(p.get("bar")!=="0"){ document.body.appendChild(bar); document.body.style.paddingBottom="64px"; }
     bar.querySelector("#demo-pl").onclick=e=>{ e.preventDefault(); if(location.hash!=="#parametros") location.hash="#parametros"; setTimeout(()=>{ const b=document.querySelector('[data-act="plist"]'); if(b) b.click(); },300); };
     if(p.get("abrir")!=="0") setTimeout(()=>{ if(location.hash!=="#parametros") location.hash="#parametros"; setTimeout(()=>{ const b=document.querySelector('[data-act="plist"]'); if(b) b.click(); },400); },900); }); })();
+
 </script>
 </body>
 </html>
