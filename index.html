@@ -1243,6 +1243,35 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .aq-cap .aq-own{justify-self:start;margin-top:4px;background:rgba(255,255,255,.22);color:#fff;font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;text-shadow:none}
 .lg-by{margin-left:auto}
 @media (max-width:360px){ .cv-tks{grid-template-columns:1fr} .cv-mine{flex-wrap:wrap} }
+/* sino de notificações */
+.bellbtn{position:relative}
+.bellbtn~.menubtn{margin-left:8px}
+.nt-ct{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+html.onphoto .nt-ct{box-shadow:none}
+#ntpop .nt-bg{position:fixed;inset:0;z-index:95}
+.nt-pop{position:fixed;right:max(12px,env(safe-area-inset-right));width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;z-index:96;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:6px 6px 10px}
+.nt-hd{display:flex;align-items:center;gap:6px;padding:6px 4px 6px 10px;position:sticky;top:-6px;background:var(--surface);z-index:1}
+.nt-hd h2{margin:0;font-size:17px;flex:1}
+.nt-x{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font-size:16px}
+.nt-list{list-style:none;margin:0;padding:0}
+.nt-it{display:flex;align-items:center;gap:4px;border-radius:12px}
+.nt-it:hover{background:var(--surface2,rgba(0,0,0,.04))}
+.nt-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 8px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.nt-ic{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft,rgba(0,140,160,.12));color:var(--accent)}
+.nt-ic svg{width:19px;height:19px}
+.nt-bad .nt-ic{background:rgba(220,60,60,.12);color:var(--bad)}
+.nt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nt-tx b{font-weight:600;font-size:14.5px;line-height:1.3}
+.nt-tx .small{line-height:1.35}
+.nt-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.nt-rd .nt-tx b{font-weight:500}
+.nt-rd .nt-ic{opacity:.6}
+.nt-ck{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;margin-right:4px}
+.nt-ck svg{width:18px;height:18px}
+.nt-ck:hover{color:var(--ok);border-color:var(--ok)}
+.nt-it .btn.sm{margin-right:6px}
+.nt-sec{margin:12px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+.nt-empty{margin:8px 10px 6px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1250,7 +1279,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <header>
   <div class="hwrap">
     <div class="brand">
-      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="bellbtn" class="menubtn bellbtn" data-act="ntopen" aria-label="Notificações" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-ct" hidden></span></button><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="navrow"><div id="tankpick" hidden></div>
     <nav id="nav">
@@ -4649,7 +4678,7 @@ function cvTanksLabel(r){ if(r.all_tanks) return "Todos os aquários"; const ns=
 async function loadMembers(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; const C=S.cv=S.cv||{}; if(C.loading) return; C.loading=true; C.err="";
   try{ const {data,error}=await S.sb.from("members").select(CV_SEL).order("created_at"); if(error) throw error; C.list=data||[]; }
   catch(e){ C.list=C.list||[]; C.err=errMsg(e); }
-  C.loading=false; cvPending(); if(["convidados","convidar","convidado","conta","aquarios"].includes(S.view)) safeRender(); else renderTankPick(); }
+  C.loading=false; cvPending(); try{ ntSync(); }catch(_){} if(["convidados","convidar","convidado","conta","aquarios"].includes(S.view)) safeRender(); else renderTankPick(); }
 async function cvErr(error){ try{ const j=error&&error.context&&await error.context.json(); if(j&&j.error) return j.error; }catch(_){} return errMsg(error); }
 /* convite que chegou para o meu e-mail: pergunta uma vez por sessão; quem veio pelo link do e-mail já aceitou lá */
 function cvPending(){ const me=myMail(); if(!me||S.recovery) return; const C=S.cv; C.asked=C.asked||{};
@@ -4661,7 +4690,7 @@ function cvAsk(r){ const host=document.createElement("div"); document.body.appen
   const who=esc(cvFirst(r.owner_label)||"Uma pessoa"), tk=r.all_tanks?"todos os aquários":cvTanksLabelFromInvite(r);
   host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="Convite para cuidar de um aquário"><div class="mhead"><h2>${who} convidou você</h2></div><div class="mbody">
     <p class="small muted">Para cuidar junto de ${esc(tk)}. Você vai poder ver e editar tudo, e receber os lembretes no celular. Os seus aquários continuam só seus.</p>
-    <div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-act="cvyes">Aceitar convite</button><button class="btn ghost" type="button" data-act="cvno">Recusar</button><button class="btn ghost" type="button" data-cvx="1">Decidir depois</button></div></div></div></div>`;
+    <div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-act="cvyes">Aceitar convite</button><button class="btn ghost" type="button" data-act="cvno">Recusar</button><button class="btn ghost" type="button" data-cvx="1">Decidir depois</button></div><p class="small muted" style="margin:10px 0 0">Se decidir depois, o convite fica guardado no sino, no topo da tela.</p></div></div></div>`;
   host.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; e.stopPropagation();
     if(b.dataset.cvx){ host.remove(); return; }
     b.disabled=true; const ok=await cvAnswer(r,b.dataset.act==="cvyes"); if(ok) host.remove(); else b.disabled=false; }); }
@@ -4793,9 +4822,78 @@ Object.assign(A,{
 (function(){ let d=today(); const chk=()=>{ if(today()!==d){ d=today(); if(S.authReady&&S.session&&!S.recovery) safeRender(); } };
   const arm=()=>{ const n=new Date(); const nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2); setTimeout(()=>{ chk(); arm(); },Math.max(1000,nx-n)); };
   arm(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); window.addEventListener("focus",chk); })();
+/* ---------- sino de notificações (prévia): convites, lembretes que tocaram e parâmetros fora do alvo ----------
+   A lista é montada com os dados que o app já tem. Só a marca de "lida" fica guardada (tabela notice_reads, uma linha por notificação lida),
+   para valer em todos os aparelhos da conta. Convite não se marca como lido: sai da lista quando a pessoa aceita ou recusa. */
+const NT_DAYS=30, NT_HOUR="09:00";
+function ntReadSet(){ const N=S.nt=S.nt||{}; if(!N.read){ N.read=new Set(); try{ JSON.parse(localStorage.getItem("ty-lidas-"+myUid())||"[]").forEach(k=>N.read.add(k)); }catch(_){} } return N.read; }
+function ntSaveLocal(){ try{ localStorage.setItem("ty-lidas-"+myUid(),JSON.stringify([...ntReadSet()].slice(-400))); }catch(_){} }
+async function ntLoad(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; const N=S.nt=S.nt||{}; if(N.loading||N.loaded===myUid()) return; N.loading=true;
+  try{ const {data,error}=await S.sb.from("notice_reads").select("key"); if(!error){ const r=ntReadSet(); (data||[]).forEach(x=>r.add(x.key)); N.loaded=myUid(); ntSaveLocal(); } }catch(_){}
+  N.loading=false; ntSync(); }
+async function ntMark(keys){ keys=keys.filter(k=>!ntReadSet().has(k)); if(!keys.length) return; keys.forEach(k=>ntReadSet().add(k)); ntSaveLocal(); ntSync();
+  if(S.ro||!S.sb||!S.session||S.session.offline) return;
+  try{ await S.sb.from("notice_reads").upsert(keys.map(key=>({key})),{onConflict:"user_id,key",ignoreDuplicates:true}); }catch(_){} }
+function ntTankName(id){ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:"Aquário"; }
+/* todas as notificações de agora, das mais novas para as mais antigas */
+function ntItems(){ if(S.ro||!S.session) return []; const out=[], tanks=new Set((S.tanks||[]).map(t=>t.id)), me=myMail();
+  cvList().filter(r=>r.status==="enviado"&&!r.member_id&&String(r.email).toLowerCase()===me&&r.owner_id!==myUid()).forEach(r=>{
+    const who=cvFirst(r.owner_label)||"Uma pessoa";
+    out.push({key:"cv:"+r.id,k:"cv",ic:"users",at:r.sent_at||r.created_at||"",t:who+" convidou você para cuidar junto",s:r.all_tanks?"Todos os aquários":cvTanksLabelFromInvite(r).replace(/^./,c=>c.toUpperCase()),id:r.id}); });
+  const now=rmNow(), td=today();
+  (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||r.paused||!r.next) return; const st=rmState(r);
+    if(st.k!=="late"&&!(st.k==="today"&&(r.time||NT_HOUR)<=now)) return;
+    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||"Lembrete",s:ntTankName(tk)+" · "+rmWhen(r).t,tank:tk,bad:st.k==="late"}); });
+  const lim=rmAdd(td,-NT_DAYS), byTank=new Map();
+  (S.allTests||[]).forEach(x=>{ const tk=tankOf("tests",x.id); if(!tanks.has(tk)||!x.date||x.date<lim) return; const l=byTank.get(tk)||[]; l.push(x); byTank.set(tk,l); });
+  byTank.forEach((ts,tk)=>{ const t=(S.tanks||[]).find(x=>x.id===tk); ts.sort((a,b)=>tkey(a)<tkey(b)?1:-1);
+    allP(t).filter(p=>!p.hid&&p.ok).forEach(p=>{ const x=ts.find(y=>y[p.k]!=null); if(!x) return; const st=status(p,x[p.k],(x.qual||{})[p.k]); if(st!=="bad"&&st!=="warn") return;
+      out.push({key:"pa:"+x.id+":"+p.k,k:"pa",ic:"drop",at:x.date+"T"+(()=>{ const m=minutes(x.time); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); })(),t:p.l+(st==="bad"?" fora do alvo":" pede atenção"),
+        s:ntTankName(tk)+" · "+fmtV(p,x)+(p.u?" "+p.u:"")+" · alvo "+p.alvo,tank:tk,bad:st==="bad"}); }); });
+  const rd=ntReadSet(); out.forEach(n=>n.read=n.k!=="cv"&&rd.has(n.key));
+  return out.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0); }
+function ntCount(){ return ntItems().filter(n=>!n.read).length; }
+const NT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function ntSync(){ const b=$("#bellbtn"), mb=$("#menubtn"); if(!b) return; b.hidden=!mb||mb.hidden; if(b.hidden){ if(S.ntOpen) ntClose(); return; }
+  const N=S.nt=S.nt||{}; if(N.loaded!==myUid()&&!N.loading) setTimeout(ntLoad,0);
+  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n);
+  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":"Notificações: "+n+" novas"):"Notificações");
+  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(_){}
+  if(S.ntOpen) ntPaint(); }
+function ntRow(n){ const cls="nt-it"+(n.read?" nt-rd":"")+(n.bad?" nt-bad":"");
+  const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">Responder</button>`
+    :n.read?"":`<button class="nt-ck" type="button" data-act="ntread" data-key="${esc(n.key)}" aria-label="Marcar como lida: ${esc(n.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+  return `<li class="${cls}"><button class="nt-main" type="button" data-act="ntgo" data-key="${esc(n.key)}"><span class="nt-ic nt-${n.k}" aria-hidden="true">${n.k==="cv"?aIco("users"):n.k==="rm"?NT_SVG:rmIco("drop")}</span>
+    <span class="nt-tx"><b>${esc(n.t)}</b><span class="small muted">${esc(n.s)}</span></span>${n.read?"":'<span class="nt-dot" aria-label="Nova"></span>'}</button>${side}</li>`; }
+function ntHtml(){ const L=ntItems(), nu=L.filter(n=>!n.read), rd=L.filter(n=>n.read), canAll=nu.some(n=>n.k!=="cv");
+  return `<div class="nt-hd"><h2 id="nt-title">Notificações</h2>${canAll?'<button class="btn sm ghost" type="button" data-act="ntall">Marcar todas como lidas</button>':""}<button class="iconbtn nt-x" type="button" data-act="ntclose" aria-label="Fechar notificações">✕</button></div>
+    ${!L.length?'<p class="nt-empty muted">Nada novo por aqui. Convites, lembretes que tocaram e parâmetros fora do alvo aparecem neste sino.</p>':""}
+    ${nu.length?`<ul class="nt-list">${nu.map(ntRow).join("")}</ul>`:L.length?'<p class="nt-empty muted">Você já viu tudo.</p>':""}
+    ${rd.length?`<p class="nt-sec small muted">Lidas</p><ul class="nt-list">${rd.map(ntRow).join("")}</ul>`:""}`; }
+function ntPlace(){ const p=$("#ntpop"), b=$("#bellbtn"); if(!p||!b) return; const r=b.getBoundingClientRect(); const q=p.querySelector(".nt-pop"); p.style.top=""; q.style.top=Math.max(8,Math.round(r.bottom+8))+"px"; q.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px"; }
+function ntPaint(){ const p=$("#ntpop .nt-pop"); if(!p) return; const st=p.scrollTop, f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key;
+  p.innerHTML=ntHtml(); p.scrollTop=st; ntPlace(); const keep=f&&p.querySelector(`[data-key="${f.replace(/["\\]/g,"\\$&")}"]`); (keep||p.querySelector(".nt-x")).focus({preventScroll:true}); }
+function ntOpen(){ if(S.ntOpen) return; S.ntOpen=true; const h=document.createElement("div"); h.id="ntpop";
+  h.innerHTML=`<div class="nt-bg" data-act="ntclose"></div><div class="nt-pop" role="dialog" aria-modal="false" aria-labelledby="nt-title"></div>`; document.body.appendChild(h);
+  const b=$("#bellbtn"); if(b) b.setAttribute("aria-expanded","true"); ntPaint(); }
+function ntClose(){ if(!S.ntOpen) return; S.ntOpen=false; const h=$("#ntpop"); if(h) h.remove(); const b=$("#bellbtn"); if(b){ b.setAttribute("aria-expanded","false"); if(!b.hidden) b.focus({preventScroll:true}); } }
+document.addEventListener("keydown",e=>{ if(S.ntOpen&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); ntClose(); } },true);
+window.addEventListener("resize",()=>{ if(S.ntOpen) ntPlace(); });
+Object.assign(A,{
+  ntopen(){ if(S.ntOpen){ ntClose(); return; } ntOpen(); try{ tyUso.ev("abriu_notificacoes"); }catch(_){} },
+  ntclose(){ ntClose(); },
+  ntread(el){ ntMark([el.dataset.key]); try{ tyUso.ev("leu_notificacao"); }catch(_){} },
+  ntall(){ const ks=ntItems().filter(n=>!n.read&&n.k!=="cv").map(n=>n.key); ntMark(ks); try{ tyUso.ev("leu_todas_notificacoes"); }catch(_){} toast(ks.length===1?"1 notificação marcada como lida":ks.length+" notificações marcadas como lidas"); },
+  ntgo(el){ const n=ntItems().find(x=>x.key===el.dataset.key); if(!n) return; ntClose();
+    if(n.k==="cv"){ const r=cvList().find(x=>x.id===n.id); if(r) cvAsk(r); return; }
+    ntMark([n.key]); try{ tyUso.ev("abriu_notificacao"); }catch(_){}
+    if(n.tank&&n.tank!==S.tank) setTank(n.tank,true); applyTank();
+    location.hash=n.k==="rm"?"#lembretes/"+encodeURIComponent(n.tank):"#parametros"; scrollTo(0,0); },
+});
+["ntopen","ntclose","ntgo","ntread","ntall"].forEach(k=>OFF_OK.add(k));
 /* ---------- v1.181: menu ☰ da conta, foto no Painel e Meus aquários ---------- */
 function chromeSync(){ const nav=$("#nav"), mb=$("#menubtn"); if(mb) mb.hidden=!!(nav.hidden||S.ro||!S.session);
-  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
+  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} try{ ntSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
 /* painel lateral: a rota #conta mostra a tela de baixo (S.under) e abre a Conta por cima */
 function drawerSync(){ const d=$("#drawer"); if(!d) return;
   const want=S.view==="conta"&&!$("#nav").hidden&&!S.ro&&!!S.session&&!S.recovery;
