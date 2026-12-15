@@ -2,7 +2,7 @@
 // antes só aceitava quem conseguia ler corals (só o dono); agora aceita qualquer conta logada (confere em /auth/v1/user).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const ALLOWED_ORIGINS = ["https://alvarodsz.github.io", "http://localhost:8765"];
+const ALLOWED_ORIGINS = ["https://tankyoureef.github.io", "https://alvarodsz.github.io", "http://localhost:8765"];
 const MAX_BYTES = 10 * 1024 * 1024;
 
 function cors(origin: string | null) {
