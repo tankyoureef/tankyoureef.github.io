@@ -1182,7 +1182,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.212";
+const APP_VERSION="v1.213";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2276,7 +2276,7 @@ function aRow(o){ const dis=!!o.dis, go=!dis&&(o.href||o.act);
   if(o.href) return `<a class="ac-r" href="${o.href}">${inner}</a>`;
   if(o.act) return `<button type="button" class="ac-r" data-act="${o.act}">${inner}</button>`;
   return `<div class="ac-r">${inner}</div>`; }
-function aSec(title,rows){ return `<div class="ac-sec"><h3 class="ac-sh">${title}</h3><div class="ac-grp">${rows}</div></div>`; }
+function aSec(title,rows){ return `<div class="ac-sec">${title?`<h3 class="ac-sh">${title}</h3>`:""}<div class="ac-grp">${rows}</div></div>`; }
 function acctSince(){ const c=S.session&&S.session.user&&S.session.user.created_at; if(!c) return ""; const d=new Date(c); if(isNaN(d)) return "";
   return "Conta desde "+d.toLocaleDateString("pt-BR",{month:"short",year:"numeric"}).replace(" de "," "); }
 function habCount(){ return (S.allCorals||[]).filter(c=>!c.wish&&!c.gone).reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0); }
@@ -2315,14 +2315,13 @@ function vConta(){
       (nTr?aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr,href:"#lixeira"}):"")+
       aRow({ic:"history",tone:"blue",t:"Histórico de alterações",s:"Tudo o que mudou, com data e hora",href:"#log",dis:off}))}
     ${aSec("Preferências",`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">Aparência</span><span class="ac-s">"Sistema" segue o modo claro ou escuro do celular</span></span></div>
-      <div class="seg ac-seg" role="group" aria-label="Modo de exibição">${opt("system","Sistema")}${opt("light","Claro")}${opt("dark","Escuro")}</div></div>`+
-      (window.tyUso?`<button type="button" class="ac-r" data-act="usostats" role="switch" aria-checked="${tyUso.isOn()}"><span class="ac-ic t-purple">${aIco("chart")}</span><span class="ac-tx"><span class="ac-t">Enviar estatísticas de uso</span><span class="ac-s">Conta quais partes do app são usadas, sem saber quem é você. Nada do que você cadastra é enviado.</span></span><span class="ac-sw${tyUso.isOn()?" on":""}" aria-hidden="true"></span></button>`:""))}
+      <div class="seg ac-seg" role="group" aria-label="Modo de exibição">${opt("system","Sistema")}${opt("light","Claro")}${opt("dark","Escuro")}</div></div>`)}
     ${window.tyUso&&tyUso.isAdmin()&&!off?aSec("Administração",aRow({ic:"chart",tone:"blue",t:"Uso do app",s:"Quantas pessoas usam e o que mais fazem",href:"#uso"})):""}
     ${aSec("Login e segurança",
       aRow({ic:"mail",tone:"gray",t:"E-mail",s:esc(email)})+
       aRow({ic:"lock",tone:"gray",t:"Alterar senha",s:"Ou receber um link por e-mail",act:"changepass",dis:off}))}
     ${aSec("Ajuda e sobre",
-      aRow({ic:"shield",tone:"gray",t:"Política de privacidade",s:"Ainda não publicada"})+
+      aRow({ic:"shield",tone:"gray",t:"Privacidade",s:"Política de privacidade e estatísticas de uso",href:"#privacidade"})+
       aRow({ic:"doc",tone:"gray",t:"Termos de uso",s:"Ainda não publicados"})+
       aRow({ic:"info",tone:"gray",t:"Sobre e créditos",s:"Versão, ícones e licenças",v:APP_VERSION,href:"#sobre"}))}
     <div class="ac-out">
@@ -2343,6 +2342,23 @@ function vBackup(){
       <span class="small muted">Baixa uma cópia dos dados (aquários, habitantes e testes) para o seu aparelho.</span></div>
     <div class="card"><h3>Cópia para usar sem internet</h3>
       <span class="small muted">O app também guarda neste aparelho uma cópia para consulta sem internet (dados e fotos reduzidas). Ela é atualizada ao abrir e a cada Salvar, e é apagada ao sair da conta.</span></div>
+  </section>`;
+}
+function vPrivacidade(){
+  const on=!!(window.tyUso&&tyUso.isOn());
+  return `<section class="sec acct">
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Privacidade</h2></div>
+    ${aSec("",aRow({ic:"doc",tone:"gray",t:"Política de privacidade",s:"Ainda não publicada"})+
+      (window.tyUso?aRow({ic:"chart",tone:"gray",t:"Enviar estatísticas de uso",s:on?"Ligado":"Desligado",href:"#estatisticas"}):""))}
+  </section>`;
+}
+function vEstatisticas(){
+  const on=!!(window.tyUso&&tyUso.isOn());
+  return `<section class="sec acct">
+    <div class="lg-top"><a class="btn sm ghost" href="#privacidade" aria-label="Voltar para Privacidade">←</a><h2>Estatísticas de uso</h2></div>
+    <div class="card"><h3>O que é enviado</h3>
+      <span class="small muted">O app conta quais telas e botões são usados, junto com o tipo de aparelho, o sistema e a versão do app. Cada aparelho é identificado só por um código aleatório. Seu nome, seu e-mail e nada do que você cadastra são enviados.</span></div>
+    ${window.tyUso?aSec("",`<button type="button" class="ac-r" data-act="usostats" role="switch" aria-checked="${on}"><span class="ac-ic t-purple">${aIco("chart")}</span><span class="ac-tx"><span class="ac-t">Enviar estatísticas de uso</span><span class="ac-s">Ajuda a melhorar o Tank You</span></span><span class="ac-sw${on?" on":""}" aria-hidden="true"></span></button>`):""}
   </section>`;
 }
 function vSobre(){
@@ -2578,7 +2594,7 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -3894,7 +3910,10 @@ const A = {
   authmode(el){ S.authMode=el.dataset.m||"login"; render(); },
   changepass(){ S.recovery=true; S.recoveryForced=false; render(); },
   theme(el){ applyTheme(el.dataset.t); render(); },
-  usostats(){ tyUso.actions.usostats(); }, usodays(el){ tyUso.actions.usodays(el); }, usomine(){ tyUso.actions.usomine(); },
+  usostats(){ if(!tyUso.isOn()){ tyUso.actions.usostats(); return; }
+    askSheet("Desligar as estatísticas de uso?",`<p class="small muted">As estatísticas não levam seu nome, seu e-mail nem nada do que você cadastra. Elas mostram quais partes do app são usadas e são importantes para melhorar o Tank You.</p><p class="small muted">Tem certeza de que quer desligar?</p>`,
+      `<button class="btn primary" type="button" data-ask="keep">Manter ligado</button><button class="btn ghost" type="button" data-ask="off">Desligar</button>`,
+      k=>{ if(k==="off") tyUso.actions.usostats(); else tyUso.ev("manteve_estatisticas"); }); }, usodays(el){ tyUso.actions.usodays(el); }, usomine(){ tyUso.actions.usomine(); },
   async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(error.message,true); else { toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
   async savecoral(el){ await saveCoralNow(); if(!S.dirty && S.modalKind==="coral"){ closeModalNow(true); } },
   async discard(el){ await discardCoral(); if(el.dataset.close) closeModalNow(true); else renderModal(); },
@@ -4890,7 +4909,7 @@ function route(){ let h=location.hash.replace("#","");
   if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.188: aviso do celular abre no aquário do lembrete */
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","biblioteca","lembretes","aquarios","uso"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
   if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
   /* v1.181: o que fica atrás do menu, e se a subpágina veio do menu (o "←" volta no histórico) */
