@@ -2366,11 +2366,10 @@ function vBackup(){
   </section>`;
 }
 function vPrivacidade(){
-  const on=!!(window.tyUso&&tyUso.isOn());
   return `<section class="sec acct">
     <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Privacidade</h2></div>
     ${aSec("",aRow({ic:"doc",tone:"gray",t:"Política de privacidade",s:"Ainda não publicada"})+
-      (window.tyUso?aRow({ic:"chart",tone:"gray",t:"Enviar estatísticas de uso",s:on?"Ligado":"Desligado",href:"#estatisticas"}):""))}
+      (window.tyUso?aRow({ic:"chart",tone:"gray",t:"Estatísticas de uso",href:"#estatisticas"}):""))}
   </section>`;
 }
 function vEstatisticas(){
