@@ -57,7 +57,8 @@ async function sendPush(sub, payload, vapid, subject, ttl = 86400) {
 //   Vários de uma vez viram um aviso só. Cada lembrete é avisado uma vez por dia (tabela push_sent); se continuar atrasado,
 //   o aviso volta no dia seguinte na mesma hora, com "Atrasado N dias" (pedido de 13/12).
 // - O app chama com o login da conta e {mode:"test", endpoint} para mandar um aviso de teste a este aparelho.
-// Várias contas (multiusuario.sql): cada conta recebe só os próprios lembretes, nos aparelhos dela (push_subs.user_id).
+// Várias contas (multiusuario.sql): cada conta recebe os próprios lembretes, nos aparelhos dela (push_subs.user_id).
+// Convidados (convidados.sql): o convidado ativo também recebe os lembretes dos aquários do dono que ele cuida.
 // As chaves de envio (VAPID) são criadas aqui no primeiro uso e ficam em push_vapid, que só o servidor lê.
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -130,8 +131,12 @@ Deno.serve(async (req) => {
   for (const s of allSubs) { const l = subsBy.get(s.user_id) ?? []; l.push(s); subsBy.set(s.user_id, l); }
 
   const now = nowSP();
-  // só contas com aparelho inscrito
-  const users = [...subsBy.keys()];
+  // só contas com aparelho inscrito, e os donos dos aquários que essas contas cuidam como convidadas (convidados.sql)
+  const subUsers = [...subsBy.keys()];
+  const { data: mems } = await sb.from("members").select("owner_id,member_id,all_tanks,tank_ids").eq("status", "ativo").in("member_id", subUsers);
+  const memsBy = new Map<string, any[]>();
+  for (const m of mems ?? []) { const l = memsBy.get(m.owner_id) ?? []; l.push(m); memsBy.set(m.owner_id, l); }
+  const users = [...new Set([...subUsers, ...memsBy.keys()])];
   const [{ data: rems, error: e1 }, { data: tanks }] = await Promise.all([
     sb.from("reminders").select("id,tank_id,user_id,data").in("user_id", users),
     sb.from("tanks").select("id,user_id,data").in("user_id", users),
@@ -146,9 +151,15 @@ Deno.serve(async (req) => {
     const t = /^\d\d:\d\d$/.test(d.time || "") ? d.time : DEFAULT_TIME;
     // vence no dia e na hora; se continuar atrasado, avisa de novo todo dia na mesma hora (um aviso por lembrete por dia)
     if (d.next > now.date || t > now.time) continue;
-    const l = dueBy.get(r.user_id) ?? [];
-    l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) ?? "Aquário", name: d.name || "Lembrete", next: d.next, time: d.time || "", key: `${r.id}|${d.next}|${t}|${now.date}` });
-    dueBy.set(r.user_id, l); dueCount++;
+    // quem recebe: o dono (se tem aparelho) e cada convidado ativo com acesso a este aquário
+    const to = (subsBy.has(r.user_id) ? [r.user_id] : []).concat((memsBy.get(r.user_id) ?? []).filter((m) => m.all_tanks || (m.tank_ids ?? []).includes(r.tank_id)).map((m) => m.member_id));
+    const base = `${r.id}|${d.next}|${t}|${now.date}`;
+    for (const uid of new Set(to)) {
+      const l = dueBy.get(uid) ?? [];
+      // a chave do dono continua igual à de antes (não repete aviso já mandado hoje); a do convidado leva o id dele
+      l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) ?? "Aquário", name: d.name || "Lembrete", next: d.next, time: d.time || "", key: uid === r.user_id ? base : base + "|" + uid });
+      dueBy.set(uid, l); dueCount++;
+    }
   }
   if (!dueCount) return json({ subs: allSubs.length, due: 0 });
   const allKeys = [...dueBy.values()].flat().map((x) => x.key);
