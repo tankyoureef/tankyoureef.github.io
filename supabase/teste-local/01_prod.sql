@@ -1,0 +1,20 @@
+set search_path = public, extensions;
+create table public.tanks(id text primary key, data jsonb not null, position int not null default 0, updated_at timestamptz not null default now());
+create table public.tests(id text primary key, data jsonb not null, tank_id text not null default 'tank-principal' references public.tanks(id) on delete cascade, updated_at timestamptz not null default now());
+create table public.corals(id text primary key, data jsonb not null, tank_id text not null default 'tank-principal' references public.tanks(id) on delete cascade, updated_at timestamptz not null default now());
+create table public.reminders(id text primary key, data jsonb not null, tank_id text not null default 'tank-principal' references public.tanks(id) on delete cascade, updated_at timestamptz not null default now());
+create index corals_tank_id_idx on public.corals(tank_id); create index tests_tank_id_idx on public.tests(tank_id); create index reminders_tank_id_idx on public.reminders(tank_id);
+create table public.audit_log(id bigint generated always as identity primary key, at timestamptz not null default now(), user_id uuid default auth.uid(), tank_id text, entity text not null, entity_id text not null, name text, action text not null, changes jsonb not null default '[]', snapshot jsonb);
+create index audit_log_at on public.audit_log(at desc); create index audit_log_entity on public.audit_log(entity, entity_id, at desc);
+create table public.photo_trash(path text primary key, kind text not null default 'coral', ref_id text, ref_name text, item jsonb, trashed_at timestamptz not null default now());
+create table public.shares(id uuid primary key default gen_random_uuid(), token text not null unique default replace(replace(rtrim(encode(gen_random_bytes(24),'base64'),'='),'+','-'),'/','_'), tank_id text not null references public.tanks(id) on delete cascade, scope text not null check (scope = any(array['all','params','inhabitants'])), pages text[] check (pages is null or (cardinality(pages) between 1 and 4 and pages <@ array['painel','parametros','habitantes','wishlist'])), expires_at timestamptz, created_at timestamptz not null default now());
+create index shares_tank_idx on public.shares(tank_id);
+create table public.push_subs(endpoint text primary key, p256dh text not null, auth text not null, device text, created_at timestamptz not null default now(), last_ok timestamptz, last_err text);
+create table public.push_sent(key text primary key, sent_at timestamptz not null default now());
+create table public.push_vapid(id int primary key default 1 check (id=1), pub text not null, jwk jsonb not null, created_at timestamptz not null default now());
+do $$ declare t text; begin foreach t in array array['tanks','tests','corals','reminders','audit_log','photo_trash','shares','push_subs','push_sent','push_vapid'] loop execute format('alter table public.%I enable row level security', t); end loop; end $$;
+revoke all on public.shares from anon, authenticated;
+grant select(id,token,tank_id,scope,pages,expires_at,created_at), insert(id,token,tank_id,scope,pages,expires_at,created_at), references(id,token,tank_id,scope,pages,expires_at,created_at), update(scope,expires_at,pages) on public.shares to authenticated;
+grant delete on public.shares to authenticated;
+
+create or replace function public.is_owner() returns boolean language sql stable set search_path to '' as $f$ select coalesce(lower(auth.jwt() ->> 'email') = 'alvarodsz@gmail.com', false) $f$;
