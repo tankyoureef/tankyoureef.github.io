@@ -1224,6 +1224,54 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .or-f small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .or-src{margin:4px 0 0}
 @media (max-width:760px){.or-m{inset:0;max-height:none;border-radius:0}}
+/* convidar aquarista */
+.cv-av{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:var(--accent);font-weight:600;font-size:15px}
+.cv .ac-r .chip{flex:0 0 auto}
+.cv-intro .row{margin-top:8px}
+.cv-tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin:6px 0}
+.cv-tk{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px}
+.cv-tk input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
+.cv-tk:has(input:checked){border-color:var(--accent);background:var(--band)}
+.cv-tk span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-can{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.cv-can ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px;color:var(--muted)}
+.cv-who{display:flex;gap:12px;align-items:flex-start}
+.cv-who .cv-av{width:44px;height:44px;font-size:18px}
+.cv-mine .btn{flex:0 0 auto}
+.cv form.card,.cv .card{gap:10px}
+.tp-own{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.aq-cap .aq-own{justify-self:start;margin-top:4px;background:rgba(255,255,255,.22);color:#fff;font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;text-shadow:none}
+.lg-by{margin-left:auto}
+@media (max-width:360px){ .cv-tks{grid-template-columns:1fr} .cv-mine{flex-wrap:wrap} }
+/* sino de notificações */
+.bellbtn{position:relative}
+.bellbtn~.menubtn{margin-left:8px}
+.nt-ct{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+html.onphoto .nt-ct{box-shadow:none}
+#ntpop .nt-bg{position:fixed;inset:0;z-index:95}
+.nt-pop{position:fixed;right:max(12px,env(safe-area-inset-right));width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;z-index:96;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:6px 6px 10px}
+.nt-hd{display:flex;align-items:center;gap:6px;padding:6px 4px 6px 10px;position:sticky;top:-6px;background:var(--surface);z-index:1}
+.nt-hd h2{margin:0;font-size:17px;flex:1}
+.nt-x{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font-size:16px}
+.nt-list{list-style:none;margin:0;padding:0}
+.nt-it{display:flex;align-items:center;gap:4px;border-radius:12px}
+.nt-it:hover{background:var(--surface2,rgba(0,0,0,.04))}
+.nt-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 8px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.nt-ic{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft,rgba(0,140,160,.12));color:var(--accent)}
+.nt-ic svg{width:19px;height:19px}
+.nt-bad .nt-ic{background:rgba(220,60,60,.12);color:var(--bad)}
+.nt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nt-tx b{font-weight:600;font-size:14.5px;line-height:1.3}
+.nt-tx .small{line-height:1.35}
+.nt-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.nt-rd .nt-tx b{font-weight:500}
+.nt-rd .nt-ic{opacity:.6}
+.nt-ck{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;margin-right:4px}
+.nt-ck svg{width:18px;height:18px}
+.nt-ck:hover{color:var(--ok);border-color:var(--ok)}
+.nt-it .btn.sm{margin-right:6px}
+.nt-sec{margin:12px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+.nt-empty{margin:8px 10px 6px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1231,7 +1279,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <header>
   <div class="hwrap">
     <div class="brand">
-      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="bellbtn" class="menubtn bellbtn" data-act="ntopen" aria-label="Notificações" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-ct" hidden></span></button><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="navrow"><div id="tankpick" hidden></div>
     <nav id="nav">
@@ -1262,12 +1310,12 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <script src="supabase.js"></script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=7"></script>
+<script src="uso.js?v=8"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.218";
+const APP_VERSION="v1.219";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2356,6 +2404,7 @@ const AIC={chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14a6.5 6.5 0 0 1 3 6"/>',
   book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'};
 function aIco(k){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AIC[k]||""}</svg>`; }
 /* uma linha da lista: link (href), botão (act) ou só informação; dis = precisa de internet */
@@ -2379,6 +2428,8 @@ function vConta(){
   let nTr=null, nSh=null;
   if(!off){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.busy) setTimeout(()=>trashLoad(T),0); nTr=T.loaded&&!T.err?T.rows.length:null;
     if(!S.shr||S.shr.list==null){ if(!S.shr||!S.shr.loading) setTimeout(loadShares,0); } else if(!S.shr.err) nSh=S.shr.list.length; }
+  if(!off&&(!S.cv||(!S.cv.list&&!S.cv.loading))) setTimeout(loadMembers,0);
+  const nCv=cvList().filter(r=>r.owner_id===myUid()&&r.member_id!==myUid()).length;
   const g=goneCounts(), nG=(S.gone||[]).length;
   const gTxt=nG?[`${g.morreu} ${g.morreu===1?"morreu":"morreram"}`,`${g.vendido} ${g.vendido===1?"vendido":"vendidos"}`,`${g.doado} ${g.doado===1?"doado":"doados"}`].join(" · "):"Ninguém saiu do aquário ainda";
   const since=acctSince();
@@ -2397,6 +2448,7 @@ function vConta(){
     ${aSec("Meus aquários",
       aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Fotos e últimos parâmetros de cada um",v:nT,href:"#aquarios"})+
       aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
+      aRow({ic:"users",tone:"teal",t:"Convidar aquarista",s:"Para cuidar junto, com acesso para editar",badge:nCv?plural(nCv,"pessoa","pessoas"):"",href:"#convidados",dis:off})+
       (nG?aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG,href:"#ex"}):"")+
       aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
     ${aSec("Meus dados",
@@ -2532,7 +2584,7 @@ function shareURL(tok){ return location.origin+location.pathname+"?s="+encodeURI
 function vShareGone(){ return `<section class="sec"><div class="card empty-state" style="padding:24px;display:grid;gap:10px;justify-items:center;text-align:center">
   <span style="font-size:36px">🐠</span><h2>Link indisponível</h2><span class="small muted">Este link expirou ou foi encerrado. Peça um link novo a quem compartilhou o aquário.</span></div></section>`; }
 async function loadShares(){ if(S.ro||!S.sb||!S.session) return; S.shr=S.shr||{pages:["parametros","habitantes"],dur:"perm",date:"",tank:""}; if(S.shr.loading) return; S.shr.err=""; S.shr.loading=true;
-  try{ const {data,error}=await S.sb.from("shares").select("id,token,tank_id,scope,pages,expires_at,created_at").order("created_at",{ascending:false}); if(error) throw error;
+  try{ const {data,error}=await S.sb.from("shares").select("id,token,tank_id,scope,pages,expires_at,created_at,created_by").order("created_at",{ascending:false}); if(error) throw error;
     const now=Date.now(); S.shr.list=data.filter(r=>!r.expires_at||new Date(r.expires_at).getTime()>now); }
   catch(e){ S.shr.list=S.shr.list||[]; S.shr.err=errMsg(e); }
   S.shr.loading=false; if(S.view==="compartilhar"||S.view==="conta") safeRender(); }
@@ -2544,7 +2596,7 @@ function vShare(){ const H=S.shr=S.shr||{pages:["parametros","habitantes"],dur:"
   const tname=id=>{ const t=S.tanks.find(x=>x.id===id); return t?t.name:"Aquário"; };
   const L=H.list;
   const rows=!L?`<span class="small muted">Carregando…</span>`:!L.length?`<div class="empty-state small muted">Nenhum link ativo.</div>`:L.map(r=>{ const u=shareURL(r.token), arm=S.confirm["sh"+r.id];
-    const head=`<div><b>${esc(tname(r.tank_id))}</b> · ${esc(shPagesLabel(shPagesOf(r)))}<div class="small muted">${r.expires_at?"Até "+fmtDT(r.expires_at):"Permanente"}</div><div class="shurl num">${esc(u)}</div></div>`;
+    const head=`<div><b>${esc(tname(r.tank_id))}</b> · ${esc(shPagesLabel(shPagesOf(r)))}<div class="small muted">${r.expires_at?"Até "+fmtDT(r.expires_at):"Permanente"}${r.created_by&&r.created_by!==myUid()?" · criado por "+esc(cvName(r.created_by)):""}</div><div class="shurl num">${esc(u)}</div></div>`;
     if(H.ed&&H.ed.id===r.id) return `<div class="shrow sh-ed">${head}${shEditBox(r,minD,chip)}</div>`;
     return `<div class="shrow">${head}
       <div class="row"><button type="button" class="btn sm" data-act="shcopy" data-t="${esc(r.token)}">Copiar link</button>${navigator.share?`<button type="button" class="btn sm ghost" data-act="shsend" data-t="${esc(r.token)}">Enviar</button>`:""}<button type="button" class="btn sm ghost" data-act="shedit" data-id="${esc(r.id)}">Editar</button><button type="button" class="btn sm ghost danger" data-act="shend" data-id="${esc(r.id)}">${arm?"Toque de novo para encerrar":"Encerrar"}</button></div></div>`; }).join("");
@@ -2612,7 +2664,7 @@ function logEntry(e,showName){ const dt=new Date(e.at); const hh=dt.toLocaleTime
   const live=e.entity==="coral"&&e.action!=="delete"&&(S.allCorals||[]).some(c=>c.id===e.entity_id);
   const tk=e.entity!=="tank"&&S.tanks.length>1?(S.tanks.find(t=>t.id===e.tank_id)||{}).name:"";
   const lines=e.action==="create"?logCreate(e):e.action==="delete"?"":(e.changes||[]).map(logLine).join("");
-  return `<div class="card lg-e"><div class="lg-h"><span class="t">${hh}</span><span class="chip ${ac}">${al}</span>${showName?(live?`<a class="nm" href="#h/${encodeURIComponent(e.entity_id)}">${logName(e)}</a>`:`<span class="nm">${logName(e)}</span>`):""}${tk?`<span class="chip neutral">${esc(tk)}</span>`:""}</div>${lines?`<ul>${lines}</ul>`:""}</div>`; }
+  return `<div class="card lg-e"><div class="lg-h"><span class="t">${hh}</span><span class="chip ${ac}">${al}</span>${showName?(live?`<a class="nm" href="#h/${encodeURIComponent(e.entity_id)}">${logName(e)}</a>`:`<span class="nm">${logName(e)}</span>`):""}${tk?`<span class="chip neutral">${esc(tk)}</span>`:""}${e.by_user&&e.by_user!==myUid()?`<span class="lg-by small muted">por ${esc(cvName(e.by_user))}</span>`:""}</div>${lines?`<ul>${lines}</ul>`:""}</div>`; }
 function logList(rows,showName){ let out="",day=""; const td=new Date().toDateString(), yd=new Date(Date.now()-864e5).toDateString();
   for(const e of rows){ const d=new Date(e.at), ds=d.toDateString(); if(ds!==day){ day=ds; out+=`<h3 class="lg-day">${ds===td?"Hoje":ds===yd?"Ontem":esc(d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"}))}</h3>`; } out+=logEntry(e,showName); }
   return out; }
@@ -2621,7 +2673,7 @@ function logBody(L){ const main=L===S.log; if(L.err) return `<div class="card em
   return logList(L.rows,main)+(L.done?"":`<button class="btn sm" data-act="logmore" data-w="${main?"":"c"}">${L.busy?"Carregando…":"Carregar mais"}</button>`); }
 function logPaint(L){ const el=L===S.log?$("#log-list"):$("#lg-sheet"); if(el) el.innerHTML=logBody(L); }
 async function logLoad(L,more){ if(!L||L.busy||!S.sb) return; L.busy=true; if(!more){ L.rows=[]; L.done=false; } else logPaint(L);
-  try{ let q=S.sb.from("audit_log").select("id,at,tank_id,entity,entity_id,name,action,changes").order("at",{ascending:false}).order("id",{ascending:false}).range(L.rows.length,L.rows.length+LOG_PAGE-1);
+  try{ let q=S.sb.from("audit_log").select("id,at,tank_id,entity,entity_id,name,action,changes,by_user").order("at",{ascending:false}).order("id",{ascending:false}).range(L.rows.length,L.rows.length+LOG_PAGE-1);
     if(L.id) q=q.eq("entity","coral").eq("entity_id",L.id); else { if(L.ent) q=q.eq("entity",L.ent); if(L.q) q=q.filter("name","imatch",accentRx(L.q)); }
     const {data,error}=await q; if(error) throw error; L.rows=L.rows.concat(data||[]); L.done=(data||[]).length<LOG_PAGE; L.err=""; }
   catch(e){ L.err=errMsg(e); }
@@ -2664,13 +2716,13 @@ function vLogin(){
     <button class="btn ghost sm" type="button" data-act="authmode" data-m="${up?"login":"signup"}">${up?"Já tenho conta":"Primeiro acesso? Criar conta"}</button>
   </form>`;
 }
-function vNewPass(){
+function vNewPass(){ const inv=!!S.inviteFlow;
   return `<form class="card login" id="newpassform">
-    <h2>Nova senha</h2>
-    <span class="small muted">Escolha uma senha com pelo menos 8 caracteres.</span>
+    <h2>${inv?"Crie sua senha":"Nova senha"}</h2>
+    <span class="small muted">${inv?"Bem-vindo ao Tank You! Escolha uma senha com pelo menos 8 caracteres para entrar e cuidar dos aquários.":"Escolha uma senha com pelo menos 8 caracteres."}</span>
     <div class="field"><label for="n-pass">Nova senha</label><input id="n-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
     <div class="field"><label for="n-pass2">Repita a nova senha</label><input id="n-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
-    <button class="btn primary" type="submit">Salvar nova senha</button>
+    <button class="btn primary" type="submit">${inv?"Criar senha e entrar":"Salvar nova senha"}</button>
     ${S.recoveryForced?"":`<button class="btn ghost sm" type="button" data-act="sendreset">Prefiro receber um link por e-mail</button><button class="btn ghost sm" type="button" data-act="cancelpass">Cancelar</button>`}
   </form>`;
 }
@@ -2684,7 +2736,7 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?vBiblioteca(): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -3983,7 +4035,7 @@ async function uploadCanvas(cv){
   toast("Enviando foto…");
   const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.86));
   const uid=S.session&&S.session.user&&S.session.user.id; if(!uid){ toast("Entre na sua conta para enviar fotos.",true); return null; }
-  const path=uid+"/p/"+today()+"-"+rid("")+".jpg";
+  const path=(S.tank&&tankShared(S.tank)?tankOwner(S.tank):uid)+"/p/"+today()+"-"+rid("")+".jpg"; /* convidado: foto vai para a pasta do dono do aquário */
   const {error}=await S.sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
   if(error){ toast(errMsg(error),true); return null; }
   if(window.tyUso) tyUso.ev("adicionou_foto");
@@ -4272,6 +4324,8 @@ document.addEventListener("change", e=>{
   if(t.dataset.rm&&S.rm){ const k=t.dataset.rm; if(t.type==="checkbox") S.rm[k]=t.checked; else S.rm[k]=t.value;
     if(k==="act"){ if(S.rm.act==="test"&&!(S.rm.params||[]).length) S.rm.params=["kh"]; renderModal(); } else if(k==="every"){ const n=parseInt(t.value,10); if(n>=1&&n<=365) S.rm.every=n; renderModal(); } return; }
   if(t.dataset.shr && S.shr){ S.shr[t.dataset.shr]=t.value; return; }
+  if(t.dataset.cvf && S.cvf){ S.cvf[t.dataset.cvf]=t.value; if(t.dataset.cvf==="owner"){ S.cvf.tanks=[]; S.cvf.all=!cvScope(t.value); render(); } return; }
+  if(t.dataset.cvt!=null){ const T=S.view==="convidar"?S.cvf:S.cved; if(T){ const id=t.dataset.cvt; T.tanks=t.checked?T.tanks.concat(id).filter((x,i,a)=>a.indexOf(x)===i):T.tanks.filter(x=>x!==id); if(S.view==="convidado") render(); } return; }
   if(t.dataset.she && S.shr && S.shr.ed){ S.shr.ed[t.dataset.she]=t.value; return; }
   if(t.dataset.fk && S.F[S.view]){ S.F[S.view][t.dataset.fk]=t.value; saveF(); render(); return; }
   if(t.dataset.nc && S.nc){
@@ -4342,9 +4396,10 @@ document.addEventListener("submit", async e=>{
     const {error}=await S.sb.auth.updateUser({password:a});
     if(error){ toast(error.message,true); return; }
     if(window.tyUso) tyUso.ev("trocou_senha");
-    S.recovery=false; S.recoveryForced=false; setBanner(""); toast("Senha alterada"); render(); return;
+    S.recovery=false; S.recoveryForced=false; setBanner(""); toast(S.inviteFlow?"Senha criada":"Senha alterada"); render(); if(S.inviteFlow) loadMembers(); return;
   }
   if(fm.id==="tankform"){ await saveTank(); return; }
+  if(fm.id==="cvform"){ cvSend(); return; }
   if(fm.id==="tgform"){ await saveTargets(); return; }
   if(fm.id==="remform"){ await rmSubmit(); return; }
   if(fm.id==="pform"){ pfSubmit(); return; }
@@ -4390,8 +4445,11 @@ function applyTank(){
 function setTank(id,silent){ S.tank=id; if(!S.ro) try{ localStorage.setItem("ty-tank",id); }catch(e){} if(!silent){ applyTank(); render(); } }
 async function loadTanks(){
   if(S.session&&S.session.offline) throw new Error("Sem conexão.");
-  const {data,error}=await S.sb.from("tanks").select("id,data,position").order("position").order("id"); if(error) throw error;
-  S.tanks=data.map(r=>Object.assign({},r.data,{id:r.id,position:r.position})); S.tanksLoaded=true; S.tanksFresh=true; applyTank(); render(); offCheck();
+  const {data,error}=await S.sb.from("tanks").select("id,data,position,user_id").order("position").order("id"); if(error) throw error;
+  /* aquários de quem me convidou vêm depois dos meus; o dono fica num mapa à parte para não ir parar no data do aquário */
+  const me=myUid(); S.tkOwn={}; data.forEach(r=>{ S.tkOwn[r.id]=r.user_id||me; });
+  const rows=data.filter(r=>!r.user_id||r.user_id===me).concat(data.filter(r=>r.user_id&&r.user_id!==me));
+  S.tanks=rows.map(r=>Object.assign({},r.data,{id:r.id,position:r.position})); S.tanksLoaded=true; setTimeout(loadMembers,0); S.tanksFresh=true; applyTank(); render(); offCheck();
 }
 function tankThumb(t,lg){ return `<span class="tkth ${lg?"lg":""}">${t&&t.photo?`<img data-pid="${esc(t.photo)}" src="${esc(imgURL(t.photo))}" alt="">`:esc((t&&t.emoji)||"🐠")}</span>`; }
 function tankMeta(t){ const d=t.dims||{}; const dims=(d.l&&d.w&&d.h)?`${fmt(d.l,0)}×${fmt(d.w,0)}×${fmt(d.h,0)} cm`:""; return [t.liters?`${fmt(t.liters,0)} L`:"",dims].filter(Boolean).join(" · "); }
@@ -4402,7 +4460,7 @@ function renderTankPick(){
   if(S.ro){ el.innerHTML=`<div class="tpbtn tpro">${tankThumb(t)}<span class="nm">${esc(t?t.name:"")}</span></div>`; return; }
   el.innerHTML=`<button class="tpbtn" type="button" data-act="tptoggle" aria-haspopup="menu" aria-expanded="${!!S.tpOpen}" aria-label="Aquário selecionado: ${esc(t?t.name:"nenhum")}">${tankThumb(t)}<span class="nm">${esc(t?t.name:"Escolher aquário")}</span><span class="car">▾</span></button>
   ${S.tpOpen?`<div class="tpmenu" role="menu">
-    ${S.tanks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k.id===S.tank}" aria-current="${k.id===S.tank}" data-act="tpselect" data-id="${esc(k.id)}">${tankThumb(k)}<span class="nm">${esc(k.name)}</span>${k.id===S.tank?`<span class="ico">✓</span>`:""}</button>`).join("")}
+    ${S.tanks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k.id===S.tank}" aria-current="${k.id===S.tank}" data-act="tpselect" data-id="${esc(k.id)}">${tankThumb(k)}<span class="nm">${esc(k.name)}${tankShared(k.id)?`<span class="tp-own">Do ${esc(ownerLabel(tankOwner(k.id)))}</span>`:""}</span>${k.id===S.tank?`<span class="ico">✓</span>`:""}</button>`).join("")}
     ${S.tanks.length?"<hr>":""}
     ${S.tanks.length?`<button type="button" role="menuitem" data-act="tpedit"><span class="ico">✎</span><span class="nm">Editar aquários</span></button>`:""}
     <button type="button" role="menuitem" data-act="tpnew"><span class="ico">+</span><span class="nm">Novo aquário</span></button>
@@ -4432,7 +4490,7 @@ function modalTanks(){
 async function saveOrder(){
   if(!orderDirty()||S.saving) return; S.saving=true; renderModal();
   try{ const ids=S.tkOrder.slice();
-    for(let i=0;i<ids.length;i++){ const t=S.tanks.find(x=>x.id===ids[i]); if(t&&t.position!==i){ const {error}=await S.sb.from("tanks").update({position:i,updated_at:new Date().toISOString()}).eq("id",ids[i]); if(error) throw error; } }
+    for(let i=0;i<ids.length;i++){ const t=S.tanks.find(x=>x.id===ids[i]); if(t&&!tankShared(t.id)&&t.position!==i){ const {error}=await S.sb.from("tanks").update({position:i,updated_at:new Date().toISOString()}).eq("id",ids[i]); if(error) throw error; } }
     await loadTanks(); S.tkOrder=S.tanks.map(t=>t.id); toast("Ordem salva");
   }catch(e){ toast(errMsg(e),true); }
   finally{ S.saving=false; if(S.modalKind==="tanks") renderModal(); }
@@ -4487,7 +4545,7 @@ function modalTank(){
         <div class="field"><label for="tk-start">Início da ciclagem</label><input id="tk-start" data-tk="startedAt" type="date" value="${esc(k.startedAt)}"><span class="hint">Usado no “Dia N”.</span></div>
       </div>
       <div class="toolbar" style="justify-content:space-between">
-        ${isNew?"<span></span>":(k.del?"<span></span>":`<button type="button" class="btn ghost danger" data-act="tkdel">Excluir aquário</button>`)}
+        ${isNew?"<span></span>":(k.del?"<span></span>":tankShared(k.id)?`<span class="small muted">Só o dono pode excluir este aquário.</span>`:`<button type="button" class="btn ghost danger" data-act="tkdel">Excluir aquário</button>`)}
         <button type="submit" class="btn primary" ${S.saving?"disabled":""}>${isNew?"Adicionar aquário":"Salvar alterações"}</button></div>
       ${delBox}
     </form></div></div>`;
@@ -4591,13 +4649,251 @@ Object.assign(A,{
     try{ const {error}=await S.sb.from("shares").delete().eq("id",id); if(error) throw error; if(S.shr) S.shr.list=(S.shr.list||[]).filter(r=>r.id!==id); render(); toast("Link encerrado"); }
     catch(e){ render(); toast(errMsg(e),true); } },
 });
+/* ---------- convidar aquarista (prévia): quem cuida junto dos aquários ----------
+   Os dados continuam na conta de quem é dono do aquário. A tabela members diz quem mais pode ver e editar.
+   Quem convida segue como administrador; o convidado edita tudo nos aquários liberados, cria links e convida outras pessoas para eles. */
+const CV_ST={enviado:["Aguardando","warn"],ativo:["Ativo","ok"],suspenso:["Suspenso","neutral"]};
+const CV_SEL="id,owner_id,member_id,email,nome,invited_by,status,all_tanks,tank_ids,owner_label,created_at,accepted_at,sent_at";
+function myUid(){ return (S.session&&S.session.user&&S.session.user.id)||""; }
+function myMail(){ return String((S.session&&S.session.user&&S.session.user.email)||"").toLowerCase(); }
+function myNome(){ const m=S.session&&S.session.user&&S.session.user.user_metadata; return (m&&m.nome)||""; }
+function tankOwner(id){ return (S.tkOwn&&S.tkOwn[id])||myUid(); }
+function tankShared(id){ const o=S.tkOwn&&S.tkOwn[id]; return !!o&&o!==myUid(); }
+function cvList(){ return (S.cv&&S.cv.list)||[]; }
+/* o meu vínculo ativo com a conta de outra pessoa */
+function cvMine(oid){ return cvList().find(r=>r.owner_id===oid&&r.member_id===myUid()&&r.status==="ativo"); }
+function cvFirst(s){ return String(s||"").trim().split(/\s+/)[0]||""; }
+function cvName(uid){ if(!uid) return ""; if(uid===myUid()) return "você";
+  const m=cvList().find(r=>r.member_id===uid); if(m) return m.nome||m.email;
+  const o=cvList().find(r=>r.owner_id===uid&&r.owner_label); return o?cvFirst(o.owner_label):"outra pessoa"; }
+function ownerLabel(oid){ const m=cvList().find(r=>r.owner_id===oid&&r.owner_label); return m?cvFirst(m.owner_label):"outra pessoa"; }
+/* contas em que posso convidar: a minha e as de quem me convidou */
+function cvOwners(){ const me=myUid(), o=[me]; cvList().forEach(r=>{ if(r.member_id===me&&r.status==="ativo"&&!o.includes(r.owner_id)) o.push(r.owner_id); }); return o; }
+function cvTanksOf(oid){ return (S.tanks||[]).filter(t=>tankOwner(t.id)===oid); }
+/* null = todos os aquários daquela conta */
+function cvScope(oid){ if(oid===myUid()) return null; const m=cvMine(oid); return !m?[]:m.all_tanks?null:(m.tank_ids||[]); }
+function cvCanManage(r){ return r.owner_id===myUid()||(r.invited_by===myUid()&&!!cvMine(r.owner_id)); }
+function cvTanksLabel(r){ if(r.all_tanks) return "Todos os aquários"; const ns=(r.tank_ids||[]).map(id=>{ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:null; }).filter(Boolean);
+  return ns.length?ns.join(", "):((r.tank_ids||[]).length===1?"1 aquário":(r.tank_ids||[]).length+" aquários"); }
+async function loadMembers(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; const C=S.cv=S.cv||{}; if(C.loading) return; C.loading=true; C.err="";
+  try{ const {data,error}=await S.sb.from("members").select(CV_SEL).order("created_at"); if(error) throw error; C.list=data||[]; }
+  catch(e){ C.list=C.list||[]; C.err=errMsg(e); }
+  C.loading=false; cvPending(); try{ ntSync(); }catch(_){} if(["convidados","convidar","convidado","conta","aquarios"].includes(S.view)) safeRender(); else renderTankPick(); }
+async function cvErr(error){ try{ const j=error&&error.context&&await error.context.json(); if(j&&j.error) return j.error; }catch(_){} return errMsg(error); }
+/* convite que chegou para o meu e-mail: pergunta uma vez por sessão; quem veio pelo link do e-mail já aceitou lá */
+function cvPending(){ const me=myMail(); if(!me||S.recovery) return; const C=S.cv; C.asked=C.asked||{};
+  const p=cvList().filter(r=>r.status==="enviado"&&!r.member_id&&String(r.email).toLowerCase()===me&&r.owner_id!==myUid()&&!C.asked[r.id]);
+  if(!p.length) return; p.forEach(r=>C.asked[r.id]=true);
+  if(S.inviteFlow){ S.inviteFlow=false; (async()=>{ for(const r of p) await cvAnswer(r,true,true); })(); return; }
+  cvAsk(p[0]); }
+function cvAsk(r){ const host=document.createElement("div"); document.body.appendChild(host);
+  const who=esc(cvFirst(r.owner_label)||"Uma pessoa"), tk=r.all_tanks?"todos os aquários":cvTanksLabelFromInvite(r);
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="Convite para cuidar de um aquário"><div class="mhead"><h2>${who} convidou você</h2></div><div class="mbody">
+    <p class="small muted">Para cuidar junto de ${esc(tk)}. Você vai poder ver e editar tudo, e receber os lembretes no celular. Os seus aquários continuam só seus.</p>
+    <div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-act="cvyes">Aceitar convite</button><button class="btn ghost" type="button" data-act="cvno">Recusar</button><button class="btn ghost" type="button" data-cvx="1">Decidir depois</button></div><p class="small muted" style="margin:10px 0 0">Se decidir depois, o convite fica guardado no sino, no topo da tela.</p></div></div></div>`;
+  host.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; e.stopPropagation();
+    if(b.dataset.cvx){ host.remove(); return; }
+    b.disabled=true; const ok=await cvAnswer(r,b.dataset.act==="cvyes"); if(ok) host.remove(); else b.disabled=false; }); }
+/* o nome dos aquários só aparece para quem já aceitou; antes disso o convite mostra quantos são */
+function cvTanksLabelFromInvite(r){ const n=(r.tank_ids||[]).length; return n===1?"um aquário":n+" aquários"; }
+async function cvAnswer(r,yes,quiet){
+  try{ const {error}=await S.sb.rpc("invite_answer",{p_id:r.id,p_accept:!!yes}); if(error) throw error;
+    if(window.tyUso) tyUso.ev(yes?"aceitou_convite":"recusou_convite");
+    if(yes){ await loadTanks(); if(S.db&&S.db.reload) await S.db.reload(); const t=(S.tanks||[]).find(x=>tankOwner(x.id)===r.owner_id); if(t&&!quiet) setTank(t.id); }
+    await loadMembers(); toast(yes?`Pronto. Os aquários de ${cvFirst(r.owner_label)||"quem convidou"} já estão no seu app`:"Convite recusado"); return true; }
+  catch(e){ toast(errMsg(e),true); return false; } }
+
+function cvAv(s){ return `<span class="cv-av" aria-hidden="true">${esc((String(s||"?").trim()[0]||"?").toUpperCase())}</span>`; }
+function cvRow(r){ const st=CV_ST[r.status]||["",""], go=cvCanManage(r);
+  const by=r.invited_by&&r.invited_by!==r.owner_id?`Convidado por ${esc(cvName(r.invited_by))}`:"";
+  const sub=[r.nome?esc(r.email):"",esc(cvTanksLabel(r)),by].filter(Boolean).join(" · ");
+  const inner=`${cvAv(r.nome||r.email)}<span class="ac-tx"><span class="ac-t">${esc(r.nome||r.email)}</span><span class="ac-s">${sub}</span></span><span class="chip ${st[1]}">${st[0]}</span>${go?`<span class="ac-cv">${aIco("chev")}</span>`:""}`;
+  return go?`<a class="ac-r" href="#convidado/${esc(r.id)}" aria-label="${esc(r.nome||r.email)}, ${st[0]}. Editar acesso">${inner}</a>`:`<div class="ac-r">${inner}</div>`; }
+function vConvidados(){ const C=S.cv=S.cv||{}; if(!C.list&&!C.loading) setTimeout(loadMembers,0);
+  const me=myUid(), L=C.list;
+  const head=`<div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Convidar aquarista</h2></div>`;
+  if(!L) return `<section class="sec acct">${head}<span class="small muted">Carregando…</span></section>`;
+  const owners=cvOwners();
+  const secs=owners.map(oid=>{ const rows=L.filter(r=>r.owner_id===oid&&r.member_id!==me);
+    const title=oid===me?"Pessoas que cuidam dos meus aquários":`Na conta de ${esc(ownerLabel(oid))}`;
+    return aSec(title,rows.length?rows.map(cvRow).join(""):`<div class="ac-r"><span class="ac-tx"><span class="ac-s">Ninguém convidado ainda.</span></span></div>`); }).join("");
+  const mine=L.filter(r=>r.member_id===me&&r.owner_id!==me);
+  const mineSec=mine.length?aSec("Aquários que eu cuido",mine.map(r=>{ const arm=S.confirm["cvl"+r.id], ts=cvTanksOf(r.owner_id).map(t=>t.name).join(", ");
+    return `<div class="ac-r cv-mine">${cvAv(r.owner_label)}<span class="ac-tx"><span class="ac-t">Do ${esc(cvFirst(r.owner_label)||"dono")}</span><span class="ac-s">${r.status==="suspenso"?"Acesso suspenso por quem convidou":esc(ts||cvTanksLabel(r))}</span></span>
+      <button type="button" class="btn sm ghost danger" data-act="cvleave" data-id="${esc(r.id)}">${arm?"Toque de novo para sair":"Sair"}</button></div>`; }).join("")):"";
+  return `<section class="sec acct cv">${head}
+    <div class="card cv-intro"><h3>Cuidar junto</h3>
+      <span class="small muted">Quem você convida vê e edita tudo nos aquários que você liberar: habitantes, testes, alvos, parâmetros, lembretes e links. Os dados continuam na sua conta, e você pode suspender ou remover o acesso quando quiser.</span>
+      <div class="row"><a class="btn primary" href="#convidar">+ Convidar aquarista</a></div></div>
+    ${C.err?`<div class="card"><span class="small muted">${esc(C.err)}</span></div>`:""}
+    ${secs}${mineSec}
+  </section>`; }
+/* formulário de convite */
+function cvForm(){ const owners=cvOwners(); const F=S.cvf=S.cvf||{owner:owners[0],email:"",nome:"",meu:myNome(),all:true,tanks:[],busy:false};
+  if(!owners.includes(F.owner)) F.owner=owners[0]; const sc=cvScope(F.owner); if(sc&&F.all){ F.all=false; } return F; }
+function cvPick(F,scope){ const ts=cvTanksOf(F.owner).filter(t=>!scope||scope.includes(t.id));
+  return `<div class="cv-tks" role="group" aria-label="Aquários liberados">${ts.map(t=>`<label class="cv-tk"><input type="checkbox" data-cvt="${esc(t.id)}"${F.tanks.includes(t.id)?" checked":""}>${tankThumb(t)}<span>${esc(t.name)}</span></label>`).join("")||`<span class="small muted">Nenhum aquário nesta conta.</span>`}</div>`; }
+function cvAccess(F,scope,pfx){ const canAll=!scope;
+  return `<div class="field"><label>Aquários</label>
+    ${canAll?`<div class="seg" role="group" aria-label="Quais aquários">${["all","some"].map(k=>`<button type="button" data-act="cvall" data-v="${k}" aria-pressed="${(k==="all")===F.all}">${k==="all"?"Todos":"Só alguns"}</button>`).join("")}</div>`:""}
+    ${F.all&&canAll?`<span class="small muted">${pfx==="ed"?"Inclui":"Inclui também"} os aquários que forem criados depois.</span>`:cvPick(F,scope)}
+    ${!canAll?`<span class="small muted">Você só pode liberar os aquários que você cuida.</span>`:""}</div>`; }
+function vConvidar(){ const F=cvForm(), owners=cvOwners(), sc=cvScope(F.owner);
+  const acct=owners.length>1?`<div class="field"><label for="cv-own">Conta</label><select id="cv-own" data-cvf="owner">${owners.map(o=>`<option value="${esc(o)}"${o===F.owner?" selected":""}>${o===myUid()?"Meus aquários":"Aquários do "+esc(ownerLabel(o))}</option>`).join("")}</select></div>`:"";
+  return `<section class="sec acct cv">
+    <div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="Voltar para Convidar aquarista">←</a><h2>Novo convite</h2></div>
+    <form class="card" id="cvform" novalidate>
+      ${acct}
+      <div class="field"><label for="cv-mail">E-mail da pessoa</label><input id="cv-mail" data-cvf="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.email)}" placeholder="nome@exemplo.com" required></div>
+      <div class="field"><label for="cv-nome">Como chamar <span class="muted">(opcional)</span></label><input id="cv-nome" data-cvf="nome" maxlength="60" autocomplete="off" value="${esc(F.nome)}" placeholder="Ex.: Marina"></div>
+      <div class="field"><label for="cv-meu">Meu nome no convite</label><input id="cv-meu" data-cvf="meu" maxlength="60" autocomplete="given-name" value="${esc(F.meu)}" placeholder="Ex.: Álvaro"><span class="hint">Aparece no e-mail: “${esc(cvFirst(F.meu)||"Seu nome")} convidou você…”.</span></div>
+      ${cvAccess(F,sc,"new")}
+      <div class="cv-can"><b>O que essa pessoa vai poder fazer</b>
+        <ul><li>Ver e editar habitantes, testes, alvos e parâmetros</li><li>Receber os lembretes no celular</li><li>Criar links e convidar outras pessoas para estes aquários</li><li>Excluir um aquário inteiro, não: isso só ${sc===null&&F.owner===myUid()?"você":"o dono"} faz</li></ul></div>
+      <div class="row"><button type="submit" class="btn primary" data-act="cvsend"${F.busy?" disabled":""}>${F.busy?"Enviando…":"Enviar convite"}</button></div>
+      <span class="small muted">A pessoa recebe um e-mail para criar a conta. O link vale por 24 horas, e você pode reenviar depois. Quem já tem conta no Tank You vê o convite ao abrir o app.</span>
+    </form>
+  </section>`; }
+function vConvidado(){ const r=cvList().find(x=>x.id===S.cvId);
+  const head=t=>`<div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="Voltar para Convidar aquarista">←</a><h2>${t}</h2></div>`;
+  if(!r){ if(!S.cv||!S.cv.list) { if(!S.cv||!S.cv.loading) setTimeout(loadMembers,0); return `<section class="sec acct">${head("Convidado")}<span class="small muted">Carregando…</span></section>`; }
+    return `<section class="sec acct">${head("Convidado")}<div class="card"><span class="small muted">Este convite não existe mais.</span></div></section>`; }
+  if(!cvCanManage(r)) return `<section class="sec acct">${head(esc(r.nome||r.email))}<div class="card"><span class="small muted">Só quem fez este convite, ou o dono dos aquários, pode mudar este acesso.</span></div></section>`;
+  const E=S.cved&&S.cved.id===r.id?S.cved:(S.cved={id:r.id,owner:r.owner_id,all:!!r.all_tanks,tanks:(r.tank_ids||[]).slice(),busy:false});
+  const sc=cvScope(r.owner_id), st=CV_ST[r.status]||["",""];
+  const dirty=E.all!==!!r.all_tanks||(!E.all&&E.tanks.slice().sort().join()!==(r.tank_ids||[]).slice().sort().join());
+  const fdate=d=>d?fmtDT(d):"";
+  const arm=S.confirm["cvd"+r.id];
+  return `<section class="sec acct cv">
+    ${head(esc(r.nome||r.email))}
+    <div class="card cv-who">${cvAv(r.nome||r.email)}<div><div><b>${esc(r.nome||r.email)}</b> <span class="chip ${st[1]}">${st[0]}</span></div>
+      <div class="small muted">${esc(r.email)}</div>
+      <div class="small muted">${["Convidado por "+esc(cvName(r.invited_by)),r.status==="enviado"&&r.sent_at?"e-mail enviado em "+esc(fdate(r.sent_at)):"",r.accepted_at?"aceitou em "+esc(fdate(r.accepted_at)):""].filter(Boolean).join(" · ")}</div></div></div>
+    <div class="card"><h3>Acesso</h3>${cvAccess(E,sc,"ed")}
+      <div class="row"><button type="button" class="btn primary" data-act="cvsave"${!dirty||E.busy?" disabled":""}>${E.busy?"Salvando…":"Salvar acesso"}</button></div></div>
+    ${r.status==="enviado"?`<div class="card"><h3>Convite ainda não aceito</h3><span class="small muted">O link do e-mail vale por 24 horas depois de cada envio.</span>
+      <div class="row"><button type="button" class="btn" data-act="cvresend"${E.busy?" disabled":""}>Reenviar convite</button></div></div>`:""}
+    ${r.status!=="enviado"?`<div class="card"><h3>${r.status==="ativo"?"Suspender acesso":"Acesso suspenso"}</h3>
+      <span class="small muted">${r.status==="ativo"?"A pessoa para de ver os aquários na hora e deixa de receber os lembretes. Você pode reativar depois.":"A pessoa não vê os aquários nem recebe lembretes. Reative para ela voltar a cuidar junto."}</span>
+      <div class="row"><button type="button" class="btn${r.status==="ativo"?" ghost":" primary"}" data-act="cvsusp"${E.busy?" disabled":""}>${r.status==="ativo"?"Suspender acesso":"Reativar acesso"}</button></div></div>`:""}
+    <div class="card"><h3>${r.status==="enviado"?"Cancelar convite":"Remover de vez"}</h3>
+      <span class="small muted">${r.status==="enviado"?"O link do e-mail deixa de funcionar.":"A pessoa sai da lista e perde o acesso. O que ela cadastrou continua nos aquários."}</span>
+      <div class="row"><button type="button" class="btn ghost danger" data-act="cvdel"${E.busy?" disabled":""}>${arm?"Toque de novo para confirmar":r.status==="enviado"?"Cancelar convite":"Remover de vez"}</button></div></div>
+  </section>`; }
+function cvSite(){ return location.origin+location.pathname.replace(/[^/]*$/,""); }
+async function cvSend(){ const F=S.cvf; if(!F||F.busy) return;
+  ["email","nome","meu"].forEach(k=>{ const i=document.querySelector(`[data-cvf="${k}"]`); if(i) F[k]=i.value; });
+  const email=String(F.email||"").trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast("Confira o e-mail da pessoa.",true); const i=$("#cv-mail"); if(i) i.focus(); return; }
+  if(!F.all&&!F.tanks.length){ toast("Escolha pelo menos um aquário.",true); return; }
+  F.busy=true; render();
+  try{ const meu=String(F.meu||"").trim(); if(meu&&meu!==myNome()){ const {error}=await S.sb.auth.updateUser({data:{nome:meu}}); if(error) throw error; }
+    const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"invite",owner:F.owner,email,nome:String(F.nome||"").trim(),all:!!F.all,tanks:F.all?[]:F.tanks,site:cvSite()}});
+    if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
+    if(window.tyUso) tyUso.ev("convidou_aquarista");
+    S.cvf=null; await loadMembers(); location.hash="#convidados";
+    toast(data&&data.existing?"Esta pessoa já tem conta. O convite aparece quando ela abrir o app":"Convite enviado para "+email); }
+  catch(e){ F.busy=false; render(); toast(e&&e.message?e.message:errMsg(e),true); } }
+async function cvRpc(fn,args,ev,msg){ const E=S.cved; if(E) E.busy=true; render();
+  try{ const {error}=await S.sb.rpc(fn,args); if(error) throw error; if(window.tyUso&&ev) tyUso.ev(ev); await loadMembers(); if(E) E.busy=false; render(); if(msg) toast(msg); return true; }
+  catch(e){ if(E) E.busy=false; render(); toast(e&&e.message?e.message:errMsg(e),true); return false; } }
+Object.assign(A,{
+  cvall(el){ const T=S.view==="convidar"?S.cvf:S.cved; if(!T) return; T.all=el.dataset.v==="all"; render(); },
+  cvsend(el,e){ if(e) e.preventDefault(); cvSend(); },
+  async cvsave(){ const E=S.cved; if(!E||E.busy) return; if(!E.all&&!E.tanks.length){ toast("Escolha pelo menos um aquário.",true); return; }
+    await cvRpc("member_set",{p_id:E.id,p_all:!!E.all,p_tanks:E.all?[]:E.tanks,p_status:null},"editou_acesso","Acesso salvo"); S.cved=null; render(); },
+  async cvsusp(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; const to=r.status==="ativo"?"suspenso":"ativo";
+    await cvRpc("member_set",{p_id:r.id,p_all:null,p_tanks:null,p_status:to},to==="suspenso"?"suspendeu_acesso":"reativou_acesso",to==="suspenso"?"Acesso suspenso":"Acesso reativado"); },
+  async cvresend(){ const r=cvList().find(x=>x.id===S.cvId), E=S.cved; if(!r||(E&&E.busy)) return; if(E) E.busy=true; render();
+    try{ const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"resend",id:r.id,site:cvSite()}}); if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
+      if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?"Esta pessoa já tem conta. O convite aparece quando ela abrir o app":"Convite reenviado"); }
+    catch(e){ toast(e&&e.message?e.message:errMsg(e),true); }
+    if(E) E.busy=false; render(); },
+  async cvdel(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; if(!armConfirm("cvd"+r.id)){ render(); setTimeout(()=>{ if(S.view==="convidado") render(); },4100); return; }
+    S.confirm["cvd"+r.id]=false; const was=r.status;
+    if(await cvRpc("member_remove",{p_id:r.id},"removeu_acesso",was==="enviado"?"Convite cancelado":"Acesso removido")){ S.cved=null; location.hash="#convidados"; } },
+  async cvleave(el){ const id=el.dataset.id, r=cvList().find(x=>x.id===id); if(!r) return; if(!armConfirm("cvl"+id)){ render(); setTimeout(()=>{ if(S.view==="convidados") render(); },4100); return; }
+    S.confirm["cvl"+id]=false;
+    try{ const {error}=await S.sb.rpc("member_remove",{p_id:id}); if(error) throw error; if(window.tyUso) tyUso.ev("saiu_de_aquario");
+      await loadMembers(); await loadTanks(); if(S.db&&S.db.reload) await S.db.reload(); toast(`Você saiu dos aquários do ${cvFirst(r.owner_label)||"dono"}`); }
+    catch(e){ render(); toast(errMsg(e),true); } },
+});
 /* contador "N dias atrás": refaz a tela quando o dia local muda (meia-noite, ou ao voltar para o app) */
 (function(){ let d=today(); const chk=()=>{ if(today()!==d){ d=today(); if(S.authReady&&S.session&&!S.recovery) safeRender(); } };
   const arm=()=>{ const n=new Date(); const nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2); setTimeout(()=>{ chk(); arm(); },Math.max(1000,nx-n)); };
   arm(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); window.addEventListener("focus",chk); })();
+/* ---------- sino de notificações (prévia): convites, lembretes que tocaram e parâmetros fora do alvo ----------
+   A lista é montada com os dados que o app já tem. Só a marca de "lida" fica guardada (tabela notice_reads, uma linha por notificação lida),
+   para valer em todos os aparelhos da conta. Convite não se marca como lido: sai da lista quando a pessoa aceita ou recusa. */
+const NT_DAYS=30, NT_HOUR="09:00";
+function ntReadSet(){ const N=S.nt=S.nt||{}; if(!N.read){ N.read=new Set(); try{ JSON.parse(localStorage.getItem("ty-lidas-"+myUid())||"[]").forEach(k=>N.read.add(k)); }catch(_){} } return N.read; }
+function ntSaveLocal(){ try{ localStorage.setItem("ty-lidas-"+myUid(),JSON.stringify([...ntReadSet()].slice(-400))); }catch(_){} }
+async function ntLoad(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; const N=S.nt=S.nt||{}; if(N.loading||N.loaded===myUid()) return; N.loading=true;
+  try{ const {data,error}=await S.sb.from("notice_reads").select("key"); if(!error){ const r=ntReadSet(); (data||[]).forEach(x=>r.add(x.key)); N.loaded=myUid(); ntSaveLocal(); } }catch(_){}
+  N.loading=false; ntSync(); }
+async function ntMark(keys){ keys=keys.filter(k=>!ntReadSet().has(k)); if(!keys.length) return; keys.forEach(k=>ntReadSet().add(k)); ntSaveLocal(); ntSync();
+  if(S.ro||!S.sb||!S.session||S.session.offline) return;
+  try{ await S.sb.from("notice_reads").upsert(keys.map(key=>({key})),{onConflict:"user_id,key",ignoreDuplicates:true}); }catch(_){} }
+function ntTankName(id){ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:"Aquário"; }
+/* todas as notificações de agora, das mais novas para as mais antigas */
+function ntItems(){ if(S.ro||!S.session) return []; const out=[], tanks=new Set((S.tanks||[]).map(t=>t.id)), me=myMail();
+  cvList().filter(r=>r.status==="enviado"&&!r.member_id&&String(r.email).toLowerCase()===me&&r.owner_id!==myUid()).forEach(r=>{
+    const who=cvFirst(r.owner_label)||"Uma pessoa";
+    out.push({key:"cv:"+r.id,k:"cv",ic:"users",at:r.sent_at||r.created_at||"",t:who+" convidou você para cuidar junto",s:r.all_tanks?"Todos os aquários":cvTanksLabelFromInvite(r).replace(/^./,c=>c.toUpperCase()),id:r.id}); });
+  const now=rmNow(), td=today();
+  (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||r.paused||!r.next) return; const st=rmState(r);
+    if(st.k!=="late"&&!(st.k==="today"&&(r.time||NT_HOUR)<=now)) return;
+    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||"Lembrete",s:ntTankName(tk)+" · "+rmWhen(r).t,tank:tk,bad:st.k==="late"}); });
+  const lim=rmAdd(td,-NT_DAYS), byTank=new Map();
+  (S.allTests||[]).forEach(x=>{ const tk=tankOf("tests",x.id); if(!tanks.has(tk)||!x.date||x.date<lim) return; const l=byTank.get(tk)||[]; l.push(x); byTank.set(tk,l); });
+  byTank.forEach((ts,tk)=>{ const t=(S.tanks||[]).find(x=>x.id===tk); ts.sort((a,b)=>tkey(a)<tkey(b)?1:-1);
+    allP(t).filter(p=>!p.hid&&p.ok).forEach(p=>{ const x=ts.find(y=>y[p.k]!=null); if(!x) return; const st=status(p,x[p.k],(x.qual||{})[p.k]); if(st!=="bad"&&st!=="warn") return;
+      out.push({key:"pa:"+x.id+":"+p.k,k:"pa",ic:"drop",at:x.date+"T"+(()=>{ const m=minutes(x.time); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); })(),t:p.l+(st==="bad"?" fora do alvo":" pede atenção"),
+        s:ntTankName(tk)+" · "+fmtV(p,x)+(p.u?" "+p.u:"")+" · alvo "+p.alvo,tank:tk,bad:st==="bad"}); }); });
+  const rd=ntReadSet(); out.forEach(n=>n.read=n.k!=="cv"&&rd.has(n.key));
+  return out.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0); }
+function ntCount(){ return ntItems().filter(n=>!n.read).length; }
+const NT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function ntSync(){ const b=$("#bellbtn"), mb=$("#menubtn"); if(!b) return; b.hidden=!mb||mb.hidden; if(b.hidden){ if(S.ntOpen) ntClose(); return; }
+  const N=S.nt=S.nt||{}; if(N.loaded!==myUid()&&!N.loading) setTimeout(ntLoad,0);
+  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n);
+  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":"Notificações: "+n+" novas"):"Notificações");
+  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(_){}
+  if(S.ntOpen) ntPaint(); }
+function ntRow(n){ const cls="nt-it"+(n.read?" nt-rd":"")+(n.bad?" nt-bad":"");
+  const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">Responder</button>`
+    :n.read?"":`<button class="nt-ck" type="button" data-act="ntread" data-key="${esc(n.key)}" aria-label="Marcar como lida: ${esc(n.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+  return `<li class="${cls}"><button class="nt-main" type="button" data-act="ntgo" data-key="${esc(n.key)}"><span class="nt-ic nt-${n.k}" aria-hidden="true">${n.k==="cv"?aIco("users"):n.k==="rm"?NT_SVG:rmIco("drop")}</span>
+    <span class="nt-tx"><b>${esc(n.t)}</b><span class="small muted">${esc(n.s)}</span></span>${n.read?"":'<span class="nt-dot" aria-label="Nova"></span>'}</button>${side}</li>`; }
+function ntHtml(){ const L=ntItems(), nu=L.filter(n=>!n.read), rd=L.filter(n=>n.read), canAll=nu.some(n=>n.k!=="cv");
+  return `<div class="nt-hd"><h2 id="nt-title">Notificações</h2>${canAll?'<button class="btn sm ghost" type="button" data-act="ntall">Marcar todas como lidas</button>':""}<button class="iconbtn nt-x" type="button" data-act="ntclose" aria-label="Fechar notificações">✕</button></div>
+    ${!L.length?'<p class="nt-empty muted">Nada novo por aqui. Convites, lembretes que tocaram e parâmetros fora do alvo aparecem neste sino.</p>':""}
+    ${nu.length?`<ul class="nt-list">${nu.map(ntRow).join("")}</ul>`:L.length?'<p class="nt-empty muted">Você já viu tudo.</p>':""}
+    ${rd.length?`<p class="nt-sec small muted">Lidas</p><ul class="nt-list">${rd.map(ntRow).join("")}</ul>`:""}`; }
+function ntPlace(){ const p=$("#ntpop"), b=$("#bellbtn"); if(!p||!b) return; const r=b.getBoundingClientRect(); const q=p.querySelector(".nt-pop"); p.style.top=""; q.style.top=Math.max(8,Math.round(r.bottom+8))+"px"; q.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px"; }
+function ntPaint(){ const p=$("#ntpop .nt-pop"); if(!p) return; const st=p.scrollTop, f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key;
+  p.innerHTML=ntHtml(); p.scrollTop=st; ntPlace(); const keep=f&&p.querySelector(`[data-key="${f.replace(/["\\]/g,"\\$&")}"]`); (keep||p.querySelector(".nt-x")).focus({preventScroll:true}); }
+function ntOpen(){ if(S.ntOpen) return; S.ntOpen=true; const h=document.createElement("div"); h.id="ntpop";
+  h.innerHTML=`<div class="nt-bg" data-act="ntclose"></div><div class="nt-pop" role="dialog" aria-modal="false" aria-labelledby="nt-title"></div>`; document.body.appendChild(h);
+  const b=$("#bellbtn"); if(b) b.setAttribute("aria-expanded","true"); ntPaint(); }
+function ntClose(){ if(!S.ntOpen) return; S.ntOpen=false; const h=$("#ntpop"); if(h) h.remove(); const b=$("#bellbtn"); if(b){ b.setAttribute("aria-expanded","false"); if(!b.hidden) b.focus({preventScroll:true}); } }
+document.addEventListener("keydown",e=>{ if(S.ntOpen&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); ntClose(); } },true);
+window.addEventListener("resize",()=>{ if(S.ntOpen) ntPlace(); });
+Object.assign(A,{
+  ntopen(){ if(S.ntOpen){ ntClose(); return; } ntOpen(); try{ tyUso.ev("abriu_notificacoes"); }catch(_){} },
+  ntclose(){ ntClose(); },
+  ntread(el){ ntMark([el.dataset.key]); try{ tyUso.ev("leu_notificacao"); }catch(_){} },
+  ntall(){ const ks=ntItems().filter(n=>!n.read&&n.k!=="cv").map(n=>n.key); ntMark(ks); try{ tyUso.ev("leu_todas_notificacoes"); }catch(_){} toast(ks.length===1?"1 notificação marcada como lida":ks.length+" notificações marcadas como lidas"); },
+  ntgo(el){ const n=ntItems().find(x=>x.key===el.dataset.key); if(!n) return; ntClose();
+    if(n.k==="cv"){ const r=cvList().find(x=>x.id===n.id); if(r) cvAsk(r); return; }
+    ntMark([n.key]); try{ tyUso.ev("abriu_notificacao"); }catch(_){}
+    if(n.tank&&n.tank!==S.tank) setTank(n.tank,true); applyTank();
+    location.hash=n.k==="rm"?"#lembretes/"+encodeURIComponent(n.tank):"#parametros"; scrollTo(0,0); },
+});
+["ntopen","ntclose","ntgo","ntread","ntall"].forEach(k=>OFF_OK.add(k));
 /* ---------- v1.181: menu ☰ da conta, foto no Painel e Meus aquários ---------- */
 function chromeSync(){ const nav=$("#nav"), mb=$("#menubtn"); if(mb) mb.hidden=!!(nav.hidden||S.ro||!S.session);
-  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
+  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} try{ ntSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
 /* painel lateral: a rota #conta mostra a tela de baixo (S.under) e abre a Conta por cima */
 function drawerSync(){ const d=$("#drawer"); if(!d) return;
   const want=S.view==="conta"&&!$("#nav").hidden&&!S.ro&&!!S.session&&!S.recovery;
@@ -4678,7 +4974,7 @@ function vAquarios(){ const ts=S.tanks||[], off=!!S.off, hid=aqHidden();
     return `<article class="card aq-card${sel?" sel":""}" aria-label="${esc(t.name)}">
       <div class="aq-ph"><span class="aq-emo" aria-hidden="true">${esc(t.emoji||"🐠")}</span>${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="Foto do aquário ${esc(t.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:""}
         <div class="aq-chips">${chips||`<span class="aq-chip none"><span class="l">Sem parâmetros registrados</span></span>`}</div>
-        <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}</div></div>
+        <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}${tankShared(t.id)?`<span class="aq-own">Do ${esc(ownerLabel(tankOwner(t.id)))}</span>`:""}</div></div>
       <div class="aq-foot"><span class="when">${esc(when)}</span>
         ${off?"":`<button type="button" class="btn sm ghost" data-act="aqedit" data-id="${esc(t.id)}" aria-label="Editar ${esc(t.name)}">Editar</button>`}
         <button type="button" class="btn sm primary" data-act="aqgo" data-id="${esc(t.id)}">${sel?"Abrir Painel":"Ver Painel"}</button></div></article>`; }).join("");
@@ -5241,10 +5537,11 @@ document.addEventListener("keydown",e=>{ if(!S.tour) return; if(e.key==="Escape"
 function route(){ let h=location.hash.replace("#","");
   if(h.startsWith("lembretes/")){ const t=decodeURIComponent(h.slice(10)); history.replaceState(null,"",location.pathname+location.search+"#lembretes"); h="lembretes"; /* v1.188: aviso do celular abre no aquário do lembrete */
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
+  if(h.startsWith("convidado/")){ S.cvId=decodeURIComponent(h.slice(10)); if(S.cved&&S.cved.id!==S.cvId) S.cved=null; h="convidado"; }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
-  if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
+  if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="convidados"&&S.view!=="convidados"&&S.cv&&!S.cv.loading) loadMembers(); if(nv==="convidar"&&S.view!=="convidar") S.cvf=null; if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
   /* v1.181: o que fica atrás do menu, e se a subpágina veio do menu (o "←" volta no histórico) */
   const pv=S.view;
   if(nv==="conta"){ const st=history.state; S.under=(st&&st.ty==="dr"&&st.under&&st.under!=="conta")?st.under:(pv&&pv!=="conta"&&MAINV.includes(pv)?pv:(S.lastMain||"painel")); }
@@ -5321,6 +5618,7 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && !S.modalKind) loadShare(sb).then(route).catch(()=>{}); });
     return; }
   if(/type=recovery/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; }
+  if(/type=invite/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; S.inviteFlow=true; }
   let sb;
   try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:noLock}}); }
   catch(e){ fail("Erro ao iniciar: "+(e&&e.message||e)); return; }
