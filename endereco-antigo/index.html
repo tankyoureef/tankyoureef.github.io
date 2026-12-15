@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tank You mudou de endereço</title>
+<link rel="canonical" href="https://tankyoureef.github.io/">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050a14;color:#e6eefc;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  main{max-width:420px}
+  h1{font-size:1.4rem;margin:0 0 12px}
+  p{line-height:1.5;color:#a9b8d4;margin:0 0 16px}
+  a.btn{display:inline-block;background:#2f7cf6;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>O Tank You mudou de endereço</h1>
+  <p>Agora ele fica em <strong>tankyoureef.github.io</strong>. Você vai ser levado para lá em instantes.</p>
+  <p>Se você tinha o app na tela de início, instale de novo pelo endereço novo e reative os lembretes em Lembretes.</p>
+  <p><a class="btn" id="ir" href="https://tankyoureef.github.io/">Abrir o Tank You</a></p>
+</main>
+<script>
+/* Endereço antigo (alvarodsz.github.io/TankYou): desliga o app antigo guardado neste aparelho e leva para o novo,
+   mantendo ?s= (links de compartilhamento) e o # da tela. */
+(function(){
+  var NOVO = "https://tankyoureef.github.io/";
+  var destino = NOVO + location.search + location.hash;
+  document.getElementById("ir").href = destino;
+  var limpar = [];
+  try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) limpar.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); } catch(e) {}
+  try { if (window.caches && caches.keys) limpar.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); } catch(e) {}
+  var foi = false; function ir(){ if (!foi) { foi = true; location.replace(destino); } }
+  Promise.all(limpar).then(function(){ setTimeout(ir, 1500); }, function(){ setTimeout(ir, 1500); });
+  setTimeout(ir, 4000);
+})();
+</script>
+</body>
+</html>
