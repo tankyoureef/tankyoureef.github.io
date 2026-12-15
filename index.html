@@ -1024,6 +1024,20 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .pl-row.off .pl-n,.icp-row.off .icp-ck>span,.icp-row.off .icp-v{opacity:.55}
 .pl-n{min-width:0;overflow-wrap:anywhere}
 .pl-b{display:flex;gap:4px;flex-shrink:0}
+/* v1.214: arrastar para reordenar (alça ⋮⋮ ou segurar a linha) */
+.pl-row{justify-content:flex-start;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.pl-row .pl-n{flex:1}
+.pl-grip{flex:0 0 auto;width:36px;height:40px;margin:-4px 0 -4px -6px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:8px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pl-grip svg{width:20px;height:20px}
+.pl-grip:focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:-2px}
+.pl-list.pl-dragging{overflow:visible}
+.pl-list.pl-dragging .pl-row:not(.pl-drag){transition:transform .16s ease}
+.pl-row.pl-drag{z-index:5;background:var(--surface);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:box-shadow .12s;cursor:grabbing}
+.pl-row.pl-drag .pl-grip{cursor:grabbing;color:var(--ink)}
+.pl-row.pl-drag+.pl-row{border-top-color:transparent}
+html.pl-grabbing,html.pl-grabbing *{cursor:grabbing!important}
+.pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pl-list.pl-dragging .pl-row:not(.pl-drag){transition:none}}
 .icp-ck{display:flex;align-items:flex-start;gap:8px;min-width:0;cursor:pointer}
 .icp-ck input{margin-top:3px;flex-shrink:0}
 .icp-sub{display:block}
@@ -2297,6 +2311,7 @@ window.addEventListener("scroll",e=>{ if(S.fpopId&&!(e.target&&e.target.id==="fp
 function wthumb(c){ const p=coverFor(c,S.light)||coverFor(c,S.light==="blue"?"white":"blue"); const k=catOf(c).k;
   return `<span class="wthumb ${p?"":"k-"+k}">${p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:catIcon(k)}</span>`; }
 const IC_DOTS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const IC_GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const IC_PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const IC_CART='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l2-8H6"/></svg>';
 const IC_X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -3348,6 +3363,62 @@ document.addEventListener("pointermove",e=>{ const d=S.tgDrag, g=S.tg; if(!d||!g
   if(d.w==="lo") v=Math.min(v,+(hi-step).toFixed(p.d)); else v=Math.max(v,+(lo+step).toFixed(p.d));
   g[d.w]=tgFmt(p,v); tgSync(); });
 const tgEnd=()=>{ S.tgDrag=null; }; document.addEventListener("pointerup",tgEnd); document.addEventListener("pointercancel",tgEnd);
+/* ---------- arrastar para reordenar os parâmetros (v1.214, pedido do Álvaro em 15/12) ----------
+   Toque: arrastar pela alça ⋮⋮ começa na hora; na linha, segurar 0,35 s e arrastar (mexer o dedo antes disso rola a lista normalmente).
+   Mouse: clicar na linha ou na alça e arrastar. Teclado: foco na alça, setas para cima e para baixo.
+   A ordem salva continua a mesma lista de chaves (S.pl.order); nada muda no banco. Cada reordenação conta como "reordenou_parametros". */
+let plD=null, plPend=null, plNoClick=false;
+function plKey(k,to,how){ const g=S.pl; if(!g) return false; const vis=g.order.filter(x=>plDef(x)), i=vis.indexOf(k); if(i<0||to<0||to>=vis.length||to===i) return false;
+  const tk=vis[to]; g.order.splice(g.order.indexOf(k),1); const j=g.order.indexOf(tk); g.order.splice(to>i?j+1:j,0,k);
+  if(window.tyUso) tyUso.ev("reordenou_parametros",how); return true; }
+function plSay(k){ const g=S.pl, vis=g?g.order.filter(x=>plDef(x)):[], p=plDef(k), el=document.getElementById("pl-live"); if(el&&p) el.textContent=`${p.l} agora na posição ${vis.indexOf(k)+1} de ${vis.length}`; }
+function plRefocus(k){ const b=document.querySelector(`.pl-grip[data-k="${CSS.escape(k)}"]`); if(b) b.focus({preventScroll:false}); }
+function plStart(row,y,how){ const list=row.parentElement, ov=row.closest(".overlay"); if(!list||!ov) return;
+  const rows=[...list.children].filter(r=>r.classList.contains("pl-row")), from=rows.indexOf(row); if(from<0) return;
+  const sc=ov.scrollTop, rc=rows.map(r=>r.getBoundingClientRect());
+  plD={row,list,rows,ov,from,to:from,y0:y,y,sc0:sc,h:rc[from].height,mids:rc.map(r=>r.top+r.height/2+sc),top:rc[0].top+sc,bot:rc[rc.length-1].bottom+sc,how,raf:0};
+  row.classList.add("pl-drag"); list.classList.add("pl-dragging"); document.documentElement.classList.add("pl-grabbing");
+  if(document.activeElement&&document.activeElement.blur&&!row.contains(document.activeElement)) document.activeElement.blur();
+  if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(e){} }
+  plMove(); plD.raf=requestAnimationFrame(plAuto); }
+function plMove(){ const d=plD; if(!d) return; const sc=d.ov.scrollTop;
+  let dy=(d.y-d.y0)+(sc-d.sc0); const mid=d.mids[d.from]; dy=Math.max(d.top-(mid-d.h/2),Math.min(d.bot-(mid+d.h/2),dy));
+  const c=mid+dy; let to=d.from;
+  for(let i=d.from+1;i<d.rows.length;i++) if(c>=d.mids[i]) to=i;
+  for(let i=d.from-1;i>=0;i--) if(c<=d.mids[i]) to=i;
+  d.to=to; d.row.style.transform=`translateY(${dy}px) scale(1.02)`;
+  d.rows.forEach((r,i)=>{ if(i===d.from) return; const s=(i>d.from&&i<=to)?-d.h:(i<d.from&&i>=to)?d.h:0; r.style.transform=s?`translateY(${s}px)`:""; }); }
+/* rolar sozinho quando o dedo chega perto do topo ou do fim da tela */
+function plAuto(){ const d=plD; if(!d) return; const r=d.ov.getBoundingClientRect(), hd=d.ov.querySelector(".mhead"), t0=hd?Math.max(r.top,hd.getBoundingClientRect().bottom):r.top, z=56;
+  let v=0; if(d.y<t0+z) v=-Math.ceil((t0+z-d.y)/4); else if(d.y>r.bottom-z) v=Math.ceil((d.y-(r.bottom-z))/4);
+  if(v){ const b=d.ov.scrollTop; d.ov.scrollTop=b+Math.max(-18,Math.min(18,v)); if(d.ov.scrollTop!==b) plMove(); }
+  d.raf=requestAnimationFrame(plAuto); }
+function plEnd(drop){ const d=plD; if(!d) return; plD=null; cancelAnimationFrame(d.raf); document.documentElement.classList.remove("pl-grabbing");
+  d.rows.forEach(r=>r.style.transform=""); d.row.classList.remove("pl-drag"); d.list.classList.remove("pl-dragging");
+  const k=d.row.dataset.k; if(drop&&plKey(k,d.to,d.how)){ renderModal(); plSay(k); } }
+document.addEventListener("pointerdown",e=>{ if(S.modalKind!=="plist"||plD||e.button>0) return; const t=e.target, row=t.closest&&t.closest(".pl-row"); if(!row) return;
+  const grip=t.closest(".pl-grip"); if(!grip&&t.closest("button,a,input,select,label")) return;
+  if(grip){ e.preventDefault(); plStart(row,e.clientY,"arrastar"); plD&&(plD.pid=e.pointerId); return; }
+  plPend={row,x:e.clientX,y:e.clientY,pid:e.pointerId,mouse:e.pointerType==="mouse"};
+  if(!plPend.mouse) plPend.tm=setTimeout(()=>{ const p=plPend; plPend=null; if(p&&p.row.isConnected){ plStart(p.row,p.y,"arrastar"); if(plD) plD.pid=p.pid; } },350); });
+document.addEventListener("pointermove",e=>{ const p=plPend;
+  if(p&&e.pointerId===p.pid){ const m=Math.hypot(e.clientX-p.x,e.clientY-p.y);
+    if(p.mouse&&m>4){ plPend=null; plStart(p.row,p.y,"arrastar"); if(plD){ plD.pid=e.pointerId; plD.y=e.clientY; plMove(); } }
+    else if(!p.mouse){ p.y=e.clientY; if(m>8){ clearTimeout(p.tm); plPend=null; } } return; }
+  if(plD&&(plD.pid==null||e.pointerId===plD.pid)){ plD.y=e.clientY; plMove(); e.preventDefault(); } },{passive:false});
+const plUp=e=>{ if(plPend&&e.pointerId===plPend.pid){ clearTimeout(plPend.tm); plPend=null; }
+  if(plD&&(plD.pid==null||e.pointerId===plD.pid)){ const moved=plD.to!==plD.from||Math.abs(plD.y-plD.y0)>4; plEnd(e.type==="pointerup"); if(moved){ plNoClick=true; setTimeout(()=>plNoClick=false,0); } } };
+document.addEventListener("pointerup",plUp); document.addEventListener("pointercancel",plUp);
+document.addEventListener("scroll",()=>{ if(plPend){ clearTimeout(plPend.tm); plPend=null; } },true); /* a lista rolou antes do toque longo: era rolagem, não arrastar */
+/* enquanto arrasta, a tela não rola nem abre o menu do toque longo */
+document.addEventListener("touchmove",e=>{ if(plD&&e.cancelable) e.preventDefault(); },{passive:false});
+document.addEventListener("contextmenu",e=>{ if(plD||plPend||(S.modalKind==="plist"&&e.target.closest&&e.target.closest(".pl-row"))) e.preventDefault(); });
+document.addEventListener("click",e=>{ if(plNoClick){ plNoClick=false; e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener("keydown",e=>{ const b=e.target.closest&&e.target.closest(".pl-grip"); if(!b||S.modalKind!=="plist") return;
+  if(plD&&e.key==="Escape"){ plEnd(false); e.preventDefault(); return; }
+  const g=S.pl, k=b.dataset.k, vis=g?g.order.filter(x=>plDef(x)):[], i=vis.indexOf(k);
+  const to=e.key==="ArrowUp"?i-1:e.key==="ArrowDown"?i+1:e.key==="Home"?0:e.key==="End"?vis.length-1:null; if(to==null) return; e.preventDefault();
+  if(plKey(k,to,"teclado")){ renderModal(); plRefocus(k); plSay(k); } });
 /* campos do teste: os visíveis na ordem do aquário; ocultos só aparecem se este registro já tem valor neles ou ao tocar em "Mostrar ocultos" */
 function tFields(t){ const AP=allP(), shown=AP.filter(p=>!p.hid||t[p.k]!=null), rest=AP.filter(p=>p.hid&&t[p.k]==null);
   const fld=(p,hide)=>`<div class="field${hide?" t-hidf":""}"${hide?" hidden":""}><label for="t-${p.k}">${esc(p.l)}${p.u?` (${esc(p.u)})`:""}</label><input id="t-${p.k}" name="${p.k}" inputmode="decimal" autocomplete="off" value="${t[p.k]!=null?esc(((t.qual||{})[p.k]||"")+String(t[p.k]).replace(".",",")):""}"><span class="hint">${p.ok?"alvo "+esc(p.alvo):"sem alvo"}</span></div>`;
@@ -3361,15 +3432,16 @@ function plOpen(){ const t=curTank(); if(!t||S.ro) return; const c=pCfg(t);
 const plDirty=()=>!!S.pl&&(JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom])!==S.pl.orig||S.pl.copyAll||S.pl.addOthers.length>0);
 function plDef(k){ return PARAMS.find(p=>p.k===k)||(S.pl&&S.pl.custom.find(c=>c.k===k))||null; }
 function modalPList(){ const g=S.pl, t=curTank(); if(!g||!t) return "";
-  const rows=g.order.map((k,i)=>{ const p=plDef(k); if(!p) return ""; const mine=/^x_/.test(k), hid=g.hidden.includes(k), u=p.u==="ppm"||p.u==="dKH"||p.u==="°C"||mine?p.u:"";
-    return `<li class="pl-row${hid?" off":""}"><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">meu</span>`:""}${hid?` <span class="small muted">oculto</span>`:""}</span>
-      <span class="pl-b"><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="-1" ${i?"":"disabled"} aria-label="Subir ${esc(p.l)}">↑</button><button type="button" class="btn sm ghost" data-act="plmove" data-k="${esc(k)}" data-d="1" ${i<g.order.length-1?"":"disabled"} aria-label="Descer ${esc(p.l)}">↓</button>
-      <button type="button" class="btn sm ghost" data-act="plhide" data-k="${esc(k)}" aria-pressed="${hid}">${hid?"Mostrar":"Ocultar"}</button>${mine?`<button type="button" class="btn sm" data-act="pledit" data-k="${esc(k)}">Editar</button>`:""}</span></li>`; }).join("");
+  const vis=g.order.filter(k=>plDef(k)), tot=vis.length;
+  const rows=vis.map((k,n)=>{ const p=plDef(k); const mine=/^x_/.test(k), hid=g.hidden.includes(k), u=p.u==="ppm"||p.u==="dKH"||p.u==="°C"||mine?p.u:"";
+    return `<li class="pl-row${hid?" off":""}" data-k="${esc(k)}"><button type="button" class="pl-grip" data-k="${esc(k)}" aria-label="Mover ${esc(p.l)}, posição ${n+1} de ${tot}" aria-describedby="pl-help">${IC_GRIP}</button><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">meu</span>`:""}${hid?` <span class="small muted">oculto</span>`:""}</span>
+      <span class="pl-b"><button type="button" class="btn sm ghost" data-act="plhide" data-k="${esc(k)}" aria-pressed="${hid}">${hid?"Mostrar":"Ocultar"}</button>${mine?`<button type="button" class="btn sm" data-act="pledit" data-k="${esc(k)}">Editar</button>`:""}</span></li>`; }).join("");
   const others=(S.tanks||[]).filter(x=>x.id!==t.id).length;
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Parâmetros do aquário">
     <div class="mhead"><h2>Parâmetros do aquário</h2><button class="btn" data-act="close">Fechar</button></div>
     <div class="mbody">
-      <p class="small muted" style="margin-top:0">Vale só para <b>${esc(t.name||"este aquário")}</b>. As setas mudam a ordem. Ocultar tira do teste, dos gráficos e do Painel sem apagar o que já foi registrado.</p>
+      <p class="small muted" style="margin-top:0">Vale só para <b>${esc(t.name||"este aquário")}</b>. Para mudar a ordem, segure a linha (ou o ⋮⋮) e arraste. Ocultar tira do teste, dos gráficos e do Painel sem apagar o que já foi registrado.</p>
+      <span id="pl-help" class="pl-sr">Com o teclado, use as setas para cima e para baixo para mover.</span><span id="pl-live" class="pl-sr" aria-live="polite"></span>
       <ul class="pl-list">${rows}</ul>
       <div class="toolbar" style="margin-top:10px"><button type="button" class="btn" data-act="pladd">+ Adicionar parâmetro</button>
         ${others?`<button type="button" class="btn ghost" data-act="plcopy" aria-pressed="${g.copyAll}">${g.copyAll?"Vai copiar ao salvar ✓":S.confirm.plcopy?"Toque de novo para confirmar":"Copiar esta lista para os outros aquários"}</button>`:""}</div>
@@ -4039,7 +4111,6 @@ const A = {
   close(){ closeModal(); },
   bgclose(el,e){ if(e.target===el) closeModal(); },
   plist(){ plOpen(); },
-  plmove(el){ const g=S.pl; if(!g) return; const k=el.dataset.k, d=+el.dataset.d, i=g.order.indexOf(k), j=i+d; if(i<0||j<0||j>=g.order.length) return; g.order.splice(i,1); g.order.splice(j,0,k); renderModal(); const b=document.querySelector(`[data-act="plmove"][data-k="${k}"][data-d="${d}"]`); if(b&&!b.disabled) b.focus(); },
   plhide(el){ const g=S.pl; if(!g) return; const k=el.dataset.k; g.hidden=g.hidden.includes(k)?g.hidden.filter(x=>x!==k):g.hidden.concat(k); renderModal(); },
   pledit(el){ pfOpen(el.dataset.k,"plist"); },
   pladd(){ pfOpen(null,"plist"); },
