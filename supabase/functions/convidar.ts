@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //                                                         e manda o e-mail "Convite" da Supabase, pelo Gmail do app.
 //   {mode:"resend", id, site}                             manda o e-mail de novo (convite ainda não aceito).
 // Se a pessoa já tem conta no Tank You, não sai e-mail: o convite aparece no app dela ao abrir.
-// O modelo do e-mail (Auth > Email Templates > Invite user) usa {{ .Data.convidado_por }} e {{ .Data.aquarios }}.
+// O modelo do e-mail (Auth > Email Templates > Invite user) usa {{ .Data.convidado_por }} e {{ .Data.aquarios }} (já com "o aquário" ou "os aquários" na frente).
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   async function send(email: string, aquarios: string[], dono: string) {
     const { error } = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: site,
-      data: { convidado_por: quem.slice(0, 60), aquarios: lista(aquarios).slice(0, 200), dono: dono.slice(0, 60) },
+      data: { convidado_por: quem.slice(0, 60), aquarios: (aquarios.length === 1 ? "o aquário " : aquarios.length ? "os aquários " : "os aquários") + lista(aquarios).slice(0, 200), dono: dono.slice(0, 60) },
     });
     return error;
   }
