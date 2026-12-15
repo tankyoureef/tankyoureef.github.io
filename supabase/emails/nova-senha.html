@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Tank You</title></head>
+<body style="margin:0;padding:0;background:#f1f7fa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f7fa;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+<tr><td align="center" style="padding:0 0 20px 0;">
+<img src="https://alvarodsz.github.io/TankYou/icons/icon-v3-192.png" width="64" height="64" alt="" style="display:block;border:0;border-radius:16px;">
+<div style="margin-top:10px;font-family:'Nunito','Avenir Next',Arial,sans-serif;font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1;"><span style="color:#c2187a;">Tank</span> <span style="color:#0b8fb0;">You</span></div>
+</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #d5e3ec;border-radius:20px;padding:28px 24px;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#0a1a2a;">
+<h1 style="margin:0 0 12px 0;font-family:'Nunito','Avenir Next',Arial,sans-serif;font-size:22px;font-weight:800;line-height:1.25;color:#0a1a2a;">Vamos criar uma nova senha</h1>
+<p style="margin:0 0 22px 0;font-size:15px;line-height:1.55;color:#0a1a2a;">Recebemos um pedido para trocar a senha da conta <strong>{{ .Email }}</strong> no Tank You. Toque no botão abaixo para escolher a nova senha.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0b7f95;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;padding:14px 28px;border-radius:12px;">Criar minha nova senha</a>
+</td></tr></table>
+<p style="margin:22px 0 0 0;font-size:13px;line-height:1.5;color:#4e6478;">Se o botão não abrir, copie este link no navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#0b7f95;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+<p style="margin:14px 0 0 0;font-size:13px;line-height:1.5;color:#4e6478;">Se você não pediu a troca, pode ignorar este e-mail. A sua senha continua a mesma.</p>
+</td></tr>
+<tr><td align="center" style="padding:18px 0 0 0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#4e6478;">Você recebeu este e-mail porque ele foi usado no <a href="{{ .SiteURL }}" style="color:#4e6478;">Tank You</a>.</td></tr>
+</table>
+</td></tr></table>
+</body></html>
