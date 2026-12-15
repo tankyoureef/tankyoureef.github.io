@@ -4859,9 +4859,9 @@ function ntCount(){ return ntItems().filter(n=>!n.read).length; }
 const NT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 function ntSync(){ const b=$("#bellbtn"), mb=$("#menubtn"); if(!b) return; b.hidden=!mb||mb.hidden; if(b.hidden){ if(S.ntOpen) ntClose(); return; }
   const N=S.nt=S.nt||{}; if(N.loaded!==myUid()&&!N.loading) setTimeout(ntLoad,0);
-  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n);
-  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":"Notificações: "+n+" novas"):"Notificações");
-  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(_){}
+  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n); /* v1.220: acima de 99 o número para em 99+ */
+  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":n>99?"Notificações: mais de 99 novas":"Notificações: "+n+" novas"):"Notificações");
+  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(Math.min(n,99)):navigator.clearAppBadge(); } }catch(_){}
   if(S.ntOpen) ntPaint(); }
 function ntRow(n){ const cls="nt-it"+(n.read?" nt-rd":"")+(n.bad?" nt-bad":"");
   const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">Responder</button>`
