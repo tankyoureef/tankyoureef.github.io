@@ -143,11 +143,22 @@ Deno.serve(async (req) => {
   ]);
   if (e1) return json({ error: e1.message }, 500);
   const tankName = new Map((tanks ?? []).map((t: any) => [t.user_id + "|" + t.id, t.data?.name || "Aquário"]));
+  // v1.222: a vez que está tocando é a última? (mesma conta do app: só "feito" conta, a partir de end.since)
+  const addDays = (iso: string, n: number) => { const x = new Date(iso + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const nextAfter = (d: any, from: string) => {
+    if (d.mode === "dias") { const ds: number[] = (d.days ?? []).length ? d.days : [new Date(from + "T12:00:00Z").getUTCDay()];
+      for (let i = 1; i <= 7; i++) { const x = addDays(from, i); if (ds.includes(new Date(x + "T12:00:00Z").getUTCDay())) return x; } return addDays(from, 7); }
+    return addDays(from, Math.max(1, +d.every || 1)); };
+  const isLast = (d: any) => { const e = d.end; if (!e) return false;
+    if (e.k === "count") { const s = e.since || ""; const n = (d.log ?? []).filter((x: any) => x.k === "done" && (x.s || x.d + "T" + (x.t || "00:00")) >= s).length; return (+e.n || 1) - n === 1; }
+    if (e.k === "date" && e.date) return nextAfter(d, d.next) > e.date; return false; };
   const dueBy = new Map<string, any[]>();
   let dueCount = 0;
   for (const r of rems ?? []) {
     const d = r.data || {};
     if (d.paused || !d.next || !/^\d{4}-\d\d-\d\d$/.test(d.next)) continue;
+    // v1.222: lembrete com fim. Encerrado (ou passou do último dia) não avisa mais.
+    if (d.ended || (d.end?.k === "date" && d.end.date && d.end.date < now.date)) continue;
     const t = /^\d\d:\d\d$/.test(d.time || "") ? d.time : DEFAULT_TIME;
     // vence no dia e na hora; se continuar atrasado, avisa de novo todo dia na mesma hora (um aviso por lembrete por dia)
     if (d.next > now.date || t > now.time) continue;
@@ -157,7 +168,7 @@ Deno.serve(async (req) => {
     for (const uid of new Set(to)) {
       const l = dueBy.get(uid) ?? [];
       // a chave do dono continua igual à de antes (não repete aviso já mandado hoje); a do convidado leva o id dele
-      l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) ?? "Aquário", name: d.name || "Lembrete", next: d.next, time: d.time || "", key: uid === r.user_id ? base : base + "|" + uid });
+      l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) ?? "Aquário", name: (d.name || "Lembrete") + (isLast(d) ? " (última vez)" : ""), next: d.next, time: d.time || "", key: uid === r.user_id ? base : base + "|" + uid });
       dueBy.set(uid, l); dueCount++;
     }
   }

@@ -1055,6 +1055,17 @@ html.pl-grabbing,html.pl-grabbing *{cursor:grabbing!important}
 .rm-icb .rs-ic{width:20px;height:20px}.rm-icb .cico{width:22px;height:22px}
 .rm-icb[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent);background:var(--band)}
 .rm-seg2{margin-bottom:8px}
+.rm-seg3{margin-bottom:8px}
+.rm-endd input{width:auto}
+.rm-plan{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--band)}.rm-plan.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.rm-pds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.rm-pd{display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.8rem}
+.rm-pd i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:700}
+.rm-pd span{color:var(--muted)}.rm-pdots{color:var(--muted);padding:0 2px}
+.rm-pend{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}.rm-pend svg{width:14px;height:14px}
+.chip.rm-last{background:var(--band);color:var(--accent);margin-right:4px}
+.rm-endbox{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;border-color:var(--accent)}
+.rm-fim .rm-row{opacity:.85}
 .rm-wds{display:flex;gap:6px}.rm-wd{width:38px;height:38px;padding:0!important;display:grid;place-items:center}
 .rm-opts{padding:0!important;overflow:hidden}
 .rm-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;font-weight:400}
@@ -1314,7 +1325,7 @@ html.onphoto .nt-ct{box-shadow:none}
 <script src="supabase.js"></script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=8"></script>
+<script src="uso.js?v=9"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
@@ -1793,21 +1804,34 @@ function rmNextAfter(r,from){ if(r.mode==="dias"){ const ds=(r.days||[]).length?
 function rmEveryTxt(r){ if(r.mode==="dias"){ const ds=(r.days||[]).slice().sort(); return ds.length===7?"Todo dia":ds.length?ds.map(i=>RM_WD[i].replace(".","")).join(", ").replace(/^./,c=>c.toUpperCase()):"Sem dia marcado"; }
   const n=Math.max(1,+r.every||1); return n===1?"Todo dia":"A cada "+n+" dias"; }
 function rmActTxt(r){ return r.act==="tpa"?"registra a TPA":r.act==="test"?"registra o teste":""; }
-function rmMeta(r){ return [rmEveryTxt(r),r.time||"",rmActTxt(r)].filter(Boolean).join(" · "); }
+/* v1.222: lembrete com fim. r.end={k:"count"|"date", n, date:"AAAA-MM-DD", since:"AAAA-MM-DDTHH:MM"} (sem end = repete sempre).
+   Por vezes: só "feito" conta, a partir de since. Por data: depois do último dia ele para. Ao acabar, r.ended={d,why} e r.next fica vazio (o servidor para de avisar). */
+function rmEnd(r){ const e=r&&r.end; return e&&(e.k==="count"||e.k==="date")?e:null; }
+function rmStamp(){ const d=new Date(); return today()+"T"+rmNow()+":"+String(d.getSeconds()).padStart(2,"0"); }
+function rmDoneCount(r){ const e=rmEnd(r), s=(e&&e.since)||""; return (r.log||[]).filter(x=>x.k==="done"&&(x.s||(x.d+"T"+(x.t||"00:00")))>=s).length; }
+function rmLeft(r){ const e=rmEnd(r); return e&&e.k==="count"?Math.max(0,(+e.n||1)-rmDoneCount(r)):null; }
+function rmEnded(r){ if(r.ended) return true; const e=rmEnd(r); return !!e&&e.k==="date"&&!!e.date&&e.date<today(); }
+function rmEndedOn(r){ return r.ended?r.ended.d:(rmEnd(r)||{}).date||""; }
+function rmIsLast(r){ const e=rmEnd(r); if(!e||rmEnded(r)||!r.next) return false; return e.k==="count"?rmLeft(r)===1:rmNextAfter(r,r.next)>e.date; }
+function rmEndTxt(r){ const e=rmEnd(r); if(!e) return ""; if(e.k==="count") return rmDoneCount(r)+" de "+(+e.n||1)+" feitas"; return "até "+fmtDate(e.date,true); }
+/* datas previstas a partir da próxima (se fizer no dia certo) */
+function rmPlan(r,max){ const e=rmEnd(r); if(!e||!r.next) return []; const lim=e.k==="count"?Math.max(0,(+e.n||1)-(r.id?rmDoneCount(r):0)):400, out=[]; let d=r.next;
+  while(out.length<lim&&out.length<=max&&(e.k!=="date"||(e.date&&d<=e.date))){ out.push(d); d=rmNextAfter(r,d); } return out; }
+function rmMeta(r){ return [rmEveryTxt(r),r.time||"",rmActTxt(r),rmEndTxt(r)].filter(Boolean).join(" · "); }
 function rmMine(){ return (S.allRems||[]).filter(r=>tankOf("reminders",r.id)===S.tank); }
 /* situação: late (atrasado, n dias), today, soon (n dias), later, paused */
-function rmState(r){ if(r.paused) return {k:"paused"}; if(!r.next) return {k:"later",n:999}; const n=rmDiff(today(),r.next);
+function rmState(r){ if(rmEnded(r)) return {k:"ended"}; if(r.paused) return {k:"paused"}; if(!r.next) return {k:"later",n:999}; const n=rmDiff(today(),r.next);
   return n<0?{k:"late",n:-n}:n===0?{k:"today",n:0}:n<=7?{k:"soon",n}:{k:"later",n}; }
 function rmLast(r){ const l=r.log||[]; return l.length?l[l.length-1]:null; }
 function rmDoneToday(r){ const e=rmLast(r); return !!e&&e.d===today()&&e.k==="done"; }
 function rmPending(list){ return list.filter(r=>{ const s=rmState(r); return s.k==="late"||s.k==="today"; }).sort((a,b)=>(a.next<b.next?-1:a.next>b.next?1:String(a.time||"99").localeCompare(String(b.time||"99")))); }
 function rmWhen(r){ const s=rmState(r); if(s.k==="late") return {t:s.n===1?"Atrasado 1 dia":"Atrasado "+s.n+" dias",c:"bad"}; if(s.k==="today") return {t:r.time?"Hoje às "+r.time:"Hoje",c:"warn"};
-  if(s.k==="soon") return {t:s.n===1?"Amanhã":"Em "+s.n+" dias",c:"neutral"}; if(s.k==="paused") return {t:"Pausado",c:"neutral"}; return {t:r.next?fmtDate(r.next,true):"Sem data",c:"neutral"}; }
+  if(s.k==="soon") return {t:s.n===1?"Amanhã":"Em "+s.n+" dias",c:"neutral"}; if(s.k==="paused") return {t:"Pausado",c:"neutral"}; if(s.k==="ended") return {t:"Encerrado",c:"neutral"}; return {t:r.next?fmtDate(r.next,true):"Sem data",c:"neutral"}; }
 function rmCk(r,done){ const lab=done?"Desfazer: "+r.name:"Marcar como feito: "+r.name;
   return `<button type="button" class="rm-ck edit${done?" on":""}" data-act="${done?"rmundo":"rmdone"}" data-id="${esc(r.id)}" aria-label="${esc(lab)}"><span aria-hidden="true">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':""}</span></button>`; }
 function rmRow(r,o){ o=o||{}; const done=!!o.done, w=rmWhen(r);
-  const meta=done?"Feito hoje"+(rmLast(r).t?" às "+rmLast(r).t:""):o.meta!=null?o.meta:(o.showWhen&&w.c!=="neutral"?`<span class="rm-${w.c}">${w.t}</span>`:rmMeta(r));
-  const right=o.right!=null?o.right:done?"":(o.chip?`<span class="chip ${w.c}">${o.chip===true?w.t:o.chip}</span>`:"");
+  const meta=done?"Feito hoje"+(rmLast(r).t?" às "+rmLast(r).t:"")+(r.ended&&r.ended.d===today()?" · era a última":rmEnd(r)&&rmEnd(r).k==="count"?" · "+rmEndTxt(r):""):o.meta!=null?o.meta:(o.showWhen&&w.c!=="neutral"?`<span class="rm-${w.c}">${w.t}</span>`:rmMeta(r));
+  const right=o.right!=null?o.right:done?"":(o.chip?`${rmIsLast(r)?'<span class="chip rm-last">última vez</span>':""}<span class="chip ${w.c}">${o.chip===true?w.t:o.chip}</span>`:"");
   return `<div class="rm-row${done?" done":""}">${o.noCk?"":rmCk(r,done)}${rmBadge(r,done||r.paused)}<button type="button" class="rm-tx" data-act="rmedit" data-id="${esc(r.id)}"><span class="rm-n">${esc(r.name)}</span><span class="rm-m">${meta}</span></button>${right}${o.tools&&!S.ro?rmTools(r):""}</div>`; }
 function rmTools(r){ const del=S.rmqDel===r.id;
   const pz=r.paused?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
@@ -1898,13 +1922,15 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
     const days=Array.from({length:7},(_,i)=>rmAdd(today(),i+1));
     const strip=soon.length?`<div class="card rm-strip">${days.map(d=>{ const has=soon.some(r=>r.next===d); return `<div class="rm-day"><span>${RM_WD[rmWd(d)].replace(".","")}</span><b class="num">${+d.slice(8)}</b><i class="${has?"on":""}"></i></div>`; }).join("")}</div>`:"";
     const soonH=soon.length?`${strip}<div class="card">${soon.map(r=>rmRow(r,{noCk:true,chip:rmDiff(today(),r.next)===1?"amanhã":"em "+rmDiff(today(),r.next)+" dias",tools:true})).join("")}</div>`:"";
-    const paused=mine.filter(r=>r.paused);
+    const paused=mine.filter(r=>r.paused&&!rmEnded(r));
     body=(late.length||hoje.length||soon.length)?sec("Atrasados",lateH)+sec("Hoje, "+RM_WD[rmWd(today())]+" "+(+today().slice(8)),hojeH)+sec("Próximos 7 dias",soonH)
       :`<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>Nada para os próximos 7 dias</b><div class="small muted">Veja todos os lembretes na aba Todos.</div></div></div>`;
     body+=sec("Pausados",paused.length?`<div class="card">${paused.map(r=>rmRow(r,{noCk:true,meta:rmEveryTxt(r)+" · pausado",chip:false,right:"",tools:true})).join("")}</div>`:""); }
-  else if(tab==="todos"){ const all=mine.slice().sort((a,b)=>abc(a.name,b.name));
-    body=`<div class="card">${all.map(r=>rmRow(r,{noCk:true,meta:rmMeta(r)+(r.paused?" · pausado":""),chip:r.paused?"Pausado":(r.next?fmtDate(r.next,true):"—"),tools:true})).join("")}</div>
-      <div class="toolbar"><button class="btn edit" data-act="rmprontos">Adicionar lembretes prontos</button></div>`; }
+  else if(tab==="todos"){ const all=mine.filter(r=>!rmEnded(r)).sort((a,b)=>abc(a.name,b.name)), fim=mine.filter(rmEnded).sort((a,b)=>rmEndedOn(a)<rmEndedOn(b)?1:-1);
+    const fimRow=r=>{ const e=rmEnd(r)||{}; return rmRow(r,{noCk:true,meta:(e.k==="count"?rmDoneCount(r)+" de "+(+e.n||1)+" feitas · ":"")+"terminou "+fmtDate(rmEndedOn(r),true),right:S.ro?"":`<button type="button" class="btn sm edit" data-act="rmrestartq" data-id="${esc(r.id)}">Repetir</button>`}); };
+    body=(all.length?`<div class="card">${all.map(r=>rmRow(r,{noCk:true,meta:rmMeta(r)+(r.paused?" · pausado":""),chip:r.paused?"Pausado":(r.next?fmtDate(r.next,true):"—"),tools:true})).join("")}</div>`:"")
+      +`<div class="toolbar"><button class="btn edit" data-act="rmprontos">Adicionar lembretes prontos</button></div>`
+      +(fim.length?`<section class="rm-sec"><h3 class="rm-lb">Encerrados</h3><div class="card rm-fim">${fim.map(fimRow).join("")}</div><p class="small muted rm-note">Não tocam mais. Toque em Repetir para começar de novo do zero.</p></section>`:""); }
   else { const ev=[]; mine.forEach(r=>(r.log||[]).forEach(e=>ev.push({r,e}))); ev.sort((a,b)=>(a.e.d+(a.e.t||""))<(b.e.d+(b.e.t||""))?1:-1);
     const byD=new Map(); ev.slice(0,120).forEach(x=>{ if(!byD.has(x.e.d)) byD.set(x.e.d,[]); byD.get(x.e.d).push(x); });
     const lab=d=>{ const n=rmDiff(d,today()); return n===0?"Hoje":n===1?"Ontem":RM_WD[rmWd(d)].replace(/^./,c=>c.toUpperCase())+" "+fmtDate(d,true); };
@@ -1915,7 +1941,7 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
   return `<section class="sec rm-v">
     <a class="rm-back" href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Painel</a>
     <div class="sechead"><h2>Lembretes</h2>${(mine.length||S.remsErr)?`<div class="toolbar"><button class="btn primary edit" data-act="rmnew">+ Novo</button></div>`:""}</div>
-    ${mine.length?`<div class="seg rm-seg" role="group" aria-label="Ver">${segB("pend","Pendentes")}${segB("todos","Todos ("+mine.length+")")}${segB("hist","Histórico")}</div>`:""}
+    ${mine.length?`<div class="seg rm-seg" role="group" aria-label="Ver">${segB("pend","Pendentes")}${segB("todos","Todos ("+mine.filter(r=>!rmEnded(r)).length+")")}${segB("hist","Histórico")}</div>`:""}
     ${body}
     ${mine.length&&tab==="pend"?`<p class="small muted rm-note">Se você fizer com atraso, o próximo conta a partir do dia em que fez. Lembretes por dias da semana seguem fixos.</p>`:""}
     ${mine.length?pushCard():""}
@@ -1924,12 +1950,14 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
 async function rmSave(r){ if(!S.db) throw new Error("Banco indisponível nesta visualização."); const id=r.id||rid("r"); const d=clone(r); delete d.id; d.updatedAt=new Date().toISOString();
   if(d.log&&d.log.length>200) d.log=d.log.slice(-200); await S.db.doc("reminders/"+id).set(d); return id; }
 function rmGet(id){ return (S.allRems||[]).find(r=>r.id===id)||null; }
-async function rmMark(id,k,extra,quiet){ const r0=rmGet(id); if(!r0) return; const r=clone(r0); const e=Object.assign({d:today(),t:rmNow(),k,prev:r.next||""},extra||{});
+async function rmMark(id,k,extra,quiet){ const r0=rmGet(id); if(!r0) return; const r=clone(r0); const e=Object.assign({d:today(),t:rmNow(),s:rmStamp(),k,prev:r.next||""},extra||{});
   r.log=(r.log||[]).concat([e]); r.next=k==="snooze"?rmAdd(today(),1):rmNextAfter(r,today());
-  try{ await rmSave(r); if(k==="done"&&window.tyUso) tyUso.ev("concluiu_lembrete"); const n=rmDiff(today(),r.next); if(quiet) return;
+  const en=rmEnd(r), fin=!!en&&k!=="snooze"&&(en.k==="count"?rmLeft(r)<=0:r.next>en.date); if(fin){ r.ended={d:today(),why:en.k}; r.next=""; }
+  try{ await rmSave(r); if(k==="done"&&window.tyUso) tyUso.ev("concluiu_lembrete"); if(fin&&window.tyUso) tyUso.ev("encerrou_lembrete",en.k); const n=rmDiff(today(),r.next); if(quiet) return;
+    if(fin){ toast(k==="done"?(en.k==="count"?`Feito. Era a última (${+en.n} de ${+en.n}). Lembrete encerrado.`:"Feito. Era o último dia. Lembrete encerrado."):"Pulado. Lembrete encerrado."); return; }
     toast(k==="done"?`Feito. Próximo: ${n===1?"amanhã":fmtDate(r.next,true)}`:k==="skip"?`Pulado. Próximo: ${fmtDate(r.next,true)}`:"Adiado para amanhã"); }
   catch(err){ toast(errMsg(err),true); } }
-async function rmUndo(id){ const r0=rmGet(id); const e=r0&&rmLast(r0); if(!e) return; const r=clone(r0); r.log=r.log.slice(0,-1); if(e.prev) r.next=e.prev;
+async function rmUndo(id){ const r0=rmGet(id); const e=r0&&rmLast(r0); if(!e) return; const r=clone(r0); r.log=r.log.slice(0,-1); if(e.prev) r.next=e.prev; delete r.ended;
   try{ await rmSave(r); toast("Desfeito"); }catch(err){ toast(errMsg(err),true); } }
 /* marcar como feito: se o lembrete registra TPA ou teste, abre o formulário já preenchido; salvar o registro conclui o lembrete */
 function rmDone(id){ const r=rmGet(id); if(!r) return; if(r.act==="tpa"||r.act==="test"){ S.editTest=null; S.testDirty=false; S.rmLink=id; S.testPre={tpa:r.act==="tpa",tpaL:r.act==="tpa"?(+r.liters||null):null,params:r.act==="test"?(r.params||[]):[]}; S.modalKind="test"; renderModal(); return; }
@@ -1950,6 +1978,28 @@ function rmApplyPre(r,p){ r.name=p.n; r.icon=p.ic; r.mode=p.mode||"int"; r.every
 function rmFirstNext(r){ if(r.mode==="dias") return r.days.includes(rmWd(today()))?today():rmNextAfter(r,today());
   let last=null; if(r.act==="tpa"){ const a=lastTpaRec(); last=a&&a.date; } else if(r.act==="test"){ const ts=sortedTests().filter(t=>(r.params||[]).some(k=>t[k]!=null)); last=ts.length?ts[ts.length-1].date:null; }
   if(last){ const n=rmNextAfter(r,last); return n<today()?today():n; } return rmNextAfter(r,today()); }
+/* campo "Terminar" do formulário */
+const RM_ENDN=[3,5,7,10];
+function rmEndField(r){ const e=r.end||{}, k=rmEnd(r)?e.k:"never", on=v=>k===v;
+  const seg=`<div class="seg rm-seg3" role="group" aria-label="Terminar"><button type="button" data-act="rmend" data-v="never" aria-pressed="${on("never")}">Nunca</button><button type="button" data-act="rmend" data-v="count" aria-pressed="${on("count")}">Após X vezes</button><button type="button" data-act="rmend" data-v="date" aria-pressed="${on("date")}">Até uma data</button></div>`;
+  if(k==="never") return `<div class="field wide"><span class="rm-flb">Terminar</span>${seg}<span class="hint">Repete até você pausar ou excluir.</span></div>`;
+  let ctl="", hint="";
+  if(k==="count"){ ctl=`<div class="rm-chips">${RM_ENDN.map(n=>`<button type="button" class="pill" data-act="rmendn" data-v="${n}" aria-pressed="${+e.n===n}">${n} vezes</button>`).join("")}<label class="rm-num"><input type="number" min="1" max="365" inputmode="numeric" data-rm-end="n" value="${esc(e.n)}" aria-label="Quantas vezes"> vezes</label></div>`;
+    hint="Só conta quando você marca como feito. Pular ou adiar não gasta uma vez."; }
+  else { ctl=`<label class="rm-num rm-endd">Último dia <input type="date" data-rm-end="date" min="${esc(r.next||today())}" value="${esc(e.date||"")}"></label>`;
+    hint="Depois desse dia ele para sozinho, mesmo que fique algum por fazer."; }
+  return `<div class="field wide"><span class="rm-flb">Terminar</span>${seg}${ctl}${rmPlanBox(r)}<span class="hint">${hint}</span></div>`; }
+function rmPlanBox(r){ const e=rmEnd(r); if(!e||!r.next||(e.k==="date"&&!e.date)) return ""; const MAX=6, all=rmPlan(r,60), more=all.length>MAX;
+  if(!all.length) return `<div class="rm-plan bad small">O último dia vem antes da próxima vez. Mude uma das duas datas.</div>`;
+  const show=more?all.slice(0,MAX-1).concat([all[all.length-1]]):all;
+  const pill=(d,i)=>`<span class="rm-pd"><i class="num">${more&&i===MAX-1?all.length:i+1}</i><span>${RM_WD[rmWd(d)].replace(".","")}</span><b class="num">${fmtDate(d,true)}</b></span>`;
+  const head=e.k==="count"?`Vai tocar ${all.length===1?"mais 1 vez":"mais "+all.length+" vezes"}`:`Vai tocar ${all.length===1?"1 vez":all.length+(all.length>60?"+":"")+" vezes"}`;
+  return `<div class="rm-plan"><span class="small"><b>${head}</b>, se você fizer no dia certo:</span><div class="rm-pds">${show.map((d,i)=>(more&&i===MAX-1?'<span class="rm-pdots" aria-hidden="true">…</span>':"")+pill(d,i)).join("")}<span class="rm-pend">${rsI("ok")}Para</span></div></div>`; }
+function rmEndedBox(r){ const e=rmEnd(r)||{}, d=rmEndedOn(r);
+  return `<div class="card rm-endbox"><b>Este lembrete terminou${d?" em "+fmtDate(d,true):""}</b><span class="small muted">${e.k==="count"?rmDoneCount(r)+" de "+(+e.n||1)+" feitas. ":""}Ele não toca mais nem avisa no celular. O histórico continua aqui.</span>${S.ro?"":`<div class="toolbar"><button type="button" class="btn sm primary" data-act="rmrestart">Repetir de novo</button></div>`}</div>`; }
+/* recomeçar um lembrete encerrado: conta do zero e a próxima vez é hoje */
+function rmRestart(r){ const e=rmEnd(r); delete r.ended; r.paused=false; r.next=r.mode==="dias"?(r.days.includes(rmWd(today()))?today():rmNextAfter(r,today())):today();
+  if(e){ const span=e.k==="date"&&e.since&&e.date?Math.max(0,rmDiff(e.since.slice(0,10),e.date)):0; r.end=Object.assign({},e,{since:rmStamp()}); if(e.k==="date") r.end.date=rmAdd(r.next,span); } }
 function rmDirty(){ return S.modalKind==="rem"&&S.rm&&JSON.stringify(S.rm)!==S.rmOrig; }
 function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
   const pre=isNew?`<div class="field wide"><span class="rm-flb">Prontos</span><div class="rm-chips">${RM_PRONTOS.flatMap(g=>g.items).filter(p=>p.on).map(p=>`<button type="button" class="pill" data-act="rmpre" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join("")}<button type="button" class="pill acc" data-act="rmprontos">Ver todos</button></div></div>`:"";
@@ -1957,11 +2007,11 @@ function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
   const intP=RM_INT.map(n=>`<button type="button" class="pill" data-act="rmevery" data-v="${n}" aria-pressed="${+r.every===n}">${n===1?"Todo dia":n+" dias"}</button>`).join("");
   const wd=RM_WD1.map((l,i)=>`<button type="button" class="pill rm-wd" data-act="rmday" data-v="${i}" aria-pressed="${(r.days||[]).includes(i)}" aria-label="${RM_WD[i]}">${l}</button>`).join("");
   const radio=(v,t,s)=>`<label class="rm-opt"><input type="radio" name="rmact" data-rm="act" value="${v}" ${r.act===v?"checked":""}><span><b>${t}</b><span class="small muted">${s}</span></span></label>`;
-  const stats=!isNew?(()=>{ const l=r.log||[], dn=l.filter(e=>e.k==="done"); return `<div class="rm-stats"><div><b class="num">${dn.length}</b><span>${dn.length===1?"vez feita":"vezes feitas"}</span></div><div><b class="num">${dn.length?fmtDate(dn[dn.length-1].d,true):"—"}</b><span>última vez</span></div><div><b class="num">${r.next?fmtDate(r.next,true):"—"}</b><span>próxima</span></div></div>`; })():"";
+  const stats=!isNew?(()=>{ const l=r.log||[], dn=l.filter(e=>e.k==="done"); const en=rmEnd(r); return `<div class="rm-stats"><div>${en&&en.k==="count"?`<b class="num">${rmDoneCount(r)} de ${+en.n||1}</b><span>feitas</span>`:`<b class="num">${dn.length}</b><span>${dn.length===1?"vez feita":"vezes feitas"}</span>`}</div><div><b class="num">${dn.length?fmtDate(dn[dn.length-1].d,true):"—"}</b><span>última vez</span></div><div><b class="num">${r.next?fmtDate(r.next,true):"—"}</b><span>próxima</span></div></div>`; })():"";
   const hist=!isNew&&(r.log||[]).length?`<div class="field wide"><span class="rm-flb">Histórico deste lembrete</span><div class="card">${r.log.slice(-6).reverse().map(e=>`<div class="rm-hr"><i class="rm-dot ${e.k}"></i><span><b>${e.k==="done"?"Feito":e.k==="skip"?"Pulado":"Adiado"}</b><span class="small muted"> ${RM_WD[rmWd(e.d)]} ${fmtDate(e.d,true)}${e.t?" às "+e.t:""}</span></span></div>`).join("")}</div></div>`:"";
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow rm-mod" role="dialog" aria-modal="true" aria-label="${isNew?"Novo lembrete":"Editar lembrete"}">
     <div class="mhead"><h2>${isNew?"Novo lembrete":"Editar lembrete"}</h2><button class="btn" data-act="close">Fechar</button></div>
-    <form class="mbody" id="remform">${stats}
+    <form class="mbody" id="remform">${rmEnded(r)&&!isNew?rmEndedBox(r):""}${stats}
       <div class="form">
         ${pre}
         <div class="field wide"><label for="rm-name">Nome</label><input id="rm-name" data-rm="name" required maxlength="60" value="${esc(r.name)}" placeholder="Ex.: Limpar o sump"></div>
@@ -1972,6 +2022,7 @@ function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
             :`<div class="rm-chips">${intP}<label class="rm-num"><input type="number" min="1" max="365" inputmode="numeric" data-rm="every" value="${esc(r.every)}" aria-label="Outro intervalo em dias"> dias</label></div><span class="hint">${+r.every===1?"Todo dia.":"A cada "+(+r.every||1)+" dias, contando do dia em que você fizer."}</span>`}</div>
         <div class="field"><label for="rm-next">Próxima vez</label><input id="rm-next" type="date" data-rm="next" value="${esc(r.next)}"></div>
         <div class="field"><label for="rm-time">Horário (opcional)</label><input id="rm-time" type="time" data-rm="time" value="${esc(r.time)}"></div>
+        ${rmEndField(r)}
         <div class="field wide"><span class="rm-flb">Ao marcar como feito</span><div class="card rm-opts">
           ${radio("none","Só marcar como feito","Fica no histórico do lembrete.")}
           ${radio("tpa","Registrar uma TPA","Abre “Registrar teste ou TPA” com Fiz TPA marcado.")}
@@ -2005,8 +2056,14 @@ async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(
   if(!r.next){ toast("Escolha a data da próxima vez.",true); return; }
   if(r.act==="tpa"&&r.liters!==""&&r.liters!=null){ const v=parseNum(r.liters); if(v.bad||!(v.v>0)){ toast("Litros inválidos.",true); return; } r.liters=v.v; }
   if(r.act==="test"&&!(r.params||[]).length){ toast("Marque ao menos um parâmetro do teste.",true); return; }
+  const en=rmEnd(r); if(!en) delete r.end;
+  else if(en.k==="count"){ const n=parseInt(en.n,10); if(!(n>=1&&n<=365)){ toast("Escolha de 1 a 365 vezes.",true); return; } en.n=n; }
+  else { if(!en.date){ toast("Escolha o último dia.",true); return; } if(!rmEnded(r)&&en.date<r.next){ toast("O último dia vem antes da próxima vez.",true); return; } }
+  if(en&&!en.since) en.since=rmStamp();
+  if(r.ended&&en&&(en.k==="count"?rmLeft(r)>0:en.date>=today())&&r.next){ delete r.ended; }
+  const o0=(()=>{ try{ return JSON.parse(S.rmOrig||"{}"); }catch(_){ return {}; } })(), chEnd=JSON.stringify(rmEnd(o0)||null)!==JSON.stringify(en||null);
   S.saving=true; renderModal(); const isNew=!r.id;
-  try{ await rmSave(r); S.saving=false; closeModalNow(); toast(isNew?"Lembrete criado":"Lembrete salvo"); }catch(err){ S.saving=false; renderModal(); toast(errMsg(err),true); } }
+  try{ await rmSave(r); if(en&&chEnd&&window.tyUso) tyUso.ev("lembrete_com_fim",en.k); S.saving=false; closeModalNow(); toast(isNew?"Lembrete criado":"Lembrete salvo"); }catch(err){ S.saving=false; renderModal(); toast(errMsg(err),true); } }
 
 /* v-núcleo: convite quando uma aba está vazia (rastreado como convite_vazio) */
 function cvCard(o){ return `<div class="card cv-card">${o.t?`<b>${o.t}</b>`:""}<p>${o.p}</p>${S.ro||!o.b?"":`<button type="button" class="btn${o.pri?" primary":""}" data-act="convite" data-v="${o.v}">${o.ic||""}${o.b}</button>`}</div>`; }
@@ -4218,6 +4275,12 @@ const A = {
   rmpre(el){ const p=RM_PRONTOS.flatMap(g=>g.items).find(x=>x.n===el.dataset.n); if(p&&S.rm){ rmApplyPre(S.rm,p); renderModal(); } },
   rmicon(el){ if(S.rm){ S.rm.icon=el.dataset.v; renderModal(); } },
   rmevery(el){ if(S.rm){ S.rm.every=+el.dataset.v; renderModal(); } },
+  rmend(el){ if(!S.rm) return; const k=el.dataset.v, e=Object.assign({},S.rm.end||{});
+    if(k==="never"){ delete S.rm.end; renderModal(); return; }
+    e.k=k; if(!e.since) e.since=rmStamp(); if(k==="count"&&!e.n) e.n=3; if(k==="date"&&!e.date) e.date=rmAdd(S.rm.next||today(),Math.max(1,(S.rm.mode==="dias"?7:+S.rm.every||1)*2)); S.rm.end=e; renderModal(); },
+  rmendn(el){ if(!S.rm) return; S.rm.end=Object.assign({},S.rm.end||{},{k:"count",n:+el.dataset.v}); renderModal(); },
+  rmrestart(){ if(!S.rm) return; rmRestart(S.rm); renderModal(); toast("Começa de novo hoje. Toque em Salvar para confirmar."); if(window.tyUso) tyUso.ev("repetiu_lembrete"); },
+  rmrestartq(el){ const r0=rmGet(el.dataset.id); if(!r0) return; rmOpenEdit(r0.id); rmRestart(S.rm); renderModal(); if(window.tyUso) tyUso.ev("repetiu_lembrete"); },
   rmmode(el){ if(S.rm){ S.rm.mode=el.dataset.v; if(S.rm.mode==="dias"&&!(S.rm.days||[]).length) S.rm.days=[rmWd(S.rm.next||today())]; renderModal(); } },
   rmday(el){ if(!S.rm) return; const d=+el.dataset.v, a=new Set(S.rm.days||[]); a.has(d)?a.delete(d):a.add(d); S.rm.days=[...a].sort(); renderModal(); },
   rmparam(el){ if(!S.rm) return; const k=el.dataset.v, a=new Set(S.rm.params||[]); a.has(k)?a.delete(k):a.add(k); S.rm.params=PE().map(p=>p.k).filter(x=>a.has(x)); renderModal(); },
@@ -4325,7 +4388,9 @@ document.addEventListener("change", e=>{
   if(t.dataset.icpref!=null&&S.icp){ S.icp.useRef=t.checked; return; }
   if(t.dataset.pf==="el"&&S.pf){ pfRead(); const e2=ELEM.find(x=>x.s===t.value); S.pf.el=t.value; if(e2){ S.pf.l=e2.l; S.pf.s=e2.s; S.pf.u=e2.u; S.pf.d=e2.d; } else if(t.value==="__o"){ S.pf.l=""; S.pf.s=""; S.pf.u=""; S.pf.d=2; } renderModal(); const n=$("#pf-l"); if(n&&t.value==="__o") n.focus(); return; }
   if(t.dataset.rmp!=null&&S.rmp){ S.rmp[t.dataset.rmp]=t.checked; renderModal(); return; }
+  if(t.dataset.rmEnd&&S.rm){ const e=Object.assign({},S.rm.end||{}); e[t.dataset.rmEnd]=t.dataset.rmEnd==="n"?(parseInt(t.value,10)||""):t.value; S.rm.end=e; renderModal(); return; }
   if(t.dataset.rm&&S.rm){ const k=t.dataset.rm; if(t.type==="checkbox") S.rm[k]=t.checked; else S.rm[k]=t.value;
+    if(k==="next"&&rmEnd(S.rm)){ renderModal(); return; }
     if(k==="act"){ if(S.rm.act==="test"&&!(S.rm.params||[]).length) S.rm.params=["kh"]; renderModal(); } else if(k==="every"){ const n=parseInt(t.value,10); if(n>=1&&n<=365) S.rm.every=n; renderModal(); } return; }
   if(t.dataset.shr && S.shr){ S.shr[t.dataset.shr]=t.value; return; }
   if(t.dataset.cvf && S.cvf){ S.cvf[t.dataset.cvf]=t.value; if(t.dataset.cvf==="owner"){ S.cvf.tanks=[]; S.cvf.all=!cvScope(t.value); render(); } return; }
@@ -4849,7 +4914,9 @@ function ntItems(){ if(S.ro||!S.session) return []; const out=[], tanks=new Set(
   const now=rmNow(), td=today();
   (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||r.paused||!r.next) return; const st=rmState(r);
     if(st.k!=="late"&&!(st.k==="today"&&(r.time||NT_HOUR)<=now)) return;
-    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||"Lembrete",s:ntTankName(tk)+" · "+rmWhen(r).t,tank:tk,bad:st.k==="late"}); });
+    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||"Lembrete",s:ntTankName(tk)+" · "+rmWhen(r).t+(rmIsLast(r)?" · última vez":""),tank:tk,bad:st.k==="late"}); });
+  (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||!rmEnded(r)) return; const d=rmEndedOn(r); if(!d||d<rmAdd(td,-NT_DAYS)) return; const e=rmEnd(r)||{};
+    out.push({key:"re:"+r.id+":"+d,k:"re",ic:"bell",at:d+"T23:00",t:"Terminou: "+(r.name||"Lembrete"),s:ntTankName(tk)+" · "+(e.k==="count"?rmDoneCount(r)+" de "+(+e.n||1)+" feitas":"último dia "+fmtDate(e.date||d,true)),tank:tk}); });
   const lim=rmAdd(td,-NT_DAYS), byTank=new Map();
   (S.allTests||[]).forEach(x=>{ const tk=tankOf("tests",x.id); if(!tanks.has(tk)||!x.date||x.date<lim) return; const l=byTank.get(tk)||[]; l.push(x); byTank.set(tk,l); });
   byTank.forEach((ts,tk)=>{ const t=(S.tanks||[]).find(x=>x.id===tk); ts.sort((a,b)=>tkey(a)<tkey(b)?1:-1);
@@ -4896,7 +4963,7 @@ Object.assign(A,{
     if(n.k==="cv"){ const r=cvList().find(x=>x.id===n.id); if(r) cvAsk(r); return; }
     ntMark([n.key]); try{ tyUso.ev("abriu_notificacao"); }catch(_){}
     if(n.tank&&n.tank!==S.tank) setTank(n.tank,true); applyTank();
-    location.hash=n.k==="rm"?"#lembretes/"+encodeURIComponent(n.tank):"#parametros"; scrollTo(0,0); },
+    location.hash=(n.k==="rm"||n.k==="re")?"#lembretes/"+encodeURIComponent(n.tank):"#parametros"; scrollTo(0,0); },
 });
 ["ntopen","ntclose","ntgo","ntread","ntall"].forEach(k=>OFF_OK.add(k));
 /* ---------- v1.181: menu ☰ da conta, foto no Painel e Meus aquários ---------- */
