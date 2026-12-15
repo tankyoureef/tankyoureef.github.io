@@ -1,4 +1,4 @@
-const CACHE = "tankyou-v220";
+const CACHE = "tankyou-v221";
 const SHELL = ["./", "index.html", "supabase.js", "icons/icon-v3-192.png", "icons/icon-v3-512.png", "icons/apple-touch-icon-v3.png", "icons/mark.png", "icons/favicon-v3-32.png", "icons/y-coral.png", "especies.js?v=47", "fotos.js?v=4", "origens.js?v=1", "uso.js?v=8", "fonts/dmsans-latin.woff2", "fonts/dmsans-latin-ext.woff2", "fonts/nunito-latin.woff2", "fonts/nunito-latin-ext.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

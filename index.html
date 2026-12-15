@@ -1235,6 +1235,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 .cv-tk span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-can{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
 .cv-can ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px;color:var(--muted)}
+.cv-can .cv-not{display:block;margin-top:10px}
 .cv-who{display:flex;gap:12px;align-items:flex-start}
 .cv-who .cv-av{width:44px;height:44px;font-size:18px}
 .cv-mine .btn{flex:0 0 auto}
@@ -1318,7 +1319,7 @@ html.onphoto .nt-ct{box-shadow:none}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.220";
+const APP_VERSION="v1.221";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4752,7 +4753,9 @@ function vConvidar(){ const F=cvForm(), owners=cvOwners(), sc=cvScope(F.owner);
       <div class="field"><label for="cv-meu">Meu nome no convite</label><input id="cv-meu" data-cvf="meu" maxlength="60" autocomplete="given-name" value="${esc(F.meu)}" placeholder="Ex.: Álvaro"><span class="hint">Aparece no e-mail: “${esc(cvFirst(F.meu)||"Seu nome")} convidou você…”.</span></div>
       ${cvAccess(F,sc,"new")}
       <div class="cv-can"><b>O que essa pessoa vai poder fazer</b>
-        <ul><li>Ver e editar habitantes, testes, alvos e parâmetros</li><li>Receber os lembretes no celular</li><li>Criar links e convidar outras pessoas para estes aquários</li><li>Excluir um aquário inteiro, não: isso só ${sc===null&&F.owner===myUid()?"você":"o dono"} faz</li></ul></div>
+        <ul><li>Ver e editar habitantes, testes, alvos e parâmetros</li><li>Receber os lembretes no celular</li><li>Criar links e convidar outras pessoas para estes aquários</li></ul>
+        <b class="cv-not">O que essa pessoa não pode fazer</b>
+        <ul><li>Excluir um aquário inteiro (isso só ${sc===null&&F.owner===myUid()?"você":"o dono"} faz)</li></ul></div>
       <div class="row"><button type="submit" class="btn primary" data-act="cvsend"${F.busy?" disabled":""}>${F.busy?"Enviando…":"Enviar convite"}</button></div>
       <span class="small muted">A pessoa recebe um e-mail para criar a conta. O link vale por 24 horas, e você pode reenviar depois. Quem já tem conta no Tank You vê o convite ao abrir o app.</span>
     </form>
