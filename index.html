@@ -4624,9 +4624,9 @@ Object.assign(A,{
     const sec=el.closest(".aq"); if(sec) sec.classList.toggle("aq-off",h); el.outerHTML=aqEyeBtn(h); const b=document.querySelector(".aq-eye"); if(b) b.focus(); },
 });
 ["menuopen","drclose","aqprev","aqnext","aqgo","aqeye","parmore"].forEach(k=>OFF_OK.add(k));
-/* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer */
+/* foto do aquário atrás do Painel: some (sobe e esmaece) ao rolar e volta ao descer. v1.217: aparece também no link compartilhado */
 function heroOn(){ const t=curTank(); const v=S.view==="conta"?S.under:S.view;
-  return !!(S.session&&!S.recovery&&!S.ro&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&MAINV.includes(v)&&!$("#nav").hidden); }
+  return !!(S.session&&!S.recovery&&S.tanksLoaded&&t&&t.photo&&t.photo!==S.heroBad&&MAINV.includes(v)&&!$("#nav").hidden); }
 function heroSync(){ const h=$("#hero"); if(!h) return; const on=heroOn(), root=document.documentElement;
   if(on){ const t=curTank(), img=h.querySelector("img"); if(img.dataset.hero!==t.photo){ img.dataset.hero=t.photo; img.onerror=()=>{ S.heroBad=t.photo; heroSync(); }; img.src=imgURL(t.photo); } }
   const was=!h.hidden; h.hidden=!on; root.classList.toggle("has-hero",on); if(!on) root.classList.remove("onphoto");
