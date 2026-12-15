@@ -5076,7 +5076,7 @@ Object.assign(A,{
   onbvu(el){ const o=S.onb; if(!o||o.vu===el.dataset.v) return; const v=onbNum(o.liters);
     o.vu=el.dataset.v; if(v!=null) o.liters=onbFmtV(o.vu==="gal"?v/GAL:v*GAL); render(); },
   onbdu(el){ const o=S.onb; if(!o||o.du===el.dataset.v) return; const k=el.dataset.v==="in"?1/POL:POL;
-    ["dl","dw","dh"].forEach(f=>{ const v=onbNum(o[f]); if(v!=null) o[f]=Number(v*k).toLocaleString("pt-BR",{maximumFractionDigits:1,useGrouping:false}); });
+    ["dl","dw","dh"].forEach(f=>{ const v=onbNum(o[f]); if(v!=null) o[f]=Number(v*k).toLocaleString("pt-BR",{maximumFractionDigits:el.dataset.v==="in"?2:1,useGrouping:false}); });
     o.du=el.dataset.v; render(); },
   async onbphoto(){ const o=S.onb; if(!o) return; const id=await uploadPhoto(4/3); if(!id||!S.onb) return; o.uploads.push(id); o.photo=id; o.light=""; render();
     const l=await askLight(); if(l&&S.onb){ S.onb.light=l; render(); } },
