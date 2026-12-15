@@ -1246,10 +1246,13 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 /* sino de notificações */
 .bellbtn{position:relative}
 .bellbtn~.menubtn{margin-left:8px}
+/* v1.220: sobre a foto os botões não têm borda, então o sino fica colado no menu */
+html.onphoto .bellbtn~.menubtn{margin-left:0}
+html.onphoto .bellbtn{margin-right:-4px}
 .nt-ct{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
 html.onphoto .nt-ct{box-shadow:none}
 #ntpop .nt-bg{position:fixed;inset:0;z-index:95}
-.nt-pop{position:fixed;right:max(12px,env(safe-area-inset-right));width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;z-index:96;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:6px 6px 10px}
+.nt-pop{position:fixed;right:max(12px,env(safe-area-inset-right));width:min(400px,calc(100% - 24px));box-sizing:border-box;max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;z-index:96;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:6px 6px 10px}
 .nt-hd{display:flex;align-items:center;gap:6px;padding:6px 4px 6px 10px;position:sticky;top:-6px;background:var(--surface);z-index:1}
 .nt-hd h2{margin:0;font-size:17px;flex:1}
 .nt-x{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font-size:16px}
@@ -1315,7 +1318,7 @@ html.onphoto .nt-ct{box-shadow:none}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.219";
+const APP_VERSION="v1.220";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -4856,9 +4859,9 @@ function ntCount(){ return ntItems().filter(n=>!n.read).length; }
 const NT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 function ntSync(){ const b=$("#bellbtn"), mb=$("#menubtn"); if(!b) return; b.hidden=!mb||mb.hidden; if(b.hidden){ if(S.ntOpen) ntClose(); return; }
   const N=S.nt=S.nt||{}; if(N.loaded!==myUid()&&!N.loading) setTimeout(ntLoad,0);
-  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n);
-  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":"Notificações: "+n+" novas"):"Notificações");
-  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(_){}
+  const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n); /* v1.220: acima de 99 o número para em 99+ */
+  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":n>99?"Notificações: mais de 99 novas":"Notificações: "+n+" novas"):"Notificações");
+  try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(Math.min(n,99)):navigator.clearAppBadge(); } }catch(_){}
   if(S.ntOpen) ntPaint(); }
 function ntRow(n){ const cls="nt-it"+(n.read?" nt-rd":"")+(n.bad?" nt-bad":"");
   const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">Responder</button>`
@@ -4870,7 +4873,9 @@ function ntHtml(){ const L=ntItems(), nu=L.filter(n=>!n.read), rd=L.filter(n=>n.
     ${!L.length?'<p class="nt-empty muted">Nada novo por aqui. Convites, lembretes que tocaram e parâmetros fora do alvo aparecem neste sino.</p>':""}
     ${nu.length?`<ul class="nt-list">${nu.map(ntRow).join("")}</ul>`:L.length?'<p class="nt-empty muted">Você já viu tudo.</p>':""}
     ${rd.length?`<p class="nt-sec small muted">Lidas</p><ul class="nt-list">${rd.map(ntRow).join("")}</ul>`:""}`; }
-function ntPlace(){ const p=$("#ntpop"), b=$("#bellbtn"); if(!p||!b) return; const r=b.getBoundingClientRect(); const q=p.querySelector(".nt-pop"); p.style.top=""; q.style.top=Math.max(8,Math.round(r.bottom+8))+"px"; q.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px"; }
+function ntPlace(){ const p=$("#ntpop"), b=$("#bellbtn"); if(!p||!b) return; const r=b.getBoundingClientRect(); const q=p.querySelector(".nt-pop"); p.style.top=""; q.style.top=Math.max(8,Math.round(r.bottom+8))+"px";
+  /* v1.220: a janela nunca passa da borda esquerda; no celular ela ocupa a largura toda (12 px de cada lado) */
+  const vw=document.documentElement.clientWidth||innerWidth, w=q.offsetWidth||Math.min(400,vw-24); q.style.right=Math.max(12,Math.min(Math.round(vw-r.right),Math.round(vw-w-12)))+"px"; }
 function ntPaint(){ const p=$("#ntpop .nt-pop"); if(!p) return; const st=p.scrollTop, f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key;
   p.innerHTML=ntHtml(); p.scrollTop=st; ntPlace(); const keep=f&&p.querySelector(`[data-key="${f.replace(/["\\]/g,"\\$&")}"]`); (keep||p.querySelector(".nt-x")).focus({preventScroll:true}); }
 function ntOpen(){ if(S.ntOpen) return; S.ntOpen=true; const h=document.createElement("div"); h.id="ntpop";
