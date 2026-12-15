@@ -953,7 +953,7 @@ a.ac-r:focus-visible,button.ac-r:focus-visible{outline:2px solid var(--accent);o
 .pl-row.off .pl-n,.icp-row.off .icp-ck>span,.icp-row.off .icp-v{opacity:.55}
 .pl-n{min-width:0;overflow-wrap:anywhere}
 .pl-b{display:flex;gap:4px;flex-shrink:0}
-/* v1.214: arrastar para reordenar (alça ⋮⋮ ou segurar a linha) */
+/* v1.215: arrastar para reordenar (alça ⋮⋮ ou segurar a linha) */
 .pl-row{justify-content:flex-start;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
 .pl-row .pl-n{flex:1}
 .pl-grip{flex:0 0 auto;width:36px;height:40px;margin:-4px 0 -4px -6px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:8px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -1217,7 +1217,7 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.214";
+const APP_VERSION="v1.215";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -3312,7 +3312,7 @@ document.addEventListener("pointermove",e=>{ const d=S.tgDrag, g=S.tg; if(!d||!g
   if(d.w==="lo") v=Math.min(v,+(hi-step).toFixed(p.d)); else v=Math.max(v,+(lo+step).toFixed(p.d));
   g[d.w]=tgFmt(p,v); tgSync(); });
 const tgEnd=()=>{ S.tgDrag=null; }; document.addEventListener("pointerup",tgEnd); document.addEventListener("pointercancel",tgEnd);
-/* ---------- arrastar para reordenar os parâmetros (v1.214, pedido do Álvaro em 15/12) ----------
+/* ---------- arrastar para reordenar os parâmetros (v1.215, pedido do Álvaro em 15/12) ----------
    Toque: arrastar pela alça ⋮⋮ começa na hora; na linha, segurar 0,35 s e arrastar (mexer o dedo antes disso rola a lista normalmente).
    Mouse: clicar na linha ou na alça e arrastar. Teclado: foco na alça, setas para cima e para baixo.
    A ordem salva continua a mesma lista de chaves (S.pl.order); nada muda no banco. Cada reordenação conta como "reordenou_parametros". */
