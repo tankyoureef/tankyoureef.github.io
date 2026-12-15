@@ -67,7 +67,7 @@
   const U={days:30,mine:false,data:null,err:null,busy:false,at:0};
   const NAMES={manteve_estatisticas:"Desistiu de desligar as estatísticas",novo_registro:"Outros registros novos",lancou_teste:"Testes lançados",importou_icp:"Laudos ICP importados",criou_lembrete:"Lembretes criados",concluiu_lembrete:"Lembretes concluídos",
     adicionou_habitante:"Habitantes adicionados",adicionou_wishlist:"Itens na Wishlist",adicionou_foto:"Fotos adicionadas",criou_link:"Links criados",ligou_avisos:"Avisos ligados",viu_link:"Visitas a links compartilhados",
-    teste_na_fila:"Testes guardados sem internet",fila_enviou:"Testes guardados que subiram",fila_falhou:"Testes guardados que não subiram",fila_descartou:"Testes guardados descartados",convite_vazio:"Toques em convites de tela vazia",mostrar_mais:"Abriu \"Mostrar mais\" em Parâmetros",tour_app:"Tour Conhecer o app (passos vistos)"};
+    teste_na_fila:"Testes guardados sem internet",fila_enviou:"Testes guardados que subiram",fila_falhou:"Testes guardados que não subiram",fila_descartou:"Testes guardados descartados",convite_vazio:"Toques em convites de tela vazia",mostrar_mais:"Abriu \"Mostrar mais\" em Parâmetros",tour_app:"Tour Conhecer o app (passos vistos)",reordenou_parametros:"Parâmetros reordenados"};
   const SCR={painel:"Painel",parametros:"Parâmetros",habitantes:"Habitantes",wishlist:"Wishlist",conta:"Menu e Conta",biblioteca:"Biblioteca",lembretes:"Lembretes",aquarios:"Aquários",
     compartilhar:"Compartilhamentos",log:"Histórico",lixeira:"Lixeira",ex:"Ex-habitantes",backup:"Backup",sobre:"Sobre",privacidade:"Privacidade",estatisticas:"Estatísticas de uso",uso:"Uso do app",
     onb_convite:"Primeiro uso: convite",onb_tipo:"Primeiro uso: tipo",onb_nome:"Primeiro uso: nome e volume",onb_foto:"Primeiro uso: foto",onb_pronto:"Primeiro uso: por onde começar",
@@ -75,7 +75,7 @@
   const PLAT={android:"Android",iphone:"iPhone",ipad:"iPad",computador:"Computador"}, INST={app:"app na tela de início",navegador:"navegador",play:"Google Play",appstore:"App Store"};
   const OS={android:"Android",ios:"iOS",windows:"Windows",mac:"macOS",linux:"Linux",chromeos:"ChromeOS"}, BR={chrome:"Chrome",safari:"Safari",samsung:"Samsung Internet",firefox:"Firefox",edge:"Edge",opera:"Opera",outro:"Outro"};
   const SC={pequeno:"Celular pequeno",medio:"Celular médio",grande:"Celular grande",tablet:"Tablet",computador:"Computador"};
-  const DET={pronto:"prontos",zero:"do zero",biblioteca:"pela biblioteca",manual:"à mão",upload:"enviadas do aparelho",link:"de link",sem_internet:"sem internet",rede_falhou:"a rede caiu ao salvar",recusado:"recusados pelo servidor",sem_aquario:"aquário apagado"};
+  const DET={pronto:"prontos",zero:"do zero",biblioteca:"pela biblioteca",manual:"à mão",upload:"enviadas do aparelho",link:"de link",sem_internet:"sem internet",rede_falhou:"a rede caiu ao salvar",recusado:"recusados pelo servidor",sem_aquario:"aquário apagado",arrastar:"arrastando",teclado:"pelo teclado"};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const pretty=k=>{ const t=String(k==null?"":k).replace(/_/g," ").trim(); return t?t[0].toUpperCase()+t.slice(1):"(sem nome)"; };
   const TAP={convite:"Convite de tela vazia",pmore:"Mostrar mais (Parâmetros)",newtest:"Novo teste",edittest:"Editar teste",deltest:"Apagar teste",savecoral:"Salvar habitante",delcoral:"Apagar habitante",removecoral:"Tirar habitante",
