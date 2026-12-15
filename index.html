@@ -1262,12 +1262,12 @@ html.onphoto .tpbtn .car{color:var(--phCar)}
 <script src="supabase.js"></script>
 <script src="especies.js?v=47"></script>
 <script src="fotos.js?v=4"></script>
-<script src="uso.js?v=6"></script>
+<script src="uso.js?v=7"></script>
 <script>
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.217";
+const APP_VERSION="v1.218";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -2644,10 +2644,11 @@ document.addEventListener("input",e=>{ if(e.target.id!=="log-q"||!S.log) return;
 function vLogin(){
   const m=S.authMode||"login";
   if(m==="forgot") return `<form class="card login" id="forgotform">
-    <h2>Redefinir senha</h2>
-    <span class="small muted">Informe seu e-mail. Você vai receber um link para criar uma senha nova.</span>
+    <h2>Esqueci minha senha</h2>
+    <span class="small muted">Informe seu e-mail. Você pode criar uma senha nova ou entrar agora com um link que chega no seu e-mail.</span>
     <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-    <button class="btn primary" type="submit">Enviar link</button>
+    <button class="btn primary" type="submit" data-via="senha">Criar uma nova senha</button>
+    <button class="btn" type="submit" data-via="link">Entrar com um link no e-mail</button>
     <button class="btn ghost sm" type="button" data-act="authmode" data-m="login">Voltar para entrar</button>
   </form>`;
   const up=m==="signup";
@@ -4061,7 +4062,7 @@ const A = {
     askSheet("Desligar as estatísticas de uso?",`<p class="small muted">As estatísticas não levam seu nome, seu e-mail nem nada do que você cadastra. Elas mostram quais partes do app são usadas e são importantes para melhorar o Tank You.</p><p class="small muted">Tem certeza de que quer desligar?</p>`,
       `<button class="btn primary" type="button" data-ask="keep">Manter ligado</button><button class="btn ghost" type="button" data-ask="off">Desligar</button>`,
       k=>{ if(k==="off") tyUso.actions.usostats(); else tyUso.ev("manteve_estatisticas"); }); }, usodays(el){ tyUso.actions.usodays(el); }, usomine(){ tyUso.actions.usomine(); },
-  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","conta"); toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
+  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","conta"); toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
   async savecoral(el){ await saveCoralNow(); if(!S.dirty && S.modalKind==="coral"){ closeModalNow(true); } },
   async discard(el){ await discardCoral(); if(el.dataset.close) closeModalNow(true); else renderModal(); },
   keepediting(){ S.confirmClose=false; renderModal(); },
@@ -4302,12 +4303,37 @@ document.addEventListener("keydown", e=>{
   const b=document.querySelector('#savebar [data-act="savecoral"]'); if(!b||b.disabled) return;
   e.preventDefault(); b.click();
 });
+/* v1.218: envio dos formulários de entrar, criar conta e esqueci minha senha */
+const authErr=e=>(e&&(e.status===429||e.code==="over_email_send_rate_limit"||e.code==="over_request_rate_limit"))?"Espere um minuto antes de pedir outro e-mail.":(e&&e.message)||"Não deu certo. Tente de novo.";
+async function authSubmit(fm,fd,sub){
+  if(fm.id==="forgotform"){
+    const email=String(fd.get("email")).trim(), via=(sub&&sub.dataset&&sub.dataset.via)||fm.dataset.via||"senha";
+    if(via==="link"){
+      const {error}=await S.sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+      /* e-mail sem conta: responde igual, para não revelar quem tem cadastro */
+      const semConta=error&&(error.code==="otp_disabled"||error.code==="signup_disabled"||error.code==="user_not_found"||/signups not allowed/i.test(error.message||""));
+      if(error&&!semConta){ toast(authErr(error),true); return; }
+      if(window.tyUso) tyUso.ev("pediu_link_entrada","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para entrar chega em instantes. Abra o link no aparelho em que você quer entrar e confira também o spam.");
+      return;
+    }
+    const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam."); }
+    return;
+  }
+    const email=String(fd.get("email")).trim(), password=String(fd.get("password"));
+    if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast("As senhas não conferem.",true); return; }
+    if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui."); } }
+    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":error.message,true); }
+}
+/* guarda qual botão de envio foi tocado (navegadores antigos não informam e.submitter) */
+document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("button[data-via]"); if(b&&b.form) b.form.dataset.via=b.dataset.via; },true);
 document.addEventListener("submit", async e=>{
   e.preventDefault(); const fm=e.target; const fd=new FormData(fm);
-  if(fm.id==="forgotform"){
-    const email=String(fd.get("email")).trim();
-    const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-    if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam."); }
+  /* v1.218: botões travados enquanto o pedido de login/cadastro/e-mail está em andamento (evita toque duplo) */
+  if(fm.id==="forgotform"||fm.id==="loginform"){
+    if(fm.dataset.busy) return; const bts=[...fm.querySelectorAll("button")]; fm.dataset.busy="1"; bts.forEach(x=>x.disabled=true);
+    try{ await authSubmit(fm,fd,e.submitter); } finally { delete fm.dataset.busy; bts.forEach(x=>x.disabled=false); }
     return;
   }
   if(fm.id==="newpassform"){
@@ -4317,14 +4343,6 @@ document.addEventListener("submit", async e=>{
     if(error){ toast(error.message,true); return; }
     if(window.tyUso) tyUso.ev("trocou_senha");
     S.recovery=false; S.recoveryForced=false; setBanner(""); toast("Senha alterada"); render(); return;
-  }
-  if(fm.id==="loginform"){
-    const email=String(fd.get("email")).trim(), password=String(fd.get("password"));
-    if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast("As senhas não conferem.",true); return; }
-    if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error) toast(error.message,true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui."); } }
-    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":error.message,true); }
-    return;
   }
   if(fm.id==="tankform"){ await saveTank(); return; }
   if(fm.id==="tgform"){ await saveTargets(); return; }
