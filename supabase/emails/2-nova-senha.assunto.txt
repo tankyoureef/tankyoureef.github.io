@@ -1,0 +1,1 @@
+{{ $l := "pt" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}{{ if eq $l "en" }}Create a new Tank You password{{ else if eq $l "es" }}Crea una contraseña nueva en Tank You{{ else }}Crie uma nova senha no Tank You{{ end }}

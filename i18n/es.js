@@ -1862,6 +1862,23 @@ window.TY_I18N={
 "Regiões a partir de {n} registros na natureza ({f}).":"Regiones a partir de {n} registros en la naturaleza ({f}).",
 "O mapa mostra onde o gênero vive, não de onde veio o seu animal.":"El mapa muestra dónde vive el género, no de dónde vino tu animal.",
 "O mapa mostra onde a espécie vive, não de onde veio o seu animal.":"El mapa muestra dónde vive la especie, no de dónde vino tu animal.",
-"Não deu para abrir o mapa agora. Confira a internet.":"No se ha podido abrir el mapa ahora. Revisa tu conexión a internet."
+"Não deu para abrir o mapa agora. Confira a internet.":"No se ha podido abrir el mapa ahora. Revisa tu conexión a internet.",
+"Não consegui mandar o e-mail agora. Tente de novo.":"No he podido enviar el correo ahora. Inténtalo de nuevo.",
+"Aquário não encontrado.":"Acuario no encontrado.",
+"Convite não encontrado.":"Invitación no encontrada.",
+"Escolha um prazo no futuro. Para cortar na hora, use Encerrar.":"Elige un plazo en el futuro. Para cortar el acceso ya, usa Desactivar.",
+"Esta pessoa já foi convidada. Para mudar o acesso, toque no nome dela.":"Esta persona ya está invitada. Para cambiar su acceso, toca su nombre.",
+"Esta pessoa é a dona destes aquários.":"Esta persona es la dueña de estos acuarios.",
+"Este convite ainda não foi aceito.":"Esta invitación aún no se ha aceptado.",
+"Este e-mail é o seu.":"Este correo es el tuyo.",
+"Este link já expirou e não pode ser reativado. Crie um link novo.":"Este enlace ha caducado y no se puede reactivar. Crea un enlace nuevo.",
+"Só o conteúdo e o prazo do link podem mudar.":"Solo pueden cambiar el contenido y el plazo del enlace.",
+"Você não cuida destes aquários.":"No cuidas estos acuarios.",
+"Você não pode mudar este convite.":"No puedes cambiar esta invitación.",
+"Você não pode remover este convite.":"No puedes quitar esta invitación.",
+"conta do dono não encontrada":"No se ha encontrado la cuenta del dueño",
+"endereço inválido":"Dirección no válida",
+"login necessário":"Hace falta iniciar sesión",
+"sem permissão":"Sin permiso"
 };
 if(window.i18nLate) i18nLate();

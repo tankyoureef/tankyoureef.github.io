@@ -1,0 +1,1 @@
+{{ $l := "pt" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}{{ if eq $l "en" }}Confirm your Tank You sign-up{{ else if eq $l "es" }}Confirma tu registro en Tank You{{ else }}Confirme seu cadastro no Tank You{{ end }}

@@ -1,1 +1,0 @@
-{{ if .Data.convidado_por }}{{ .Data.convidado_por }} convidou você para o Tank You{{ else }}Seu convite para o Tank You{{ end }}

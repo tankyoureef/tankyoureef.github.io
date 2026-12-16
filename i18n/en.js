@@ -1862,6 +1862,23 @@ window.TY_I18N={
 "Regiões a partir de {n} registros na natureza ({f}).":"Regions based on {n} records in the wild ({f}).",
 "O mapa mostra onde o gênero vive, não de onde veio o seu animal.":"The map shows where the genus lives, not where your animal came from.",
 "O mapa mostra onde a espécie vive, não de onde veio o seu animal.":"The map shows where the species lives, not where your animal came from.",
-"Não deu para abrir o mapa agora. Confira a internet.":"Couldn't open the map right now. Check your internet connection."
+"Não deu para abrir o mapa agora. Confira a internet.":"Couldn't open the map right now. Check your internet connection.",
+"Não consegui mandar o e-mail agora. Tente de novo.":"Couldn't send the email right now. Try again.",
+"Aquário não encontrado.":"Tank not found.",
+"Convite não encontrado.":"Invitation not found.",
+"Escolha um prazo no futuro. Para cortar na hora, use Encerrar.":"Pick an expiry date in the future. To cut access right away, use Turn off.",
+"Esta pessoa já foi convidada. Para mudar o acesso, toque no nome dela.":"This person has already been invited. To change their access, tap their name.",
+"Esta pessoa é a dona destes aquários.":"This person owns these tanks.",
+"Este convite ainda não foi aceito.":"This invitation hasn't been accepted yet.",
+"Este e-mail é o seu.":"This email is yours.",
+"Este link já expirou e não pode ser reativado. Crie um link novo.":"This link has expired and can't be turned back on. Create a new link.",
+"Só o conteúdo e o prazo do link podem mudar.":"Only the link's content and expiry can change.",
+"Você não cuida destes aquários.":"You don't look after these tanks.",
+"Você não pode mudar este convite.":"You can't change this invitation.",
+"Você não pode remover este convite.":"You can't remove this invitation.",
+"conta do dono não encontrada":"Owner account not found",
+"endereço inválido":"Invalid address",
+"login necessário":"Sign-in required",
+"sem permissão":"No permission"
 };
 if(window.i18nLate) i18nLate();
