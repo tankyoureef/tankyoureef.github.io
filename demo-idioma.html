@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone e iPad: maximum-scale=1 evita o zoom automático ao tocar num campo; o zoom com os dedos continua liberado pelo próprio iOS */if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){const m=document.querySelector('meta[name=viewport]');if(m)m.content+=", maximum-scale=1";}</script>
+<meta name="theme-color" content="#050a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tank You">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{var t=localStorage.getItem("ty-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v3.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-v3-32.png">
+<meta name="robots" content="noindex">
+<title>Prévia dos idiomas · Tank You</title>
+<link rel="preload" href="fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=2">
+</head>
+<body>
+<div id="hero" hidden aria-hidden="true"><img alt="" decoding="async"></div>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <h1 class="wm" aria-label="Tank You"><span class="wa" aria-hidden="true">Tank</span><img src="icons/y-coral.png" alt=""><span class="wb" aria-hidden="true">ou</span></h1><button type="button" id="bellbtn" class="menubtn bellbtn" data-act="ntopen" aria-label="Notificações" data-i18n-aria="Notificações" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-ct" hidden></span></button><button type="button" id="menubtn" class="menubtn" data-act="menuopen" aria-label="Abrir menu da conta" data-i18n-aria="Abrir menu da conta" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div class="navrow"><div id="tankpick" hidden></div>
+    <nav id="nav">
+      <a href="#painel" data-v="painel" data-i18n="Painel">Painel</a>
+      <a href="#parametros" data-v="parametros" data-i18n="Parâmetros">Parâmetros</a>
+      <a href="#habitantes" data-v="habitantes" data-i18n="Habitantes">Habitantes</a>
+      <a href="#wishlist" data-v="wishlist" data-i18n="Wishlist">Wishlist</a>
+    </nav></div>
+  </div>
+</header>
+<main>
+  <div class="banner" id="banner" data-i18n="Carregando meus dados…">Carregando meus dados…</div>
+  <div class="robar" id="robar"></div>
+  <div class="offbar" id="offbar" role="status"></div>
+  <div id="retry" hidden><button class="btn primary" type="button" onclick="location.reload()" data-i18n="Tentar de novo">Tentar de novo</button></div>
+  <div id="view"></div>
+</main>
+<div id="modal"></div>
+<div id="modalUnder" aria-hidden="true"></div>
+<div id="cropper"></div>
+<div id="askhost"></div>
+<div id="fshost"></div>
+<div id="viewer"></div>
+<div id="drawer" hidden><div class="dr-bg" data-act="drclose" aria-hidden="true"></div><aside class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drh"><div class="dr-head"><h2 id="drh" data-i18n="Conta">Conta</h2><button type="button" class="dr-x" data-act="drclose" aria-label="Fechar menu" data-i18n-aria="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dr-body" id="drbody"></div></aside></div>
+<div class="toast" id="toast"></div>
+<div class="ptr" id="ptr" role="status" aria-live="polite" aria-label=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="arc" style="transform-origin:12px 12px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></g></svg></div>
+
+<script src="js/idioma.js?v=3"></script>
+<script src="demo-dados.js?v=1"></script>
+<script src="especies.js?v=47"></script>
+<script src="uso.js?v=10"></script>
+<script src="js/nucleo.js?v=7"></script>
+<script src="js/painel.js?v=3"></script>
+<script src="js/habitantes.js?v=5"></script>
+<script src="js/conta.js?v=4"></script>
+<script src="js/inicio.js?v=3"></script>
+</body>
+</html>
