@@ -115,7 +115,7 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
       }
     }, e=>{ clearTimeout(timer); offOr(()=>setBanner(errMsg(e))); });
   };
-  /* v1.225: com login salvo neste aparelho, abre na hora com a cópia guardada (a mesma do modo sem internet) e troca pelos dados do banco quando chegam.
+  /* v1.224: com login salvo neste aparelho, abre na hora com a cópia guardada (a mesma do modo sem internet) e troca pelos dados do banco quando chegam.
      Enquanto isso a barra mostra "Atualizando…" e só dá para fazer o que o modo sem internet permite. */
   if(!S.recovery&&navigator.onLine!==false){ let su=""; try{ const v=JSON.parse(localStorage.getItem("sb-"+new URL(SB_URL).hostname.split(".")[0]+"-auth-token")||"null"); su=(v&&v.user&&v.user.id)||""; }catch(_){}
     if(su){ S.early=true; let ok=false; try{ ok=await enterOffline(su); }catch(_){} if(!ok) S.early=false; } }

@@ -1,5 +1,5 @@
-// Tank You v1.225: gera as miniaturas (<nome>.t.jpg, lado maior até 480 px) das fotos que ainda não têm.
-// Uso único, na publicação da v1.225 (fotos novas já sobem com miniatura pelo app). Pode ser apagada depois.
+// Tank You v1.224: gera as miniaturas (<nome>.t.jpg, lado maior até 480 px) das fotos que ainda não têm.
+// Uso único, na publicação da v1.224 (fotos novas já sobem com miniatura pelo app). Pode ser apagada depois.
 // Edge Function "miniaturas" (verify_jwt false). Mesma chave do backup: header x-backup-key, conferida por public.backup_key_ok.
 // Cada chamada faz até LOTE fotos (limite de CPU da função) e responde quantas fez e quantas faltam; chamar de novo até faltar 0.
 import { createClient } from "npm:@supabase/supabase-js@2";

@@ -380,7 +380,7 @@ async function loadTanks(){
   const rows=data.filter(r=>!r.user_id||r.user_id===me).concat(data.filter(r=>r.user_id&&r.user_id!==me));
   S.tanks=rows.map(r=>Object.assign({},r.data,{id:r.id,position:r.position})); S.tanksLoaded=true; setTimeout(loadMembers,0); S.tanksFresh=true; applyTank(); render(); offCheck();
 }
-function tankThumb(t,lg){ return `<span class="tkth ${lg?"lg":""}">${t&&t.photo?`<img data-pid="${esc(t.photo)}" src="${esc(imgURL(t.photo))}" alt="">`:esc((t&&t.emoji)||"🐠")}</span>`; }
+function tankThumb(t,lg){ return `<span class="tkth ${lg?"lg":""}">${t&&t.photo?`<img data-pid="${esc(t.photo)}" ${thumbSrc(t.photo)} alt="">`:esc((t&&t.emoji)||"🐠")}</span>`; }
 function tankMeta(t){ const d=t.dims||{}; const dims=(d.l&&d.w&&d.h)?`${fmt(d.l,0)}×${fmt(d.w,0)}×${fmt(d.h,0)} cm`:""; return [t.liters?`${fmt(t.liters,0)} L`:"",dims].filter(Boolean).join(" · "); }
 function renderTankPick(){
   const el=$("#tankpick"); if(!el) return;

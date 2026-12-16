@@ -1045,7 +1045,7 @@ async function uploadCanvas(cv){
   if(window.tyUso) tyUso.ev("adicionou_foto");
   return path;
 }
-/* v1.225: miniatura da foto (THUMB_PX no lado maior). Se falhar, a lista usa a foto inteira; o envio da foto não depende disto. */
+/* v1.224: miniatura da foto (THUMB_PX no lado maior). Se falhar, a lista usa a foto inteira; o envio da foto não depende disto. */
 async function uploadThumb(cv,path){
   try{ const k=Math.min(1,THUMB_PX/Math.max(cv.width,cv.height)); const t=document.createElement("canvas"); t.width=Math.max(1,Math.round(cv.width*k)); t.height=Math.max(1,Math.round(cv.height*k));
     const c=t.getContext("2d"); c.imageSmoothingQuality="high"; c.drawImage(cv,0,0,t.width,t.height);

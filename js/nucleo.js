@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.223";
+const APP_VERSION="v1.224";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -280,7 +280,7 @@ function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*
 const SLAB = {ok:"No alvo", warn:"Atenção", bad:"Fora", none:"Sem dado"};
 const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}` : "";
 const imgURL = id => id ? ((S.off&&OFF.urls.get(id))||imgNet(id)) : "";
-/* v1.225: miniaturas. Cada foto nova sobe também como <nome>.t.jpg (lado maior até 480 px, ~30 KB) e as listas usam essa miniatura.
+/* v1.224: miniaturas. Cada foto nova sobe também como <nome>.t.jpg (lado maior até 480 px, ~30 KB) e as listas usam essa miniatura.
    Foto sem miniatura (antiga ou enviada por uma versão anterior): a imagem cai sozinha na foto inteira (data-full). Sem internet, usa a cópia local. */
 const THUMB_PX=480;
 const thumbOk = id => typeof id==="string" && /\.jpg$/i.test(id) && !/\.t\.jpg$/i.test(id) && !/^(https?:|data:|blob:|img\/)/.test(id);

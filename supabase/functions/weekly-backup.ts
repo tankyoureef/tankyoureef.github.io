@@ -7,7 +7,7 @@
 // 2. Copia para backups/photos/ toda foto do bucket photos que ainda não tem cópia. A cópia nunca é apagada.
 // 3. Lixeira: para cada foto em photo_trash há mais de 30 dias que não está em uso em nenhum aquário ou habitante,
 //    confere que a cópia existe, apaga do bucket photos (junto com a miniatura <nome>.t.jpg) e tira da lixeira.
-// v1.225: miniaturas (<nome>.t.jpg) não entram no backup; dá para refazer a partir da foto (função miniaturas).
+// v1.224: miniaturas (<nome>.t.jpg) não entram no backup; dá para refazer a partir da foto (função miniaturas).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
