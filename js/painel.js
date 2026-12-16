@@ -407,7 +407,7 @@ function paidOf(c){ if(c.wish) return null; if(catOf(c).frags){ const t=(c.frags
 function paidUnit(c){ const p=parseNum(String(c.paid||"")).v; return p>0?p:null; }
 function coralPrices(c){ const p=paidOf(c); return p!=null?[p]:[]; }
 function priceRng(F){ const a=parseNum(String(F.pmin||"")).v, b=parseNum(String(F.pmax||"")).v; return {a:a>0?a:null,b:b>0?b:null}; }
-const brl=n=>"R$ "+(+n).toLocaleString("pt-BR",{minimumFractionDigits:Number.isInteger(+n)?0:2,maximumFractionDigits:2});
+const brl=n=>(LANG==="en"?"$":"$ ")+(+n).toLocaleString(LOC,{minimumFractionDigits:Number.isInteger(+n)?0:2,maximumFractionDigits:2});
 function coralPrice(c){ return paidOf(c); }
 function hasPhoto(c,f,l){ const ok=id=>!!id&&!isRefPh(c,id); if(f) return ok((f.photos||{})[l])||ok((c.cover||{})[l]); return ok((c.cover||{})[l])||(c.frags||[]).some(x=>ok((x.photos||{})[l])); }
 function isLoja(c){ return String(c.origin||"").trim().toLowerCase()==="loja"; }
