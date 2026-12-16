@@ -365,8 +365,8 @@ function spSuggest(val){ const idx=spIndex(); const s=spKeyNorm(String(val||"").
 function spSugHTML(val,pre){ const k=spSuggest(val); if(!k) return ""; const nm=k.charAt(0).toUpperCase()+k.slice(1); return `${tt("Você quis dizer {nome}?",{nome:`<b>${esc(nm)}</b>`})} <button type="button" class="btn ghost sm" data-act="spSug" data-v="${esc(nm)}" data-pre="${pre}">${tt("Usar este nome")}</button>`; }
 /* alerta legal (v1.92): d.leg={k:"proibido"|"invasora",t:texto,s:fonte}; vale para a espécie ou o gênero, nunca por nome ou grupo */
 function legOf(c){ const i=spInfo(c); return i&&i.d&&i.d.leg&&(i.lvl==="sp"||i.lvl==="gen")?i.d.leg:null; }
-function legChip(l){ return l?`<span class="chip ${l.k==="proibido"?"bad":"warn"}" title="${esc(l.t)}">${l.k==="proibido"?tt("Proibido no BR"):tt("Invasora no BR")}</span>`:""; }
-function legBox(l){ return l?`<div class="rs-leg ${l.k}"><b>${l.k==="proibido"?tt("Proibido no Brasil"):tt("Espécie invasora no Brasil")}</b><span>${esc(l.t)}</span>${l.s?`<span class="small">${tt("Fonte: {s}",{s:esc(l.s)})}</span>`:""}</div>`:""; }
+function legChip(l){ return l?`<span class="chip ${l.k==="proibido"?"bad":"warn"}" title="${esc(tsp(l.t))}">${l.k==="proibido"?tt("Proibido no BR"):tt("Invasora no BR")}</span>`:""; }
+function legBox(l){ return l?`<div class="rs-leg ${l.k}"><b>${l.k==="proibido"?tt("Proibido no Brasil"):tt("Espécie invasora no Brasil")}</b><span>${esc(tsp(l.t))}</span>${l.s?`<span class="small">${tt("Fonte: {s}",{s:esc(l.s)})}</span>`:""}</div>`:""; }
 function rsKind(c,d){ if(d) return d.t; const k=catOf(c).k; return k==="peixes"?"fish":k==="anem"?"anem":k==="corais"?"coral":k==="alga"?"alga":"inv"; }
 const HARD=new Set(["lps","sps","nps"]);
 function rsPair(a,ad,b,bd){
@@ -404,7 +404,7 @@ function rsPair(a,ad,b,bd){
       if((has(ad,"eatfish")||has(ad,"predfish"))&&bd.adult&&bd.adult<=10) return F("p",`${a.name} pode comê-lo`,tt("{nome} pode comê-lo",{nome:a.name}));
       if(has(ad,"damsel")&&has(bd,"damsel")) return F("t","Donzelas brigam entre si",tt("Donzelas brigam entre si"));
       if(has(ad,"angel")&&has(bd,"angel")) return F("t","Peixes-anjo brigam entre si",tt("Peixes-anjo brigam entre si"));
-      if(ad.temper===0&&(bd.temper===2||(bd.temper===1&&bd.terr))) return F("t",bd.temper===2?"Agressivo: pode perseguir":`Territorial (${bd.terr}): pode perseguir`,bd.temper===2?tt("Agressivo: pode perseguir"):tt("Territorial ({t}): pode perseguir",{t:bd.terr}));
+      if(ad.temper===0&&(bd.temper===2||(bd.temper===1&&bd.terr))) return F("t",bd.temper===2?"Agressivo: pode perseguir":`Territorial (${bd.terr}): pode perseguir`,bd.temper===2?tt("Agressivo: pode perseguir"):tt("Territorial ({t}): pode perseguir",{t:tsp(bd.terr)}));
       if(bd.temper===0&&(ad.temper===2||(ad.temper===1&&ad.terr))) return F("t",`${a.name} pode persegui-lo`,tt("{nome} pode persegui-lo",{nome:a.name}));
       return N(tt("Convive bem")); }
     if(kb==="coral"){ if(ad&&ad.host&&ad.host.includes(gb)) return N(tt("Pode adotar como hospedeiro")); if(ad&&ad.reef===2) return F("f",`${a.name} belisca corais`,tt("{nome} belisca corais",{nome:a.name})); return null; }
@@ -474,7 +474,7 @@ function rsPos(p){ if(!p) return ""; const W=300,H=118,sY=84,alt=p.alt||[];
   const T3=[tt("Topo"),tt("Meio"),tt("Fundo")];
   const ttl=p.sump?tt("Sump / refúgio"):[(alt.length>1?tt("{a} a {b}",{a:T3[alt[0]],b:T3[alt[alt.length-1]]}):alt.map(i=>T3[i]).join("")).toLowerCase().replace(/^./,x=>x.toUpperCase()), {rocha:tt("na rocha"),areia:tt("na areia"),coluna:tt("nadando livre")}[p.base]||""].filter(Boolean).join(", ");
   return `<div class="card rs-t span2 rs-pos"><div class="rs-lab">${rsI("pos")}${tt("Posição no aquário")}</div><div class="rs-val">${esc(ttl)}</div>${g}
-    ${(p.needs||[]).length?`<div class="rs-chips">${p.needs.map(n=>`<span class="chip ${/espaço em volta|bombas|não colar|tampa/i.test(n)?"bad":/areia|toca/i.test(n)?"warn":"acc"}">${esc(n)}</span>`).join("")}</div>`:""}${p.note?`<div class="rs-note">${esc(p.note)}</div>`:""}</div>`; }
+    ${(p.needs||[]).length?`<div class="rs-chips">${p.needs.map(n=>`<span class="chip ${/espaço em volta|bombas|não colar|tampa/i.test(n)?"bad":/areia|toca/i.test(n)?"warn":"acc"}">${esc(tsp(n))}</span>`).join("")}</div>`:""}${p.note?`<div class="rs-note">${esc(tsp(p.note))}</div>`:""}</div>`; }
 const RS_FOOD=[tt("Ração"),tt("Congelado"),tt("Vivo"),tt("Artêmia"),tt("Alga"),tt("Microvida"),tt("Detritos"),tt("Plâncton"),tt("Outros")];
 function rsFood(f,fn){ if(!f) return ""; return `<div class="rs-sec"><h3 class="rs-h">${tt("O que come")}</h3><div class="rs-chips">${RS_FOOD.map((l,i)=>f[i]?`<span class="chip ok">✓ ${l}</span>`:i<5?`<span class="chip neutral off">${l}</span>`:"").join("")}</div>${fn?`<p class="small rs-fn">${esc(fn)}</p>`:""}</div>`; }
 function rsBody(c,info){ const d=info.d, k=d.t, tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0;
@@ -484,24 +484,24 @@ function rsBody(c,info){ const d=info.d, k=d.t, tk=curTank(), L=tk&&+tk.liters>0
   if(k==="coral"){ const sc=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),
       rsScale("grow",tt("Crescimento"),[tt("Lento"),tt("Moderado"),tt("Rápido")],d.growth,d.growth,"acc",undefined,undefined,"growth"),
       rsScale("flow",tt("Fluxo"),[tt("Baixo"),tt("Médio"),tt("Alto")],d.flow[0],d.flow[1],"acc",undefined,undefined,"flow"), rsScale("sun",tt("Luz"),[tt("Baixa"),tt("Média"),tt("Alta")],d.light[0],d.light[1],"acc",undefined,undefined,"light")];
-    t=sc.join("")+(d.par?rsPar(d.par):"")+rsScale("temp",tt("Temperamento"),[tt("Pacífico"),tt("Semi-agressivo"),tt("Agressivo")],d.temper,d.temper,C3[d.temper],d.tnote,true,"temper")+`<div class="span2">${rsNums([{i:"dist",l:tt("Distância"),v:d.dist,u:"cm"},lit,adult])}</div>`+rsPos(d.pos); }
+    t=sc.join("")+(d.par?rsPar(d.par):"")+rsScale("temp",tt("Temperamento"),[tt("Pacífico"),tt("Semi-agressivo"),tt("Agressivo")],d.temper,d.temper,C3[d.temper],tsp(d.tnote),true,"temper")+`<div class="span2">${rsNums([{i:"dist",l:tt("Distância"),v:d.dist,u:"cm"},lit,adult])}</div>`+rsPos(d.pos); }
   else if(k==="anem"){ t=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("temp",tt("Agressividade"),[tt("Baixa"),tt("Média"),tt("Alta")],d.aggr,d.aggr,C3[d.aggr],undefined,undefined,"temper"),
       rsScale("flow",tt("Fluxo"),[tt("Baixo"),tt("Médio"),tt("Alto")],d.flow[0],d.flow[1],"acc",undefined,undefined,"flow"),rsScale("sun",tt("Luz"),[tt("Baixa"),tt("Média"),tt("Alta")],d.light[0],d.light[1],"acc",undefined,undefined,"light")].join("")+(d.par?rsPar(d.par):"")+
       rsScale("jump",tt("Anda pelo aquário"),[tt("Pouco"),tt("Às vezes"),tt("Muito")],d.moves,d.moves,C3[d.moves],"",true)+
       `<div class="span2">${rsNums([{i:"dist",l:tt("Distância"),v:d.dist,u:"cm"},lit,adult])}</div>`+rsPos(d.pos); }
   else if(k==="fish"){ const T=[tt("Pacífico"),tt("Semiagressivo"),tt("Agressivo")], tm=Math.min(2,d.temper|0);
-    t=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("temp",tt("Temperamento"),T,tm,tm,C3[tm],d.tnote,undefined,"temper").replace(/<\/div>$/,d.terr?`<div class="rs-chips"><span class="chip warn">${tt("Territorial: {t}",{t:esc(d.terr)})}</span></div></div>`:"</div>"),
+    t=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("temp",tt("Temperamento"),T,tm,tm,C3[tm],tsp(d.tnote),undefined,"temper").replace(/<\/div>$/,d.terr?`<div class="rs-chips"><span class="chip warn">${tt("Territorial: {t}",{t:esc(tsp(d.terr))})}</span></div></div>`:"</div>"),
       rsScale("jump",tt("Salta do aquário"),[tt("Não"),tt("Às vezes"),tt("Muito")],d.jump,d.jump,C3[d.jump],d.jump?tt("precisa de tampa"):"",undefined,"jump"),
       rsScale("wild",tt("Origem"),[tt("Cativeiro"),tt("Ambos"),tt("Selvagem")],d.origin,d.origin,["ok","acc","warn"][d.origin],undefined,undefined,"wild")].join("")+
       `<div class="span2">${rsNums([lit,adult,{i:"ok",l:tt("Com corais"),v:[tt("Reef safe"),tt("Cautela"),tt("Não")][d.reef],u:"",f:["reef",[d.reef]]}])}</div>`+rsPos(d.pos); }
   else if(k==="alga"){ t=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("sun",tt("Luz"),[tt("Baixa"),tt("Média"),tt("Alta")],d.light[0],d.light[1],"acc",undefined,undefined,"light"),
       rsScale("grow",tt("Crescimento"),[tt("Lento"),tt("Moderado"),tt("Rápido")],d.growth,d.growth,"acc",undefined,undefined,"growth"),rsScale("drop",tt("Exporta nutrientes"),[tt("Pouco"),tt("Médio"),tt("Muito")],d.exp,d.exp,["warn","acc","ok"][d.exp]),
       rsScale("temp",tt("Invasiva"),[tt("Não"),tt("Atenção"),tt("Sim")],d.inv,d.inv,C3[d.inv],"",true)].join("")+
-      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}${tt("Onde manter")}</div><div class="rs-val">${{display:tt("No aquário principal"),sump:tt("No sump / refúgio"),ambos:tt("Aquário ou refúgio")}[d.local]||"—"}</div>${d.eaten?`<div class="rs-note">${tt("Quem come: {x}",{x:esc(d.eaten)})}</div>`:""}${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(r)}</span>`).join("")}</div>`:""}</div>`+rsPos(d.pos); }
+      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}${tt("Onde manter")}</div><div class="rs-val">${{display:tt("No aquário principal"),sump:tt("No sump / refúgio"),ambos:tt("Aquário ou refúgio")}[d.local]||"—"}</div>${d.eaten?`<div class="rs-note">${tt("Quem come: {x}",{x:esc(tsp(d.eaten))})}</div>`:""}${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(tsp(r))}</span>`).join("")}</div>`:""}</div>`+rsPos(d.pos); }
   else { t=[rsScale("care",tt("Cuidado"),[tt("Iniciante"),tt("Moderado"),tt("Avançado")],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("ok",tt("Com corais"),[tt("Reef safe"),tt("Cautela"),tt("Não")],d.reef,d.reef,C3[d.reef],undefined,undefined,"reef")].join("")+
-      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}${tt("Função")}</div><div class="rs-val">${esc(d.role||"—")}</div>${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(r)}</span>`).join("")}</div>`:""}</div>`+
+      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}${tt("Função")}</div><div class="rs-val">${esc(tsp(d.role)||"—")}</div>${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(tsp(r))}</span>`).join("")}</div>`:""}</div>`+
       (d.minL?`<div class="span2">${rsNums([lit,adult])}</div>`:"")+rsPos(d.pos); }
-  return `<div class="rs-tiles">${t}</div>${(k==="fish"||k==="inv")?rsFood(d.food,d.fn):""}${d.host&&d.host.length&&k==="anem"?`<div class="rs-sec"><h3 class="rs-h">${tt("Hospeda")}</h3><div class="rs-chips"><span class="chip acc">${tt("Palhaços (Amphiprion)")}</span></div></div>`:""}`; }
+  return `<div class="rs-tiles">${t}</div>${(k==="fish"||k==="inv")?rsFood(d.food,tsp(d.fn)):""}${d.host&&d.host.length&&k==="anem"?`<div class="rs-sec"><h3 class="rs-h">${tt("Hospeda")}</h3><div class="rs-chips"><span class="chip acc">${tt("Palhaços (Amphiprion)")}</span></div></div>`:""}`; }
 function rsList(arr,near,lim){ const rows=(lim?arr.slice(0,lim):arr);
   if(near) return `<div class="rs-chips">${rows.map(x=>`<span class="rs-pchip">${rsAv(x.o)}${esc(x.o.name)}${x.o.wish?` <small class="muted">· ${tt("Wishlist")}</small>`:""}</span>`).join("")}${lim&&arr.length>lim?`<button class="rs-pchip more" data-act="rsall">+${arr.length-lim}</button>`:""}</div>`;
   const by={}; rows.forEach(x=>(by[x.k]=by[x.k]||[]).push(x));
@@ -533,7 +533,7 @@ function modalResumo(){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c) retur
     <div class="mhead"><div style="min-width:0"><h2>${esc(c.name||tt("Sem nome"))}</h2><span class="small muted">${tt("Resumo")}</span></div>
       <div class="toolbar">${G?"":`<button class="btn primary rs-pen" data-act="rsedit" aria-label="${tt("Editar ficha")}" title="${tt("Editar ficha")}">${rsI("pen")}<span>${tt("Editar")}</span></button>`}<button class="btn" data-act="close">${tt("Fechar")}</button></div></div>
     <div class="mbody"><div class="cols">
-      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}</div>
+      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(tsp(info.d.tip))}</span></div>`:""}${legBox(legOf(c))}</div>
       <div style="display:grid;gap:16px;align-content:start">
         ${G?exBox(c):""}
         ${info?`<div class="rs-sec"><h3 class="rs-h">${tt("Resumo da espécie")}</h3>${lvl}${rsBody(c,info)}</div>${G||!roHab()?"":rsCompatHTML(c,info,cp)}`:`<div class="card rs-empty"><b>${tt("Resumo ainda não pesquisado")}</b><p class="small muted">${c.species?tt("A espécie “{sp}” ainda não está na base.",{sp:esc(c.species)}):tt("Este habitante não tem espécie cadastrada.")}${S.ro?"":" "+tt("Toque em Editar para conferir a espécie.")} ${tt("Espécies novas entram na base nas próximas versões.")}</p></div>`}
@@ -1129,11 +1129,11 @@ async function queueTest(id,out,pendE){ const it=pendE?Q.get(id):null; const tan
 let LIB=null;
 const LIB_PAGE=48;
 function libHref(){ return "#biblioteca"; }
-function libNameOf(label,sci){ const al=((label.match(/\((.*)\)/)||[])[1]||"").split(/,\s*/).map(s=>s.trim()).filter(s=>s&&!/^sp\.?$/i.test(s));
+function libNameOf(label,sci){ const al=(tspName(spKeyNorm(sci))||(label.match(/\((.*)\)/)||[])[1]||"") /* v1.227: nome no idioma ativo */.split(/,\s*/).map(s=>s.trim()).filter(s=>s&&!/^sp\.?$/i.test(s));
   const pick=al.find(s=>s.length>=4)||""; return {name:pick?pick.charAt(0).toUpperCase()+pick.slice(1):sci, al}; }
 function libAll(){ if(LIB) return LIB; const idx=spIndex(); const out=[], seen=new Set();
   for(const g of GROUPS){ for(const s of (SPECIES[g]||[])){ const sci=String(s).replace(/\s*\(.*$/,"").trim(); const key=spKeyNorm(sci); if(!key||/^outr/.test(key)||seen.has(key)) continue; seen.add(key);
-      const nm=libNameOf(String(s),sci); out.push({key,label:String(s),sci,name:nm.name,al:nm.al,g,K:GROUP_CAT[g],d:idx[key]||null,txt:normTxt(s+" "+(GROUP_LABEL[g]||"")+" "+(typeof SP_NEWNAME!=="undefined"&&SP_NEWNAME[key]||[]).join(" "))}); } }
+      const nm=libNameOf(String(s),sci); out.push({key,label:String(s),sci,name:nm.name,al:nm.al,g,K:GROUP_CAT[g],d:idx[key]||null,txt:normTxt(s+" "+(tspName(key)||"")+" "+(GROUP_LABEL[g]||"")+" "+(typeof SP_NEWNAME!=="undefined"&&SP_NEWNAME[key]||[]).join(" "))}); } }
   LIB=out; return out; }
 /* animais dele com essa espécie: habitantes de todos os aquários e Wishlist */
 function libMine(it){ const k=it.key; const has=[], wish=[];
@@ -1212,7 +1212,7 @@ function srcLinks(sci,K,plain){ const nm=String(sci||"").replace(/\s*\/.*$/,"").
 const OR_SRC="origens.js?v=1";
 let OR_LOADING=null;
 function orLoad(){ if(window.SPORIG) return Promise.resolve(true); if(OR_LOADING) return OR_LOADING;
-  OR_LOADING=new Promise(res=>{ const s=document.createElement("script"); s.src=OR_SRC; s.onload=()=>res(!!window.SPORIG); s.onerror=()=>{ OR_LOADING=null; s.remove(); res(false); }; document.head.appendChild(s); });
+  OR_LOADING=new Promise(res=>{ const s=document.createElement("script"); s.src=OR_SRC; s.onload=()=>{ const O=window.SPORIG; if(O&&O.R&&LANG!=="pt") for(const r of Object.values(O.R)){ r[0]=tsp(r[0]); r[4]=tsp(r[4]); } /* v1.227: regiões no idioma ativo */ res(!!O); }; s.onerror=()=>{ OR_LOADING=null; s.remove(); res(false); }; document.head.appendChild(s); });
   return OR_LOADING; }
 function orKey(c){ const sp=spKeyNorm(String((c&&c.species)||"").replace(/\(.*$/,"").replace(/\/.*$/,"")).replace(/ (sp|spp)\.?$/,"").trim(); return /^[a-z]+( [a-z-]+)?$/.test(sp)?sp:""; }
 /* espécie primeiro; sem ela, o gênero (Zoanthus, Palythoa, Acropora…), que junta as espécies dele */
@@ -1266,7 +1266,7 @@ const OR_ORIG=[tt("Os do comércio vêm de criação em cativeiro"),tt("Vêm de 
 function orOpen(sp,name,g){ const c={species:sp,name,group:g}; const d=orData(c); if(!d) return; orClose();
   const O=window.SPORIG, info=spInfo(c), leg=legOf(c), oi=info&&info.lvl==="sp"&&info.d.origin!=null?OR_ORIG[info.d.origin]:"";
   const dw=Math.min(window.innerWidth-24,736)-26, zb=orBBox(d.pts,dw>500?2.2:1.25,70*(dw>500?1:.8)), wv=[0,70,1000,360];
-  const facts=[leg?`<div class="or-f legal"><i></i><span><small>${tt("Alerta legal")}</small>${esc((leg.k==="proibido"?tt("Proibido no Brasil."):tt("Espécie invasora no Brasil."))+" ")}${esc(leg.t)}</span></div>`:"",
+  const facts=[leg?`<div class="or-f legal"><i></i><span><small>${tt("Alerta legal")}</small>${esc((leg.k==="proibido"?tt("Proibido no Brasil."):tt("Espécie invasora no Brasil."))+" ")}${esc(tsp(leg.t))}</span></div>`:"",
     `<div class="or-f"><i></i><span><small>${d.ocs.length>1&&new Set(d.ocs.map(o=>OR_OCN[o])).size>1?tt("Oceanos"):tt("Oceano")}</small>${esc(orOceans(d))}</span></div>`,
     `<div class="or-f"><i></i><span><small>${tt("Onde já foi vista")}</small>${esc(orJoin(d.regs.map(r=>O.R[r][0])))}</span></div>`,
     oi?`<div class="or-f mut"><i></i><span><small>${tt("Nos aquários")}</small>${esc(oi)}</span></div>`:""].join("");
