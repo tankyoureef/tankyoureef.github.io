@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.224-teste";
+const APP_VERSION="v1.225-teste";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
@@ -278,7 +278,10 @@ const tkey = t => t.date + String(minutes(t.time)).padStart(4,"0");
 function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
   if(x>=p.ok[0]-1e-9 && x<=p.ok[1]+1e-9) return "ok"; if(x>=p.w[0]-1e-9 && x<=p.w[1]+1e-9) return "warn"; return "bad"; }
 const SLAB = {ok:"No alvo", warn:"Atenção", bad:"Fora", none:"Sem dado"};
-const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}` : "";
+/* v1.225: as fotos inteiras vão com "?v=2" no endereço. Assim o celular baixa de novo uma foto que ficou cortada por queda de sinal
+   (o servidor manda guardar a foto por um ano, então atualizar o app não bastava). Miniaturas não mudam. */
+const PH_V="2";
+const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}`+(/\.t\.jpg$/i.test(id)?"":`?v=${PH_V}`) : "";
 const imgURL = id => id ? ((S.off&&OFF.urls.get(id))||imgNet(id)) : "";
 /* v1.224: miniaturas. Cada foto nova sobe também como <nome>.t.jpg (lado maior até 480 px, ~30 KB) e as listas usam essa miniatura.
    Foto sem miniatura (antiga ou enviada por uma versão anterior): a imagem cai sozinha na foto inteira (data-full). Sem internet, usa a cópia local. */
@@ -287,7 +290,11 @@ const thumbOk = id => typeof id==="string" && /\.jpg$/i.test(id) && !/\.t\.jpg$/
 const thumbOf = id => id.replace(/\.jpg$/i,".t.jpg");
 const imgThumb = id => { if(!id) return ""; const loc=S.off&&OFF.urls.get(id); if(loc) return loc; return thumbOk(id)?imgNet(thumbOf(id)):imgURL(id); };
 function thumbSrc(id){ const t=imgThumb(id), f=imgURL(id); return `src="${esc(t)}"`+(t!==f?` data-full="${esc(f)}"`:""); }
-document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG"||!im.dataset.full) return; const f=im.dataset.full; delete im.dataset.full; e.stopImmediatePropagation(); im.src=f; },true);
+document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG") return;
+  if(im.dataset.full){ const f=im.dataset.full; delete im.dataset.full; e.stopImmediatePropagation(); im.src=f; return; }
+  /* v1.225: foto do servidor que falhou (sinal caiu): tenta de novo uma vez, sem usar o que o celular guardou */
+  const u=im.getAttribute("src")||""; if(im.dataset.retry||u.indexOf("/storage/v1/object/public/photos/")<0||/\.t\.jpg/i.test(u)) return;
+  im.dataset.retry="1"; e.stopImmediatePropagation(); im.src=u+(u.indexOf("?")<0?"?":"&")+"r="+Date.now(); },true);
 /* ---------- v1.162: cópia local para abrir sem internet (só leitura) ----------
    IndexedDB "tankyou-off:<pasta>": store "kv" (chave "snap" = aquários, testes e habitantes da conta + hora da cópia)
    e store "ph" (caminho da foto -> foto reduzida, lado maior 640 px). Grava só com a conta logada, online e com os dados
