@@ -1,0 +1,1 @@
+{{ $l := "pt" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}{{ if eq $l "en" }}Your link to sign in to Tank You{{ else if eq $l "es" }}Tu enlace para entrar en Tank You{{ else }}Seu link para entrar no Tank You{{ end }}

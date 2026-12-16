@@ -1,0 +1,1 @@
+{{ $l := "pt" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}{{ if eq $l "en" }}Your Tank You confirmation code{{ else if eq $l "es" }}Tu código de confirmación de Tank You{{ else }}Seu código de confirmação do Tank You{{ end }}

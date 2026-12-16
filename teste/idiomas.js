@@ -69,6 +69,10 @@ for (const f of FILES) {
       if (!lits.length || a.dyn[k]) { if (!/i18n:\s*din[aâ]mico/.test(s.slice(m.index, s.indexOf("\n", m.index)))) warn.push(`${at}  ${m[1]}() sem frase escrita no código (marque com /* i18n: dinâmico */ se for de propósito)`); continue; }
       lits.forEach(l => add(l, at)); } }
 }
+/* v1.228: mensagens em português que o servidor devolve e o app mostra com tt() (raise exception nos .sql e error: "..." nas funções) */
+if (!ONLY) for (const d of ["supabase", "supabase/functions"]) for (const f of fs.readdirSync(path.join(ROOT, d)).filter(f => d === "supabase" ? f.endsWith(".sql") : f.endsWith(".ts"))) {
+  const s = fs.readFileSync(path.join(ROOT, d, f), "utf8"); const re = /raise exception '([^']+)'|error: "([^"]+)"/g; let m;
+  while ((m = re.exec(s))) { const k = m[1] || m[2]; if (/[à-ú]|\b(na|sua|de|do|da|um|uma|com|sem)\b/.test(k)) add(k, d + "/" + f + ":" + lineOf(s, m.index)); } }
 { const s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"); const re = /data-i18n(?:-aria)?="([^"]*)"/g; let m;
   while ((m = re.exec(s))) add(m[1], "index.html:" + lineOf(s, m.index)); }
 

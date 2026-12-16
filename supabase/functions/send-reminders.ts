@@ -67,6 +67,14 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUBJECT = "https://tankyoureef.github.io/";
 const TZ = "America/Sao_Paulo";
 const DEFAULT_TIME = "09:00";
+// v1.228: textos do aviso no idioma salvo na conta (user_metadata.lang; sem idioma, português)
+const TXT: Record<string, Record<string, string>> = {
+  pt: { late1: "Atrasado 1 dia", lateN: "Atrasado {n} dias", todayAt: "Hoje às {h}", today: "Hoje", many: "{n} lembretes para fazer", and: " e ", more: " e mais {n}", last: " (última vez)", tank: "Aquário", rem: "Lembrete", testOn: "Os avisos de lembrete estão ligados neste aparelho.", notSub: "Este aparelho não está inscrito." },
+  en: { late1: "1 day late", lateN: "{n} days late", todayAt: "Today at {h}", today: "Today", many: "{n} reminders to do", and: " and ", more: " and {n} more", last: " (last time)", tank: "Tank", rem: "Reminder", testOn: "Reminder notifications are on for this device.", notSub: "This device isn't subscribed." },
+  es: { late1: "1 día de retraso", lateN: "{n} días de retraso", todayAt: "Hoy a las {h}", today: "Hoy", many: "{n} recordatorios pendientes", and: " y ", more: " y {n} más", last: " (última vez)", tank: "Acuario", rem: "Recordatorio", testOn: "Los avisos de recordatorio están activados en este dispositivo.", notSub: "Este dispositivo no está suscrito." },
+};
+const langOf = (u: any) => { const l = u?.user_metadata?.lang; return l && TXT[l] ? l : "pt"; };
+const tx = (l: string, k: string, v: Record<string, string | number> = {}) => (TXT[l] ?? TXT.pt)[k].replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ""));
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -117,8 +125,9 @@ Deno.serve(async (req) => {
     if (body.mode === "key") return json({ pub: vapid.pub });
     if (body.mode !== "test" || !body.endpoint) return json({ error: "Bad request" }, 400);
     const { data: subs } = await sb.from("push_subs").select("*").eq("endpoint", body.endpoint).eq("user_id", u.user.id);
-    if (!subs?.length) return json({ error: "Este aparelho não está inscrito." }, 404);
-    const payload = JSON.stringify({ title: "Tank You", body: "Os avisos de lembrete estão ligados neste aparelho.", tag: "ty-test", url: "./#lembretes" });
+    const lg = langOf(u.user);
+    if (!subs?.length) return json({ error: tx(lg, "notSub") }, 404);
+    const payload = JSON.stringify({ title: "Tank You", body: tx(lg, "testOn"), tag: "ty-test", url: "./#lembretes" });
     return json(await sendAll(sb, subs, payload, vapid));
   }
 
@@ -142,7 +151,7 @@ Deno.serve(async (req) => {
     sb.from("tanks").select("id,user_id,data").in("user_id", users),
   ]);
   if (e1) return json({ error: e1.message }, 500);
-  const tankName = new Map((tanks ?? []).map((t: any) => [t.user_id + "|" + t.id, t.data?.name || "Aquário"]));
+  const tankName = new Map((tanks ?? []).map((t: any) => [t.user_id + "|" + t.id, t.data?.name || ""]));
   // v1.222: a vez que está tocando é a última? (mesma conta do app: só "feito" conta, a partir de end.since)
   const addDays = (iso: string, n: number) => { const x = new Date(iso + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const nextAfter = (d: any, from: string) => {
@@ -168,7 +177,7 @@ Deno.serve(async (req) => {
     for (const uid of new Set(to)) {
       const l = dueBy.get(uid) ?? [];
       // a chave do dono continua igual à de antes (não repete aviso já mandado hoje); a do convidado leva o id dele
-      l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) ?? "Aquário", name: (d.name || "Lembrete") + (isLast(d) ? " (última vez)" : ""), next: d.next, time: d.time || "", key: uid === r.user_id ? base : base + "|" + uid });
+      l.push({ id: r.id, tank: r.tank_id, tname: tankName.get(r.user_id + "|" + r.tank_id) || "", name: d.name || "", last: isLast(d), next: d.next, time: d.time || "", key: uid === r.user_id ? base : base + "|" + uid });
       dueBy.set(uid, l); dueCount++;
     }
   }
@@ -182,17 +191,20 @@ Deno.serve(async (req) => {
     const fresh = due.filter((x) => !done.has(x.key)).sort((a, b) => (a.next + a.time < b.next + b.time ? -1 : 1));
     if (!fresh.length) continue;
     freshCount += fresh.length;
+    // idioma de quem recebe (cada conta tem o seu)
+    let lg = "pt"; try { const { data: au } = await sb.auth.admin.getUserById(uid); lg = langOf(au?.user); } catch (_) { /* fica em português */ }
+    for (const x of fresh) { x.tname = x.tname || tx(lg, "tank"); x.name = (x.name || tx(lg, "rem")) + (x.last ? tx(lg, "last") : ""); }
     const multiTank = new Set(fresh.map((x) => x.tank)).size > 1;
     let payload: string;
     if (fresh.length === 1) {
       const x = fresh[0]; const n = diffDays(x.next, now.date);
-      const when = n > 0 ? (n === 1 ? "Atrasado 1 dia" : `Atrasado ${n} dias`) : (x.time ? `Hoje às ${x.time}` : "Hoje");
+      const when = n > 0 ? (n === 1 ? tx(lg, "late1") : tx(lg, "lateN", { n })) : (x.time ? tx(lg, "todayAt", { h: x.time }) : tx(lg, "today"));
       payload = JSON.stringify({ title: x.name, body: `${x.tname} · ${when}`, tag: "rm-" + x.id, url: "./#lembretes/" + encodeURIComponent(x.tank) });
     } else {
       const names = fresh.map((x) => x.name + (multiTank ? ` (${x.tname})` : ""));
-      const list = names.length <= 4 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names.slice(0, 3).join(", ") + ` e mais ${names.length - 3}`;
+      const list = names.length <= 4 ? names.slice(0, -1).join(", ") + tx(lg, "and") + names[names.length - 1] : names.slice(0, 3).join(", ") + tx(lg, "more", { n: names.length - 3 });
       const one = multiTank ? null : fresh[0].tank;
-      payload = JSON.stringify({ title: `${fresh.length} lembretes para fazer`, body: list, tag: "ty-rm", url: "./#lembretes" + (one ? "/" + encodeURIComponent(one) : "") });
+      payload = JSON.stringify({ title: tx(lg, "many", { n: fresh.length }), body: list, tag: "ty-rm", url: "./#lembretes" + (one ? "/" + encodeURIComponent(one) : "") });
     }
     const out = await sendAll(sb, subsBy.get(uid) ?? [], payload, vapid);
     okCount += out.ok; res.push(...out.res);

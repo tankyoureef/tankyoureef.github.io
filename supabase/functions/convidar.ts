@@ -13,7 +13,14 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SITES = ["https://alvarodsz.github.io/TankYou/", "https://tankyoureef.github.io/"];
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-const lista = (xs: string[]) => xs.length <= 1 ? (xs[0] ?? "") : xs.slice(0, -1).join(", ") + " e " + xs[xs.length - 1];
+// v1.228: o e-mail sai no idioma em que a pessoa que convida está usando o app (lang_convite; sem idioma, português).
+// Não grava "lang" no convidado: o app dele escolhe o idioma pelo celular no primeiro acesso.
+const L: Record<string, { and: string; one: string; many: string; tank: string; someone: string }> = {
+  pt: { and: " e ", one: "o aquário ", many: "os aquários", tank: "Aquário", someone: "Um aquarista" },
+  en: { and: " and ", one: "the tank ", many: "the tanks", tank: "Tank", someone: "A reefer" },
+  es: { and: " y ", one: "el acuario ", many: "los acuarios", tank: "Acuario", someone: "Un acuarista" },
+};
+const lista = (xs: string[], and: string) => xs.length <= 1 ? (xs[0] ?? "") : xs.slice(0, -1).join(", ") + and + xs[xs.length - 1];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -26,12 +33,14 @@ Deno.serve(async (req) => {
   if (ue || !u?.user) return json({ error: "Entre na sua conta." }, 401);
   let b: any = {}; try { b = await req.json(); } catch (_) { /* vazio */ }
   const site = SITES.includes(b.site) ? b.site : undefined;
-  const quem = String(u.user.user_metadata?.nome || "").trim() || u.user.email || "Um aquarista";
+  const lg = L[b.lang] ? b.lang : (L[u.user.user_metadata?.lang] ? u.user.user_metadata.lang : "pt");
+  const T = L[lg];
+  const quem = String(u.user.user_metadata?.nome || "").trim() || u.user.email || T.someone;
 
   async function send(email: string, aquarios: string[], dono: string) {
     const { error } = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: site,
-      data: { convidado_por: quem.slice(0, 60), aquarios: (aquarios.length === 1 ? "o aquário " : aquarios.length ? "os aquários " : "os aquários") + lista(aquarios).slice(0, 200), dono: dono.slice(0, 60) },
+      data: { convidado_por: quem.slice(0, 60), aquarios: (aquarios.length === 1 ? T.one : aquarios.length ? T.many + " " : T.many) + lista(aquarios, T.and).slice(0, 200), dono: dono.slice(0, 60), lang_convite: lg },
     });
     return error;
   }
@@ -54,7 +63,7 @@ Deno.serve(async (req) => {
     let q = admin.from("tanks").select("data,position").eq("user_id", m.owner_id).order("position");
     if (!m.all_tanks) q = q.in("id", m.tank_ids);
     const { data: ts } = await q;
-    const err = await send(m.email, (ts ?? []).map((t: any) => t.data?.name || "Aquário"), m.owner_label ?? "");
+    const err = await send(m.email, (ts ?? []).map((t: any) => t.data?.name || T.tank), m.owner_label ?? "");
     if (err) return json({ error: "Não consegui mandar o e-mail agora. Tente de novo." }, 502);
     await admin.from("members").update({ sent_at: new Date().toISOString() }).eq("id", m.id);
     return json({ sent: true });

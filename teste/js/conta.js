@@ -582,7 +582,7 @@ Object.assign(A,{
     try{ const {data,error}=await S.sb.from("shares").update(upd).eq("id",E.id).select("id,token,tank_id,scope,pages,expires_at,created_at"); if(error) throw error;
       if(!data||!data.length) throw Object.assign(new Error(tt("Não encontrei esse link. Ele pode ter expirado ou sido encerrado.")),{nf:true});
       H.list=(H.list||[]).map(x=>x.id===E.id?data[0]:x); H.ed=null; render(); toast(tt("Link atualizado. O endereço continua o mesmo")); }
-    catch(e){ E.busy=false; render(); toast(e&&e.code==="22023"&&e.message?e.message:(e&&!e.code&&e.nf?e.message:errMsg(e)),true); if(e&&(e.code==="22023"||e.nf)) loadShares(); } },
+    catch(e){ E.busy=false; render(); toast(e&&e.code==="22023"&&e.message?tt(e.message):(e&&!e.code&&e.nf?tt(e.message):errMsg(e)),true); if(e&&(e.code==="22023"||e.nf)) loadShares(); } }, /* i18n: dinâmico (mensagem do servidor) */
   async shcopy(el){ const ok=await shCopy(el.dataset.t); toast(ok?tt("Link copiado"):tt("Não consegui copiar. Segure o link para copiar."),!ok); },
   async shsend(el){ try{ await navigator.share({title:tt("Meu aquário no Tank You"),url:shareURL(el.dataset.t)}); }catch(e){} },
   async shend(el){ const id=el.dataset.id; if(!armConfirm("sh"+id)){ render(); setTimeout(()=>{ if(S.view==="compartilhar") render(); },4100); return; }
@@ -731,15 +731,15 @@ async function cvSend(){ const F=S.cvf; if(!F||F.busy) return;
   if(!F.all&&!F.tanks.length){ toast(tt("Escolha pelo menos um aquário."),true); return; }
   F.busy=true; render();
   try{ const meu=String(F.meu||"").trim(); if(meu&&meu!==myNome()){ const {error}=await S.sb.auth.updateUser({data:{nome:meu}}); if(error) throw error; }
-    const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"invite",owner:F.owner,email,nome:String(F.nome||"").trim(),all:!!F.all,tanks:F.all?[]:F.tanks,site:cvSite()}});
+    const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"invite",owner:F.owner,email,nome:String(F.nome||"").trim(),all:!!F.all,tanks:F.all?[]:F.tanks,site:cvSite(),lang:LANG}});
     if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
     if(window.tyUso) tyUso.ev("convidou_aquarista");
     S.cvf=null; await loadMembers(); location.hash="#convidados";
     toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite enviado para {e}",{e:email})); }
-  catch(e){ F.busy=false; render(); toast(e&&e.message?e.message:errMsg(e),true); } }
+  catch(e){ F.busy=false; render(); toast(e&&e.message?tt(e.message):errMsg(e),true); } } /* i18n: dinâmico (mensagem do servidor) */
 async function cvRpc(fn,args,ev,msg){ const E=S.cved; if(E) E.busy=true; render();
   try{ const {error}=await S.sb.rpc(fn,args); if(error) throw error; if(window.tyUso&&ev) tyUso.ev(ev); await loadMembers(); if(E) E.busy=false; render(); if(msg) toast(msg); return true; }
-  catch(e){ if(E) E.busy=false; render(); toast(e&&e.message?e.message:errMsg(e),true); return false; } }
+  catch(e){ if(E) E.busy=false; render(); toast(e&&e.message?tt(e.message):errMsg(e),true); return false; } } /* i18n: dinâmico (mensagem do servidor) */
 Object.assign(A,{
   cvall(el){ const T=S.view==="convidar"?S.cvf:S.cved; if(!T) return; T.all=el.dataset.v==="all"; render(); },
   cvsend(el,e){ if(e) e.preventDefault(); cvSend(); },
@@ -748,9 +748,9 @@ Object.assign(A,{
   async cvsusp(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; const to=r.status==="ativo"?"suspenso":"ativo";
     await cvRpc("member_set",{p_id:r.id,p_all:null,p_tanks:null,p_status:to},to==="suspenso"?"suspendeu_acesso":"reativou_acesso",to==="suspenso"?tt("Acesso suspenso"):tt("Acesso reativado")); },
   async cvresend(){ const r=cvList().find(x=>x.id===S.cvId), E=S.cved; if(!r||(E&&E.busy)) return; if(E) E.busy=true; render();
-    try{ const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"resend",id:r.id,site:cvSite()}}); if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
+    try{ const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"resend",id:r.id,site:cvSite(),lang:LANG}}); if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
       if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite reenviado")); }
-    catch(e){ toast(e&&e.message?e.message:errMsg(e),true); }
+    catch(e){ toast(e&&e.message?tt(e.message):errMsg(e),true); } /* i18n: dinâmico (mensagem do servidor) */
     if(E) E.busy=false; render(); },
   async cvdel(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; if(!armConfirm("cvd"+r.id)){ render(); setTimeout(()=>{ if(S.view==="convidado") render(); },4100); return; }
     S.confirm["cvd"+r.id]=false; const was=r.status;

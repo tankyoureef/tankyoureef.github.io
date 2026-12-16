@@ -1,0 +1,1 @@
+{{ $l := "pt" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}{{ if eq $l "en" }}Confirm your new email on Tank You{{ else if eq $l "es" }}Confirma tu nuevo correo en Tank You{{ else }}Confirme seu novo e-mail no Tank You{{ end }}

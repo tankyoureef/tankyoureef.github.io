@@ -1,0 +1,10 @@
+Modelos de e-mail do Tank You em português, inglês e espanhol (gerados por gerar.py).
+Para cada modelo: copie <modelo>.assunto.txt no campo Subject e <modelo>.html no corpo (Source).
+O idioma vem da conta (lang); no convite, do idioma de quem convidou (lang_convite). Sem idioma, vai em português.
+
+1-confirmar-cadastro: Supabase > Authentication > Emails > Confirm sign up
+2-nova-senha: Supabase > Authentication > Emails > Reset password
+3-convite: Supabase > Authentication > Emails > Invite user
+4-link-de-entrada: Supabase > Authentication > Emails > Magic link
+5-troca-de-email: Supabase > Authentication > Emails > Change email address
+6-codigo-de-confirmacao: Supabase > Authentication > Emails > Reauthentication
