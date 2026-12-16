@@ -19,104 +19,114 @@ const AIC={chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><
 function aIco(k){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AIC[k]||""}</svg>`; }
 /* uma linha da lista: link (href), botão (act) ou só informação; dis = precisa de internet */
 function aRow(o){ const dis=!!o.dis, go=!dis&&(o.href||o.act);
-  const inner=`<span class="ac-ic t-${o.tone||"gray"}">${aIco(o.ic)}</span><span class="ac-tx"><span class="ac-t">${o.t}</span>${dis?`<span class="ac-s">Precisa de internet</span>`:o.s?`<span class="ac-s">${o.s}</span>`:""}</span>${!dis&&o.badge?`<span class="ac-b">${o.badge}</span>`:""}${!dis&&o.v!=null&&o.v!==""?`<span class="ac-v num">${o.v}</span>`:""}${go?`<span class="ac-cv">${aIco("chev")}</span>`:""}`;
+  const inner=`<span class="ac-ic t-${o.tone||"gray"}">${o.flag?langFlag(o.flag):aIco(o.ic)}</span><span class="ac-tx"><span class="ac-t">${o.t}</span>${dis?`<span class="ac-s">${tt("Precisa de internet")}</span>`:o.s?`<span class="ac-s">${o.s}</span>`:""}</span>${!dis&&o.badge?`<span class="ac-b">${o.badge}</span>`:""}${!dis&&o.v!=null&&o.v!==""?`<span class="ac-v num">${o.v}</span>`:""}${go?`<span class="ac-cv">${aIco("chev")}</span>`:""}`;
   if(dis) return `<div class="ac-r dis" aria-disabled="true">${inner}</div>`;
   if(o.href) return `<a class="ac-r" href="${o.href}">${inner}</a>`;
   if(o.act) return `<button type="button" class="ac-r" data-act="${o.act}">${inner}</button>`;
   return `<div class="ac-r">${inner}</div>`; }
 function aSec(title,rows){ return `<div class="ac-sec">${title?`<h3 class="ac-sh">${title}</h3>`:""}<div class="ac-grp">${rows}</div></div>`; }
 function acctSince(){ const c=S.session&&S.session.user&&S.session.user.created_at; if(!c) return ""; const d=new Date(c); if(isNaN(d)) return "";
-  return "Conta desde "+d.toLocaleDateString("pt-BR",{month:"short",year:"numeric"}).replace(" de "," "); }
+  return tt("Conta desde {d}",{d:d.toLocaleDateString(LOC,{month:"short",year:"numeric"}).replace(" de "," ")}); }
 function habCount(){ return (S.allCorals||[]).filter(c=>!c.wish&&!c.gone).reduce((a,c)=>a+(catOf(c).qty?qtyOf(c):1),0); }
 function vConta(){
   const email=(S.session&&S.session.user&&S.session.user.email)||"";
   const th=themePref(), off=!!S.off;
   const opt=(k,l)=>`<button data-act="theme" data-t="${k}" aria-pressed="${th===k}">${l}</button>`;
   const nT=(S.tanks||[]).length, nH=habCount(), nX=(S.allTests||[]).length;
-  const plural=(n,a,b)=>`${n.toLocaleString("pt-BR")} ${n===1?a:b}`;
-  /* contagens que vêm do servidor: lixeira e links ativos, carregadas uma vez ao abrir a Conta */
+    /* contagens que vêm do servidor: lixeira e links ativos, carregadas uma vez ao abrir a Conta */
   let nTr=null, nSh=null;
   if(!off){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.busy) setTimeout(()=>trashLoad(T),0); nTr=T.loaded&&!T.err?T.rows.length:null;
     if(!S.shr||S.shr.list==null){ if(!S.shr||!S.shr.loading) setTimeout(loadShares,0); } else if(!S.shr.err) nSh=S.shr.list.length; }
   if(!off&&(!S.cv||(!S.cv.list&&!S.cv.loading))) setTimeout(loadMembers,0);
   const nCv=cvList().filter(r=>r.owner_id===myUid()&&r.member_id!==myUid()).length;
   const g=goneCounts(), nG=(S.gone||[]).length;
-  const gTxt=nG?[`${g.morreu} ${g.morreu===1?"morreu":"morreram"}`,`${g.vendido} ${g.vendido===1?"vendido":"vendidos"}`,`${g.doado} ${g.doado===1?"doado":"doados"}`].join(" · "):"Ninguém saiu do aquário ainda";
+  const gTxt=nG?[ttn(g.morreu,"{n} morreu","{n} morreram"),ttn(g.vendido,"{n} vendido","{n} vendidos"),ttn(g.doado,"{n} doado","{n} doados")].join(" · "):tt("Ninguém saiu do aquário ainda");
   const since=acctSince();
+  const stat=(n,l)=>`<div><b class="num">${tNum(n)}</b><span>${l}</span></div>`;
   return `<section class="sec acct ac">
-    <h2 class="sr">Minha conta</h2>
+    <h2 class="sr">${tt("Minha conta")}</h2>
     <div class="ac-prof card">
       <div class="ac-top"><span class="ac-av" aria-hidden="true">${esc((email[0]||"?").toUpperCase())}</span>
         <div class="ac-who"><div class="ac-mail">${esc(email)}</div>${since?`<div class="small muted">${esc(since)}</div>`:""}</div></div>
       <div class="ac-stats">
-        <div><b class="num">${nT.toLocaleString("pt-BR")}</b><span>${nT===1?"aquário":"aquários"}</span></div>
-        <div><b class="num">${nH.toLocaleString("pt-BR")}</b><span>${nH===1?"habitante":"habitantes"}</span></div>
-        <div><b class="num">${nX.toLocaleString("pt-BR")}</b><span>${nX===1?"teste":"testes"}</span></div>
+        ${stat(nT,tt(nT===1?"aquário":"aquários"))}
+        ${stat(nH,tt(nH===1?"habitante":"habitantes"))}
+        ${stat(nX,tt(nX===1?"teste":"testes"))}
       </div>
     </div>
-    ${aSec("Explorar",aRow({ic:"book",tone:"purple",t:"Biblioteca de animais",s:"Fichas e fotos de todas as espécies",v:libAll().length,href:libHref()}))}
-    ${aSec("Meus aquários",
-      aRow({ic:"tank",tone:"teal",t:"Aquários",s:"Fotos e últimos parâmetros de cada um",v:nT,href:"#aquarios"})+
-      aRow({ic:"share",tone:"teal",t:"Compartilhamentos",s:"Links para outras pessoas verem",badge:nSh?plural(nSh,"ativo","ativos"):"",href:"#compartilhar",dis:off})+
-      aRow({ic:"users",tone:"teal",t:"Convidar aquarista",s:"Para cuidar junto, com acesso para editar",badge:nCv?plural(nCv,"pessoa","pessoas"):"",href:"#convidados",dis:off})+
-      (nG?aRow({ic:"ex",tone:"teal",t:"Ex-habitantes",s:esc(gTxt),v:nG,href:"#ex"}):"")+
-      aRow({ic:"bell",tone:"teal",t:"Lembretes",s:"TPA, testes e limpezas",v:rmMine().length||"",href:"#lembretes"}))}
-    ${aSec("Meus dados",
-      aRow({ic:"backup",tone:"blue",t:"Backup",s:"Automático aos domingos",href:"#backup"})+
-      (nTr?aRow({ic:"trash",tone:"blue",t:"Lixeira de fotos",s:`Fotos voltam em até ${TRASH_DAYS} dias`,v:nTr,href:"#lixeira"}):"")+
-      aRow({ic:"history",tone:"blue",t:"Histórico de alterações",s:"Tudo o que mudou, com data e hora",href:"#log",dis:off}))}
-    ${aSec("Preferências",`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">Aparência</span><span class="ac-s">"Sistema" segue o modo claro ou escuro do celular</span></span></div>
-      <div class="seg ac-seg" role="group" aria-label="Modo de exibição">${opt("system","Sistema")}${opt("light","Claro")}${opt("dark","Escuro")}</div></div>`)}
-    ${window.tyUso&&tyUso.isAdmin()&&!off?aSec("Administração",aRow({ic:"chart",tone:"blue",t:"Uso do app",s:"Quantas pessoas usam e o que mais fazem",href:"#uso"})):""}
-    ${aSec("Login e segurança",
-      aRow({ic:"mail",tone:"gray",t:"E-mail",s:esc(email)})+
-      aRow({ic:"lock",tone:"gray",t:"Alterar senha",s:"Ou receber um link por e-mail",act:"changepass",dis:off}))}
-    ${aSec("Ajuda e sobre",
-      aRow({ic:"shield",tone:"gray",t:"Privacidade",s:"Política de privacidade e estatísticas de uso",href:"#privacidade"})+
-      aRow({ic:"doc",tone:"gray",t:"Termos de uso",s:"Ainda não publicados"})+
-      aRow({ic:"info",tone:"gray",t:"Sobre e créditos",s:"Versão, ícones e licenças",v:APP_VERSION,href:"#sobre"}))}
+    ${aSec(tt("Explorar"),aRow({ic:"book",tone:"purple",t:tt("Biblioteca de animais"),s:tt("Fichas e fotos de todas as espécies"),v:libAll().length,href:libHref()}))}
+    ${aSec(tt("Meus aquários"),
+      aRow({ic:"tank",tone:"teal",t:tt("Aquários"),s:tt("Fotos e últimos parâmetros de cada um"),v:nT,href:"#aquarios"})+
+      aRow({ic:"share",tone:"teal",t:tt("Compartilhamentos"),s:tt("Links para outras pessoas verem"),badge:nSh?ttn(nSh,"{n} ativo","{n} ativos"):"",href:"#compartilhar",dis:off})+
+      aRow({ic:"users",tone:"teal",t:tt("Convidar aquarista"),s:tt("Para cuidar junto, com acesso para editar"),badge:nCv?ttn(nCv,"{n} pessoa","{n} pessoas"):"",href:"#convidados",dis:off})+
+      (nG?aRow({ic:"ex",tone:"teal",t:tt("Ex-habitantes"),s:esc(gTxt),v:nG,href:"#ex"}):"")+
+      aRow({ic:"bell",tone:"teal",t:tt("Lembretes"),s:tt("TPA, testes e limpezas"),v:rmMine().length||"",href:"#lembretes"}))}
+    ${aSec(tt("Meus dados"),
+      aRow({ic:"backup",tone:"blue",t:tt("Backup"),s:tt("Automático aos domingos"),href:"#backup"})+
+      (nTr?aRow({ic:"trash",tone:"blue",t:tt("Lixeira de fotos"),s:tt("Fotos voltam em até {n} dias",{n:TRASH_DAYS}),v:nTr,href:"#lixeira"}):"")+
+      aRow({ic:"history",tone:"blue",t:tt("Histórico de alterações"),s:tt("Tudo o que mudou, com data e hora"),href:"#log",dis:off}))}
+    ${aSec(tt("Preferências"),aRow({flag:LANG,tone:"flag",t:tt("Idioma"),s:esc(LANGS[LANG].nome),href:"#idioma"})+`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">${tt("Aparência")}</span><span class="ac-s">${tt("\"Sistema\" segue o modo claro ou escuro do celular")}</span></span></div>
+      <div class="seg ac-seg" role="group" aria-label="${tt("Modo de exibição")}">${opt("system",tt("Sistema"))}${opt("light",tt("Claro"))}${opt("dark",tt("Escuro"))}</div></div>`)}
+    ${window.tyUso&&tyUso.isAdmin()&&!off?aSec(tt("Administração"),aRow({ic:"chart",tone:"blue",t:tt("Uso do app"),s:tt("Quantas pessoas usam e o que mais fazem"),href:"#uso"})):""}
+    ${aSec(tt("Login e segurança"),
+      aRow({ic:"mail",tone:"gray",t:tt("E-mail"),s:esc(email)})+
+      aRow({ic:"lock",tone:"gray",t:tt("Alterar senha"),s:tt("Ou receber um link por e-mail"),act:"changepass",dis:off}))}
+    ${aSec(tt("Ajuda e sobre"),
+      aRow({ic:"shield",tone:"gray",t:tt("Privacidade"),s:tt("Política de privacidade e estatísticas de uso"),href:"#privacidade"})+
+      aRow({ic:"doc",tone:"gray",t:tt("Termos de uso"),s:tt("Ainda não publicados")})+
+      aRow({ic:"info",tone:"gray",t:tt("Sobre e créditos"),s:tt("Versão, ícones e licenças"),v:APP_VERSION,href:"#sobre"}))}
     <div class="ac-out">
-      <button class="btn ac-signout" data-act="signout">${aIco("logout")}Sair da conta</button>
-      <span class="small muted">Seus dados continuam salvos na nuvem. A cópia para usar sem internet sai deste aparelho.</span>
-      <button type="button" class="ac-del" data-act="delacct" aria-expanded="${!!S.delInfo}">Excluir conta</button>
-      ${S.delInfo&&!off?`<div class="ac-delnote small" role="status">A exclusão da conta ainda não está disponível no app. Nada foi apagado. Quando existir, ela vai pedir confirmação antes de apagar aquários, habitantes, testes e fotos.</div>`:""}
+      <button class="btn ac-signout" data-act="signout">${aIco("logout")}${tt("Sair da conta")}</button>
+      <span class="small muted">${tt("Seus dados continuam salvos na nuvem. A cópia para usar sem internet sai deste aparelho.")}</span>
+      <button type="button" class="ac-del" data-act="delacct" aria-expanded="${!!S.delInfo}">${tt("Excluir conta")}</button>
+      ${S.delInfo&&!off?`<div class="ac-delnote small" role="status">${tt("A exclusão da conta ainda não está disponível no app. Nada foi apagado. Quando existir, ela vai pedir confirmação antes de apagar aquários, habitantes, testes e fotos.")}</div>`:""}
     </div>
+  </section>`;
+}
+/* v1.226: escolha do idioma (Conta → Preferências → Idioma). Cada idioma aparece escrito nele mesmo. */
+function vIdioma(){
+  const sub={pt:tt("Português do Brasil"),en:tt("Inglês dos Estados Unidos"),es:tt("Espanhol da Espanha")};
+  const row=l=>`<button type="button" class="ac-r lang-r" role="radio" aria-checked="${l===LANG}" data-act="lang" data-l="${l}" lang="${LANGS[l].loc}"><span class="ac-ic t-flag">${langFlag(l)}</span><span class="ac-tx"><span class="ac-t">${esc(LANGS[l].nome)}</span><span class="ac-s" lang="${LOC}">${sub[l]}</span></span><span class="lang-ck" aria-hidden="true">${l===LANG?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</span></button>`;
+  return `<section class="sec acct ac">
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Idioma")}</h2></div>
+    <div class="ac-sec"><div class="ac-grp" role="radiogroup" aria-label="${tt("Idioma")}">${LANG_ORDER.map(row).join("")}</div></div>
+    <p class="small muted lang-note">${tt("Na primeira vez, o app abre no idioma do celular. A sua escolha fica salva na conta e vale em todos os aparelhos.")}</p>
   </section>`;
 }
 function vBackup(){
   return `<section class="sec acct">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Backup</h2></div>
-    <div class="card"><h3>Backup automático</h3>
-      <span class="small muted">O app faz um backup automático do banco e das fotos todo domingo de madrugada.</span></div>
-    <div class="card"><h3>Exportar uma cópia</h3>
-      <div class="row"><button class="btn" data-act="exportar">Exportar backup (JSON)</button></div>
-      <span class="small muted">Baixa uma cópia dos dados (aquários, habitantes e testes) para o seu aparelho.</span></div>
-    <div class="card"><h3>Cópia para usar sem internet</h3>
-      <span class="small muted">O app também guarda neste aparelho uma cópia para consulta sem internet (dados e fotos reduzidas). Ela é atualizada ao abrir e a cada Salvar, e é apagada ao sair da conta.</span></div>
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Backup")}</h2></div>
+    <div class="card"><h3>${tt("Backup automático")}</h3>
+      <span class="small muted">${tt("O app faz um backup automático do banco e das fotos todo domingo de madrugada.")}</span></div>
+    <div class="card"><h3>${tt("Exportar uma cópia")}</h3>
+      <div class="row"><button class="btn" data-act="exportar">${tt("Exportar backup (JSON)")}</button></div>
+      <span class="small muted">${tt("Baixa uma cópia dos dados (aquários, habitantes e testes) para o seu aparelho.")}</span></div>
+    <div class="card"><h3>${tt("Cópia para usar sem internet")}</h3>
+      <span class="small muted">${tt("O app também guarda neste aparelho uma cópia para consulta sem internet (dados e fotos reduzidas). Ela é atualizada ao abrir e a cada Salvar, e é apagada ao sair da conta.")}</span></div>
   </section>`;
 }
 function vPrivacidade(){
   return `<section class="sec acct">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Privacidade</h2></div>
-    ${aSec("",aRow({ic:"doc",tone:"gray",t:"Política de privacidade",s:"Ainda não publicada"})+
-      (window.tyUso?aRow({ic:"chart",tone:"gray",t:"Estatísticas de uso",href:"#estatisticas"}):""))}
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Privacidade")}</h2></div>
+    ${aSec("",aRow({ic:"doc",tone:"gray",t:tt("Política de privacidade"),s:tt("Ainda não publicada")})+
+      (window.tyUso?aRow({ic:"chart",tone:"gray",t:tt("Estatísticas de uso"),href:"#estatisticas"}):""))}
   </section>`;
 }
 function vEstatisticas(){
   const on=!!(window.tyUso&&tyUso.isOn());
   return `<section class="sec acct">
-    <div class="lg-top"><a class="btn sm ghost" href="#privacidade" aria-label="Voltar para Privacidade">←</a><h2>Estatísticas de uso</h2></div>
-    <div class="card"><h3>O que é enviado</h3>
-      <span class="small muted">O app conta quais telas e botões são usados, junto com o tipo de aparelho, o sistema e a versão do app. Cada aparelho é identificado só por um código aleatório. Seu nome, seu e-mail e nada do que você cadastra são enviados.</span></div>
-    ${window.tyUso?aSec("",`<button type="button" class="ac-r" data-act="usostats" role="switch" aria-checked="${on}"><span class="ac-ic t-purple">${aIco("chart")}</span><span class="ac-tx"><span class="ac-t">Enviar estatísticas de uso</span><span class="ac-s">Ajuda a melhorar o Tank You</span></span><span class="ac-sw${on?" on":""}" aria-hidden="true"></span></button>`):""}
+    <div class="lg-top"><a class="btn sm ghost" href="#privacidade" aria-label="${tt("Voltar para Privacidade")}">←</a><h2>${tt("Estatísticas de uso")}</h2></div>
+    <div class="card"><h3>${tt("O que é enviado")}</h3>
+      <span class="small muted">${tt("O app conta quais telas e botões são usados, junto com o tipo de aparelho, o sistema e a versão do app. Cada aparelho é identificado só por um código aleatório. Seu nome, seu e-mail e nada do que você cadastra são enviados.")}</span></div>
+    ${window.tyUso?aSec("",`<button type="button" class="ac-r" data-act="usostats" role="switch" aria-checked="${on}"><span class="ac-ic t-purple">${aIco("chart")}</span><span class="ac-tx"><span class="ac-t">${tt("Enviar estatísticas de uso")}</span><span class="ac-s">${tt("Ajuda a melhorar o Tank You")}</span></span><span class="ac-sw${on?" on":""}" aria-hidden="true"></span></button>`):""}
   </section>`;
 }
 function vSobre(){
   return `<section class="sec acct">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Sobre e créditos</h2></div>
-    <div class="card"><h3>Tank You</h3><span class="small muted">Versão <span class="num">${APP_VERSION}</span></span></div>
-    <div class="card"><h3>Créditos e licenças</h3>
-      <p class="small muted">Ícones de habitantes: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite e colaboradores, sob licença <a href="https://creativecommons.org/licenses/by/3.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 3.0</a>. Ícone de anêmona criado para o Tank You.</p></div>
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Sobre e créditos")}</h2></div>
+    <div class="card"><h3>Tank You</h3><span class="small muted">${tt("Versão {v}",{v:`<span class="num">${APP_VERSION}</span>`})}</span></div>
+    <div class="card"><h3>${tt("Créditos e licenças")}</h3>
+      <p class="small muted">${tt("Ícones de habitantes: {site}, de Lorc, Delapouite e colaboradores, sob licença {lic}. Ícone de anêmona criado para o Tank You.",{site:'<a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>',lic:`<a href="https://creativecommons.org/licenses/by/3.0/deed.${LANG==="pt"?"pt_BR":LANG}" target="_blank" rel="noopener">CC BY 3.0</a>`})}</p></div>
   </section>`;
 }
 /* ---------- lixeira de fotos (tabela photo_trash) ----------
@@ -136,25 +146,25 @@ async function trashLoad(T){ if(!S.sb) return; T.busy=true;
   T.busy=false; T.loaded=true; if(S.view==="lixeira"||S.view==="conta") render(); }
 function trashCard(){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.busy) setTimeout(()=>trashLoad(T),0);
   const n=T.loaded?T.rows.length:null;
-  return `<div class="card"><h3>Lixeira de fotos</h3>
-      <div class="row"><a class="btn" href="#lixeira">Abrir lixeira${n?` (${n})`:""}</a></div>
-      <span class="small muted">Fotos removidas ficam aqui por ${TRASH_DAYS} dias e podem voltar para a galeria. Depois disso, ainda ficam no backup.</span></div>`; }
-function trashKind(r){ return r.kind==="tank"?"Foto do aquário":r.kind==="tank_deleted"?"Aquário excluído":"Galeria"; }
+  return `<div class="card"><h3>${tt("Lixeira de fotos")}</h3>
+      <div class="row"><a class="btn" href="#lixeira">${tt("Abrir lixeira")}${n?` (${n})`:""}</a></div>
+      <span class="small muted">${tt("Fotos removidas ficam aqui por {n} dias e podem voltar para a galeria. Depois disso, ainda ficam no backup.",{n:TRASH_DAYS})}</span></div>`; }
+function trashKind(r){ return r.kind==="tank"?tt("Foto do aquário"):r.kind==="tank_deleted"?tt("Aquário excluído"):tt("Galeria"); }
 function vLixeira(){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.busy) setTimeout(()=>trashLoad(T),0);
-  const body=!T.loaded?`<p class="small muted">Carregando…</p>`:T.err?`<p class="small">${esc(T.err)}</p>`:!T.rows.length?`<p class="small muted">A lixeira está vazia.</p>`:
+  const body=!T.loaded?`<p class="small muted">${tt("Carregando…")}</p>`:T.err?`<p class="small">${esc(T.err)}</p>`:!T.rows.length?`<p class="small muted">${tt("A lixeira está vazia.")}</p>`:
     `<div class="tr-list">${T.rows.map(r=>{ const left=trashLeft(r);
       return `<div class="tr-it"><img src="${esc(imgURL(r.path))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-        <div class="tr-tx"><div class="tr-nm">${esc(r.ref_name||"Sem nome")}</div>
-          <div class="small muted">${esc(trashKind(r))} · removida em ${fmtDate(String(r.trashed_at).slice(0,10))}</div>
-          <div class="small muted">${left>0?`Sai da lixeira em ${left} ${left===1?"dia":"dias"}`:"Sai da lixeira no próximo domingo"}</div></div>
-        <button class="btn sm" data-act="trrestore" data-p="${esc(r.path)}" ${T.busyP?"disabled":""}>${T.busyP===r.path?"Restaurando…":"Restaurar"}</button></div>`; }).join("")}</div>`;
+        <div class="tr-tx"><div class="tr-nm">${esc(r.ref_name||tt("Sem nome"))}</div>
+          <div class="small muted">${esc(trashKind(r))} · ${tt("removida em {d}",{d:tDate(String(r.trashed_at).slice(0,10))})}</div>
+          <div class="small muted">${left>0?ttn(left,"Sai da lixeira em {n} dia","Sai da lixeira em {n} dias"):tt("Sai da lixeira no próximo domingo")}</div></div>
+        <button class="btn sm" data-act="trrestore" data-p="${esc(r.path)}" ${T.busyP?"disabled":""}>${T.busyP===r.path?tt("Restaurando…"):tt("Restaurar")}</button></div>`; }).join("")}</div>`;
   return `<section class="sec">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Lixeira de fotos</h2></div>
-    <p class="small muted">Fotos removidas ficam ${TRASH_DAYS} dias aqui. Restaurar devolve a foto para a galeria de onde ela saiu.</p>
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Lixeira de fotos")}</h2></div>
+    <p class="small muted">${tt("Fotos removidas ficam {n} dias aqui. Restaurar devolve a foto para a galeria de onde ela saiu.",{n:TRASH_DAYS})}</p>
     ${body}
   </section>`; }
 async function trashRestore(path){ const T=S.trash; const r=T&&T.rows.find(x=>x.path===path); if(!r||T.busyP) return;
-  T.busyP=path; render(); let msg="Foto restaurada";
+  T.busyP=path; render(); let msg=tt("Foto restaurada");
   try{
     if(r.kind==="coral"&&r.ref_id&&S.allCorals.some(x=>x.id===r.ref_id)){
       const c0=S.allCorals.find(x=>x.id===r.ref_id); const c=clone(c0); delete c.id;
@@ -163,32 +173,32 @@ async function trashRestore(path){ const T=S.trash; const r=T&&T.rows.find(x=>x.
       c.cover=Object.assign({},c.cover); if(it.light&&!c.cover[it.light]&&!it.frag) c.cover[it.light]=path;
       c.updatedAt=new Date().toISOString();
       await S.db.doc("corals/"+r.ref_id).set(c,tankOf("corals",r.ref_id)||undefined);
-      msg=`Foto de volta na galeria de ${c0.name||"habitante"}`;
+      msg=c0.name?tt("Foto de volta na galeria de {n}",{n:c0.name}):tt("Foto de volta na galeria do habitante");
     } else if(r.kind==="tank"&&r.ref_id&&S.tanks.some(x=>x.id===r.ref_id)){
       const t=S.tanks.find(x=>x.id===r.ref_id); const d=clone(t); const pos=d.position||0; delete d.id; delete d.position;
       const prev=d.photo; d.photo=path; d.updatedAt=new Date().toISOString();
       const {error}=await S.sb.from("tanks").upsert({id:t.id,data:d,position:pos,updated_at:d.updatedAt}); if(error) throw error;
       if(prev&&prev!==path) await trashPhotos([{path:prev,kind:"tank",ref_id:t.id,ref_name:d.name||""}]);
-      await loadTanks(); msg=prev?"Foto do aquário restaurada. A anterior foi para a lixeira.":"Foto do aquário restaurada";
-    } else msg="Foto guardada. O habitante ou aquário não existe mais, então ela não volta para nenhuma galeria.";
+      await loadTanks(); msg=prev?tt("Foto do aquário restaurada. A anterior foi para a lixeira."):tt("Foto do aquário restaurada");
+    } else msg=tt("Foto guardada. O habitante ou aquário não existe mais, então ela não volta para nenhuma galeria.");
     const {error}=await S.sb.from("photo_trash").delete().eq("path",path); if(error) throw error;
     T.rows=T.rows.filter(x=>x.path!==path); T.busyP=null; T.loaded=false; render(); toast(msg);
   }catch(e){ T.busyP=null; render(); toast(errMsg(e),true); } }
 /* v1.176: o dono escolhe quais páginas o link mostra (qualquer combinação de Painel, Parâmetros, Habitantes e Wishlist).
    Links antigos sem páginas seguem o escopo: tudo = Parâmetros e Habitantes. O visitante cai na primeira página liberada. */
-const SH_PAGES=[["painel","Painel"],["parametros","Parâmetros"],["habitantes","Habitantes"],["wishlist","Wishlist"]];
+const SH_PAGES=[["painel",tt("Painel")],["parametros",tt("Parâmetros")],["habitantes",tt("Habitantes")],["wishlist",tt("Wishlist")]];
 function shPagesOf(r){ const p=r&&Array.isArray(r.pages)&&r.pages.length?r.pages:(r&&r.scope==="params"?["parametros"]:r&&r.scope==="inhabitants"?["habitantes"]:["parametros","habitantes"]); return SH_PAGES.map(x=>x[0]).filter(k=>p.includes(k)); }
 function shScopeOf(pg){ const P=pg.includes("parametros"), H=pg.includes("habitantes"); return P&&!H?"params":H&&!P?"inhabitants":"all"; }
-function shPagesLabel(pg){ return pg.length===SH_PAGES.length?"Todas as páginas":SH_PAGES.filter(x=>pg.includes(x[0])).map(x=>x[1]).join(", "); }
+function shPagesLabel(pg){ return pg.length===SH_PAGES.length?tt("Todas as páginas"):SH_PAGES.filter(x=>pg.includes(x[0])).map(x=>x[1]).join(", "); }
 function roPages(){ return S.share&&S.share.pages||[]; }
 function roFirst(){ return roPages()[0]||"parametros"; }
 function roView(v){ return roPages().includes(v); }
 function roHab(){ return !S.ro||roView("habitantes"); }
-function fmtDT(iso){ const d=new Date(iso); if(isNaN(d)) return "—"; return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"})+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
-const SH_DUR=[["perm","Permanente"],["1","1 dia"],["7","7 dias"],["30","30 dias"],["date","Até uma data"]];
+function fmtDT(iso){ const d=new Date(iso); if(isNaN(d)) return "—"; return tt("{d} às {h}",{d:tDate(iso),h:tTime(d)}); }
+const SH_DUR=[["perm",tt("Permanente")],["1",ttn(1,"{n} dia","{n} dias")],["7",ttn(7,"{n} dia","{n} dias")],["30",ttn(30,"{n} dia","{n} dias")],["date",tt("Até uma data")]];
 function shareURL(tok){ return location.origin+location.pathname+"?s="+encodeURIComponent(tok); }
 function vShareGone(){ return `<section class="sec"><div class="card empty-state" style="padding:24px;display:grid;gap:10px;justify-items:center;text-align:center">
-  <span style="font-size:36px">🐠</span><h2>Link indisponível</h2><span class="small muted">Este link expirou ou foi encerrado. Peça um link novo a quem compartilhou o aquário.</span></div></section>`; }
+  <span style="font-size:36px">🐠</span><h2>${tt("Link indisponível")}</h2><span class="small muted">${tt("Este link expirou ou foi encerrado. Peça um link novo a quem compartilhou o aquário.")}</span></div></section>`; }
 async function loadShares(){ if(S.ro||!S.sb||!S.session) return; S.shr=S.shr||{pages:["parametros","habitantes"],dur:"perm",date:"",tank:""}; if(S.shr.loading) return; S.shr.err=""; S.shr.loading=true;
   try{ const {data,error}=await S.sb.from("shares").select("id,token,tank_id,scope,pages,expires_at,created_at,created_by").order("created_at",{ascending:false}); if(error) throw error;
     const now=Date.now(); S.shr.list=data.filter(r=>!r.expires_at||new Date(r.expires_at).getTime()>now); }
@@ -199,84 +209,84 @@ function vShare(){ const H=S.shr=S.shr||{pages:["parametros","habitantes"],dur:"
   if(!H.list&&!H.loading) setTimeout(loadShares,0);
   const tmw=new Date(Date.now()+864e5); const minD=`${tmw.getFullYear()}-${String(tmw.getMonth()+1).padStart(2,"0")}-${String(tmw.getDate()).padStart(2,"0")}`;
   const chip=(act,k,l,on)=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
-  const tname=id=>{ const t=S.tanks.find(x=>x.id===id); return t?t.name:"Aquário"; };
+  const tname=id=>{ const t=S.tanks.find(x=>x.id===id); return t?t.name:tt("Aquário"); };
   const L=H.list;
-  const rows=!L?`<span class="small muted">Carregando…</span>`:!L.length?`<div class="empty-state small muted">Nenhum link ativo.</div>`:L.map(r=>{ const u=shareURL(r.token), arm=S.confirm["sh"+r.id];
-    const head=`<div><b>${esc(tname(r.tank_id))}</b> · ${esc(shPagesLabel(shPagesOf(r)))}<div class="small muted">${r.expires_at?"Até "+fmtDT(r.expires_at):"Permanente"}${r.created_by&&r.created_by!==myUid()?" · criado por "+esc(cvName(r.created_by)):""}</div><div class="shurl num">${esc(u)}</div></div>`;
+  const rows=!L?`<span class="small muted">${tt("Carregando…")}</span>`:!L.length?`<div class="empty-state small muted">${tt("Nenhum link ativo.")}</div>`:L.map(r=>{ const u=shareURL(r.token), arm=S.confirm["sh"+r.id];
+    const head=`<div><b>${esc(tname(r.tank_id))}</b> · ${esc(shPagesLabel(shPagesOf(r)))}<div class="small muted">${r.expires_at?tt("Até {d}",{d:fmtDT(r.expires_at)}):tt("Permanente")}${r.created_by&&r.created_by!==myUid()?" · "+tt("criado por {n}",{n:esc(cvName(r.created_by))}):""}</div><div class="shurl num">${esc(u)}</div></div>`;
     if(H.ed&&H.ed.id===r.id) return `<div class="shrow sh-ed">${head}${shEditBox(r,minD,chip)}</div>`;
     return `<div class="shrow">${head}
-      <div class="row"><button type="button" class="btn sm" data-act="shcopy" data-t="${esc(r.token)}">Copiar link</button>${navigator.share?`<button type="button" class="btn sm ghost" data-act="shsend" data-t="${esc(r.token)}">Enviar</button>`:""}<button type="button" class="btn sm ghost" data-act="shedit" data-id="${esc(r.id)}">Editar</button><button type="button" class="btn sm ghost danger" data-act="shend" data-id="${esc(r.id)}">${arm?"Toque de novo para encerrar":"Encerrar"}</button></div></div>`; }).join("");
+      <div class="row"><button type="button" class="btn sm" data-act="shcopy" data-t="${esc(r.token)}">${tt("Copiar link")}</button>${navigator.share?`<button type="button" class="btn sm ghost" data-act="shsend" data-t="${esc(r.token)}">${tt("Enviar")}</button>`:""}<button type="button" class="btn sm ghost" data-act="shedit" data-id="${esc(r.id)}">${tt("Editar")}</button><button type="button" class="btn sm ghost danger" data-act="shend" data-id="${esc(r.id)}">${arm?tt("Toque de novo para encerrar"):tt("Encerrar")}</button></div></div>`; }).join("");
   return `<section class="sec acct">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Compartilhamentos</h2></div>
-    <div class="card"><h3>Novo link</h3>
-      <span class="small muted">Quem abrir o link vê o aquário sem login, só para ver. Valores pagos, preços e ex-habitantes não aparecem.</span>
-      ${S.tanks.length>1?`<div class="field"><label for="sh-tank">Aquário</label><select id="sh-tank" data-shr="tank">${S.tanks.map(t=>`<option value="${esc(t.id)}"${t.id===H.tank?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>`:""}
-      <div class="field"><label>Páginas que o link mostra</label><div class="filters" role="group" aria-label="Páginas que o link mostra">${SH_PAGES.map(([k,l])=>chip("shpg",k,l,H.pages.includes(k))).join("")}</div><span class="small muted">Escolha uma ou mais.</span></div>
-      <div class="field"><label>Validade</label><div class="filters" role="group" aria-label="Validade">${SH_DUR.map(([k,l])=>chip("shdur",k,l,H.dur===k)).join("")}</div>
-        ${H.dur==="date"?`<input type="date" id="sh-date" data-shr="date" min="${minD}" value="${esc(H.date||"")}" aria-label="Válido até o fim deste dia" style="margin-top:6px">`:""}
-        <span class="small muted">${H.dur==="perm"?"Vale até você encerrar.":H.dur==="date"?"Vale até as 23:59 do dia escolhido. Depois para de abrir sozinho.":"Depois desse prazo o link para de abrir sozinho."}</span></div>
-      <div class="row"><button type="button" class="btn primary" data-act="shcreate"${H.busy?" disabled":""}>${H.busy?"Criando…":"Criar link"}</button></div>
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Compartilhamentos")}</h2></div>
+    <div class="card"><h3>${tt("Novo link")}</h3>
+      <span class="small muted">${tt("Quem abrir o link vê o aquário sem login, só para ver. Valores pagos, preços e ex-habitantes não aparecem.")}</span>
+      ${S.tanks.length>1?`<div class="field"><label for="sh-tank">${tt("Aquário")}</label><select id="sh-tank" data-shr="tank">${S.tanks.map(t=>`<option value="${esc(t.id)}"${t.id===H.tank?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>`:""}
+      <div class="field"><label>${tt("Páginas que o link mostra")}</label><div class="filters" role="group" aria-label="${tt("Páginas que o link mostra")}">${SH_PAGES.map(([k,l])=>chip("shpg",k,l,H.pages.includes(k))).join("")}</div><span class="small muted">${tt("Escolha uma ou mais.")}</span></div>
+      <div class="field"><label>${tt("Validade")}</label><div class="filters" role="group" aria-label="${tt("Validade")}">${SH_DUR.map(([k,l])=>chip("shdur",k,l,H.dur===k)).join("")}</div>
+        ${H.dur==="date"?`<input type="date" id="sh-date" data-shr="date" min="${minD}" value="${esc(H.date||"")}" aria-label="${tt("Válido até o fim deste dia")}" style="margin-top:6px">`:""}
+        <span class="small muted">${H.dur==="perm"?tt("Vale até você encerrar."):H.dur==="date"?tt("Vale até as 23:59 do dia escolhido. Depois para de abrir sozinho."):tt("Depois desse prazo o link para de abrir sozinho.")}</span></div>
+      <div class="row"><button type="button" class="btn primary" data-act="shcreate"${H.busy?" disabled":""}>${H.busy?tt("Criando…"):tt("Criar link")}</button></div>
     </div>
-    <div class="card"><h3>Links ativos</h3>${H.err?`<span class="small muted">${esc(H.err)}</span>`:""}${rows}
-      <span class="small muted">Encerre um link para ele parar de abrir na hora.</span></div>
+    <div class="card"><h3>${tt("Links ativos")}</h3>${H.err?`<span class="small muted">${esc(H.err)}</span>`:""}${rows}
+      <span class="small muted">${tt("Encerre um link para ele parar de abrir na hora.")}</span></div>
   </section>`; }
 /* v1.175: editar um link ativo (conteúdo e prazo) sem mudar o endereço. O banco só deixa o dono mudar escopo e validade. */
-function shExp(dur,date){ if(dur==="perm") return {exp:null}; if(dur==="date"){ if(!date) return {err:"Escolha a data em que o link para de valer."}; const d=new Date(date+"T23:59:59"); if(isNaN(d)||d.getTime()<=Date.now()) return {err:"Escolha uma data a partir de amanhã."}; return {exp:d.toISOString()}; } return {exp:new Date(Date.now()+(+dur)*864e5).toISOString()}; }
+function shExp(dur,date){ if(dur==="perm") return {exp:null}; if(dur==="date"){ if(!date) return {err:tt("Escolha a data em que o link para de valer.")}; const d=new Date(date+"T23:59:59"); if(isNaN(d)||d.getTime()<=Date.now()) return {err:tt("Escolha uma data a partir de amanhã.")}; return {exp:d.toISOString()}; } return {exp:new Date(Date.now()+(+dur)*864e5).toISOString()}; }
 function shEditBox(r,minD,chip){ const E=S.shr.ed;
-  const durs=[["keep","Manter"]].concat(SH_DUR);
-  const hint=E.dur==="keep"?(r.expires_at?"Continua valendo até "+fmtDT(r.expires_at)+".":"Continua permanente."):E.dur==="perm"?"Vale até você encerrar.":E.dur==="date"?"Vale até as 23:59 do dia escolhido.":"Conta a partir de agora: vale até "+fmtDT(new Date(Date.now()+(+E.dur)*864e5).toISOString())+".";
+  const durs=[["keep",tt("Manter")]].concat(SH_DUR);
+  const hint=E.dur==="keep"?(r.expires_at?tt("Continua valendo até {d}.",{d:fmtDT(r.expires_at)}):tt("Continua permanente.")):E.dur==="perm"?tt("Vale até você encerrar."):E.dur==="date"?tt("Vale até as 23:59 do dia escolhido."):tt("Conta a partir de agora: vale até {d}.",{d:fmtDT(new Date(Date.now()+(+E.dur)*864e5).toISOString())});
   return `<div class="sh-edbox">
-    <div class="field"><label>Páginas que o link mostra</label><div class="filters" role="group" aria-label="Páginas que o link mostra">${SH_PAGES.map(([k,l])=>chip("shepg",k,l,E.pages.includes(k))).join("")}</div></div>
-    <div class="field"><label>Validade</label><div class="filters" role="group" aria-label="Validade">${durs.map(([k,l])=>chip("shedur",k,l,E.dur===k)).join("")}</div>
-      ${E.dur==="date"?`<input type="date" id="she-date" data-she="date" min="${minD}" value="${esc(E.date||"")}" aria-label="Válido até o fim deste dia" style="margin-top:6px">`:""}
+    <div class="field"><label>${tt("Páginas que o link mostra")}</label><div class="filters" role="group" aria-label="${tt("Páginas que o link mostra")}">${SH_PAGES.map(([k,l])=>chip("shepg",k,l,E.pages.includes(k))).join("")}</div></div>
+    <div class="field"><label>${tt("Validade")}</label><div class="filters" role="group" aria-label="${tt("Validade")}">${durs.map(([k,l])=>chip("shedur",k,l,E.dur===k)).join("")}</div>
+      ${E.dur==="date"?`<input type="date" id="she-date" data-she="date" min="${minD}" value="${esc(E.date||"")}" aria-label="${tt("Válido até o fim deste dia")}" style="margin-top:6px">`:""}
       <span class="small muted">${hint}</span></div>
-    <span class="small muted">O endereço do link continua o mesmo. Quem já tem o link vê a mudança ao abrir de novo.</span>
-    <div class="row"><button type="button" class="btn primary sm" data-act="shesave"${E.busy?" disabled":""}>${E.busy?"Salvando…":"Salvar"}</button><button type="button" class="btn sm ghost" data-act="shecancel"${E.busy?" disabled":""}>Cancelar</button></div></div>`; }
-function shToggle(pg,k){ const on=pg.includes(k); if(on&&pg.length===1){ toast("Deixe pelo menos uma página marcada.",true); return pg; } const n=on?pg.filter(x=>x!==k):pg.concat(k); return SH_PAGES.map(x=>x[0]).filter(x=>n.includes(x)); }
+    <span class="small muted">${tt("O endereço do link continua o mesmo. Quem já tem o link vê a mudança ao abrir de novo.")}</span>
+    <div class="row"><button type="button" class="btn primary sm" data-act="shesave"${E.busy?" disabled":""}>${E.busy?tt("Salvando…"):tt("Salvar")}</button><button type="button" class="btn sm ghost" data-act="shecancel"${E.busy?" disabled":""}>${tt("Cancelar")}</button></div></div>`; }
+function shToggle(pg,k){ const on=pg.includes(k); if(on&&pg.length===1){ toast(tt("Deixe pelo menos uma página marcada."),true); return pg; } const n=on?pg.filter(x=>x!==k):pg.concat(k); return SH_PAGES.map(x=>x[0]).filter(x=>n.includes(x)); }
 async function shCopy(tok){ const u=shareURL(tok); try{ await navigator.clipboard.writeText(u); return true; }catch(e){ return false; } }
 /* ---------- log de alterações (tabela audit_log, gravada por triggers no banco) ---------- */
 const LOG_PAGE=60;
-const LOG_F={name:"Nome",group:"Grupo",species:"Espécie",origin:"Origem",source:"Nome da origem",addedAt:"Entrada no aquário",dippedAt:"Último dip",zone:"Zona de iluminação",notes:"Observações",quarantine:"Quarentena",qty:"Quantidade",wish:"Wishlist",priority:"Prioridade",maxPrice:"Valor previsto",paid:"Valor pago",check:"Conferido","cover.blue":"Capa (luz azul)","cover.white":"Capa (luz branca)",date:"Data",time:"Hora",tpa:"TPA",tpaL:"TPA (litros)",obs:"Observações",liters:"Litros",startedAt:"Início",photo:"Foto",emoji:"Emoji","dims.l":"Comprimento (cm)","dims.w":"Largura (cm)","dims.h":"Altura (cm)",tank:"Aquário","gone.reason":"Motivo da saída","gone.at":"Data da saída"};
-const LOG_FRAG={label:"Nome",polyps:"Pólipos",status:"Status",price:"Preço","photos.blue":"Foto luz azul","photos.white":"Foto luz branca",photoDate:"Data da foto"};
-const LOG_ACT={create:["Novo","ok"],update:["Edição","acc"],move:["Mudou de aquário","neutral"],remove:["Removido do aquário","warn"],restore:["Voltou ao aquário","ok"],delete:["Apagado","bad"]};
-function logLabel(k){ if(LOG_F[k]) return LOG_F[k]; const p=pFind(k); if(p) return p.l; if(k.startsWith("qual.")){ const q=pFind(k.slice(5)); return (q?q.l:k.slice(5))+" (sinal)"; } return k; }
-function logPhoto(id){ return id?`<img class="lg-th" src="${esc(imgURL(String(id)))}" alt="" loading="lazy" onerror="this.outerHTML='(foto apagada)'">`:"—"; }
+const LOG_F={name:tt("Nome"),group:tt("Grupo"),species:tt("Espécie"),origin:tt("Origem"),source:tt("Nome da origem"),addedAt:tt("Entrada no aquário"),dippedAt:tt("Último dip"),zone:tt("Zona de iluminação"),notes:tt("Observações"),quarantine:tt("Quarentena"),qty:tt("Quantidade"),wish:tt("Wishlist"),priority:tt("Prioridade"),maxPrice:tt("Valor previsto"),paid:tt("Valor pago"),check:tt("Conferido"),"cover.blue":tt("Capa (luz azul)"),"cover.white":tt("Capa (luz branca)"),date:tt("Data"),time:tt("Hora"),tpa:tt("TPA"),tpaL:tt("TPA (litros)"),obs:tt("Observações"),liters:tt("Litros"),startedAt:tt("Início"),photo:tt("Foto"),emoji:tt("Emoji"),"dims.l":tt("Comprimento (cm)"),"dims.w":tt("Largura (cm)"),"dims.h":tt("Altura (cm)"),tank:tt("Aquário"),"gone.reason":tt("Motivo da saída"),"gone.at":tt("Data da saída")};
+const LOG_FRAG={label:tt("Nome"),polyps:tt("Pólipos"),status:tt("Status"),price:tt("Preço"),"photos.blue":tt("Foto luz azul"),"photos.white":tt("Foto luz branca"),photoDate:tt("Data da foto")};
+const LOG_ACT={create:[tt("Novo"),"ok"],update:[tt("Edição"),"acc"],move:[tt("Mudou de aquário"),"neutral"],remove:[tt("Removido do aquário"),"warn"],restore:[tt("Voltou ao aquário"),"ok"],delete:[tt("Apagado"),"bad"]};
+function logLabel(k){ if(LOG_F[k]) return LOG_F[k]; const p=pFind(k); if(p) return p.l; if(k.startsWith("qual.")){ const q=pFind(k.slice(5)); return tt("{p} (sinal)",{p:q?q.l:k.slice(5)}); } return k; }
+function logPhoto(id){ return id?`<img class="lg-th" src="${esc(imgURL(String(id)))}" alt="" loading="lazy" onerror="this.outerHTML='${tt("(foto apagada)")}'">`:"—"; }
 function logVal(k,v){
   if(v==null||v===""||v===false&&k!=="wish") return "—";
   if(/^(cover\.|photo$|photos\.)/.test(k)) return logPhoto(v);
   if(k==="gone.reason"&&GONE[v]) return esc(GONE[v]);
-  if(typeof v==="boolean") return v?"Sim":"Não";
+  if(typeof v==="boolean") return v?tt("Sim"):tt("Não");
   const M={group:GROUP_LABEL,zone:ZONES,quarantine:QUAR,status:STATUS,priority:PRIO}[k]; if(M&&M[v]) return esc(M[v]);
-  if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
-  if(typeof v==="number") return `<span class="num">${String(v).replace(".",",")}</span>`;
+  if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)) return tDate(v);
+  if(typeof v==="number") return `<span class="num">${String(v).replace(".",DEC)}</span>`;
   if(typeof v==="object") return esc(JSON.stringify(v));
   const s=String(v); return esc(s.length>80?s.slice(0,79)+"…":s);
 }
-const LIGHT={blue:"luz azul",white:"luz branca"};
+const LIGHT={blue:tt("luz azul"),white:tt("luz branca")};
 function logLine(c){
-  if(c.k==="gallery"){ const v=c.v||c.n||{}; const t=c.op==="add"?(v.ref?"Foto da internet adicionada":"Foto adicionada"):c.op==="del"?"Foto removida":"Foto alterada";
+  if(c.k==="gallery"){ const v=c.v||c.n||{}; const t=c.op==="add"?(v.ref?tt("Foto da internet adicionada"):tt("Foto adicionada")):c.op==="del"?tt("Foto removida"):tt("Foto alterada");
     const lt=c.op==="edit"&&c.o&&c.o.light!==v.light?`${LIGHT[c.o.light]||"—"} → ${LIGHT[v.light]||"—"}`:(LIGHT[v.light]||""); return `<li>${t}${lt?" · "+lt:""} ${logPhoto(v.id)}</li>`; }
-  if(c.k==="frags"){ const v=c.v||{}; return `<li>${c.op==="add"?"Muda adicionada":"Muda removida"}: <b>${esc(v.label||"")}</b>${v.polyps!=null?` · <span class="num">${esc(v.polyps)}</span> pólipos`:""}${v.status?" · "+esc(STATUS[v.status]||v.status):""}</li>`; }
-  if(c.k==="frag") return `<li><b>${esc(c.label||"Muda")}</b> · ${esc(LOG_FRAG[c.f]||c.f)}: ${logVal(c.f,c.o)} → ${logVal(c.f,c.n)}</li>`;
-  if(c.k==="merged"){ const had=new Set((c.o||[]).map(x=>x&&x.id)); const nw=(c.n||[]).filter(x=>x&&!had.has(x.id)); return nw.length?`<li>Aglutinou: ${nw.map(x=>`<b>${esc(x.name||"(sem nome)")}</b>`).join(", ")}</li>`:""; }
+  if(c.k==="frags"){ const v=c.v||{}; const lb=`<b>${esc(v.label||"")}</b>`; return `<li>${c.op==="add"?tt("Muda adicionada: {n}",{n:lb}):tt("Muda removida: {n}",{n:lb})}${v.polyps!=null?" · "+(+v.polyps===1?tt("{n} pólipo",{n:`<span class="num">${esc(v.polyps)}</span>`}):tt("{n} pólipos",{n:`<span class="num">${esc(v.polyps)}</span>`})):""}${v.status?" · "+esc(STATUS[v.status]||v.status):""}</li>`; }
+  if(c.k==="frag") return `<li><b>${esc(c.label||tt("Muda"))}</b> · ${esc(LOG_FRAG[c.f]||c.f)}: ${logVal(c.f,c.o)} → ${logVal(c.f,c.n)}</li>`;
+  if(c.k==="merged"){ const had=new Set((c.o||[]).map(x=>x&&x.id)); const nw=(c.n||[]).filter(x=>x&&!had.has(x.id)); return nw.length?`<li>${tt("Aglutinou: {n}",{n:nw.map(x=>`<b>${esc(x.name||tt("(sem nome)"))}</b>`).join(", ")})}</li>`:""; }
   return `<li>${esc(logLabel(c.k))}: ${logVal(c.k,c.o)} → ${logVal(c.k,c.n)}</li>`;
 }
 function logCreate(e){ const d=(e.changes||[])[0]||{};
-  if(e.entity==="test"){ const p=allP().filter(x=>d[x.k]!=null&&d[x.k]!=="").map(x=>`${esc(x.l)} <span class="num">${String(d[x.k]).replace(".",",")}</span>`).join(" · "); return (p?`<li>${p}</li>`:"")+(d.obs?`<li>${logVal("obs",d.obs)}</li>`:""); }
-  if(e.entity==="coral"){ const b=[d.group&&esc(GROUP_LABEL[d.group]||d.group),d.species&&esc(d.species),d.origin&&esc(d.origin)].filter(Boolean).join(" · "); return (d.wish?"<li>Na Wishlist</li>":"")+(b?`<li>${b}</li>`:""); }
+  if(e.entity==="test"){ const p=allP().filter(x=>d[x.k]!=null&&d[x.k]!=="").map(x=>`${esc(x.l)} <span class="num">${String(d[x.k]).replace(".",DEC)}</span>`).join(" · "); return (p?`<li>${p}</li>`:"")+(d.obs?`<li>${logVal("obs",d.obs)}</li>`:""); }
+  if(e.entity==="coral"){ const b=[d.group&&esc(GROUP_LABEL[d.group]||d.group),d.species&&esc(d.species),d.origin&&esc(d.origin)].filter(Boolean).join(" · "); return (d.wish?`<li>${tt("Na Wishlist")}</li>`:"")+(b?`<li>${b}</li>`:""); }
   return ""; }
-function logName(e){ if(e.entity==="test"){ const [d,t]=String(e.name||"").split(" "); return "Teste de "+fmtDate(d)+(t?" "+esc(t):""); } return esc(e.name||"(sem nome)")+(e.entity==="tank"?" (aquário)":""); }
-function logEntry(e,showName){ const dt=new Date(e.at); const hh=dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); const [al,ac]=LOG_ACT[e.action]||[e.action,"neutral"];
+function logName(e){ if(e.entity==="test"){ const [d,t]=String(e.name||"").split(" "); return tt("Teste de {d}",{d:tDate(d)+(t?" "+esc(t):"")}); } return esc(e.name||tt("(sem nome)"))+(e.entity==="tank"?" "+tt("(aquário)"):""); }
+function logEntry(e,showName){ const dt=new Date(e.at); const hh=tTime(dt); const [al,ac]=LOG_ACT[e.action]||[e.action,"neutral"];
   const live=e.entity==="coral"&&e.action!=="delete"&&(S.allCorals||[]).some(c=>c.id===e.entity_id);
   const tk=e.entity!=="tank"&&S.tanks.length>1?(S.tanks.find(t=>t.id===e.tank_id)||{}).name:"";
   const lines=e.action==="create"?logCreate(e):e.action==="delete"?"":(e.changes||[]).map(logLine).join("");
-  return `<div class="card lg-e"><div class="lg-h"><span class="t">${hh}</span><span class="chip ${ac}">${al}</span>${showName?(live?`<a class="nm" href="#h/${encodeURIComponent(e.entity_id)}">${logName(e)}</a>`:`<span class="nm">${logName(e)}</span>`):""}${tk?`<span class="chip neutral">${esc(tk)}</span>`:""}${e.by_user&&e.by_user!==myUid()?`<span class="lg-by small muted">por ${esc(cvName(e.by_user))}</span>`:""}</div>${lines?`<ul>${lines}</ul>`:""}</div>`; }
+  return `<div class="card lg-e"><div class="lg-h"><span class="t">${hh}</span><span class="chip ${ac}">${al}</span>${showName?(live?`<a class="nm" href="#h/${encodeURIComponent(e.entity_id)}">${logName(e)}</a>`:`<span class="nm">${logName(e)}</span>`):""}${tk?`<span class="chip neutral">${esc(tk)}</span>`:""}${e.by_user&&e.by_user!==myUid()?`<span class="lg-by small muted">${tt("por {n}",{n:esc(cvName(e.by_user))})}</span>`:""}</div>${lines?`<ul>${lines}</ul>`:""}</div>`; }
 function logList(rows,showName){ let out="",day=""; const td=new Date().toDateString(), yd=new Date(Date.now()-864e5).toDateString();
-  for(const e of rows){ const d=new Date(e.at), ds=d.toDateString(); if(ds!==day){ day=ds; out+=`<h3 class="lg-day">${ds===td?"Hoje":ds===yd?"Ontem":esc(d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"}))}</h3>`; } out+=logEntry(e,showName); }
+  for(const e of rows){ const d=new Date(e.at), ds=d.toDateString(); if(ds!==day){ day=ds; out+=`<h3 class="lg-day">${ds===td?tt("Hoje"):ds===yd?tt("Ontem"):esc(tDate(e.at,false,{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"}))}</h3>`; } out+=logEntry(e,showName); }
   return out; }
-function logBody(L){ const main=L===S.log; if(L.err) return `<div class="card empty-state small">${esc(L.err)}</div>`; if(!L.loaded) return `<div class="small muted">Carregando…</div>`;
-  if(!L.rows.length) return `<div class="card empty-state small">${main&&(L.ent||L.q)?"Nenhum registro com esse filtro.":"Nenhuma alteração registrada ainda. O log começou a valer na versão v1.53."}</div>`;
-  return logList(L.rows,main)+(L.done?"":`<button class="btn sm" data-act="logmore" data-w="${main?"":"c"}">${L.busy?"Carregando…":"Carregar mais"}</button>`); }
+function logBody(L){ const main=L===S.log; if(L.err) return `<div class="card empty-state small">${esc(L.err)}</div>`; if(!L.loaded) return `<div class="small muted">${tt("Carregando…")}</div>`;
+  if(!L.rows.length) return `<div class="card empty-state small">${main&&(L.ent||L.q)?tt("Nenhum registro com esse filtro."):tt("Nenhuma alteração registrada ainda. O log começou a valer na versão v1.53.")}</div>`;
+  return logList(L.rows,main)+(L.done?"":`<button class="btn sm" data-act="logmore" data-w="${main?"":"c"}">${L.busy?tt("Carregando…"):tt("Carregar mais")}</button>`); }
 function logPaint(L){ const el=L===S.log?$("#log-list"):$("#lg-sheet"); if(el) el.innerHTML=logBody(L); }
 async function logLoad(L,more){ if(!L||L.busy||!S.sb) return; L.busy=true; if(!more){ L.rows=[]; L.done=false; } else logPaint(L);
   try{ let q=S.sb.from("audit_log").select("id,at,tank_id,entity,entity_id,name,action,changes,by_user").order("at",{ascending:false}).order("id",{ascending:false}).range(L.rows.length,L.rows.length+LOG_PAGE-1);
@@ -287,62 +297,64 @@ async function logLoad(L,more){ if(!L||L.busy||!S.sb) return; L.busy=true; if(!m
 function vLog(){ const L=S.log||(S.log={rows:[],ent:"",q:""}); if(!L.loaded&&!L.busy) setTimeout(()=>logLoad(L),0);
   const f=(k,l)=>`<button data-act="logent" data-e="${k}" aria-pressed="${(L.ent||"")===k}">${l}</button>`;
   return `<section class="sec">
-    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Log de alterações</h2></div>
-    <div class="filters" role="group" aria-label="Tipo">${f("","Tudo")}${f("coral","Habitantes")}${f("test","Testes")}${f("tank","Aquários")}</div>
-    <input class="search" id="log-q" type="search" placeholder="Buscar pelo nome" value="${esc(L.q||"")}" aria-label="Buscar pelo nome" autocomplete="off">
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Log de alterações")}</h2></div>
+    <div class="filters" role="group" aria-label="${tt("Tipo")}">${f("",tt("Tudo"))}${f("coral",tt("Habitantes"))}${f("test",tt("Testes"))}${f("tank",tt("Aquários"))}</div>
+    <input class="search" id="log-q" type="search" placeholder="${tt("Buscar pelo nome")}" value="${esc(L.q||"")}" aria-label="${tt("Buscar pelo nome")}" autocomplete="off">
     <div id="log-list" class="lg">${logBody(L)}</div>
   </section>`; }
 function openCoralLog(){ const c=S.draft; if(!c||!c.id) return; const L=S.logC={rows:[],id:c.id}; const host=$("#cropper");
-  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Histórico de alterações">
-    <div class="mhead"><h2>Histórico · ${esc(c.name||"")}</h2><button class="btn sm ghost" type="button" data-act="lgclose">Fechar</button></div>
+  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="${tt("Histórico de alterações")}">
+    <div class="mhead"><h2>${tt("Histórico · {n}",{n:esc(c.name||"")})}</h2><button class="btn sm ghost" type="button" data-act="lgclose">${tt("Fechar")}</button></div>
     <div class="mbody"><div id="lg-sheet" class="lg">${logBody(L)}</div></div></div></div>`;
   logLoad(L); }
 let logT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="log-q"||!S.log) return; clearTimeout(logT); const v=e.target.value.trim(); logT=setTimeout(()=>{ if(v===S.log.q) return; S.log.q=v; logLoad(S.log); },350); });
+/* v1.226: idiomas na tela de entrada (antes do login não dá para abrir a Conta) */
+function loginLangs(){ return `<div class="lang-pick" role="group" aria-label="${tt("Idioma")}">${LANG_ORDER.map(l=>`<button type="button" class="btn ghost sm" data-act="lang" data-l="${l}" lang="${LANGS[l].loc}" aria-pressed="${l===LANG}">${langFlag(l)}${esc(LANGS[l].nome.split(" (")[0])}</button>`).join("")}</div>`; }
 function vLogin(){
   const m=S.authMode||"login";
   if(m==="forgot") return `<form class="card login" id="forgotform">
-    <h2>Esqueci minha senha</h2>
-    <span class="small muted">Informe seu e-mail. Você pode criar uma senha nova ou entrar agora com um link que chega no seu e-mail.</span>
-    <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-    <button class="btn primary" type="submit" data-via="senha">Criar uma nova senha</button>
-    <button class="btn" type="submit" data-via="link">Entrar com um link no e-mail</button>
-    <button class="btn ghost sm" type="button" data-act="authmode" data-m="login">Voltar para entrar</button>
-  </form>`;
+    <h2>${tt("Esqueci minha senha")}</h2>
+    <span class="small muted">${tt("Informe seu e-mail. Você pode criar uma senha nova ou entrar agora com um link que chega no seu e-mail.")}</span>
+    <div class="field"><label for="f-email">${tt("E-mail")}</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+    <button class="btn primary" type="submit" data-via="senha">${tt("Criar uma nova senha")}</button>
+    <button class="btn" type="submit" data-via="link">${tt("Entrar com um link no e-mail")}</button>
+    <button class="btn ghost sm" type="button" data-act="authmode" data-m="login">${tt("Voltar para entrar")}</button>
+  </form>${loginLangs()}`;
   const up=m==="signup";
   return `<form class="card login" id="loginform">
     <img class="logo" src="icons/mark.png" alt="Tank You">
-    <h2>${up?"Criar conta":"Entrar no Tank You"}</h2>
-    <span class="small muted">${up?"Use o seu e-mail. Você vai receber um link de confirmação.":"Entre para ver e editar seus aquários."}</span>
-    <div class="field"><label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label for="l-pass">Senha</label><input id="l-pass" name="password" type="password" minlength="8" autocomplete="${up?"new-password":"current-password"}" required></div>
-    ${up?`<div class="field"><label for="l-pass2">Repita a senha</label><input id="l-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>`:""}
-    <button class="btn primary" type="submit">${up?"Criar conta":"Entrar"}</button>
-    ${up?"":`<button class="btn ghost sm" type="button" data-act="authmode" data-m="forgot">Esqueci minha senha</button>`}
-    <button class="btn ghost sm" type="button" data-act="authmode" data-m="${up?"login":"signup"}">${up?"Já tenho conta":"Primeiro acesso? Criar conta"}</button>
-  </form>`;
+    <h2>${up?tt("Criar conta"):tt("Entrar no Tank You")}</h2>
+    <span class="small muted">${up?tt("Use o seu e-mail. Você vai receber um link de confirmação."):tt("Entre para ver e editar seus aquários.")}</span>
+    <div class="field"><label for="l-email">${tt("E-mail")}</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="l-pass">${tt("Senha")}</label><input id="l-pass" name="password" type="password" minlength="8" autocomplete="${up?"new-password":"current-password"}" required></div>
+    ${up?`<div class="field"><label for="l-pass2">${tt("Repita a senha")}</label><input id="l-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>`:""}
+    <button class="btn primary" type="submit">${up?tt("Criar conta"):tt("Entrar")}</button>
+    ${up?"":`<button class="btn ghost sm" type="button" data-act="authmode" data-m="forgot">${tt("Esqueci minha senha")}</button>`}
+    <button class="btn ghost sm" type="button" data-act="authmode" data-m="${up?"login":"signup"}">${up?tt("Já tenho conta"):tt("Primeiro acesso? Criar conta")}</button>
+  </form>${loginLangs()}`;
 }
 function vNewPass(){ const inv=!!S.inviteFlow;
   return `<form class="card login" id="newpassform">
-    <h2>${inv?"Crie sua senha":"Nova senha"}</h2>
-    <span class="small muted">${inv?"Bem-vindo ao Tank You! Escolha uma senha com pelo menos 8 caracteres para entrar e cuidar dos aquários.":"Escolha uma senha com pelo menos 8 caracteres."}</span>
-    <div class="field"><label for="n-pass">Nova senha</label><input id="n-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
-    <div class="field"><label for="n-pass2">Repita a nova senha</label><input id="n-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
-    <button class="btn primary" type="submit">${inv?"Criar senha e entrar":"Salvar nova senha"}</button>
-    ${S.recoveryForced?"":`<button class="btn ghost sm" type="button" data-act="sendreset">Prefiro receber um link por e-mail</button><button class="btn ghost sm" type="button" data-act="cancelpass">Cancelar</button>`}
+    <h2>${inv?tt("Crie sua senha"):tt("Nova senha")}</h2>
+    <span class="small muted">${inv?tt("Bem-vindo ao Tank You! Escolha uma senha com pelo menos 8 caracteres para entrar e cuidar dos aquários."):tt("Escolha uma senha com pelo menos 8 caracteres.")}</span>
+    <div class="field"><label for="n-pass">${tt("Nova senha")}</label><input id="n-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label for="n-pass2">${tt("Repita a nova senha")}</label><input id="n-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
+    <button class="btn primary" type="submit">${inv?tt("Criar senha e entrar"):tt("Salvar nova senha")}</button>
+    ${S.recoveryForced?"":`<button class="btn ghost sm" type="button" data-act="sendreset">${tt("Prefiro receber um link por e-mail")}</button><button class="btn ghost sm" type="button" data-act="cancelpass">${tt("Cancelar")}</button>`}
   </form>`;
 }
 /* v1.181: na rota #conta a tela de baixo (S.under) é desenhada e a Conta abre no painel lateral */
 function render(){ const real=S.view; if(real==="conta") S.view=S.under||S.lastMain||"painel"; try{ render0(); } finally{ S.view=real; } chromeSync(); }
 function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar();
   if(S.authReady && S.session && S.recovery){ $("#view").innerHTML=vNewPass(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
-  if(S.ro){ $("#robar").textContent=S.share?("Aquário compartilhado · só para ver"+(S.share.expires?" · link válido até "+fmtDT(S.share.expires):"")):"";
+  if(S.ro){ $("#robar").textContent=S.share?(S.share.expires?tt("Aquário compartilhado · só para ver · link válido até {d}",{d:fmtDT(S.share.expires)}):tt("Aquário compartilhado · só para ver")):"";
     if(S.roDead){ $("#view").innerHTML=vShareGone(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
     if(!S.share){ $("#nav").hidden=true; $("#tankpick").hidden=true; return; } }
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -373,7 +385,7 @@ function applyTank(){
 }
 function setTank(id,silent){ S.tank=id; if(!S.ro) try{ localStorage.setItem("ty-tank",id); }catch(e){} if(!silent){ applyTank(); render(); } }
 async function loadTanks(){
-  if(S.session&&S.session.offline) throw new Error("Sem conexão.");
+  if(S.session&&S.session.offline) throw new Error(tt("Sem conexão."));
   const {data,error}=await S.sb.from("tanks").select("id,data,position,user_id").order("position").order("id"); if(error) throw error;
   /* aquários de quem me convidou vêm depois dos meus; o dono fica num mapa à parte para não ir parar no data do aquário */
   const me=myUid(); S.tkOwn={}; data.forEach(r=>{ S.tkOwn[r.id]=r.user_id||me; });
@@ -387,12 +399,12 @@ function renderTankPick(){
   if(!S.session||!S.tanksLoaded){ el.hidden=true; return; } el.hidden=false;
   const t=curTank();
   if(S.ro){ el.innerHTML=`<div class="tpbtn tpro">${tankThumb(t)}<span class="nm">${esc(t?t.name:"")}</span></div>`; return; }
-  el.innerHTML=`<button class="tpbtn" type="button" data-act="tptoggle" aria-haspopup="menu" aria-expanded="${!!S.tpOpen}" aria-label="Aquário selecionado: ${esc(t?t.name:"nenhum")}">${tankThumb(t)}<span class="nm">${esc(t?t.name:"Escolher aquário")}</span><span class="car">▾</span></button>
+  el.innerHTML=`<button class="tpbtn" type="button" data-act="tptoggle" aria-haspopup="menu" aria-expanded="${!!S.tpOpen}" aria-label="${tt("Aquário selecionado: {n}",{n:esc(t?t.name:tt("nenhum"))})}">${tankThumb(t)}<span class="nm">${esc(t?t.name:tt("Escolher aquário"))}</span><span class="car">▾</span></button>
   ${S.tpOpen?`<div class="tpmenu" role="menu">
-    ${S.tanks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k.id===S.tank}" aria-current="${k.id===S.tank}" data-act="tpselect" data-id="${esc(k.id)}">${tankThumb(k)}<span class="nm">${esc(k.name)}${tankShared(k.id)?`<span class="tp-own">Do ${esc(ownerLabel(tankOwner(k.id)))}</span>`:""}</span>${k.id===S.tank?`<span class="ico">✓</span>`:""}</button>`).join("")}
+    ${S.tanks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k.id===S.tank}" aria-current="${k.id===S.tank}" data-act="tpselect" data-id="${esc(k.id)}">${tankThumb(k)}<span class="nm">${esc(k.name)}${tankShared(k.id)?`<span class="tp-own">${tt("Do {n}",{n:esc(ownerLabel(tankOwner(k.id)))})}</span>`:""}</span>${k.id===S.tank?`<span class="ico">✓</span>`:""}</button>`).join("")}
     ${S.tanks.length?"<hr>":""}
-    ${S.tanks.length?`<button type="button" role="menuitem" data-act="tpedit"><span class="ico">✎</span><span class="nm">Editar aquários</span></button>`:""}
-    <button type="button" role="menuitem" data-act="tpnew"><span class="ico">+</span><span class="nm">Novo aquário</span></button>
+    ${S.tanks.length?`<button type="button" role="menuitem" data-act="tpedit"><span class="ico">✎</span><span class="nm">${tt("Editar aquários")}</span></button>`:""}
+    <button type="button" role="menuitem" data-act="tpnew"><span class="ico">+</span><span class="nm">${tt("Novo aquário")}</span></button>
   </div>`:""}`;
 }
 function vNoTank(){ if(!S.onb) onbNew(); return vOnb(); }
@@ -403,24 +415,24 @@ function modalTanks(){
   const ids=S.tkOrder||[]; const by=id=>S.tanks.find(t=>t.id===id);
   const rows=ids.map((id,i)=>{ const t=by(id); if(!t) return ""; const sel=id===S.tank;
     return `<div class="card tkrow ${sel?"sel":""}">
-      <button type="button" class="info" data-act="tkpick" data-id="${esc(id)}" aria-label="Selecionar ${esc(t.name)}" style="display:flex;align-items:center;gap:10px">${tankThumb(t,true)}
-        <span style="display:grid;gap:2px;min-width:0"><b>${esc(t.name)}</b><span class="small muted">${esc(tankMeta(t))||"&nbsp;"}</span>${sel?`<span class="chip acc" style="justify-self:start">Selecionado</span>`:""}</span></button>
-      <div class="mv"><button class="btn sm" data-act="tkup" data-i="${i}" ${i===0?"disabled":""} aria-label="Subir ${esc(t.name)}">↑</button><button class="btn sm" data-act="tkdown" data-i="${i}" ${i===ids.length-1?"disabled":""} aria-label="Descer ${esc(t.name)}">↓</button>
-      <button class="btn sm" data-act="tkopen" data-id="${esc(id)}" aria-label="Detalhes de ${esc(t.name)}">✎</button></div></div>`; }).join("");
-  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Editar aquários">
-    <div class="mhead"><h2>Editar aquários</h2><button class="btn" data-act="close">Fechar</button></div>
+      <button type="button" class="info" data-act="tkpick" data-id="${esc(id)}" aria-label="${tt("Selecionar {n}",{n:esc(t.name)})}" style="display:flex;align-items:center;gap:10px">${tankThumb(t,true)}
+        <span style="display:grid;gap:2px;min-width:0"><b>${esc(t.name)}</b><span class="small muted">${esc(tankMeta(t))||"&nbsp;"}</span>${sel?`<span class="chip acc" style="justify-self:start">${tt("Selecionado")}</span>`:""}</span></button>
+      <div class="mv"><button class="btn sm" data-act="tkup" data-i="${i}" ${i===0?"disabled":""} aria-label="${tt("Subir {n}",{n:esc(t.name)})}">↑</button><button class="btn sm" data-act="tkdown" data-i="${i}" ${i===ids.length-1?"disabled":""} aria-label="${tt("Descer {n}",{n:esc(t.name)})}">↓</button>
+      <button class="btn sm" data-act="tkopen" data-id="${esc(id)}" aria-label="${tt("Detalhes de {n}",{n:esc(t.name)})}">✎</button></div></div>`; }).join("");
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${tt("Editar aquários")}">
+    <div class="mhead"><h2>${tt("Editar aquários")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <div class="mbody">
-      <span class="small muted">Toque no aquário para selecionar. Use ↑ ↓ para mudar a ordem no menu e ✎ para ver os detalhes.</span>
+      <span class="small muted">${tt("Toque no aquário para selecionar. Use ↑ ↓ para mudar a ordem no menu e ✎ para ver os detalhes.")}</span>
       <div class="tklist">${rows}</div>
-      <div class="toolbar" style="justify-content:space-between"><button class="btn" data-act="tpnew">+ Novo aquário</button>
-        <button class="btn primary" data-act="tksaveorder" ${orderDirty()&&!S.saving?"":"disabled"}>Salvar ordem</button></div>
+      <div class="toolbar" style="justify-content:space-between"><button class="btn" data-act="tpnew">+ ${tt("Novo aquário")}</button>
+        <button class="btn primary" data-act="tksaveorder" ${orderDirty()&&!S.saving?"":"disabled"}>${tt("Salvar ordem")}</button></div>
     </div></div></div>`;
 }
 async function saveOrder(){
   if(!orderDirty()||S.saving) return; S.saving=true; renderModal();
   try{ const ids=S.tkOrder.slice();
     for(let i=0;i<ids.length;i++){ const t=S.tanks.find(x=>x.id===ids[i]); if(t&&!tankShared(t.id)&&t.position!==i){ const {error}=await S.sb.from("tanks").update({position:i,updated_at:new Date().toISOString()}).eq("id",ids[i]); if(error) throw error; } }
-    await loadTanks(); S.tkOrder=S.tanks.map(t=>t.id); toast("Ordem salva");
+    await loadTanks(); S.tkOrder=S.tanks.map(t=>t.id); toast(tt("Ordem salva"));
   }catch(e){ toast(errMsg(e),true); }
   finally{ S.saving=false; if(S.modalKind==="tanks") renderModal(); }
 }
@@ -437,7 +449,7 @@ function firstEmoji(v){ v=String(v||"").trim(); if(!v) return ""; try{ if(Intl.S
 const TK_EMOJIS=["🐠","🐟","🐡","🦈","🐙","🦑","🦀","🦐","🐚","🪸","🐢","🌊","⭐","🏝️"];
 function tkDirty(){ return !!S.tk && JSON.stringify(tkData())!==S.tkOrig; }
 function grossL(){ const d=tkData().dims; return (d.l&&d.w&&d.h)?d.l*d.w*d.h/1000:null; }
-function tkLiveUpdate(){ const h=$("#tk-gross"); if(h){ const g=grossL(); h.textContent=g?`Volume bruto pelas medidas: ${fmt(g,0)} L`:""; } }
+function tkLiveUpdate(){ const h=$("#tk-gross"); if(h){ const g=grossL(); h.textContent=g?tt("Volume bruto pelas medidas: {v} L",{v:fmt(g,0)}):""; } }
 function tankCounts(id){
   const tests=S.allTests.filter(t=>tankOf("tests",t.id)===id);
   const corals=S.allCorals.filter(c=>tankOf("corals",c.id)===id);
@@ -449,33 +461,33 @@ function tankCounts(id){
 function modalTank(){
   const k=S.tk, isNew=!k.id, g=grossL();
   const delBox=(!isNew&&k.del)?(()=>{ const n=tankCounts(k.id); const last=S.tanks.length<=1;
-    return `<div class="card dangerbox"><h3 style="color:var(--bad)">Excluir “${esc(k.origName)}”</h3>
-      ${last?`<span class="small">Este é o seu único aquário. Crie outro antes de excluir este.</span>`:`
-      <span class="small"><b>Todos os dados deste aquário serão apagados</b> e isso não pode ser desfeito:</span>
-      <ul class="small"><li>${n.tests} teste(s) de água</li><li>${n.corals} item(ns) da aba Habitantes e ${n.frags} muda(s)</li><li>${n.photos.length} foto(s), que ficam ${TRASH_DAYS} dias na lixeira de fotos</li></ul>
-      <span class="small muted">Se quiser guardar uma cópia, exporte o backup no menu ☰ › Backup antes.</span>
-      <div class="field"><label for="tk-delname">Para confirmar, digite o nome do aquário</label><input id="tk-delname" autocomplete="off" placeholder="${esc(k.origName)}"></div>
-      <div class="toolbar" style="justify-content:space-between"><button type="button" class="btn ghost" data-act="tkdelcancel">Cancelar</button>
-        <button type="button" class="btn danger" id="tk-delgo" data-act="tkdelgo" disabled>Excluir definitivamente</button></div>`}
+    return `<div class="card dangerbox"><h3 style="color:var(--bad)">${tt("Excluir “{n}”",{n:esc(k.origName)})}</h3>
+      ${last?`<span class="small">${tt("Este é o seu único aquário. Crie outro antes de excluir este.")}</span>`:`
+      <span class="small">${tt("<b>Todos os dados deste aquário serão apagados</b> e isso não pode ser desfeito:")}</span>
+      <ul class="small"><li>${ttn(n.tests,"{n} teste de água","{n} testes de água")}</li><li>${tt("{c} da aba Habitantes e {f}",{c:ttn(n.corals,"{n} item","{n} itens"),f:ttn(n.frags,"{n} muda","{n} mudas")})}</li><li>${ttn(n.photos.length,"{n} foto, que fica {d} dias na lixeira de fotos","{n} fotos, que ficam {d} dias na lixeira de fotos",{d:TRASH_DAYS})}</li></ul>
+      <span class="small muted">${tt("Se quiser guardar uma cópia, exporte o backup no menu ☰ › Backup antes.")}</span>
+      <div class="field"><label for="tk-delname">${tt("Para confirmar, digite o nome do aquário")}</label><input id="tk-delname" autocomplete="off" placeholder="${esc(k.origName)}"></div>
+      <div class="toolbar" style="justify-content:space-between"><button type="button" class="btn ghost" data-act="tkdelcancel">${tt("Cancelar")}</button>
+        <button type="button" class="btn danger" id="tk-delgo" data-act="tkdelgo" disabled>${tt("Excluir definitivamente")}</button></div>`}
     </div>`; })():"";
-  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${isNew?"Novo aquário":"Detalhes do aquário"}">
-    <div class="mhead"><h2>${isNew?"Novo aquário":esc(k.origName)}</h2><button class="btn" data-act="close">${k.from?"Voltar":"Fechar"}</button></div>
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${isNew?tt("Novo aquário"):tt("Detalhes do aquário")}">
+    <div class="mhead"><h2>${isNew?tt("Novo aquário"):esc(k.origName)}</h2><button class="btn" data-act="close">${k.from?tt("Voltar"):tt("Fechar")}</button></div>
     <form class="mbody" id="tankform">
-      <div class="tkphoto"><div class="ph">${k.photo?`<img data-pid="${esc(k.photo)}" src="${esc(imgURL(k.photo))}" alt="">`:`<span class="small">sem foto</span>`}</div>
-        <div style="display:grid;gap:6px;justify-items:start"><button type="button" class="btn sm" data-act="tkphoto">${k.photo?"Trocar foto":"Enviar foto"}</button>
-        ${k.photo?`<button type="button" class="btn sm ghost danger" data-act="tkphotodel">Remover foto</button>`:""}</div></div>
+      <div class="tkphoto"><div class="ph">${k.photo?`<img data-pid="${esc(k.photo)}" src="${esc(imgURL(k.photo))}" alt="">`:`<span class="small">${tt("sem foto")}</span>`}</div>
+        <div style="display:grid;gap:6px;justify-items:start"><button type="button" class="btn sm" data-act="tkphoto">${k.photo?tt("Trocar foto"):tt("Enviar foto")}</button>
+        ${k.photo?`<button type="button" class="btn sm ghost danger" data-act="tkphotodel">${tt("Remover foto")}</button>`:""}</div></div>
       <div class="form">
-        <div class="field wide"><label for="tk-name">Nome</label><input id="tk-name" data-tk="name" required maxlength="60" value="${esc(k.name)}" placeholder="Display, Nano, Mudário…"></div>
-        <div class="field wide"><label for="tk-emoji">Emoji</label><div class="emrow"><input id="tk-emoji" class="emin" data-tk="emoji" autocomplete="off" value="${esc(k.emoji||"")}" placeholder="🐠" aria-label="Emoji do aquário">${TK_EMOJIS.map(e=>`<button type="button" class="embtn" data-act="tkemoji" data-v="${e}" aria-pressed="${firstEmoji(k.emoji)===e}" aria-label="Usar ${e}">${e}</button>`).join("")}</div><span class="hint">Toque num sugerido ou digite qualquer emoji. Aparece no seletor quando o aquário não tem foto.</span></div>
-        <div class="field"><label for="tk-l">Comprimento (cm)</label><input id="tk-l" data-tk="l" inputmode="decimal" autocomplete="off" value="${esc(String(k.l).replace(".",","))}"></div>
-        <div class="field"><label for="tk-w">Largura (cm)</label><input id="tk-w" data-tk="w" inputmode="decimal" autocomplete="off" value="${esc(String(k.w).replace(".",","))}"></div>
-        <div class="field"><label for="tk-h">Altura (cm)</label><input id="tk-h" data-tk="h" inputmode="decimal" autocomplete="off" value="${esc(String(k.h).replace(".",","))}"></div>
-        <div class="field"><label for="tk-liters">Litragem (L)</label><input id="tk-liters" data-tk="liters" inputmode="decimal" autocomplete="off" value="${esc(String(k.liters).replace(".",","))}"><span class="hint" id="tk-gross">${g?`Volume bruto pelas medidas: ${fmt(g,0)} L`:""}</span></div>
-        <div class="field"><label for="tk-start">Início da ciclagem</label><input id="tk-start" data-tk="startedAt" type="date" value="${esc(k.startedAt)}"><span class="hint">Usado no “Dia N”.</span></div>
+        <div class="field wide"><label for="tk-name">${tt("Nome")}</label><input id="tk-name" data-tk="name" required maxlength="60" value="${esc(k.name)}" placeholder="${tt("Display, Nano, Mudário…")}"></div>
+        <div class="field wide"><label for="tk-emoji">${tt("Emoji")}</label><div class="emrow"><input id="tk-emoji" class="emin" data-tk="emoji" autocomplete="off" value="${esc(k.emoji||"")}" placeholder="🐠" aria-label="${tt("Emoji do aquário")}">${TK_EMOJIS.map(e=>`<button type="button" class="embtn" data-act="tkemoji" data-v="${e}" aria-pressed="${firstEmoji(k.emoji)===e}" aria-label="${tt("Usar {e}",{e})}">${e}</button>`).join("")}</div><span class="hint">${tt("Toque num sugerido ou digite qualquer emoji. Aparece no seletor quando o aquário não tem foto.")}</span></div>
+        <div class="field"><label for="tk-l">${tt("Comprimento (cm)")}</label><input id="tk-l" data-tk="l" inputmode="decimal" autocomplete="off" value="${esc(String(k.l).replace(".",","))}"></div>
+        <div class="field"><label for="tk-w">${tt("Largura (cm)")}</label><input id="tk-w" data-tk="w" inputmode="decimal" autocomplete="off" value="${esc(String(k.w).replace(".",","))}"></div>
+        <div class="field"><label for="tk-h">${tt("Altura (cm)")}</label><input id="tk-h" data-tk="h" inputmode="decimal" autocomplete="off" value="${esc(String(k.h).replace(".",","))}"></div>
+        <div class="field"><label for="tk-liters">${tt("Litragem (L)")}</label><input id="tk-liters" data-tk="liters" inputmode="decimal" autocomplete="off" value="${esc(String(k.liters).replace(".",","))}"><span class="hint" id="tk-gross">${g?tt("Volume bruto pelas medidas: {v} L",{v:fmt(g,0)}):""}</span></div>
+        <div class="field"><label for="tk-start">${tt("Início da ciclagem")}</label><input id="tk-start" data-tk="startedAt" type="date" value="${esc(k.startedAt)}"><span class="hint">${tt("Usado no “Dia N”.")}</span></div>
       </div>
       <div class="toolbar" style="justify-content:space-between">
-        ${isNew?"<span></span>":(k.del?"<span></span>":tankShared(k.id)?`<span class="small muted">Só o dono pode excluir este aquário.</span>`:`<button type="button" class="btn ghost danger" data-act="tkdel">Excluir aquário</button>`)}
-        <button type="submit" class="btn primary" ${S.saving?"disabled":""}>${isNew?"Adicionar aquário":"Salvar alterações"}</button></div>
+        ${isNew?"<span></span>":(k.del?"<span></span>":tankShared(k.id)?`<span class="small muted">${tt("Só o dono pode excluir este aquário.")}</span>`:`<button type="button" class="btn ghost danger" data-act="tkdel">${tt("Excluir aquário")}</button>`)}
+        <button type="submit" class="btn primary" ${S.saving?"disabled":""}>${isNew?tt("Adicionar aquário"):tt("Salvar alterações")}</button></div>
       ${delBox}
     </form></div></div>`;
 }
@@ -487,8 +499,8 @@ function closeTankForm(keepUploads){
 }
 async function saveTank(){
   const k=S.tk; if(!k||S.saving) return;
-  const d=tkData(); if(!d.name){ toast("Informe o nome do aquário.",true); const n=$("#tk-name"); if(n) n.focus(); return; }
-  for(const [f,l] of [["l","Comprimento"],["w","Largura"],["h","Altura"],["liters","Litragem"]]){ const r=parseNum(k[f]); if(r.bad||(r.v!=null&&r.v<0)){ toast(`Valor inválido em ${l}.`,true); return; } }
+  const d=tkData(); if(!d.name){ toast(tt("Informe o nome do aquário."),true); const n=$("#tk-name"); if(n) n.focus(); return; }
+  for(const [f,l] of [["l",tt("Comprimento")],["w",tt("Largura")],["h",tt("Altura")],["liters",tt("Litragem")]]){ const r=parseNum(k[f]); if(r.bad||(r.v!=null&&r.v<0)){ toast(tt("Valor inválido em {l}.",{l}),true); return; } }
   const isNew=!k.id; const id=k.id||rid("k");
   const pos=isNew?(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1):(S.tanks.find(t=>t.id===id)||{}).position||0;
   d.updatedAt=new Date().toISOString();
@@ -500,14 +512,14 @@ async function saveTank(){
     const stale=(k.uploads||[]).filter(x=>x&&x!==d.photo); if(stale.length) S.sb.storage.from("photos").remove(stale).catch(()=>{});
     k.uploads=[];
     await loadTanks(); if(isNew) setTank(id);
-    toast(isNew?"Aquário adicionado":"Alterações salvas");
+    toast(isNew?tt("Aquário adicionado"):tt("Alterações salvas"));
     S.saving=false; closeTankForm(true);
   }catch(e){ toast(errMsg(e),true); S.saving=false; renderModal(); }
 }
 async function deleteTank(){
   const k=S.tk; if(!k||!k.id||S.saving) return; if(S.tanks.length<=1) return;
-  const inp=$("#tk-delname"); if(!inp||inp.value.trim()!==String(k.origName||"").trim()){ toast("Digite o nome do aquário para confirmar.",true); return; }
-  const id=k.id; const n=tankCounts(id); S.saving=true; const b=$("#tk-delgo"); if(b){ b.disabled=true; b.textContent="Excluindo…"; }
+  const inp=$("#tk-delname"); if(!inp||inp.value.trim()!==String(k.origName||"").trim()){ toast(tt("Digite o nome do aquário para confirmar."),true); return; }
+  const id=k.id; const n=tankCounts(id); S.saving=true; const b=$("#tk-delgo"); if(b){ b.disabled=true; b.textContent=tt("Excluindo…"); }
   try{
     const {error}=await S.sb.from("tanks").delete().eq("id",id); if(error) throw error;
     await trashPhotos(n.photos.map(p=>({path:p,kind:"tank_deleted",ref_id:id,ref_name:k.origName||""})));
@@ -515,23 +527,23 @@ async function deleteTank(){
     k.uploads=[];
     if(S.tank===id){ const next=S.tanks.find(t=>t.id!==id); if(next) setTank(next.id,true); }
     await Promise.all([loadTanks(), S.db.reload()]);
-    toast(n.photos.length?"Aquário excluído. As fotos ficam na lixeira por 30 dias.":"Aquário excluído");
+    toast(n.photos.length?tt("Aquário excluído. As fotos ficam na lixeira por {n} dias.",{n:TRASH_DAYS}):tt("Aquário excluído"));
     S.saving=false; k.from=k.from||null; closeTankForm(true);
   }catch(e){ S.saving=false; toast(errMsg(e),true); renderModal(); }
 }
 Object.assign(A,{
   trrestore(el){ trashRestore(el.dataset.p); },
   tptoggle(){ S.tpOpen=!S.tpOpen; renderTankPick(); },
-  tpselect(el){ S.tpOpen=false; if(el.dataset.id!==S.tank){ setTank(el.dataset.id); toast("Aquário: "+((curTank()||{}).name||"")); } else renderTankPick(); },
+  tpselect(el){ S.tpOpen=false; if(el.dataset.id!==S.tank){ setTank(el.dataset.id); toast(tt("Aquário: {n}",{n:(curTank()||{}).name||""})); } else renderTankPick(); },
   tpedit(){ S.tpOpen=false; renderTankPick(); openTanks(); },
-  tpnew(){ const from=S.modalKind==="tanks"?"tanks":null; if(from&&orderDirty()){ toast("Salve ou descarte a nova ordem primeiro.",true); return; } S.tpOpen=false; openTankForm(null,from); },
+  tpnew(){ const from=S.modalKind==="tanks"?"tanks":null; if(from&&orderDirty()){ toast(tt("Salve ou descarte a nova ordem primeiro."),true); return; } S.tpOpen=false; openTankForm(null,from); },
   tkpick(el){ setTank(el.dataset.id); renderModal(); },
   tkup(el){ const i=+el.dataset.i; const o=S.tkOrder; if(i>0){ [o[i-1],o[i]]=[o[i],o[i-1]]; } S.confirm={}; renderModal(); },
   tkdown(el){ const i=+el.dataset.i; const o=S.tkOrder; if(i<o.length-1){ [o[i+1],o[i]]=[o[i],o[i+1]]; } S.confirm={}; renderModal(); },
   tksaveorder(){ saveOrder(); },
   tkemoji(el){ if(!S.tk) return; S.tk.emoji=el.dataset.v; renderModal(); },
-  tkopen(el){ if(orderDirty()){ toast("Salve ou descarte a nova ordem primeiro.",true); return; } openTankForm(el.dataset.id,"tanks"); },
-  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; S.tk.photoLight=""; renderModal(); const l=await askLight(); if(S.tk&&S.tk.photo===id) S.tk.photoLight=l||""; toast("Foto enviada. Toque em Salvar para manter."); },
+  tkopen(el){ if(orderDirty()){ toast(tt("Salve ou descarte a nova ordem primeiro."),true); return; } openTankForm(el.dataset.id,"tanks"); },
+  async tkphoto(){ const id=await uploadPhoto(4/3); if(!id||!S.tk) return; S.tk.uploads.push(id); S.tk.photo=id; S.tk.photoLight=""; renderModal(); const l=await askLight(); if(S.tk&&S.tk.photo===id) S.tk.photoLight=l||""; toast(tt("Foto enviada. Toque em Salvar para manter.")); },
   tkphotodel(){ if(!S.tk) return; S.tk.photo=""; renderModal(); },
   tkdel(){ if(!S.tk) return; S.tk.del=true; renderModal(); setTimeout(()=>{ const i=$("#tk-delname"); if(i){ i.scrollIntoView({block:"center"}); } },60); },
   tkdelcancel(){ if(!S.tk) return; S.tk.del=false; renderModal(); },
@@ -547,14 +559,14 @@ Object.assign(A,{
 Object.assign(A,{
   shpg(el){ const H=S.shr; if(!H) return; H.pages=shToggle(H.pages,el.dataset.v); render(); },
   shdur(el){ if(!S.shr) return; S.shr.dur=el.dataset.v; render(); if(el.dataset.v==="date"){ const d=$("#sh-date"); if(d&&!S.shr.date) try{ d.showPicker(); }catch(_){} } },
-  async shcreate(){ const H=S.shr; if(!H||H.busy) return; if(!H.tank){ toast("Cadastre um aquário primeiro.",true); return; }
+  async shcreate(){ const H=S.shr; if(!H||H.busy) return; if(!H.tank){ toast(tt("Cadastre um aquário primeiro."),true); return; }
     let exp=null;
-    if(H.dur==="date"){ if(!H.date){ toast("Escolha a data em que o link para de valer.",true); return; } const d=new Date(H.date+"T23:59:59"); if(isNaN(d)||d.getTime()<=Date.now()){ toast("Escolha uma data a partir de amanhã.",true); return; } exp=d.toISOString(); }
+    if(H.dur==="date"){ if(!H.date){ toast(tt("Escolha a data em que o link para de valer."),true); return; } const d=new Date(H.date+"T23:59:59"); if(isNaN(d)||d.getTime()<=Date.now()){ toast(tt("Escolha uma data a partir de amanhã."),true); return; } exp=d.toISOString(); }
     else if(H.dur!=="perm"){ exp=new Date(Date.now()+(+H.dur)*864e5).toISOString(); }
     H.busy=true; render();
     try{ const {data,error}=await S.sb.from("shares").insert({tank_id:H.tank,scope:shScopeOf(H.pages),pages:H.pages,expires_at:exp}).select("id,token,tank_id,scope,pages,expires_at,created_at").single(); if(error) throw error;
       H.list=[data].concat((H.list||[]).filter(r=>r.id!==data.id)); H.busy=false; if(window.tyUso) tyUso.ev("criou_link"); render();
-      toast(await shCopy(data.token)?"Link criado e copiado":"Link criado. Toque em Copiar link"); }
+      toast(await shCopy(data.token)?tt("Link criado e copiado"):tt("Link criado. Toque em Copiar link")); }
     catch(e){ H.busy=false; render(); toast(errMsg(e),true); } },
   shedit(el){ const H=S.shr; if(!H) return; const r=(H.list||[]).find(x=>x.id===el.dataset.id); if(!r) return;
     const d=r.expires_at?new Date(r.expires_at):null; const ds=d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";
@@ -565,23 +577,23 @@ Object.assign(A,{
   async shesave(){ const H=S.shr, E=H&&H.ed; if(!E||E.busy) return; const r=(H.list||[]).find(x=>x.id===E.id); if(!r){ H.ed=null; render(); return; }
     const upd={}; if(E.pages.join()!==shPagesOf(r).join()){ upd.pages=E.pages; upd.scope=shScopeOf(E.pages); }
     if(E.dur!=="keep"){ const x=shExp(E.dur,E.date); if(x.err){ toast(x.err,true); return; } upd.expires_at=x.exp; }
-    if(!Object.keys(upd).length){ H.ed=null; render(); toast("Nada mudou"); return; }
+    if(!Object.keys(upd).length){ H.ed=null; render(); toast(tt("Nada mudou")); return; }
     E.busy=true; render();
     try{ const {data,error}=await S.sb.from("shares").update(upd).eq("id",E.id).select("id,token,tank_id,scope,pages,expires_at,created_at"); if(error) throw error;
-      if(!data||!data.length) throw new Error("Não encontrei esse link. Ele pode ter expirado ou sido encerrado.");
-      H.list=(H.list||[]).map(x=>x.id===E.id?data[0]:x); H.ed=null; render(); toast("Link atualizado. O endereço continua o mesmo"); }
-    catch(e){ E.busy=false; render(); toast(e&&e.code==="22023"&&e.message?e.message:(e&&!e.code&&/^Não encontrei/.test(e.message||"")?e.message:errMsg(e)),true); if(e&&(e.code==="22023"||/^Não encontrei/.test(e.message||""))) loadShares(); } },
-  async shcopy(el){ const ok=await shCopy(el.dataset.t); toast(ok?"Link copiado":"Não consegui copiar. Segure o link para copiar.",!ok); },
-  async shsend(el){ try{ await navigator.share({title:"Meu aquário no Tank You",url:shareURL(el.dataset.t)}); }catch(e){} },
+      if(!data||!data.length) throw Object.assign(new Error(tt("Não encontrei esse link. Ele pode ter expirado ou sido encerrado.")),{nf:true});
+      H.list=(H.list||[]).map(x=>x.id===E.id?data[0]:x); H.ed=null; render(); toast(tt("Link atualizado. O endereço continua o mesmo")); }
+    catch(e){ E.busy=false; render(); toast(e&&e.code==="22023"&&e.message?e.message:(e&&!e.code&&e.nf?e.message:errMsg(e)),true); if(e&&(e.code==="22023"||e.nf)) loadShares(); } },
+  async shcopy(el){ const ok=await shCopy(el.dataset.t); toast(ok?tt("Link copiado"):tt("Não consegui copiar. Segure o link para copiar."),!ok); },
+  async shsend(el){ try{ await navigator.share({title:tt("Meu aquário no Tank You"),url:shareURL(el.dataset.t)}); }catch(e){} },
   async shend(el){ const id=el.dataset.id; if(!armConfirm("sh"+id)){ render(); setTimeout(()=>{ if(S.view==="compartilhar") render(); },4100); return; }
     S.confirm["sh"+id]=false;
-    try{ const {error}=await S.sb.from("shares").delete().eq("id",id); if(error) throw error; if(S.shr) S.shr.list=(S.shr.list||[]).filter(r=>r.id!==id); render(); toast("Link encerrado"); }
+    try{ const {error}=await S.sb.from("shares").delete().eq("id",id); if(error) throw error; if(S.shr) S.shr.list=(S.shr.list||[]).filter(r=>r.id!==id); render(); toast(tt("Link encerrado")); }
     catch(e){ render(); toast(errMsg(e),true); } },
 });
 /* ---------- convidar aquarista (prévia): quem cuida junto dos aquários ----------
    Os dados continuam na conta de quem é dono do aquário. A tabela members diz quem mais pode ver e editar.
    Quem convida segue como administrador; o convidado edita tudo nos aquários liberados, cria links e convida outras pessoas para eles. */
-const CV_ST={enviado:["Aguardando","warn"],ativo:["Ativo","ok"],suspenso:["Suspenso","neutral"]};
+const CV_ST={enviado:[tt("Aguardando"),"warn"],ativo:[tt("Ativo"),"ok"],suspenso:[tt("Suspenso"),"neutral"]};
 const CV_SEL="id,owner_id,member_id,email,nome,invited_by,status,all_tanks,tank_ids,owner_label,created_at,accepted_at,sent_at";
 function myUid(){ return (S.session&&S.session.user&&S.session.user.id)||""; }
 function myMail(){ return String((S.session&&S.session.user&&S.session.user.email)||"").toLowerCase(); }
@@ -592,18 +604,18 @@ function cvList(){ return (S.cv&&S.cv.list)||[]; }
 /* o meu vínculo ativo com a conta de outra pessoa */
 function cvMine(oid){ return cvList().find(r=>r.owner_id===oid&&r.member_id===myUid()&&r.status==="ativo"); }
 function cvFirst(s){ return String(s||"").trim().split(/\s+/)[0]||""; }
-function cvName(uid){ if(!uid) return ""; if(uid===myUid()) return "você";
+function cvName(uid){ if(!uid) return ""; if(uid===myUid()) return tt("você");
   const m=cvList().find(r=>r.member_id===uid); if(m) return m.nome||m.email;
-  const o=cvList().find(r=>r.owner_id===uid&&r.owner_label); return o?cvFirst(o.owner_label):"outra pessoa"; }
-function ownerLabel(oid){ const m=cvList().find(r=>r.owner_id===oid&&r.owner_label); return m?cvFirst(m.owner_label):"outra pessoa"; }
+  const o=cvList().find(r=>r.owner_id===uid&&r.owner_label); return o?cvFirst(o.owner_label):tt("outra pessoa"); }
+function ownerLabel(oid){ const m=cvList().find(r=>r.owner_id===oid&&r.owner_label); return m?cvFirst(m.owner_label):tt("outra pessoa"); }
 /* contas em que posso convidar: a minha e as de quem me convidou */
 function cvOwners(){ const me=myUid(), o=[me]; cvList().forEach(r=>{ if(r.member_id===me&&r.status==="ativo"&&!o.includes(r.owner_id)) o.push(r.owner_id); }); return o; }
 function cvTanksOf(oid){ return (S.tanks||[]).filter(t=>tankOwner(t.id)===oid); }
 /* null = todos os aquários daquela conta */
 function cvScope(oid){ if(oid===myUid()) return null; const m=cvMine(oid); return !m?[]:m.all_tanks?null:(m.tank_ids||[]); }
 function cvCanManage(r){ return r.owner_id===myUid()||(r.invited_by===myUid()&&!!cvMine(r.owner_id)); }
-function cvTanksLabel(r){ if(r.all_tanks) return "Todos os aquários"; const ns=(r.tank_ids||[]).map(id=>{ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:null; }).filter(Boolean);
-  return ns.length?ns.join(", "):((r.tank_ids||[]).length===1?"1 aquário":(r.tank_ids||[]).length+" aquários"); }
+function cvTanksLabel(r){ if(r.all_tanks) return tt("Todos os aquários"); const ns=(r.tank_ids||[]).map(id=>{ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:null; }).filter(Boolean);
+  return ns.length?ns.join(", "):ttn((r.tank_ids||[]).length,"{n} aquário","{n} aquários"); }
 async function loadMembers(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; const C=S.cv=S.cv||{}; if(C.loading) return; C.loading=true; C.err="";
   try{ const {data,error}=await S.sb.from("members").select(CV_SEL).order("created_at"); if(error) throw error; C.list=data||[]; }
   catch(e){ C.list=C.list||[]; C.err=errMsg(e); }
@@ -616,44 +628,44 @@ function cvPending(){ const me=myMail(); if(!me||S.recovery) return; const C=S.c
   if(S.inviteFlow){ S.inviteFlow=false; (async()=>{ for(const r of p) await cvAnswer(r,true,true); })(); return; }
   cvAsk(p[0]); }
 function cvAsk(r){ const host=document.createElement("div"); document.body.appendChild(host);
-  const who=esc(cvFirst(r.owner_label)||"Uma pessoa"), tk=r.all_tanks?"todos os aquários":cvTanksLabelFromInvite(r);
-  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="Convite para cuidar de um aquário"><div class="mhead"><h2>${who} convidou você</h2></div><div class="mbody">
-    <p class="small muted">Para cuidar junto de ${esc(tk)}. Você vai poder ver e editar tudo, e receber os lembretes no celular. Os seus aquários continuam só seus.</p>
-    <div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-act="cvyes">Aceitar convite</button><button class="btn ghost" type="button" data-act="cvno">Recusar</button><button class="btn ghost" type="button" data-cvx="1">Decidir depois</button></div><p class="small muted" style="margin:10px 0 0">Se decidir depois, o convite fica guardado no sino, no topo da tela.</p></div></div></div>`;
+  const who=esc(cvFirst(r.owner_label)||tt("Uma pessoa")), tk=r.all_tanks?tt("todos os aquários"):cvTanksLabelFromInvite(r);
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${tt("Convite para cuidar de um aquário")}"><div class="mhead"><h2>${tt("{n} convidou você",{n:who})}</h2></div><div class="mbody">
+    <p class="small muted">${tt("Para cuidar junto de {t}. Você vai poder ver e editar tudo, e receber os lembretes no celular. Os seus aquários continuam só seus.",{t:esc(tk)})}</p>
+    <div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-act="cvyes">${tt("Aceitar convite")}</button><button class="btn ghost" type="button" data-act="cvno">${tt("Recusar")}</button><button class="btn ghost" type="button" data-cvx="1">${tt("Decidir depois")}</button></div><p class="small muted" style="margin:10px 0 0">${tt("Se decidir depois, o convite fica guardado no sino, no topo da tela.")}</p></div></div></div>`;
   host.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; e.stopPropagation();
     if(b.dataset.cvx){ host.remove(); return; }
     b.disabled=true; const ok=await cvAnswer(r,b.dataset.act==="cvyes"); if(ok) host.remove(); else b.disabled=false; }); }
 /* o nome dos aquários só aparece para quem já aceitou; antes disso o convite mostra quantos são */
-function cvTanksLabelFromInvite(r){ const n=(r.tank_ids||[]).length; return n===1?"um aquário":n+" aquários"; }
+function cvTanksLabelFromInvite(r){ const n=(r.tank_ids||[]).length; return ttn(n,"um aquário","{n} aquários"); }
 async function cvAnswer(r,yes,quiet){
   try{ const {error}=await S.sb.rpc("invite_answer",{p_id:r.id,p_accept:!!yes}); if(error) throw error;
     if(window.tyUso) tyUso.ev(yes?"aceitou_convite":"recusou_convite");
     if(yes){ await loadTanks(); if(S.db&&S.db.reload) await S.db.reload(); const t=(S.tanks||[]).find(x=>tankOwner(x.id)===r.owner_id); if(t&&!quiet) setTank(t.id); }
-    await loadMembers(); toast(yes?`Pronto. Os aquários de ${cvFirst(r.owner_label)||"quem convidou"} já estão no seu app`:"Convite recusado"); return true; }
+    await loadMembers(); toast(yes?(cvFirst(r.owner_label)?tt("Pronto. Os aquários de {n} já estão no seu app",{n:cvFirst(r.owner_label)}):tt("Pronto. Os aquários de quem convidou você já estão no seu app")):tt("Convite recusado")); return true; }
   catch(e){ toast(errMsg(e),true); return false; } }
 
 function cvAv(s){ return `<span class="cv-av" aria-hidden="true">${esc((String(s||"?").trim()[0]||"?").toUpperCase())}</span>`; }
 function cvRow(r){ const st=CV_ST[r.status]||["",""], go=cvCanManage(r);
-  const by=r.invited_by&&r.invited_by!==r.owner_id?`Convidado por ${esc(cvName(r.invited_by))}`:"";
+  const by=r.invited_by&&r.invited_by!==r.owner_id?tt("Convidado por {n}",{n:esc(cvName(r.invited_by))}):"";
   const sub=[r.nome?esc(r.email):"",esc(cvTanksLabel(r)),by].filter(Boolean).join(" · ");
   const inner=`${cvAv(r.nome||r.email)}<span class="ac-tx"><span class="ac-t">${esc(r.nome||r.email)}</span><span class="ac-s">${sub}</span></span><span class="chip ${st[1]}">${st[0]}</span>${go?`<span class="ac-cv">${aIco("chev")}</span>`:""}`;
-  return go?`<a class="ac-r" href="#convidado/${esc(r.id)}" aria-label="${esc(r.nome||r.email)}, ${st[0]}. Editar acesso">${inner}</a>`:`<div class="ac-r">${inner}</div>`; }
+  return go?`<a class="ac-r" href="#convidado/${esc(r.id)}" aria-label="${tt("{n}, {s}. Editar acesso",{n:esc(r.nome||r.email),s:st[0]})}">${inner}</a>`:`<div class="ac-r">${inner}</div>`; }
 function vConvidados(){ const C=S.cv=S.cv||{}; if(!C.list&&!C.loading) setTimeout(loadMembers,0);
   const me=myUid(), L=C.list;
-  const head=`<div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Convidar aquarista</h2></div>`;
-  if(!L) return `<section class="sec acct">${head}<span class="small muted">Carregando…</span></section>`;
+  const head=`<div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Convidar aquarista")}</h2></div>`;
+  if(!L) return `<section class="sec acct">${head}<span class="small muted">${tt("Carregando…")}</span></section>`;
   const owners=cvOwners();
   const secs=owners.map(oid=>{ const rows=L.filter(r=>r.owner_id===oid&&r.member_id!==me);
-    const title=oid===me?"Pessoas que cuidam dos meus aquários":`Na conta de ${esc(ownerLabel(oid))}`;
-    return aSec(title,rows.length?rows.map(cvRow).join(""):`<div class="ac-r"><span class="ac-tx"><span class="ac-s">Ninguém convidado ainda.</span></span></div>`); }).join("");
+    const title=oid===me?tt("Pessoas que cuidam dos meus aquários"):tt("Na conta de {n}",{n:esc(ownerLabel(oid))});
+    return aSec(title,rows.length?rows.map(cvRow).join(""):`<div class="ac-r"><span class="ac-tx"><span class="ac-s">${tt("Ninguém convidado ainda.")}</span></span></div>`); }).join("");
   const mine=L.filter(r=>r.member_id===me&&r.owner_id!==me);
-  const mineSec=mine.length?aSec("Aquários que eu cuido",mine.map(r=>{ const arm=S.confirm["cvl"+r.id], ts=cvTanksOf(r.owner_id).map(t=>t.name).join(", ");
-    return `<div class="ac-r cv-mine">${cvAv(r.owner_label)}<span class="ac-tx"><span class="ac-t">Do ${esc(cvFirst(r.owner_label)||"dono")}</span><span class="ac-s">${r.status==="suspenso"?"Acesso suspenso por quem convidou":esc(ts||cvTanksLabel(r))}</span></span>
-      <button type="button" class="btn sm ghost danger" data-act="cvleave" data-id="${esc(r.id)}">${arm?"Toque de novo para sair":"Sair"}</button></div>`; }).join("")):"";
+  const mineSec=mine.length?aSec(tt("Aquários que eu cuido"),mine.map(r=>{ const arm=S.confirm["cvl"+r.id], ts=cvTanksOf(r.owner_id).map(t=>t.name).join(", ");
+    return `<div class="ac-r cv-mine">${cvAv(r.owner_label)}<span class="ac-tx"><span class="ac-t">${cvFirst(r.owner_label)?tt("Do {n}",{n:esc(cvFirst(r.owner_label))}):tt("Do dono")}</span><span class="ac-s">${r.status==="suspenso"?tt("Acesso suspenso por quem convidou"):esc(ts||cvTanksLabel(r))}</span></span>
+      <button type="button" class="btn sm ghost danger" data-act="cvleave" data-id="${esc(r.id)}">${arm?tt("Toque de novo para sair"):tt("Sair")}</button></div>`; }).join("")):"";
   return `<section class="sec acct cv">${head}
-    <div class="card cv-intro"><h3>Cuidar junto</h3>
-      <span class="small muted">Quem você convida vê e edita tudo nos aquários que você liberar: habitantes, testes, alvos, parâmetros, lembretes e links. Os dados continuam na sua conta, e você pode suspender ou remover o acesso quando quiser.</span>
-      <div class="row"><a class="btn primary" href="#convidar">+ Convidar aquarista</a></div></div>
+    <div class="card cv-intro"><h3>${tt("Cuidar junto")}</h3>
+      <span class="small muted">${tt("Quem você convida vê e edita tudo nos aquários que você liberar: habitantes, testes, alvos, parâmetros, lembretes e links. Os dados continuam na sua conta, e você pode suspender ou remover o acesso quando quiser.")}</span>
+      <div class="row"><a class="btn primary" href="#convidar">+ ${tt("Convidar aquarista")}</a></div></div>
     ${C.err?`<div class="card"><span class="small muted">${esc(C.err)}</span></div>`:""}
     ${secs}${mineSec}
   </section>`; }
@@ -661,35 +673,35 @@ function vConvidados(){ const C=S.cv=S.cv||{}; if(!C.list&&!C.loading) setTimeou
 function cvForm(){ const owners=cvOwners(); const F=S.cvf=S.cvf||{owner:owners[0],email:"",nome:"",meu:myNome(),all:true,tanks:[],busy:false};
   if(!owners.includes(F.owner)) F.owner=owners[0]; const sc=cvScope(F.owner); if(sc&&F.all){ F.all=false; } return F; }
 function cvPick(F,scope){ const ts=cvTanksOf(F.owner).filter(t=>!scope||scope.includes(t.id));
-  return `<div class="cv-tks" role="group" aria-label="Aquários liberados">${ts.map(t=>`<label class="cv-tk"><input type="checkbox" data-cvt="${esc(t.id)}"${F.tanks.includes(t.id)?" checked":""}>${tankThumb(t)}<span>${esc(t.name)}</span></label>`).join("")||`<span class="small muted">Nenhum aquário nesta conta.</span>`}</div>`; }
+  return `<div class="cv-tks" role="group" aria-label="${tt("Aquários liberados")}">${ts.map(t=>`<label class="cv-tk"><input type="checkbox" data-cvt="${esc(t.id)}"${F.tanks.includes(t.id)?" checked":""}>${tankThumb(t)}<span>${esc(t.name)}</span></label>`).join("")||`<span class="small muted">${tt("Nenhum aquário nesta conta.")}</span>`}</div>`; }
 function cvAccess(F,scope,pfx){ const canAll=!scope;
-  return `<div class="field"><label>Aquários</label>
-    ${canAll?`<div class="seg" role="group" aria-label="Quais aquários">${["all","some"].map(k=>`<button type="button" data-act="cvall" data-v="${k}" aria-pressed="${(k==="all")===F.all}">${k==="all"?"Todos":"Só alguns"}</button>`).join("")}</div>`:""}
-    ${F.all&&canAll?`<span class="small muted">${pfx==="ed"?"Inclui":"Inclui também"} os aquários que forem criados depois.</span>`:cvPick(F,scope)}
-    ${!canAll?`<span class="small muted">Você só pode liberar os aquários que você cuida.</span>`:""}</div>`; }
+  return `<div class="field"><label>${tt("Aquários")}</label>
+    ${canAll?`<div class="seg" role="group" aria-label="${tt("Quais aquários")}">${["all","some"].map(k=>`<button type="button" data-act="cvall" data-v="${k}" aria-pressed="${(k==="all")===F.all}">${k==="all"?tt("Todos"):tt("Só alguns")}</button>`).join("")}</div>`:""}
+    ${F.all&&canAll?`<span class="small muted">${pfx==="ed"?tt("Inclui os aquários que forem criados depois."):tt("Inclui também os aquários que forem criados depois.")}</span>`:cvPick(F,scope)}
+    ${!canAll?`<span class="small muted">${tt("Você só pode liberar os aquários que você cuida.")}</span>`:""}</div>`; }
 function vConvidar(){ const F=cvForm(), owners=cvOwners(), sc=cvScope(F.owner);
-  const acct=owners.length>1?`<div class="field"><label for="cv-own">Conta</label><select id="cv-own" data-cvf="owner">${owners.map(o=>`<option value="${esc(o)}"${o===F.owner?" selected":""}>${o===myUid()?"Meus aquários":"Aquários do "+esc(ownerLabel(o))}</option>`).join("")}</select></div>`:"";
+  const acct=owners.length>1?`<div class="field"><label for="cv-own">${tt("Conta")}</label><select id="cv-own" data-cvf="owner">${owners.map(o=>`<option value="${esc(o)}"${o===F.owner?" selected":""}>${o===myUid()?tt("Meus aquários"):tt("Aquários do {n}",{n:esc(ownerLabel(o))})}</option>`).join("")}</select></div>`:"";
   return `<section class="sec acct cv">
-    <div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="Voltar para Convidar aquarista">←</a><h2>Novo convite</h2></div>
+    <div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="${tt("Voltar para Convidar aquarista")}">←</a><h2>${tt("Novo convite")}</h2></div>
     <form class="card" id="cvform" novalidate>
       ${acct}
-      <div class="field"><label for="cv-mail">E-mail da pessoa</label><input id="cv-mail" data-cvf="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.email)}" placeholder="nome@exemplo.com" required></div>
-      <div class="field"><label for="cv-nome">Como chamar <span class="muted">(opcional)</span></label><input id="cv-nome" data-cvf="nome" maxlength="60" autocomplete="off" value="${esc(F.nome)}" placeholder="Ex.: Marina"></div>
-      <div class="field"><label for="cv-meu">Meu nome no convite</label><input id="cv-meu" data-cvf="meu" maxlength="60" autocomplete="given-name" value="${esc(F.meu)}" placeholder="Ex.: Álvaro"><span class="hint">Aparece no e-mail: “${esc(cvFirst(F.meu)||"Seu nome")} convidou você…”.</span></div>
+      <div class="field"><label for="cv-mail">${tt("E-mail da pessoa")}</label><input id="cv-mail" data-cvf="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.email)}" placeholder="${tt("nome@exemplo.com")}" required></div>
+      <div class="field"><label for="cv-nome">${tt("Como chamar")} <span class="muted">${tt("(opcional)")}</span></label><input id="cv-nome" data-cvf="nome" maxlength="60" autocomplete="off" value="${esc(F.nome)}" placeholder="${tt("Ex.: Marina")}"></div>
+      <div class="field"><label for="cv-meu">${tt("Meu nome no convite")}</label><input id="cv-meu" data-cvf="meu" maxlength="60" autocomplete="given-name" value="${esc(F.meu)}" placeholder="${tt("Ex.: Álvaro")}"><span class="hint">${tt("Aparece no e-mail: “{n} convidou você…”.",{n:esc(cvFirst(F.meu)||tt("Seu nome"))})}</span></div>
       ${cvAccess(F,sc,"new")}
-      <div class="cv-can"><b>O que essa pessoa vai poder fazer</b>
-        <ul><li>Ver e editar habitantes, testes, alvos e parâmetros</li><li>Receber os lembretes no celular</li><li>Criar links e convidar outras pessoas para estes aquários</li></ul>
-        <b class="cv-not">O que essa pessoa não pode fazer</b>
-        <ul><li>Excluir um aquário inteiro (isso só ${sc===null&&F.owner===myUid()?"você":"o dono"} faz)</li></ul></div>
-      <div class="row"><button type="submit" class="btn primary" data-act="cvsend"${F.busy?" disabled":""}>${F.busy?"Enviando…":"Enviar convite"}</button></div>
-      <span class="small muted">A pessoa recebe um e-mail para criar a conta. O link vale por 24 horas, e você pode reenviar depois. Quem já tem conta no Tank You vê o convite ao abrir o app.</span>
+      <div class="cv-can"><b>${tt("O que essa pessoa vai poder fazer")}</b>
+        <ul><li>${tt("Ver e editar habitantes, testes, alvos e parâmetros")}</li><li>${tt("Receber os lembretes no celular")}</li><li>${tt("Criar links e convidar outras pessoas para estes aquários")}</li></ul>
+        <b class="cv-not">${tt("O que essa pessoa não pode fazer")}</b>
+        <ul><li>${sc===null&&F.owner===myUid()?tt("Excluir um aquário inteiro (isso só você faz)"):tt("Excluir um aquário inteiro (isso só o dono faz)")}</li></ul></div>
+      <div class="row"><button type="submit" class="btn primary" data-act="cvsend"${F.busy?" disabled":""}>${F.busy?tt("Enviando…"):tt("Enviar convite")}</button></div>
+      <span class="small muted">${tt("A pessoa recebe um e-mail para criar a conta. O link vale por 24 horas, e você pode reenviar depois. Quem já tem conta no Tank You vê o convite ao abrir o app.")}</span>
     </form>
   </section>`; }
 function vConvidado(){ const r=cvList().find(x=>x.id===S.cvId);
-  const head=t=>`<div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="Voltar para Convidar aquarista">←</a><h2>${t}</h2></div>`;
-  if(!r){ if(!S.cv||!S.cv.list) { if(!S.cv||!S.cv.loading) setTimeout(loadMembers,0); return `<section class="sec acct">${head("Convidado")}<span class="small muted">Carregando…</span></section>`; }
-    return `<section class="sec acct">${head("Convidado")}<div class="card"><span class="small muted">Este convite não existe mais.</span></div></section>`; }
-  if(!cvCanManage(r)) return `<section class="sec acct">${head(esc(r.nome||r.email))}<div class="card"><span class="small muted">Só quem fez este convite, ou o dono dos aquários, pode mudar este acesso.</span></div></section>`;
+  const head=t=>`<div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="${tt("Voltar para Convidar aquarista")}">←</a><h2>${t}</h2></div>`;
+  if(!r){ if(!S.cv||!S.cv.list) { if(!S.cv||!S.cv.loading) setTimeout(loadMembers,0); return `<section class="sec acct">${head(tt("Convidado"))}<span class="small muted">${tt("Carregando…")}</span></section>`; }
+    return `<section class="sec acct">${head(tt("Convidado"))}<div class="card"><span class="small muted">${tt("Este convite não existe mais.")}</span></div></section>`; }
+  if(!cvCanManage(r)) return `<section class="sec acct">${head(esc(r.nome||r.email))}<div class="card"><span class="small muted">${tt("Só quem fez este convite, ou o dono dos aquários, pode mudar este acesso.")}</span></div></section>`;
   const E=S.cved&&S.cved.id===r.id?S.cved:(S.cved={id:r.id,owner:r.owner_id,all:!!r.all_tanks,tanks:(r.tank_ids||[]).slice(),busy:false});
   const sc=cvScope(r.owner_id), st=CV_ST[r.status]||["",""];
   const dirty=E.all!==!!r.all_tanks||(!E.all&&E.tanks.slice().sort().join()!==(r.tank_ids||[]).slice().sort().join());
@@ -699,31 +711,31 @@ function vConvidado(){ const r=cvList().find(x=>x.id===S.cvId);
     ${head(esc(r.nome||r.email))}
     <div class="card cv-who">${cvAv(r.nome||r.email)}<div><div><b>${esc(r.nome||r.email)}</b> <span class="chip ${st[1]}">${st[0]}</span></div>
       <div class="small muted">${esc(r.email)}</div>
-      <div class="small muted">${["Convidado por "+esc(cvName(r.invited_by)),r.status==="enviado"&&r.sent_at?"e-mail enviado em "+esc(fdate(r.sent_at)):"",r.accepted_at?"aceitou em "+esc(fdate(r.accepted_at)):""].filter(Boolean).join(" · ")}</div></div></div>
-    <div class="card"><h3>Acesso</h3>${cvAccess(E,sc,"ed")}
-      <div class="row"><button type="button" class="btn primary" data-act="cvsave"${!dirty||E.busy?" disabled":""}>${E.busy?"Salvando…":"Salvar acesso"}</button></div></div>
-    ${r.status==="enviado"?`<div class="card"><h3>Convite ainda não aceito</h3><span class="small muted">O link do e-mail vale por 24 horas depois de cada envio.</span>
-      <div class="row"><button type="button" class="btn" data-act="cvresend"${E.busy?" disabled":""}>Reenviar convite</button></div></div>`:""}
-    ${r.status!=="enviado"?`<div class="card"><h3>${r.status==="ativo"?"Suspender acesso":"Acesso suspenso"}</h3>
-      <span class="small muted">${r.status==="ativo"?"A pessoa para de ver os aquários na hora e deixa de receber os lembretes. Você pode reativar depois.":"A pessoa não vê os aquários nem recebe lembretes. Reative para ela voltar a cuidar junto."}</span>
-      <div class="row"><button type="button" class="btn${r.status==="ativo"?" ghost":" primary"}" data-act="cvsusp"${E.busy?" disabled":""}>${r.status==="ativo"?"Suspender acesso":"Reativar acesso"}</button></div></div>`:""}
-    <div class="card"><h3>${r.status==="enviado"?"Cancelar convite":"Remover de vez"}</h3>
-      <span class="small muted">${r.status==="enviado"?"O link do e-mail deixa de funcionar.":"A pessoa sai da lista e perde o acesso. O que ela cadastrou continua nos aquários."}</span>
-      <div class="row"><button type="button" class="btn ghost danger" data-act="cvdel"${E.busy?" disabled":""}>${arm?"Toque de novo para confirmar":r.status==="enviado"?"Cancelar convite":"Remover de vez"}</button></div></div>
+      <div class="small muted">${[tt("Convidado por {n}",{n:esc(cvName(r.invited_by))}),r.status==="enviado"&&r.sent_at?tt("e-mail enviado em {d}",{d:esc(fdate(r.sent_at))}):"",r.accepted_at?tt("aceitou em {d}",{d:esc(fdate(r.accepted_at))}):""].filter(Boolean).join(" · ")}</div></div></div>
+    <div class="card"><h3>${tt("Acesso")}</h3>${cvAccess(E,sc,"ed")}
+      <div class="row"><button type="button" class="btn primary" data-act="cvsave"${!dirty||E.busy?" disabled":""}>${E.busy?tt("Salvando…"):tt("Salvar acesso")}</button></div></div>
+    ${r.status==="enviado"?`<div class="card"><h3>${tt("Convite ainda não aceito")}</h3><span class="small muted">${tt("O link do e-mail vale por 24 horas depois de cada envio.")}</span>
+      <div class="row"><button type="button" class="btn" data-act="cvresend"${E.busy?" disabled":""}>${tt("Reenviar convite")}</button></div></div>`:""}
+    ${r.status!=="enviado"?`<div class="card"><h3>${r.status==="ativo"?tt("Suspender acesso"):tt("Acesso suspenso")}</h3>
+      <span class="small muted">${r.status==="ativo"?tt("A pessoa para de ver os aquários na hora e deixa de receber os lembretes. Você pode reativar depois."):tt("A pessoa não vê os aquários nem recebe lembretes. Reative para ela voltar a cuidar junto.")}</span>
+      <div class="row"><button type="button" class="btn${r.status==="ativo"?" ghost":" primary"}" data-act="cvsusp"${E.busy?" disabled":""}>${r.status==="ativo"?tt("Suspender acesso"):tt("Reativar acesso")}</button></div></div>`:""}
+    <div class="card"><h3>${r.status==="enviado"?tt("Cancelar convite"):tt("Remover de vez")}</h3>
+      <span class="small muted">${r.status==="enviado"?tt("O link do e-mail deixa de funcionar."):tt("A pessoa sai da lista e perde o acesso. O que ela cadastrou continua nos aquários.")}</span>
+      <div class="row"><button type="button" class="btn ghost danger" data-act="cvdel"${E.busy?" disabled":""}>${arm?tt("Toque de novo para confirmar"):r.status==="enviado"?tt("Cancelar convite"):tt("Remover de vez")}</button></div></div>
   </section>`; }
 function cvSite(){ return location.origin+location.pathname.replace(/[^/]*$/,""); }
 async function cvSend(){ const F=S.cvf; if(!F||F.busy) return;
   ["email","nome","meu"].forEach(k=>{ const i=document.querySelector(`[data-cvf="${k}"]`); if(i) F[k]=i.value; });
   const email=String(F.email||"").trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast("Confira o e-mail da pessoa.",true); const i=$("#cv-mail"); if(i) i.focus(); return; }
-  if(!F.all&&!F.tanks.length){ toast("Escolha pelo menos um aquário.",true); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast(tt("Confira o e-mail da pessoa."),true); const i=$("#cv-mail"); if(i) i.focus(); return; }
+  if(!F.all&&!F.tanks.length){ toast(tt("Escolha pelo menos um aquário."),true); return; }
   F.busy=true; render();
   try{ const meu=String(F.meu||"").trim(); if(meu&&meu!==myNome()){ const {error}=await S.sb.auth.updateUser({data:{nome:meu}}); if(error) throw error; }
     const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"invite",owner:F.owner,email,nome:String(F.nome||"").trim(),all:!!F.all,tanks:F.all?[]:F.tanks,site:cvSite()}});
     if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
     if(window.tyUso) tyUso.ev("convidou_aquarista");
     S.cvf=null; await loadMembers(); location.hash="#convidados";
-    toast(data&&data.existing?"Esta pessoa já tem conta. O convite aparece quando ela abrir o app":"Convite enviado para "+email); }
+    toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite enviado para {e}",{e:email})); }
   catch(e){ F.busy=false; render(); toast(e&&e.message?e.message:errMsg(e),true); } }
 async function cvRpc(fn,args,ev,msg){ const E=S.cved; if(E) E.busy=true; render();
   try{ const {error}=await S.sb.rpc(fn,args); if(error) throw error; if(window.tyUso&&ev) tyUso.ev(ev); await loadMembers(); if(E) E.busy=false; render(); if(msg) toast(msg); return true; }
@@ -731,22 +743,22 @@ async function cvRpc(fn,args,ev,msg){ const E=S.cved; if(E) E.busy=true; render(
 Object.assign(A,{
   cvall(el){ const T=S.view==="convidar"?S.cvf:S.cved; if(!T) return; T.all=el.dataset.v==="all"; render(); },
   cvsend(el,e){ if(e) e.preventDefault(); cvSend(); },
-  async cvsave(){ const E=S.cved; if(!E||E.busy) return; if(!E.all&&!E.tanks.length){ toast("Escolha pelo menos um aquário.",true); return; }
-    await cvRpc("member_set",{p_id:E.id,p_all:!!E.all,p_tanks:E.all?[]:E.tanks,p_status:null},"editou_acesso","Acesso salvo"); S.cved=null; render(); },
+  async cvsave(){ const E=S.cved; if(!E||E.busy) return; if(!E.all&&!E.tanks.length){ toast(tt("Escolha pelo menos um aquário."),true); return; }
+    await cvRpc("member_set",{p_id:E.id,p_all:!!E.all,p_tanks:E.all?[]:E.tanks,p_status:null},"editou_acesso",tt("Acesso salvo")); S.cved=null; render(); },
   async cvsusp(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; const to=r.status==="ativo"?"suspenso":"ativo";
-    await cvRpc("member_set",{p_id:r.id,p_all:null,p_tanks:null,p_status:to},to==="suspenso"?"suspendeu_acesso":"reativou_acesso",to==="suspenso"?"Acesso suspenso":"Acesso reativado"); },
+    await cvRpc("member_set",{p_id:r.id,p_all:null,p_tanks:null,p_status:to},to==="suspenso"?"suspendeu_acesso":"reativou_acesso",to==="suspenso"?tt("Acesso suspenso"):tt("Acesso reativado")); },
   async cvresend(){ const r=cvList().find(x=>x.id===S.cvId), E=S.cved; if(!r||(E&&E.busy)) return; if(E) E.busy=true; render();
     try{ const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"resend",id:r.id,site:cvSite()}}); if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
-      if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?"Esta pessoa já tem conta. O convite aparece quando ela abrir o app":"Convite reenviado"); }
+      if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite reenviado")); }
     catch(e){ toast(e&&e.message?e.message:errMsg(e),true); }
     if(E) E.busy=false; render(); },
   async cvdel(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; if(!armConfirm("cvd"+r.id)){ render(); setTimeout(()=>{ if(S.view==="convidado") render(); },4100); return; }
     S.confirm["cvd"+r.id]=false; const was=r.status;
-    if(await cvRpc("member_remove",{p_id:r.id},"removeu_acesso",was==="enviado"?"Convite cancelado":"Acesso removido")){ S.cved=null; location.hash="#convidados"; } },
+    if(await cvRpc("member_remove",{p_id:r.id},"removeu_acesso",was==="enviado"?tt("Convite cancelado"):tt("Acesso removido"))){ S.cved=null; location.hash="#convidados"; } },
   async cvleave(el){ const id=el.dataset.id, r=cvList().find(x=>x.id===id); if(!r) return; if(!armConfirm("cvl"+id)){ render(); setTimeout(()=>{ if(S.view==="convidados") render(); },4100); return; }
     S.confirm["cvl"+id]=false;
     try{ const {error}=await S.sb.rpc("member_remove",{p_id:id}); if(error) throw error; if(window.tyUso) tyUso.ev("saiu_de_aquario");
-      await loadMembers(); await loadTanks(); if(S.db&&S.db.reload) await S.db.reload(); toast(`Você saiu dos aquários do ${cvFirst(r.owner_label)||"dono"}`); }
+      await loadMembers(); await loadTanks(); if(S.db&&S.db.reload) await S.db.reload(); toast(cvFirst(r.owner_label)?tt("Você saiu dos aquários do {n}",{n:cvFirst(r.owner_label)}):tt("Você saiu dos aquários do dono")); }
     catch(e){ render(); toast(errMsg(e),true); } },
 });
 /* contador "N dias atrás": refaz a tela quando o dia local muda (meia-noite, ou ao voltar para o app) */
@@ -765,24 +777,24 @@ async function ntLoad(){ if(S.ro||!S.sb||!S.session||S.session.offline) return; 
 async function ntMark(keys){ keys=keys.filter(k=>!ntReadSet().has(k)); if(!keys.length) return; keys.forEach(k=>ntReadSet().add(k)); ntSaveLocal(); ntSync();
   if(S.ro||!S.sb||!S.session||S.session.offline) return;
   try{ await S.sb.from("notice_reads").upsert(keys.map(key=>({key})),{onConflict:"user_id,key",ignoreDuplicates:true}); }catch(_){} }
-function ntTankName(id){ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:"Aquário"; }
+function ntTankName(id){ const t=(S.tanks||[]).find(x=>x.id===id); return t?t.name:tt("Aquário"); }
 /* todas as notificações de agora, das mais novas para as mais antigas */
 function ntItems(){ if(S.ro||!S.session) return []; const out=[], tanks=new Set((S.tanks||[]).map(t=>t.id)), me=myMail();
   cvList().filter(r=>r.status==="enviado"&&!r.member_id&&String(r.email).toLowerCase()===me&&r.owner_id!==myUid()).forEach(r=>{
-    const who=cvFirst(r.owner_label)||"Uma pessoa";
-    out.push({key:"cv:"+r.id,k:"cv",ic:"users",at:r.sent_at||r.created_at||"",t:who+" convidou você para cuidar junto",s:r.all_tanks?"Todos os aquários":cvTanksLabelFromInvite(r).replace(/^./,c=>c.toUpperCase()),id:r.id}); });
+    const who=cvFirst(r.owner_label);
+    out.push({key:"cv:"+r.id,k:"cv",ic:"users",at:r.sent_at||r.created_at||"",t:who?tt("{n} convidou você para cuidar junto",{n:who}):tt("Uma pessoa convidou você para cuidar junto"),s:r.all_tanks?tt("Todos os aquários"):cvTanksLabelFromInvite(r).replace(/^./,c=>c.toUpperCase()),id:r.id}); });
   const now=rmNow(), td=today();
   (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||r.paused||!r.next) return; const st=rmState(r);
     if(st.k!=="late"&&!(st.k==="today"&&(r.time||NT_HOUR)<=now)) return;
-    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||"Lembrete",s:ntTankName(tk)+" · "+rmWhen(r).t+(rmIsLast(r)?" · última vez":""),tank:tk,bad:st.k==="late"}); });
+    out.push({key:"rm:"+r.id+":"+r.next,k:"rm",ic:"bell",at:r.next+"T"+(r.time||NT_HOUR),t:r.name||tt("Lembrete"),s:ntTankName(tk)+" · "+rmWhen(r).t+(rmIsLast(r)?" · "+tt("última vez"):""),tank:tk,bad:st.k==="late"}); });
   (S.allRems||[]).forEach(r=>{ const tk=tankOf("reminders",r.id); if(!tanks.has(tk)||!rmEnded(r)) return; const d=rmEndedOn(r); if(!d||d<rmAdd(td,-NT_DAYS)) return; const e=rmEnd(r)||{};
-    out.push({key:"re:"+r.id+":"+d,k:"re",ic:"bell",at:d+"T23:00",t:"Terminou: "+(r.name||"Lembrete"),s:ntTankName(tk)+" · "+(e.k==="count"?rmDoneCount(r)+" de "+(+e.n||1)+" feitas":"último dia "+fmtDate(e.date||d,true)),tank:tk}); });
+    out.push({key:"re:"+r.id+":"+d,k:"re",ic:"bell",at:d+"T23:00",t:tt("Terminou: {n}",{n:r.name||tt("Lembrete")}),s:ntTankName(tk)+" · "+(e.k==="count"?tt("{a} de {b} feitas",{a:tNum(rmDoneCount(r)),b:tNum(+e.n||1)}):tt("último dia {d}",{d:fmtDate(e.date||d,true)})),tank:tk}); });
   const lim=rmAdd(td,-NT_DAYS), byTank=new Map();
   (S.allTests||[]).forEach(x=>{ const tk=tankOf("tests",x.id); if(!tanks.has(tk)||!x.date||x.date<lim) return; const l=byTank.get(tk)||[]; l.push(x); byTank.set(tk,l); });
   byTank.forEach((ts,tk)=>{ const t=(S.tanks||[]).find(x=>x.id===tk); ts.sort((a,b)=>tkey(a)<tkey(b)?1:-1);
     allP(t).filter(p=>!p.hid&&p.ok).forEach(p=>{ const x=ts.find(y=>y[p.k]!=null); if(!x) return; const st=status(p,x[p.k],(x.qual||{})[p.k]); if(st!=="bad"&&st!=="warn") return;
-      out.push({key:"pa:"+x.id+":"+p.k,k:"pa",ic:"drop",at:x.date+"T"+(()=>{ const m=minutes(x.time); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); })(),t:p.l+(st==="bad"?" fora do alvo":" pede atenção"),
-        s:ntTankName(tk)+" · "+fmtV(p,x)+(p.u?" "+p.u:"")+" · alvo "+p.alvo,tank:tk,bad:st==="bad"}); }); });
+      out.push({key:"pa:"+x.id+":"+p.k,k:"pa",ic:"drop",at:x.date+"T"+(()=>{ const m=minutes(x.time); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); })(),t:st==="bad"?tt("{p} fora do alvo",{p:p.l}):tt("{p} pede atenção",{p:p.l}),
+        s:ntTankName(tk)+" · "+fmtV(p,x)+(p.u?" "+p.u:"")+" · "+tt("alvo {a}",{a:p.alvo}),tank:tk,bad:st==="bad"}); }); });
   const rd=ntReadSet(); out.forEach(n=>n.read=n.k!=="cv"&&rd.has(n.key));
   return out.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0); }
 function ntCount(){ return ntItems().filter(n=>!n.read).length; }
@@ -790,19 +802,19 @@ const NT_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function ntSync(){ const b=$("#bellbtn"), mb=$("#menubtn"); if(!b) return; b.hidden=!mb||mb.hidden; if(b.hidden){ if(S.ntOpen) ntClose(); return; }
   const N=S.nt=S.nt||{}; if(N.loaded!==myUid()&&!N.loading) setTimeout(ntLoad,0);
   const n=ntCount(), c=b.querySelector(".nt-ct"); c.hidden=!n; c.textContent=n>99?"99+":String(n); /* v1.220: acima de 99 o número para em 99+ */
-  b.setAttribute("aria-label",n?(n===1?"Notificações: 1 nova":n>99?"Notificações: mais de 99 novas":"Notificações: "+n+" novas"):"Notificações");
+  b.setAttribute("aria-label",n?(n>99?tt("Notificações: mais de 99 novas"):ttn(n,"Notificações: {n} nova","Notificações: {n} novas")):tt("Notificações"));
   try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(Math.min(n,99)):navigator.clearAppBadge(); } }catch(_){}
   if(S.ntOpen) ntPaint(); }
 function ntRow(n){ const cls="nt-it"+(n.read?" nt-rd":"")+(n.bad?" nt-bad":"");
-  const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">Responder</button>`
-    :n.read?"":`<button class="nt-ck" type="button" data-act="ntread" data-key="${esc(n.key)}" aria-label="Marcar como lida: ${esc(n.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+  const side=n.k==="cv"?`<button class="btn sm primary" type="button" data-act="ntgo" data-key="${esc(n.key)}">${tt("Responder")}</button>`
+    :n.read?"":`<button class="nt-ck" type="button" data-act="ntread" data-key="${esc(n.key)}" aria-label="${tt("Marcar como lida: {t}",{t:esc(n.t)})}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
   return `<li class="${cls}"><button class="nt-main" type="button" data-act="ntgo" data-key="${esc(n.key)}"><span class="nt-ic nt-${n.k}" aria-hidden="true">${n.k==="cv"?aIco("users"):n.k==="rm"?NT_SVG:rmIco("drop")}</span>
-    <span class="nt-tx"><b>${esc(n.t)}</b><span class="small muted">${esc(n.s)}</span></span>${n.read?"":'<span class="nt-dot" aria-label="Nova"></span>'}</button>${side}</li>`; }
+    <span class="nt-tx"><b>${esc(n.t)}</b><span class="small muted">${esc(n.s)}</span></span>${n.read?"":`<span class="nt-dot" aria-label="${tt("Nova")}"></span>`}</button>${side}</li>`; }
 function ntHtml(){ const L=ntItems(), nu=L.filter(n=>!n.read), rd=L.filter(n=>n.read), canAll=nu.some(n=>n.k!=="cv");
-  return `<div class="nt-hd"><h2 id="nt-title">Notificações</h2>${canAll?'<button class="btn sm ghost" type="button" data-act="ntall">Marcar todas como lidas</button>':""}<button class="iconbtn nt-x" type="button" data-act="ntclose" aria-label="Fechar notificações">✕</button></div>
-    ${!L.length?'<p class="nt-empty muted">Nada novo por aqui. Convites, lembretes que tocaram e parâmetros fora do alvo aparecem neste sino.</p>':""}
-    ${nu.length?`<ul class="nt-list">${nu.map(ntRow).join("")}</ul>`:L.length?'<p class="nt-empty muted">Você já viu tudo.</p>':""}
-    ${rd.length?`<p class="nt-sec small muted">Lidas</p><ul class="nt-list">${rd.map(ntRow).join("")}</ul>`:""}`; }
+  return `<div class="nt-hd"><h2 id="nt-title">${tt("Notificações")}</h2>${canAll?`<button class="btn sm ghost" type="button" data-act="ntall">${tt("Marcar todas como lidas")}</button>`:""}<button class="iconbtn nt-x" type="button" data-act="ntclose" aria-label="${tt("Fechar notificações")}">✕</button></div>
+    ${!L.length?`<p class="nt-empty muted">${tt("Nada novo por aqui. Convites, lembretes que tocaram e parâmetros fora do alvo aparecem neste sino.")}</p>`:""}
+    ${nu.length?`<ul class="nt-list">${nu.map(ntRow).join("")}</ul>`:L.length?`<p class="nt-empty muted">${tt("Você já viu tudo.")}</p>`:""}
+    ${rd.length?`<p class="nt-sec small muted">${tt("Lidas")}</p><ul class="nt-list">${rd.map(ntRow).join("")}</ul>`:""}`; }
 function ntPlace(){ const p=$("#ntpop"), b=$("#bellbtn"); if(!p||!b) return; const r=b.getBoundingClientRect(); const q=p.querySelector(".nt-pop"); p.style.top=""; q.style.top=Math.max(8,Math.round(r.bottom+8))+"px";
   /* v1.220: a janela nunca passa da borda esquerda; no celular ela ocupa a largura toda (12 px de cada lado) */
   const vw=document.documentElement.clientWidth||innerWidth, w=q.offsetWidth||Math.min(400,vw-24); q.style.right=Math.max(12,Math.min(Math.round(vw-r.right),Math.round(vw-w-12)))+"px"; }
@@ -818,7 +830,7 @@ Object.assign(A,{
   ntopen(){ if(S.ntOpen){ ntClose(); return; } ntOpen(); try{ tyUso.ev("abriu_notificacoes"); }catch(_){} },
   ntclose(){ ntClose(); },
   ntread(el){ ntMark([el.dataset.key]); try{ tyUso.ev("leu_notificacao"); }catch(_){} },
-  ntall(){ const ks=ntItems().filter(n=>!n.read&&n.k!=="cv").map(n=>n.key); ntMark(ks); try{ tyUso.ev("leu_todas_notificacoes"); }catch(_){} toast(ks.length===1?"1 notificação marcada como lida":ks.length+" notificações marcadas como lidas"); },
+  ntall(){ const ks=ntItems().filter(n=>!n.read&&n.k!=="cv").map(n=>n.key); ntMark(ks); try{ tyUso.ev("leu_todas_notificacoes"); }catch(_){} toast(ttn(ks.length,"{n} notificação marcada como lida","{n} notificações marcadas como lidas")); },
   ntgo(el){ const n=ntItems().find(x=>x.key===el.dataset.key); if(!n) return; ntClose();
     if(n.k==="cv"){ const r=cvList().find(x=>x.id===n.id); if(r) cvAsk(r); return; }
     ntMark([n.key]); try{ tyUso.ev("abriu_notificacao"); }catch(_){}
@@ -867,7 +879,7 @@ Object.assign(A,{
     history.pushState({ty:"dr",under:u},"",location.pathname+location.search+"#conta"); route(); },
   drclose(){ drClose(); },
   aqprev(){ aqStep(-1); }, aqnext(){ aqStep(1); },
-  aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; scrollTo(0,0); toast("Aquário: "+((curTank()||{}).name||"")); },
+  aqgo(el){ const id=el.dataset.id; if(id!==S.tank) setTank(id,true); applyTank(); location.hash="#painel"; scrollTo(0,0); toast(tt("Aquário: {n}",{n:(curTank()||{}).name||""})); },
   aqedit(el){ openTankForm(el.dataset.id,null); },
   aqeye(el){ const h=!aqHidden(); try{ localStorage.setItem("ty-aq-hide",h?"1":"0"); }catch(_){}
     const sec=el.closest(".aq"); if(sec) sec.classList.toggle("aq-off",h); el.outerHTML=aqEyeBtn(h); const b=document.querySelector(".aq-eye"); if(b) b.focus(); },
@@ -899,27 +911,27 @@ function aqInfo(t){ const tests=(S.allTests||[]).filter(x=>tankOf("tests",x.id)=
   return {chips,last:lt,hab}; }
 function aqHidden(){ try{ return localStorage.getItem("ty-aq-hide")==="1"; }catch(_){ return false; } }
 function aqEyeBtn(h){ const svg=h?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a16.6 16.6 0 0 1-3 3.8"/><path d="M6.6 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>';
-  return `<button type="button" class="btn sm ghost aq-eye" data-act="aqeye" aria-pressed="${h?"true":"false"}" aria-label="${h?"Mostrar parâmetros nas fotos":"Esconder parâmetros das fotos"}" title="${h?"Mostrar parâmetros":"Esconder parâmetros"}">${svg}</button>`; }
+  return `<button type="button" class="btn sm ghost aq-eye" data-act="aqeye" aria-pressed="${h?"true":"false"}" aria-label="${h?tt("Mostrar parâmetros nas fotos"):tt("Esconder parâmetros das fotos")}" title="${h?tt("Mostrar parâmetros"):tt("Esconder parâmetros")}">${svg}</button>`; }
 function vAquarios(){ const ts=S.tanks||[], off=!!S.off, hid=aqHidden();
   const arr=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const cards=ts.map(t=>{ const I=aqInfo(t), sel=t.id===S.tank;
-    const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${p.ok?SLAB[st]+" (alvo "+esc(p.alvo)+")":"sem alvo"}"><span class="l">${esc(AQ_LAB[p.k]||p.s||p.l)}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
-    const meta=[t.liters?`${fmt(t.liters,0)} L`:"",`${I.hab} ${I.hab===1?"habitante":"habitantes"}`].filter(Boolean).join(" · ");
-    const when=I.last?`Último teste ${fmtDate(I.last.date)}${agoTxt(I.last.date)?" · "+agoTxt(I.last.date):""}`:"Nenhum teste ainda";
+    const chips=I.chips.map(({p,r,st})=>`<span class="aq-chip ${st}" title="${esc(p.l)}: ${p.ok?tt("{s} (alvo {a})",{s:SLAB[st],a:esc(p.alvo)}):tt("sem alvo")}"><span class="l">${esc(AQ_LAB[p.k]||p.s||p.l)}</span><b>${esc(fmtV(p,r))}${p.k==="temp"?"°":""}</b><span class="sr"> ${SLAB[st]}</span></span>`).join("");
+    const meta=[t.liters?`${fmt(t.liters,0)} L`:"",ttn(I.hab,"{n} habitante","{n} habitantes")].filter(Boolean).join(" · ");
+    const when=I.last?tt("Último teste {d}",{d:fmtDate(I.last.date)})+(agoTxt(I.last.date)?" · "+agoTxt(I.last.date):""):tt("Nenhum teste ainda");
     return `<article class="card aq-card${sel?" sel":""}" aria-label="${esc(t.name)}">
-      <div class="aq-ph"><span class="aq-emo" aria-hidden="true">${esc(t.emoji||"🐠")}</span>${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="Foto do aquário ${esc(t.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:""}
-        <div class="aq-chips">${chips||`<span class="aq-chip none"><span class="l">Sem parâmetros registrados</span></span>`}</div>
-        <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}${tankShared(t.id)?`<span class="aq-own">Do ${esc(ownerLabel(tankOwner(t.id)))}</span>`:""}</div></div>
+      <div class="aq-ph"><span class="aq-emo" aria-hidden="true">${esc(t.emoji||"🐠")}</span>${t.photo?`<img src="${esc(imgURL(t.photo))}" alt="${tt("Foto do aquário {n}",{n:esc(t.name)})}" loading="lazy" decoding="async" onerror="this.remove()">`:""}
+        <div class="aq-chips">${chips||`<span class="aq-chip none"><span class="l">${tt("Sem parâmetros registrados")}</span></span>`}</div>
+        <div class="aq-cap"><b>${esc(t.name)}</b>${meta?`<span>${esc(meta)}</span>`:""}${tankShared(t.id)?`<span class="aq-own">${tt("Do {n}",{n:esc(ownerLabel(tankOwner(t.id)))})}</span>`:""}</div></div>
       <div class="aq-foot"><span class="when">${esc(when)}</span>
-        ${off?"":`<button type="button" class="btn sm ghost" data-act="aqedit" data-id="${esc(t.id)}" aria-label="Editar ${esc(t.name)}">Editar</button>`}
-        <button type="button" class="btn sm primary" data-act="aqgo" data-id="${esc(t.id)}">${sel?"Abrir Painel":"Ver Painel"}</button></div></article>`; }).join("");
-  const add=off?"":`<button type="button" class="aq-new" data-act="tpnew"><span class="pl" aria-hidden="true">+</span>Novo aquário</button>`;
+        ${off?"":`<button type="button" class="btn sm ghost" data-act="aqedit" data-id="${esc(t.id)}" aria-label="${tt("Editar {n}",{n:esc(t.name)})}">${tt("Editar")}</button>`}
+        <button type="button" class="btn sm primary" data-act="aqgo" data-id="${esc(t.id)}">${sel?tt("Abrir Painel"):tt("Ver Painel")}</button></div></article>`; }).join("");
+  const add=off?"":`<button type="button" class="aq-new" data-act="tpnew"><span class="pl" aria-hidden="true">+</span>${tt("Novo aquário")}</button>`;
   return `<section class="sec aq${hid?" aq-off":""}">
-    <div class="aq-head"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Meus aquários</h2>${ts.length?aqEyeBtn(hid):""}${ts.length>1&&!off?`<button type="button" class="btn sm ghost" data-act="tpedit">Mudar a ordem</button>`:""}</div>
-    ${ts.length?`<div class="aq-leg" aria-hidden="true"><span class="ok">No alvo</span><span class="warn">Atenção</span><span class="bad">Fora do alvo</span><span>Último valor de cada parâmetro</span></div>`:""}
-    <div class="aq-wrap"><button type="button" class="aq-arr p" data-act="aqprev" aria-label="Aquário anterior">${arr("M15 6l-6 6 6 6")}</button>
-      <div class="aq-track" tabindex="0" aria-label="Aquários, passe para o lado">${cards}${add}</div>
-      <button type="button" class="aq-arr n" data-act="aqnext" aria-label="Próximo aquário">${arr("M9 6l6 6-6 6")}</button></div>
+    <div class="aq-head"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Meus aquários")}</h2>${ts.length?aqEyeBtn(hid):""}${ts.length>1&&!off?`<button type="button" class="btn sm ghost" data-act="tpedit">${tt("Mudar a ordem")}</button>`:""}</div>
+    ${ts.length?`<div class="aq-leg" aria-hidden="true"><span class="ok">${tt("No alvo")}</span><span class="warn">${tt("Atenção")}</span><span class="bad">${tt("Fora do alvo")}</span><span>${tt("Último valor de cada parâmetro")}</span></div>`:""}
+    <div class="aq-wrap"><button type="button" class="aq-arr p" data-act="aqprev" aria-label="${tt("Aquário anterior")}">${arr("M15 6l-6 6 6 6")}</button>
+      <div class="aq-track" tabindex="0" aria-label="${tt("Aquários, passe para o lado")}">${cards}${add}</div>
+      <button type="button" class="aq-arr n" data-act="aqnext" aria-label="${tt("Próximo aquário")}">${arr("M9 6l6 6-6 6")}</button></div>
     ${ts.length>1?`<div class="aq-dots" aria-hidden="true">${ts.map(()=>"<i></i>").join("")}</div>`:""}
   </section>`; }
 function aqSync(){ const tr=document.querySelector(".aq-track"); if(!tr) return;

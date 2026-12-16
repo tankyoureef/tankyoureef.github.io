@@ -1,26 +1,27 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.225";
+const APP_VERSION="v1.226";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
+i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
-window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail("Erro no app: "+(e.message||"desconhecido")); });
-window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail("Sem conexão com o banco de dados. Verifique a internet."); else fail("Erro no app: "+m); });
+window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail(tt("Erro no app: {m}",{m:e.message||tt("desconhecido")})); });
+window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail(tt("Sem conexão com o banco de dados. Verifique a internet.")); else fail(tt("Erro no app: {m}",{m})); });
 const PARAMS = [
-  {k:"temp", l:"Temperatura", u:"°C",  d:1, ok:[25,26],       w:[24.5,26.5], alvo:"25–26 °C"},
-  {k:"sg",   l:"Salinidade",  u:"",    d:3, ok:[1.025,1.026], w:[1.024,1.027], alvo:"1,025–1,026"},
-  {k:"ph",   l:"pH",          u:"",    d:2, ok:[7.9,8.4],     w:[7.8,8.5],   alvo:"7,9–8,4"},
-  {k:"kh",   l:"KH",          u:"dKH", d:1, ok:[8,9],         w:[7.5,9.5],   alvo:"8,5 ± 0,5"},
-  {k:"ca",   l:"Cálcio",      u:"ppm", d:0, ok:[400,440],     w:[380,460],   alvo:"400–440"},
-  {k:"mg",   l:"Magnésio",    u:"ppm", d:0, ok:[1300,1400],   w:[1250,1450], alvo:"1.300–1.400"},
-  {k:"no3",  l:"Nitrato",     u:"ppm", d:1, ok:[5,15],        w:[1,25],      alvo:"5–15"},
-  {k:"po4",  l:"Fosfato",     u:"ppm", d:2, ok:[0.03,0.10],   w:[0.01,0.20], alvo:"0,03–0,10"},
-  {k:"nh3",  l:"Amônia",      u:"ppm", d:2, ok:[0,0.02],      w:[0,0.1],     alvo:"0"},
-  {k:"no2",  l:"Nitrito",     u:"ppm", d:2, ok:[0,0.05],      w:[0,0.2],     alvo:"0"},
+  {k:"temp", l:tt("Temperatura"), u:"°C",  d:1, ok:[25,26],       w:[24.5,26.5], alvo:"25–26 °C"},
+  {k:"sg",   l:tt("Salinidade"),  u:"",    d:3, ok:[1.025,1.026], w:[1.024,1.027], alvo:fmt(1.025,3)+"–"+fmt(1.026,3)},
+  {k:"ph",   l:"pH",          u:"",    d:2, ok:[7.9,8.4],     w:[7.8,8.5],   alvo:fmt(7.9,1)+"–"+fmt(8.4,1)},
+  {k:"kh",   l:"KH",          u:"dKH", d:1, ok:[8,9],         w:[7.5,9.5],   alvo:fmt(8.5,1)+" ± "+fmt(0.5,1)},
+  {k:"ca",   l:tt("Cálcio"),      u:"ppm", d:0, ok:[400,440],     w:[380,460],   alvo:"400–440"},
+  {k:"mg",   l:tt("Magnésio"),    u:"ppm", d:0, ok:[1300,1400],   w:[1250,1450], alvo:fmt(1300,0)+"–"+fmt(1400,0)},
+  {k:"no3",  l:tt("Nitrato"),     u:"ppm", d:1, ok:[5,15],        w:[1,25],      alvo:"5–15"},
+  {k:"po4",  l:tt("Fosfato"),     u:"ppm", d:2, ok:[0.03,0.10],   w:[0.01,0.20], alvo:fmt(0.03,2)+"–"+fmt(0.10,2)},
+  {k:"nh3",  l:tt("Amônia"),      u:"ppm", d:2, ok:[0,0.02],      w:[0,0.1],     alvo:"0"},
+  {k:"no2",  l:tt("Nitrito"),     u:"ppm", d:2, ok:[0,0.05],      w:[0,0.2],     alvo:"0"},
 ];
 /* Alvos por aquário (v1.95): tanks.data.targets = {k:[mín,máx]} (só o que difere do padrão acima) e tanks.data.ttype = predefinição ("reef","lps"...,"custom"). Sem targets = padrão do código. A faixa de atenção (w) acompanha o alvo: mesma folga do padrão, limitada à largura da faixa. */
-function fmtT(v,d){ let t=fmt(v,d); if(d<3&&t.indexOf(",")>=0) t=t.replace(/0+$/,"").replace(/,$/,""); return t; }
-function alvoTxt(p,lo,hi){ const u=p.k==="temp"?" °C":""; if(lo===hi) return fmtT(lo,p.d)+u; if(lo===0&&(p.k==="nh3"||p.k==="no2")) return "até "+fmtT(hi,p.d); return fmtT(lo,p.d)+"–"+fmtT(hi,p.d)+u; }
+function fmtT(v,d){ let t=fmt(v,d); const i=t.lastIndexOf(DEC); if(d<3&&i>=0){ const f=t.slice(i+1).replace(/0+$/,""); t=t.slice(0,i)+(f?DEC+f:""); } return t; }
+function alvoTxt(p,lo,hi){ const u=p.k==="temp"?" °C":""; if(lo===hi) return fmtT(lo,p.d)+u; if(lo===0&&(p.k==="nh3"||p.k==="no2")) return tt("até {v}",{v:fmtT(hi,p.d)}); return fmtT(lo,p.d)+"–"+fmtT(hi,p.d)+u; }
 function effParam(p,tg){ const o=tg&&tg[p.k]; if(!Array.isArray(o)||!(+o[0]<+o[1])) return p; const lo=+o[0], hi=+o[1];
   if(Math.abs(lo-p.ok[0])<1e-9&&Math.abs(hi-p.ok[1])<1e-9) return p;
   const span=hi-lo, m0=Math.min(p.ok[0]-p.w[0],span), m1=Math.min(p.w[1]-p.ok[1],span), r=x=>+x.toFixed(6);
@@ -33,7 +34,7 @@ function pCfg(t){ const c=(t&&t.params)||{}; return {custom:Array.isArray(c.cust
 function cpOk(c){ return Array.isArray(c.ok)&&c.ok.length===2&&c.ok[0]!=null&&c.ok[1]!=null&&isFinite(+c.ok[0])&&isFinite(+c.ok[1])&&+c.ok[0]<=+c.ok[1]?[+c.ok[0],+c.ok[1]]:null; }
 function cpEff(c){ const d=Number.isInteger(+c.d)&&+c.d>=0&&+c.d<=4?+c.d:2, ok=cpOk(c); let w=null;
   if(ok){ const span=ok[1]-ok[0], m=span>0?span*0.25:(Math.abs(ok[1])*0.1||Math.pow(10,-d)), r=x=>+x.toFixed(8); w=[Math.max(0,r(ok[0]-m)),r(ok[1]+m)]; }
-  const alvo=ok?(ok[0]===ok[1]?fmtT(ok[0],d):ok[0]===0?"até "+fmtT(ok[1],d):fmtT(ok[0],d)+"–"+fmtT(ok[1],d)):"sem alvo";
+  const alvo=ok?(ok[0]===ok[1]?fmtT(ok[0],d):ok[0]===0?tt("até {v}",{v:fmtT(ok[1],d)}):fmtT(ok[0],d)+"–"+fmtT(ok[1],d)):tt("sem alvo");
   return {k:c.k,l:c.l,s:c.s||"",u:c.u||"",d,ok,w,alvo,mine:true}; }
 const tankNow=()=>S.tanks&&S.tank?S.tanks.find(x=>x.id===S.tank)||null:null;
 /* todos os parâmetros do aquário, na ordem dele; os ocultos vêm com hid:true */
@@ -48,21 +49,21 @@ function pFind(k){ const p=allP().find(x=>x.k===k); if(p) return p; const e=ELEM
 /* v1.182: parâmetros próprios e leitura de laudo ICP.
    ELEM: elementos que o app conhece (símbolo, nome, nomes em outras línguas sem acento, unidade e casas padrão). Unidade padrão segue o costume dos laudos: macro em mg/L, traço em µg/L. */
 const ELEM=[
- ["Sr","Estrôncio","mg/L",2,"strontium|estroncio"],["B","Boro","mg/L",2,"boron|bor"],["K","Potássio","mg/L",0,"potassium|kalium|potasio"],
- ["I","Iodo","µg/L",0,"iodine|iodide|iod|jod|yodo"],["Br","Bromo","mg/L",0,"bromine|bromide|brom|bromid"],["F","Flúor","mg/L",2,"fluoride|fluorine|fluor|fluorid"],
- ["Li","Lítio","µg/L",0,"lithium|litio"],["Ba","Bário","µg/L",0,"barium|bario"],["Mo","Molibdênio","µg/L",1,"molybdenum|molybdan|molybdaen|molibdeno"],
- ["Zn","Zinco","µg/L",1,"zinc|zink"],["Fe","Ferro","µg/L",1,"iron|eisen|hierro"],["Mn","Manganês","µg/L",1,"manganese|mangan|manganeso"],
- ["Cu","Cobre","µg/L",1,"copper|kupfer"],["Ni","Níquel","µg/L",1,"nickel|niquel"],["V","Vanádio","µg/L",1,"vanadium|vanadio"],
- ["Co","Cobalto","µg/L",1,"cobalt"],["Cr","Cromo","µg/L",1,"chromium|chrom"],["Se","Selênio","µg/L",1,"selenium|selen|selenio"],
- ["Al","Alumínio","µg/L",1,"aluminium|aluminum|aluminio"],["Sn","Estanho","µg/L",1,"tin|zinn|estano"],["Si","Silício","µg/L",0,"silicon|silicium|silizium|silicio|silicate|silikat|silicato"],
- ["P","Fósforo","µg/L",0,"phosphorus|phosphor|fosforo"],["S","Enxofre","mg/L",0,"sulfur|sulphur|schwefel|azufre|sulfate|sulfat"],["Na","Sódio","mg/L",0,"sodium|natrium|sodio"],
- ["Cl","Cloro","mg/L",0,"chloride|chlorine|chlorid|cloro|cloreto"],["Be","Berílio","µg/L",1,"beryllium|berilio"],["Sb","Antimônio","µg/L",1,"antimony|antimon|antimonio"],
- ["As","Arsênio","µg/L",1,"arsenic|arsen|arsenico"],["Bi","Bismuto","µg/L",1,"bismuth|wismut"],["Pb","Chumbo","µg/L",1,"lead|blei|plomo"],
- ["Cd","Cádmio","µg/L",1,"cadmium|cadmio"],["Cs","Césio","µg/L",1,"caesium|cesium|casium|caesium|cesio"],["Ga","Gálio","µg/L",1,"gallium|galio"],
- ["In","Índio","µg/L",1,"indium|indio"],["La","Lantânio","µg/L",1,"lanthanum|lanthan|lantano"],["Hg","Mercúrio","µg/L",1,"mercury|quecksilber|mercurio"],
- ["Sc","Escândio","µg/L",1,"scandium|escandio"],["Ag","Prata","µg/L",1,"silver|silber|plata"],["Te","Telúrio","µg/L",1,"tellurium|tellur|telurio"],
- ["Ti","Titânio","µg/L",1,"titanium|titan|titanio"],["W","Tungstênio","µg/L",1,"tungsten|wolfram|tungsteno"],["Rb","Rubídio","µg/L",1,"rubidium|rubidio"],
- ["Tl","Tálio","µg/L",1,"thallium|talio"],["Zr","Zircônio","µg/L",1,"zirconium|zirkonium|circonio"],["Ce","Cério","µg/L",1,"cerium|cerio"]
+ ["Sr",tt("Estrôncio"),"mg/L",2,"strontium|estroncio"],["B",tt("Boro"),"mg/L",2,"boron|bor|boro"],["K",tt("Potássio"),"mg/L",0,"potassium|kalium|potasio|potassio"],
+ ["I",tt("Iodo"),"µg/L",0,"iodine|iodide|iod|jod|yodo|iodo"],["Br",tt("Bromo"),"mg/L",0,"bromine|bromide|brom|bromid|bromo"],["F",tt("Flúor"),"mg/L",2,"fluoride|fluorine|fluor|fluorid"],
+ ["Li",tt("Lítio"),"µg/L",0,"lithium|litio"],["Ba",tt("Bário"),"µg/L",0,"barium|bario"],["Mo",tt("Molibdênio"),"µg/L",1,"molybdenum|molybdan|molybdaen|molibdeno|molibdenio"],
+ ["Zn",tt("Zinco"),"µg/L",1,"zinc|zink|zinco"],["Fe",tt("Ferro"),"µg/L",1,"iron|eisen|hierro|ferro"],["Mn",tt("Manganês"),"µg/L",1,"manganese|mangan|manganeso|manganes"],
+ ["Cu",tt("Cobre"),"µg/L",1,"copper|kupfer|cobre"],["Ni",tt("Níquel"),"µg/L",1,"nickel|niquel"],["V",tt("Vanádio"),"µg/L",1,"vanadium|vanadio"],
+ ["Co",tt("Cobalto"),"µg/L",1,"cobalt|cobalto"],["Cr",tt("Cromo"),"µg/L",1,"chromium|chrom|cromo"],["Se",tt("Selênio"),"µg/L",1,"selenium|selen|selenio"],
+ ["Al",tt("Alumínio"),"µg/L",1,"aluminium|aluminum|aluminio"],["Sn",tt("Estanho"),"µg/L",1,"tin|zinn|estano|estanho"],["Si",tt("Silício"),"µg/L",0,"silicon|silicium|silizium|silicio|silicate|silikat|silicato"],
+ ["P",tt("Fósforo"),"µg/L",0,"phosphorus|phosphor|fosforo"],["S",tt("Enxofre"),"mg/L",0,"sulfur|sulphur|schwefel|azufre|sulfate|sulfat|enxofre"],["Na",tt("Sódio"),"mg/L",0,"sodium|natrium|sodio"],
+ ["Cl",tt("Cloro"),"mg/L",0,"chloride|chlorine|chlorid|cloro|cloreto"],["Be",tt("Berílio"),"µg/L",1,"beryllium|berilio"],["Sb",tt("Antimônio"),"µg/L",1,"antimony|antimon|antimonio"],
+ ["As",tt("Arsênio"),"µg/L",1,"arsenic|arsen|arsenico|arsenio"],["Bi",tt("Bismuto"),"µg/L",1,"bismuth|wismut|bismuto"],["Pb",tt("Chumbo"),"µg/L",1,"lead|blei|plomo|chumbo"],
+ ["Cd",tt("Cádmio"),"µg/L",1,"cadmium|cadmio"],["Cs",tt("Césio"),"µg/L",1,"caesium|cesium|casium|caesium|cesio"],["Ga",tt("Gálio"),"µg/L",1,"gallium|galio"],
+ ["In",tt("Índio"),"µg/L",1,"indium|indio"],["La",tt("Lantânio"),"µg/L",1,"lanthanum|lanthan|lantano|lantanio"],["Hg",tt("Mercúrio"),"µg/L",1,"mercury|quecksilber|mercurio"],
+ ["Sc",tt("Escândio"),"µg/L",1,"scandium|escandio"],["Ag",tt("Prata"),"µg/L",1,"silver|silber|plata|prata"],["Te",tt("Telúrio"),"µg/L",1,"tellurium|tellur|telurio"],
+ ["Ti",tt("Titânio"),"µg/L",1,"titanium|titan|titanio"],["W",tt("Tungstênio"),"µg/L",1,"tungsten|wolfram|tungsteno|tungstenio"],["Rb",tt("Rubídio"),"µg/L",1,"rubidium|rubidio"],
+ ["Tl",tt("Tálio"),"µg/L",1,"thallium|talio"],["Zr",tt("Zircônio"),"µg/L",1,"zirconium|zirkonium|circonio|zirconio"],["Ce",tt("Cério"),"µg/L",1,"cerium|cerio"]
 ].map(([s,l,u,d,n])=>({s,l,u,d,n:n.split("|")}));
 /* linhas do laudo que viram os parâmetros que o app já tem */
 const ICP_FIX=[{s:"Ca",k:"ca",n:["calcium","kalzium","calcio"]},{s:"Mg",k:"mg",n:["magnesium","magnesio"]},{s:"PO4",k:"po4",n:["phosphate","phosphat","fosfato","orthophosphat"]},
@@ -94,7 +95,7 @@ function icpLine(line){ const L=String(line).replace(/μ/g,"µ").replace(/\s+/g,
   else { if(/^[<>]/.test(tv)) q=tv[0]; v=icpNum(tv.replace(/^[<>]\s*/,""),big); }
   let ref=null, rest=m[4]; const r2=rest.match(/(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/); if(r2){ const a=icpNum(r2[1],big), b=icpNum(r2[2],big); if(a!=null&&b!=null&&a<b) ref=[a,b]; }
   let refTxt=""; const rt=rest.match(/^\s*((?:\d[\d.,]*\s*[-–]\s*)?\d[\d.,]*)\s*(µg\/l|ug\/l|mg\/l|ppm|ppb|psu)?/i); if(rt) refTxt=rt[1].replace(/\s+/g," ");
-  return {s, name:who.fix?(who.fix.s==="Sal"?"Salinidade":who.fix.s):who.el.l, v, q, u, ref, refTxt, nd, fix:who.fix?who.fix.k:null}; }
+  return {s, name:who.fix?(who.fix.s==="Sal"?tt("Salinidade"):who.fix.s):who.el.l, v, q, u, ref, refTxt, nd, fix:who.fix?who.fix.k:null}; }
 const ICP_MES={jan:1,january:1,janeiro:1,januar:1,enero:1,feb:2,february:2,fevereiro:2,februar:2,febrero:2,mar:3,march:3,marco:3,marz:3,marzo:3,apr:4,april:4,abril:4,may:5,maio:5,mai:5,mayo:5,jun:6,june:6,junho:6,juni:6,junio:6,jul:7,july:7,julho:7,juli:7,julio:7,aug:8,august:8,agosto:8,sep:9,sept:9,september:9,setembro:9,septiembre:9,oct:10,october:10,outubro:10,oktober:10,octubre:10,nov:11,november:11,novembro:11,noviembre:11,dec:12,december:12,dezembro:12,dezember:12,diciembre:12};
 function icpDate(txt){ const t=icpNorm(txt); const p=n=>String(n).padStart(2,"0");
   let m=t.match(/\b([a-z]{3,10})\.?\s+(\d{1,2}),?\s+(20\d\d)\b/); if(m&&ICP_MES[m[1]]) return `${m[3]}-${p(ICP_MES[m[1]])}-${p(m[2])}`;
@@ -116,27 +117,27 @@ function icpConv(v,from,to){ if(v==null) return null; const T=String(to||"").toL
 const PD=(()=>{ const o={}; PARAMS.forEach(p=>o[p.k]=p.ok.slice()); return o; })();
 /* Referências comuns do hobby (consenso de reefers, não norma). Só as faixas que mudam; o resto vem do padrão. */
 const TG_PRESETS=[
- {k:"reef",l:"Tanque misto",d:"Corais variados (SPS, LPS e moles) com peixes.",v:{temp:[25,26.5],ph:[8,8.4],kh:[7.5,9],ca:[400,450],no3:[2,10],po4:[0.03,0.1]}},
- {k:"lps",l:"Tanque de LPS",d:"Euphyllia, favias, acantastreias e afins: toleram um pouco mais de nutrientes.",v:{temp:[25,26.5],sg:[1.024,1.026],ph:[8,8.4],kh:[7,9],ca:[380,450],mg:[1250,1400],no3:[3,15],po4:[0.03,0.15]}},
- {k:"sps",l:"Tanque de SPS",d:"Acroporas e afins: parâmetros estáveis e nutrientes baixos.",v:{ph:[8.1,8.4],kh:[7,8.5],ca:[420,450],mg:[1350,1450],no3:[1,5],po4:[0.01,0.05]}},
- {k:"softs",l:"Tanque de softs",d:"Zoas, cogumelos e corais moles: aceitam mais nutrientes e variação.",v:{temp:[24,27],sg:[1.024,1.026],ph:[8,8.4],kh:[7,10],ca:[380,450],mg:[1250,1400],no3:[5,20],po4:[0.05,0.2]}},
- {k:"fish",l:"Só peixes",d:"Sem corais exigentes (FOWLR): salinidade e nutrientes mais folgados.",v:{temp:[24,27],sg:[1.022,1.026],ph:[8,8.4],kh:[7,12],ca:[380,450],mg:[1250,1400],no3:[0,30],po4:[0,0.3]}},
- {k:"macro",l:"Macroalgas",d:"Chaeto, caulerpa, ulva: as algas precisam de nitrato e fosfato.",v:{temp:[24,27],sg:[1.024,1.026],ph:[8,8.4],kh:[7,9],ca:[380,450],mg:[1300,1400],no3:[5,20],po4:[0.05,0.2]}},
+ {k:"reef",l:tt("Tanque misto"),d:tt("Corais variados (SPS, LPS e moles) com peixes."),v:{temp:[25,26.5],ph:[8,8.4],kh:[7.5,9],ca:[400,450],no3:[2,10],po4:[0.03,0.1]}},
+ {k:"lps",l:tt("Tanque de LPS"),d:tt("Euphyllia, favias, acantastreias e afins: toleram um pouco mais de nutrientes."),v:{temp:[25,26.5],sg:[1.024,1.026],ph:[8,8.4],kh:[7,9],ca:[380,450],mg:[1250,1400],no3:[3,15],po4:[0.03,0.15]}},
+ {k:"sps",l:tt("Tanque de SPS"),d:tt("Acroporas e afins: parâmetros estáveis e nutrientes baixos."),v:{ph:[8.1,8.4],kh:[7,8.5],ca:[420,450],mg:[1350,1450],no3:[1,5],po4:[0.01,0.05]}},
+ {k:"softs",l:tt("Tanque de softs"),d:tt("Zoas, cogumelos e corais moles: aceitam mais nutrientes e variação."),v:{temp:[24,27],sg:[1.024,1.026],ph:[8,8.4],kh:[7,10],ca:[380,450],mg:[1250,1400],no3:[5,20],po4:[0.05,0.2]}},
+ {k:"fish",l:tt("Só peixes"),d:tt("Sem corais exigentes (FOWLR): salinidade e nutrientes mais folgados."),v:{temp:[24,27],sg:[1.022,1.026],ph:[8,8.4],kh:[7,12],ca:[380,450],mg:[1250,1400],no3:[0,30],po4:[0,0.3]}},
+ {k:"macro",l:tt("Macroalgas"),d:tt("Chaeto, caulerpa, ulva: as algas precisam de nitrato e fosfato."),v:{temp:[24,27],sg:[1.024,1.026],ph:[8,8.4],kh:[7,9],ca:[380,450],mg:[1300,1400],no3:[5,20],po4:[0.05,0.2]}},
 ];
 function tgResolve(pr){ const o={}; PARAMS.forEach(p=>{ o[p.k]=(pr.v[p.k]||p.ok).slice(); }); return o; }
-function tgName(t){ if(!t||!t.ttype) return "Padrão do app"; if(t.ttype==="custom") return "Pessoal"; const x=TG_PRESETS.find(p=>p.k===t.ttype); return x?x.l:"Pessoal"; }
+function tgName(t){ if(!t||!t.ttype) return tt("Padrão do app"); if(t.ttype==="custom") return tt("Pessoal"); const x=TG_PRESETS.find(p=>p.k===t.ttype); return x?x.l:tt("Pessoal"); }
 /* dias desde um teste: conta só a data (calendário local), vira à meia-noite local */
 function daysSince(iso){ if(!iso) return null; return Math.round((Date.parse(today())-Date.parse(iso))/864e5); }
-function agoTxt(iso){ const n=daysSince(iso); if(n==null||n<0) return ""; if(n===0) return "hoje"; if(n===1) return "ontem"; return n+" dias atrás"; }
-function agoLine(iso){ const a=agoTxt(iso); return `<span class="ago" title="Último teste">${fmtDate(iso)}${a?" · "+a:""}</span>`; }
+function agoTxt(iso){ const n=daysSince(iso); if(n==null||n<0) return ""; if(n===0) return tt("hoje"); if(n===1) return tt("ontem"); return tt("{n} dias atrás",{n:tNum(n)}); }
+function agoLine(iso){ const a=agoTxt(iso); return `<span class="ago" title="${tt("Último teste")}">${fmtDate(iso)}${a?" · "+a:""}</span>`; }
 /* Categorias da aba Habitantes. Para criar outra, acrescente um item aqui e os grupos dela em GROUP_LABEL, GROUP_SHORT e SPECIES.
    frags: tem mudas. polyps: conta pólipos. luz: mostra zona de iluminação. dip: mostra último dip. fem: artigo feminino. */
 const CATS = [
-  {k:"corais", l:"Corais",        one:"coral",        fem:false, frags:true,  polyps:true,  luz:true, dip:true,  web:"coral",              groups:["zoa","mush","soft","lps","sps","gorg","nps","outros"]},
-  {k:"peixes", l:"Peixes",        one:"peixe",        fem:false, qty:true, frags:false, polyps:false, luz:false, dip:false, web:"peixe marinho",      groups:["palhaco","cirurgiao","gobi","bodiao","donzela","anthias","pseudo","cardinal","dragonete","anjo","anjogrande","borboleta","baiacu","gatilho","leao","cavalo","gaviao","moreia","peixe_outros"]},
-  {k:"invert", l:"Invertebrados", one:"invertebrado", fem:false, qty:true, frags:false, polyps:false, luz:true, dip:false, web:"invertebrado marinho", groups:["camarao","caranguejo","caramujo","ourico","estrela","pepino","molusco","inv_outros"]},
-  {k:"anem",   l:"Anêmonas",      one:"anêmona",      unit:["clone","clones"], fem:true,  frags:true,  polyps:false, luz:true, dip:false, web:"anêmona marinha",    groups:["anemona"]},
-  {k:"alga",   l:"Macroalgas",    one:"macroalga",    fem:true,  frags:true,  polyps:false, luz:true, dip:true,  web:"macroalga marinha",  groups:["macroalga"]},
+  {k:"corais", l:tt("Corais"),        one:tt("coral"),        addMsg:tt("Coral adicionado"), delMsg:tt("Coral apagado"), fem:false, frags:true,  polyps:true,  luz:true, dip:true,  web:tt("coral"),              groups:["zoa","mush","soft","lps","sps","gorg","nps","outros"]},
+  {k:"peixes", l:tt("Peixes"),        one:tt("peixe"),        addMsg:tt("Peixe adicionado"), delMsg:tt("Peixe apagado"), fem:false, qty:true, frags:false, polyps:false, luz:false, dip:false, web:tt("peixe marinho"),      groups:["palhaco","cirurgiao","gobi","bodiao","donzela","anthias","pseudo","cardinal","dragonete","anjo","anjogrande","borboleta","baiacu","gatilho","leao","cavalo","gaviao","moreia","peixe_outros"]},
+  {k:"invert", l:tt("Invertebrados"), one:tt("invertebrado"), addMsg:tt("Invertebrado adicionado"), delMsg:tt("Invertebrado apagado"), fem:false, qty:true, frags:false, polyps:false, luz:true, dip:false, web:tt("invertebrado marinho"), groups:["camarao","caranguejo","caramujo","ourico","estrela","pepino","molusco","inv_outros"]},
+  {k:"anem",   l:tt("Anêmonas"),      one:tt("anêmona"),      unit:[tt("clone"),tt("clones")], addMsg:tt("Anêmona adicionada"), delMsg:tt("Anêmona apagada"), fem:true,  frags:true,  polyps:false, luz:true, dip:false, web:tt("anêmona marinha"),    groups:["anemona"]},
+  {k:"alga",   l:tt("Macroalgas"),    one:tt("macroalga"),    addMsg:tt("Macroalga adicionada"), delMsg:tt("Macroalga apagada"), fem:true,  frags:true,  polyps:false, luz:true, dip:true,  web:tt("macroalga marinha"),  groups:["macroalga"]},
 ];
 const GROUP_CAT = {}; CATS.forEach(k=>k.groups.forEach(g=>GROUP_CAT[g]=k));
 function catOf(c){ return GROUP_CAT[(c&&c.group)||""]||CATS[0]; }
@@ -145,19 +146,19 @@ function catOf(c){ return GROUP_CAT[(c&&c.group)||""]||CATS[0]; }
 const NO_POLYP_GROUPS=new Set(["sps","gorg"]);
 const NO_POLYP_GENERA=new Set(["echinophyllia","echinopora","mycedium","oxypora","pectinia","merulina","turbinaria","galaxea","leptastrea","cyphastrea","platygyra","leptoria","montastrea","hydnophora","pavona","psammocora","porites","montipora","acropora","chalice"]);
 function hasPolyps(c){ if(!catOf(c).polyps) return false; if(NO_POLYP_GROUPS.has((c&&c.group)||"")) return false; return !NO_POLYP_GENERA.has(genusOf(c)); }
-function U(K,n){ const u=K.unit||["muda","mudas"]; return n===1?u[0]:u[1]; }
+function U(K,n){ const u=K.unit||[tt("muda"),tt("mudas")]; return n===1?u[0]:u[1]; }
 function Ucap(K,n){ const w=U(K,n); return w.charAt(0).toUpperCase()+w.slice(1); }
 function catByKey(k){ return CATS.find(x=>x.k===k)||CATS[0]; }
 function capWord(k){ return k.one.charAt(0).toUpperCase()+k.one.slice(1); }
 const GROUPS = CATS.flatMap(k=>k.groups);
-const GROUP_LABEL = {zoa:"Zoantídeos (zoas e palys)",mush:"Cogumelos (corallimorphs)",soft:"Softs (corais moles)",lps:"LPS",sps:"SPS",gorg:"Gorgônias",nps:"Não fotossintéticos (NPS)",outros:"Outros",
-  palhaco:"Palhaços",cirurgiao:"Cirurgiões (tangs)",gobi:"Gobies e blênios",bodiao:"Bodiões (wrasses)",donzela:"Donzelas e chromis",anthias:"Anthias",pseudo:"Gramma e dottybacks",cardinal:"Cardinais",dragonete:"Mandarins e dragonetes",anjo:"Anjos-anões",anjogrande:"Anjos grandes",borboleta:"Peixes-borboleta",baiacu:"Baiacus e peixes-cofre",gatilho:"Peixes-porco (gatilhos e peixes-lima)",leao:"Peixes-leão e escorpiões",cavalo:"Cavalos-marinhos e pipefish",gaviao:"Peixes-gavião (hawkfish)",moreia:"Moreias e enguias",peixe_outros:"Outros peixes",
-  camarao:"Camarões",caranguejo:"Caranguejos e ermitões",caramujo:"Caramujos",ourico:"Ouriços",estrela:"Estrelas e ofiúros",pepino:"Pepinos-do-mar",molusco:"Tridacnas e moluscos",inv_outros:"Outros invertebrados",
-  anemona:"Anêmonas",macroalga:"Macroalgas"};
-const GROUP_SHORT = {zoa:"Zoantídeo",mush:"Cogumelo",soft:"Soft",lps:"LPS",sps:"SPS",gorg:"Gorgônia",nps:"NPS",outros:"Outro",
-  palhaco:"Palhaço",cirurgiao:"Cirurgião",gobi:"Goby/blênio",bodiao:"Bodião",donzela:"Donzela",anthias:"Anthias",pseudo:"Gramma/dottyback",cardinal:"Cardinal",dragonete:"Mandarim",anjo:"Anjo-anão",anjogrande:"Anjo",borboleta:"Borboleta",baiacu:"Baiacu",gatilho:"Peixe-porco",leao:"Peixe-leão",cavalo:"Cavalo/pipefish",gaviao:"Peixe-gavião",moreia:"Moreia",peixe_outros:"Outro",
-  camarao:"Camarão",caranguejo:"Caranguejo",caramujo:"Caramujo",ourico:"Ouriço",estrela:"Estrela",pepino:"Pepino",molusco:"Molusco",inv_outros:"Outro",
-  anemona:"Anêmona",macroalga:"Macroalga"};
+const GROUP_LABEL = {zoa:tt("Zoantídeos (zoas e palys)"),mush:tt("Cogumelos (corallimorphs)"),soft:tt("Softs (corais moles)"),lps:"LPS",sps:"SPS",gorg:tt("Gorgônias"),nps:tt("Não fotossintéticos (NPS)"),outros:tt("Outros"),
+  palhaco:tt("Palhaços"),cirurgiao:tt("Cirurgiões (tangs)"),gobi:tt("Gobies e blênios"),bodiao:tt("Bodiões (wrasses)"),donzela:tt("Donzelas e chromis"),anthias:tt("Anthias"),pseudo:tt("Gramma e dottybacks"),cardinal:tt("Cardinais"),dragonete:tt("Mandarins e dragonetes"),anjo:tt("Anjos-anões"),anjogrande:tt("Anjos grandes"),borboleta:tt("Peixes-borboleta"),baiacu:tt("Baiacus e peixes-cofre"),gatilho:tt("Peixes-porco (gatilhos e peixes-lima)"),leao:tt("Peixes-leão e escorpiões"),cavalo:tt("Cavalos-marinhos e pipefish"),gaviao:tt("Peixes-gavião (hawkfish)"),moreia:tt("Moreias e enguias"),peixe_outros:tt("Outros peixes"),
+  camarao:tt("Camarões"),caranguejo:tt("Caranguejos e ermitões"),caramujo:tt("Caramujos"),ourico:tt("Ouriços"),estrela:tt("Estrelas e ofiúros"),pepino:tt("Pepinos-do-mar"),molusco:tt("Tridacnas e moluscos"),inv_outros:tt("Outros invertebrados"),
+  anemona:tt("Anêmonas"),macroalga:tt("Macroalgas")};
+const GROUP_SHORT = {zoa:tt("Zoantídeo"),mush:tt("Cogumelo"),soft:tt("Soft"),lps:"LPS",sps:"SPS",gorg:tt("Gorgônia"),nps:"NPS",outros:tt("Outro"),
+  palhaco:tt("Palhaço"),cirurgiao:tt("Cirurgião"),gobi:tt("Goby/blênio"),bodiao:tt("Bodião"),donzela:tt("Donzela"),anthias:tt("Anthias"),pseudo:tt("Gramma/dottyback"),cardinal:tt("Cardinal"),dragonete:tt("Mandarim"),anjo:tt("Anjo-anão"),anjogrande:tt("Anjo"),borboleta:tt("Borboleta"),baiacu:tt("Baiacu"),gatilho:tt("Peixe-porco"),leao:tt("Peixe-leão"),cavalo:tt("Cavalo/pipefish"),gaviao:tt("Peixe-gavião"),moreia:tt("Moreia"),peixe_outros:tt("Outro"),
+  camarao:tt("Camarão"),caranguejo:tt("Caranguejo"),caramujo:tt("Caramujo"),ourico:tt("Ouriço"),estrela:tt("Estrela"),pepino:tt("Pepino"),molusco:tt("Molusco"),inv_outros:tt("Outro"),
+  anemona:tt("Anêmona"),macroalga:tt("Macroalga")};
 const SPECIES = {
   zoa:["Zoanthus", "Palythoa", "Protopalythoa", "Isaurus", "Epizoanthus"],
   mush:["Discosoma (mushroom)", "Discosoma neglecta", "Rhodactis", "Rhodactis inchoata (hairy mushroom)", "Ricordea florida", "Ricordea yuma", "Amplexidiscus fenestrafer (elephant ear)", "Actinodiscus"],
@@ -204,53 +205,56 @@ let SP_GROUP=null; function spGroupOf(sp){ if(!SP_GROUP){ SP_GROUP={}; for(const
 function normCoral(c){ if(SPECIES_OLD[c.species]) c=Object.assign({},c,{species:SPECIES_OLD[c.species]}); { const gg=spGroupOf(c.species); if(gg&&gg!==c.group&&/outros$/.test(c.group||"")) c=Object.assign({},c,{group:gg}); } if(OLD_GROUP[c.group]){ const [g,sp]=OLD_GROUP[c.group]; c=Object.assign({},c,{group:g,species:c.species||sp}); } if(!GROUP_LABEL[c.group]) c=Object.assign({},c,{group:"outros"}); return c; }
 function speciesField(prefix,attr,group,species,otherOpen){
   const list=(SPECIES[group]||[]).slice().sort(abc); const inList=list.includes(species); const other=otherOpen||(!!species&&!inList);
-  return `<div class="field"><label for="${prefix}-sp">Espécie / gênero</label>
-    <select id="${prefix}-sp" ${attr}="speciesSel"><option value="" ${!species&&!other?"selected":""}>— escolher —</option>${list.map(x=>`<option ${x===species?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${other?"selected":""}>Outra…</option></select>
-    ${other?`<input id="${prefix}-sp-other" ${attr}="species" value="${esc(inList?"":species||"")}" placeholder="Digite a espécie ou gênero" style="margin-top:6px"><div id="${prefix}-sp-sug" class="small muted" style="margin-top:4px">${spSugHTML(species,prefix)}</div>`:""}</div>`;
+  return `<div class="field"><label for="${prefix}-sp">${tt("Espécie / gênero")}</label>
+    <select id="${prefix}-sp" ${attr}="speciesSel"><option value="" ${!species&&!other?"selected":""}>${tt("— escolher —")}</option>${list.map(x=>`<option ${x===species?"selected":""}>${esc(x)}</option>`).join("")}<option value="__other" ${other?"selected":""}>${tt("Outra…")}</option></select>
+    ${other?`<input id="${prefix}-sp-other" ${attr}="species" value="${esc(inList?"":species||"")}" placeholder="${tt("Digite a espécie ou gênero")}" style="margin-top:6px"><div id="${prefix}-sp-sug" class="small muted" style="margin-top:4px">${spSugHTML(species,prefix)}</div>`:""}</div>`;
 }
-const STATUS = {matriz:"Matriz", crescendo:"Crescendo", disponivel:"Disponível", reservado:"Reservado", vendido:"Vendido", perdido:"Perdido"};
+const STATUS = {matriz:tt("Matriz"), crescendo:tt("Crescendo"), disponivel:tt("Disponível"), reservado:tt("Reservado"), vendido:tt("Vendido"), perdido:tt("Perdido")};
 const INACTIVE = new Set(["vendido","perdido"]);
 /* Zona de iluminação. As chaves antigas (centro/meio/periferia) continuam salvas no banco; só o rótulo mudou. */
 /* Listas suspensas em ordem alfabética; "Outros" sempre por último. */
-const abc=(a,b)=>String(a).localeCompare(String(b),"pt-BR",{sensitivity:"base"});
+const abc=(a,b)=>tCmp(a,b);
 const isOther=g=>/outros$/.test(g);
 function groupsSorted(K){ return K.groups.slice().sort((a,b)=>(isOther(a)-isOther(b))||abc(GROUP_LABEL[a],GROUP_LABEL[b])); }
 const ORIGINS = ["Display","Loja","Leilão","Troca","Hobbista"];
-const QUAR = {"":"—", loja:"Feita pela loja", casa:"Feita em casa", nenhuma:"Sem quarentena"};
+/* v1.226: ORIGINS é o valor salvo no banco; ORIGIN_L é o nome mostrado no idioma ativo (originL serve para qualquer origem salva) */
+const ORIGIN_L={Display:tt("Display"),Loja:tt("Loja"),"Leilão":tt("Leilão"),Troca:tt("Troca"),Hobbista:tt("Hobbista")};
+function originL(o){ const h=ORIGINS.find(x=>x.toLowerCase()===String(o||"").trim().toLowerCase()); return h?ORIGIN_L[h]:String(o||""); }
+const QUAR = {"":"—", loja:tt("Feita pela loja"), casa:tt("Feita em casa"), nenhuma:tt("Sem quarentena")};
 function originField(c,otherOpen){ const o=String(c.origin||"").trim(); const hit=ORIGINS.find(x=>x.toLowerCase()===o.toLowerCase()); const other=otherOpen||(!!o&&!hit);
-  return `<div class="field"><label for="cf-origin">Origem</label><select id="cf-origin" data-cf="originSel"><option value="" ${!o&&!other?"selected":""}>—</option>${ORIGINS.slice().sort(abc).map(x=>`<option ${x===hit&&!other?"selected":""}>${x}</option>`).join("")}<option value="__other" ${other?"selected":""}>Outros</option></select>
-    ${other?`<input id="cf-origin-other" data-cf="origin" value="${esc(hit?"":o)}" placeholder="Digite a origem" style="margin-top:6px">`:""}</div>
-    ${!other&&SRC_ORIG[hit]?`<div class="field"><label for="cf-src">${SRC_ORIG[hit]} (opcional)</label><input id="cf-src" data-cf="source" value="${esc(c.source||"")}" autocomplete="off" placeholder="Escolha ou digite"><div class="suggs" id="cf-srcsugg" hidden></div></div>`:""}`; }
-const SRC_ORIG={Loja:"Nome da loja",Hobbista:"Nome do hobbista","Leilão":"Nome do leilão",Troca:"Troca com",Display:"Aquário de origem"};
-const SRC_CHIP={loja:"Loja",hobbista:"Hobbista","leilão":"Leilão",troca:"Troca com",display:"Aquário"};
+  return `<div class="field"><label for="cf-origin">${tt("Origem")}</label><select id="cf-origin" data-cf="originSel"><option value="" ${!o&&!other?"selected":""}>—</option>${ORIGINS.slice().sort((a,b)=>abc(ORIGIN_L[a],ORIGIN_L[b])).map(x=>`<option value="${x}" ${x===hit&&!other?"selected":""}>${ORIGIN_L[x]}</option>`).join("")}<option value="__other" ${other?"selected":""}>${tt("Outros")}</option></select>
+    ${other?`<input id="cf-origin-other" data-cf="origin" value="${esc(hit?"":o)}" placeholder="${tt("Digite a origem")}" style="margin-top:6px">`:""}</div>
+    ${!other&&SRC_ORIG[hit]?`<div class="field"><label for="cf-src">${tt("{c} (opcional)",{c:SRC_ORIG[hit]})}</label><input id="cf-src" data-cf="source" value="${esc(c.source||"")}" autocomplete="off" placeholder="${tt("Escolha ou digite")}"><div class="suggs" id="cf-srcsugg" hidden></div></div>`:""}`; }
+const SRC_ORIG={Loja:tt("Nome da loja"),Hobbista:tt("Nome do hobbista"),"Leilão":tt("Nome do leilão"),Troca:tt("Troca com"),Display:tt("Aquário de origem")};
+const SRC_CHIP={loja:tt("Loja"),hobbista:tt("Hobbista"),"leilão":tt("Leilão"),troca:tt("Troca com"),display:tt("Aquário")};
 function originChip(c){ const o=String(c.origin||"").trim(); if(!o) return ""; const src=String(c.source||"").trim(); const l=SRC_CHIP[o.toLowerCase()]||o;
-  return `<span class="chip neutral" title="Origem">${esc(src?`${l}: ${src}`:l)}</span>`; }
+  return `<span class="chip neutral" title="${tt("Origem")}">${esc(src?`${l}: ${src}`:l)}</span>`; }
 function srcNames(orig){ const m=new Map(); if(String(orig).trim().toLowerCase()==="display") (S.tanks||[]).forEach(t=>{ const v=String(t.name||"").trim(); if(v&&t.id!==S.tank) m.set(normTxt(v),v); }); S.allCorals.forEach(c=>{ const v=String(c.source||"").trim(); if(v&&String(c.origin||"").trim().toLowerCase()===String(orig).trim().toLowerCase()){ const k=normTxt(v); if(!m.has(k)) m.set(k,v); } }); return [...m.values()].sort(abc); }
 function updateSrcSugg(){ const b=$("#cf-srcsugg"), i=$("#cf-src"); if(!b||!i||!S.draft) return; const q=normTxt(i.value).trim();
   const all=srcNames(S.draft.origin||""); const exact=q&&all.some(v=>normTxt(v)===q); const list=!q||exact?all:all.filter(v=>normTxt(v).includes(q));
-  b.innerHTML=list.slice(0,q?8:30).map(v=>`<div class="srow"><button type="button" class="sugg" data-act="srcpick" data-v="${esc(v)}"><span>${esc(v)}</span></button><button type="button" class="sx" data-act="srcdel" data-v="${esc(v)}" aria-label="Remover ${esc(v)} das sugestões">×</button></div>`).join(""); b.hidden=!list.length; }
+  b.innerHTML=list.slice(0,q?8:30).map(v=>`<div class="srow"><button type="button" class="sugg" data-act="srcpick" data-v="${esc(v)}"><span>${esc(v)}</span></button><button type="button" class="sx" data-act="srcdel" data-v="${esc(v)}" aria-label="${tt("Remover {n} das sugestões",{n:esc(v)})}">×</button></div>`).join(""); b.hidden=!list.length; }
 document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="cf-src") updateSrcSugg(); });
 document.addEventListener("focusout",e=>{ if(e.target&&e.target.id==="cf-src") setTimeout(()=>{ const b=$("#cf-srcsugg"), i=$("#cf-src"); if(b&&document.activeElement!==i){ b.hidden=true; } },250); });
 function srcDelSheet(name){ if(!S.draft) return; const host=$("#cropper"); const orig=String(S.draft.origin||""); const k=normTxt(String(name).trim());
   const used=S.allCorals.filter(c=>String(c.origin||"").trim().toLowerCase()===orig.trim().toLowerCase()&&normTxt(String(c.source||"").trim())===k);
   const others=srcNames(orig).filter(v=>normTxt(v)!==k); const n=used.length;
-  const names=used.slice(0,6).map(c=>esc(c.name||"Sem nome")).join(", ")+(n>6?` e mais ${n-6}`:"");
+  const names=used.slice(0,6).map(c=>esc(c.name||tt("Sem nome"))).join(", ")+(n>6?" "+tt("e mais {n}",{n:n-6}):"");
   const close=()=>{ host.innerHTML=""; };
-  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Remover nome">
-    <div class="mhead"><h2>Remover “${esc(name)}”?</h2></div>
-    <div class="mbody">${n?`<p class="small">Usado em ${n} ${n===1?"habitante":"habitantes"}: ${names}.</p>
-      <div class="field"><label for="sd-to">Trocar por</label><select id="sd-to"><option value="">Deixar sem nome</option>${others.map(v=>`<option>${esc(v)}</option>`).join("")}</select></div>
-      <p class="small muted">${n===1?"A ficha desse habitante será atualizada":"As fichas desses habitantes serão atualizadas"} na hora.</p>`:`<p class="small muted">Nenhum habitante salvo usa esse nome. Ele sai da lista.</p>`}
-      <div class="toolbar"><button class="btn primary sm danger-bg" type="button" data-sd="go">Remover</button><button class="btn ghost sm" type="button" data-sd="no">Cancelar</button></div></div></div></div>`;
+  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="${tt("Remover nome")}">
+    <div class="mhead"><h2>${tt("Remover “{n}”?",{n:esc(name)})}</h2></div>
+    <div class="mbody">${n?`<p class="small">${ttn(n,"Usado em {n} habitante: {l}.","Usado em {n} habitantes: {l}.",{l:names})}</p>
+      <div class="field"><label for="sd-to">${tt("Trocar por")}</label><select id="sd-to"><option value="">${tt("Deixar sem nome")}</option>${others.map(v=>`<option>${esc(v)}</option>`).join("")}</select></div>
+      <p class="small muted">${tt(n===1?"A ficha desse habitante será atualizada na hora.":"As fichas desses habitantes serão atualizadas na hora.")}</p>`:`<p class="small muted">${tt("Nenhum habitante salvo usa esse nome. Ele sai da lista.")}</p>`}
+      <div class="toolbar"><button class="btn primary sm danger-bg" type="button" data-sd="go">${tt("Remover")}</button><button class="btn ghost sm" type="button" data-sd="no">${tt("Cancelar")}</button></div></div></div></div>`;
   host.querySelector('[data-sd="no"]').addEventListener("click",e=>{ e.stopPropagation(); close(); });
   host.querySelector('[data-sd="go"]').addEventListener("click",async e=>{ e.stopPropagation(); const btn=e.currentTarget; if(btn.disabled) return; btn.disabled=true;
     const sel=$("#sd-to"); const to=sel?sel.value:""; let ok=0;
     try{ for(const c of used){ const d=clone(c); delete d.id; d.source=to; d.updatedAt=new Date().toISOString(); await S.db.doc("corals/"+c.id).set(d); ok++; } }
-    catch(err){ toast(errMsg(err)+(ok?` (${ok} de ${n} atualizados)`:""),true); close(); return; }
+    catch(err){ toast(errMsg(err)+(ok?" "+tt("({ok} de {n} atualizados)",{ok,n}):""),true); close(); return; }
     if(S.draft&&normTxt(String(S.draft.source||"").trim())===k){ S.draft.source=to; const i=$("#cf-src"); if(i) i.value=to; }
     close(); updateSrcSugg(); const b=$("#cf-srcsugg"); if(b&&document.activeElement!==$("#cf-src")) b.hidden=true;
-    toast(n?(to?`Trocado por “${to}” em ${n} ${n===1?"habitante":"habitantes"}`:`Nome removido de ${n} ${n===1?"habitante":"habitantes"}`):"Removido das sugestões"); }); }
-const ZONES = {"":"—", centro:"Alta", meio:"Média", periferia:"Baixa"};
+    toast(n?(to?ttn(n,"Trocado por “{to}” em {n} habitante","Trocado por “{to}” em {n} habitantes",{to}):ttn(n,"Nome removido de {n} habitante","Nome removido de {n} habitantes")):tt("Removido das sugestões")); }); }
+const ZONES = {"":"—", centro:tt("Alta"), meio:tt("Média"), periferia:tt("Baixa")};
 
 /* v1.161: link de compartilhamento (?s=TOKEN) abre um aquário só para ver, sem login */
 const RO_TOKEN=(()=>{ try{ return new URLSearchParams(location.search).get("s"); }catch(e){ return null; } })();
@@ -267,17 +271,17 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const clone = o => JSON.parse(JSON.stringify(o));
 const rid = p => p + Date.now().toString(36) + (window.crypto&&crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join("").slice(0,10) : Math.random().toString(36).slice(2,10));
 function today(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
-function fmtDate(iso, short){ if(!iso) return "—"; const [y,m,d]=iso.split("-"); return short? `${d}/${m}` : `${d}/${m}/${y.slice(2)}`; }
+function fmtDate(iso, short){ if(!iso) return "—"; return tDate(iso,short); }
 function dayN(iso){ const st=(curTank()||{}).startedAt; if(!st||!iso) return null; return Math.round((Date.parse(iso)-Date.parse(st))/864e5); }
-function fmt(v,d){ if(v==null||v==="") return "—"; return Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmt(v,d){ if(v==null||v==="") return "—"; return Number(v).toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function fmtV(p,t){ const v=t[p.k]; if(v==null) return "—"; const q=(t.qual||{})[p.k]; return (q||"")+fmt(v,p.d); }
 function parseNum(s){ s=String(s??"").trim(); if(!s) return {v:null}; let q=""; if(/^[<>]/.test(s)){ q=s[0]; s=s.slice(1).trim(); }
-  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,""); s=s.replace(",","."); const v=Number(s); return isNaN(v)?{v:null,bad:true}:{v,q}; }
-function minutes(t){ const m=String(t||"").match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i); return m? (+m[1])*60+(+(m[2]||0)) : 0; }
+  if(DEC!=="."&&/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,""); s=s.replace(",","."); const v=Number(s); return isNaN(v)?{v:null,bad:true}:{v,q}; }
+function minutes(t){ const m=String(t||"").match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i); if(!m) return 0; let h=+m[1]; if(/\d\s*p\.?\s?m\b/i.test(String(t))&&h<12) h+=12; return h*60+(+(m[2]||0)); }
 const tkey = t => t.date + String(minutes(t.time)).padStart(4,"0");
 function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
   if(x>=p.ok[0]-1e-9 && x<=p.ok[1]+1e-9) return "ok"; if(x>=p.w[0]-1e-9 && x<=p.w[1]+1e-9) return "warn"; return "bad"; }
-const SLAB = {ok:"No alvo", warn:"Atenção", bad:"Fora", none:"Sem dado"};
+const SLAB = {ok:tt("No alvo"), warn:tt("Atenção"), bad:tt("Fora"), none:tt("Sem dado")};
 /* v1.225: as fotos inteiras vão com "?v=2" no endereço. Assim o celular baixa de novo uma foto que ficou cortada por queda de sinal
    (o servidor manda guardar a foto por um ano, então atualizar o app não bastava). Miniaturas não mudam. */
 const PH_V="2";
@@ -359,23 +363,24 @@ const Q={items:[], busy:false, ready:false,
   canSend(){ return !S.ro&&!S.off&&!!S.db&&!!S.session&&!S.session.offline&&!!Q.uid()&&!!S.dataReady&&!!S.tanksFresh&&navigator.onLine!==false; },
   async flush(){ if(Q.busy||!Q.ready||!Q.canSend()) return; const list=Q.mine().filter(i=>!i.err); if(!list.length) return; Q.busy=true; let sent=0, failed=0;
     try{ for(const it of list){ if(!Q.canSend()) break;
-        if(!(S.tanks||[]).some(t=>t.id===it.tank)){ it.err="O aquário deste teste não existe mais."; await OFF.qPut(it); failed++; if(window.tyUso) tyUso.ev("fila_falhou","sem_aquario"); continue; }
+        if(!(S.tanks||[]).some(t=>t.id===it.tank)){ it.err=tt("O aquário deste teste não existe mais."); await OFF.qPut(it); failed++; if(window.tyUso) tyUso.ev("fila_falhou","sem_aquario"); continue; }
         try{ await S.db.doc("tests/"+it.id).set(it.data,it.tank); }
         catch(e){ if(netErr(e)) break; it.err=errMsg(e); await OFF.qPut(it).catch(()=>{}); failed++; if(window.tyUso) tyUso.ev("fila_falhou","recusado"); continue; }
         Q.items=Q.items.filter(i=>i.id!==it.id); await OFF.qDel(it.id).catch(()=>{}); sent++; if(window.tyUso) tyUso.ev("fila_enviou");
         try{ if(it.tank===S.tank){ S.rmLink=it.rm||null; await rmAfterTest(it.data,it.id); } else if(it.rm&&rmGet(it.rm)) await rmMark(it.rm,"done",{tid:it.id},true); }catch(_){ } }
     } finally{ Q.busy=false; }
-    if(sent||failed){ Q.refresh(); toast(failed?(failed===1?"1 teste não subiu. Abra o teste em Parâmetros.":failed+" testes não subiram. Abra em Parâmetros."):(sent===1?"1 teste enviado":sent+" testes enviados"),!!failed); } }
+    if(sent||failed){ Q.refresh(); toast(failed?ttn(failed,"{n} teste não subiu. Abra o teste em Parâmetros.","{n} testes não subiram. Abra em Parâmetros."):ttn(sent,"{n} teste enviado","{n} testes enviados"),!!failed); } }
 };
-function offLabel(){ if(S.early) return "Atualizando…"; if(!S.offAt) return "Sem conexão · mostrando a última cópia salva · testes novos ficam guardados";
+function offLabel(){ if(S.early) return tt("Atualizando…"); if(!S.offAt) return tt("Sem conexão · mostrando a última cópia salva · testes novos ficam guardados");
   const d=new Date(S.offAt), n=new Date(), day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
-  const diff=Math.round((day(n)-day(d))/864e5), hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-  const when=diff===0?"de hoje":diff===1?"de ontem":"de "+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-  return `Sem conexão · dados ${when} às ${hm} · testes novos ficam guardados`; }
+  const diff=Math.round((day(n)-day(d))/864e5), hm=tTime(d);
+  if(diff===0) return tt("Sem conexão · dados de hoje às {h} · testes novos ficam guardados",{h:hm});
+  if(diff===1) return tt("Sem conexão · dados de ontem às {h} · testes novos ficam guardados",{h:hm});
+  return tt("Sem conexão · dados de {d} às {h} · testes novos ficam guardados",{d:tDate(S.offAt,true),h:hm}); }
 function renderOffbar(){ const el=document.getElementById("offbar"); if(!el) return; let t="";
-  if(!S.ro&&S.session&&!S.recovery){ if(S.off) t=offLabel(); else if(navigator.onLine===false) t="Sem conexão · testes novos ficam guardados; o resto espera a internet voltar";
+  if(!S.ro&&S.session&&!S.recovery){ if(S.off) t=offLabel(); else if(navigator.onLine===false) t=tt("Sem conexão · testes novos ficam guardados; o resto espera a internet voltar");
     const m=Q.mine(), bad=m.filter(i=>i.err).length, w=m.length-bad; const pq=[];
-    if(w) pq.push(w===1?"1 teste esperando internet":w+" testes esperando internet"); if(bad) pq.push(bad===1?"1 teste não subiu":bad+" testes não subiram");
+    if(w) pq.push(ttn(w,"{n} teste esperando internet","{n} testes esperando internet")); if(bad) pq.push(ttn(bad,"{n} teste não subiu","{n} testes não subiram"));
     if(pq.length) t=(t?t+" · ":"")+pq.join(" · "); }
   if(el.textContent!==t) el.textContent=t; }
 /* entra no modo offline com a cópia local; uid = conta logada (se houver). Só mostra a cópia da mesma conta. */
@@ -394,8 +399,8 @@ function leaveOffline(){ S.early=false; if(!S.off) return; S.off=false; document
 function offCheck(){ if(S.dataReady&&S.tanksFresh){ if(S.off) leaveOffline(); else OFF.saveSoon(); setTimeout(()=>Q.flush(),0); } }
 function totals(c){ const fs=(c.frags||[]).filter(f=>!INACTIVE.has(f.status)); const pc=catOf(c).polyps; return {frags:fs.length, polyps:pc?fs.reduce((a,f)=>a+(+f.polyps||0),0):0}; }
 function qtyOf(c){ const v=parseInt(c.qty,10); return v>0?v:1; }
-function statsLine(c,t){ const k=catOf(c); if(!k.frags&&!(c.frags||[]).length) return capWord(k)+(k.qty&&qtyOf(c)>1?` · ${qtyOf(c)} unidades`:"");
-  return `${t.frags} ${U(k,t.frags)}${hasPolyps(c)?` · ${t.polyps} pólipo${t.polyps===1?"":"s"}`:""}`; }
+function statsLine(c,t){ const k=catOf(c); if(!k.frags&&!(c.frags||[]).length) return capWord(k)+(k.qty&&qtyOf(c)>1?" · "+tt("{n} unidades",{n:tNum(qtyOf(c))}):"");
+  return `${t.frags} ${U(k,t.frags)}${hasPolyps(c)?" · "+ttn(t.polyps,"{n} pólipo","{n} pólipos"):""}`; }
 /* ícones: game-icons.net (Lorc, Delapouite e outros, CC BY 3.0); anêmona gerada para o Tank You */
 const CAT_ICON={
  "corais": "<path  d=\"M292.5 25.06c-.4 9.84-.9 19.71-1.4 29.59c-3.8-.38-7.7-2.4-12.3-5.8c-6.9-5.12-14-13.21-21.2-20.3L245 41.43c6.4 6.27 13.9 15 23 21.84c6.3 4.69 14.1 8.57 22.6 9.22c-1.1 37.51-.4 74.91 6.9 111.21c-10.9 14.4-19.6 31-26 48.2c-1 2.7-1.9 5.4-2.9 8.1c-13.4-6-27.7-15.6-41.6-26.8c-13.7-34-14.6-68.6 5-95.7c9.8-6 14.6-17.76 16-29.81l-17.9-2.09c-1 9.34-6.4 16.3-8.9 17.1c-.2.1-.4.1-.6.2l-.1-.1c0 .1-.1.1-.1.2c-1 .2-2.1-.1-4.5-1.7c-3-2.06-7.3-6.96-11.9-15.69l-16 8.32c5.4 10.37 11.1 17.57 17.6 22.17c1.5 1 3 1.8 4.5 2.5c-11.5 22.1-13.4 47.1-8.5 72c-.9-.8-1.7-1.7-2.6-2.5c-24.7-24.5-43.3-48.2-56.6-60.1c-.9-9.9-1.5-17.9-.9-24.5c.9-10.73 3.7-17.78 12.9-26.71l-12.6-12.88c-11.6 11.36-17.1 24.16-18.3 38.09c-.7 9.3.1 19.7 1.3 31c-21.3-11.9-41.34-21.2-66.46-27.5L54 123c25.1 6.3 44.29 15.5 66.7 28.4c6.9 6.1 29.3 33.1 55.8 59.4c24.2 24 52.8 48.7 84.8 60.8c-3.2 23.7-.9 47.2 9.9 67c-6.4 6.7-12 13.8-16.9 21.2c-2.7 4.1-5.1 8.2-7.4 12.4c-22.2-7.7-52.1-26.6-76.8-47.8c-.7-.6-1.4-1.3-2.2-1.9c.3-7.2 3.2-15.7 7.8-24c5.8-10.5 14.2-20.4 21.6-27.1L185.2 258c-8.9 8.1-18.3 19.2-25.2 31.7c-3.2 5.8-6 11.9-7.8 18.2c-7.1-7-13.5-13.9-18.7-20.2c-9.3-11.4-14.6-22.2-15-24.5c-7.3-38.6-10.7-51.1-40.03-90.9l-25.77 19c7.18 9.7 12.44 17.1 16.43 23.2c-13.82 1.5-29.01-2.2-37.78-10.2l-12.1 13.4c15.54 14.1 38.51 18.3 58.95 13.6c3.77 9.4 5.25 19.2 8.8 37.9c.28 1.5.64 2.9 1.05 4.4h-1.03c-19.91.8-37.54 11.6-51.15 26.6l13.32 12.1c14.08-15.5 29.07-23.8 47.67-20.2c3.34 5.2 7.34 10.3 11.84 15.8c10.9 13.3 24.9 27.4 40.5 40.8c10.9 9.3 22.5 18.3 34.3 26.4c-21.2 8.1-52.6 12.5-76.5 8.5l-3 17.7c11.6 2 24 2.6 36.3 1.8c-1.3 4.7-1.4 9.6-.5 14.1c2 10.1 8.7 18.7 17.7 24.8l10.1-14.8c-5.8-4-9.3-9.2-10.2-13.6s-.2-8.3 4.8-13.1c14.7-2.8 28.5-7.4 39.7-13.8c10.7 6.1 21.5 11.3 32.1 15c-11.2 32.6-13 64.6-13.7 84.6h32c.9-27.3 4.6-72.3 28.7-108.8c9.8-14.8 22.6-28.5 40.5-39.3c23.6 4.6 46.6 9.7 67.6 17c-1.8 9.6-7.9 14.5-15.2 22.9c-3.8 4.5-7.9 10-9.8 17.3c-2 7.3-1.7 16 1.5 25.9l17.2-5.4c-2.5-7.6-2.3-12.2-1.4-15.8c1-3.6 3-6.6 6.2-10.2c5.4-6.3 14.8-14.4 18.4-28c10.2 4.5 19.8 9.7 28.6 16l10.4-14.7c-28-20-61.5-30.2-96-37.7c22.6-7.8 50.9-11.8 86.9-10.6c5.4 11.5 16.1 21.7 29.2 30l9.7-15.2c-17.3-11-25.5-23.9-24.7-32.6c.5-4.4 2.9-8.9 9.4-13.9c6.6-5 17.4-10.1 33.3-14l-4.4-17.5c-17.4 4.3-30.4 10-39.9 17.2c-5.2 4.1-9.5 8.8-12.2 13.9c-4.9-.1-9.4-.2-13.9-.1c-13.4.1-26 1-37.9 2.5c19.8-24 31.8-51.9 36.1-83l-17.7-2.5c-1.9 13-5.1 25.2-9.9 36.8c-5.5-.6-10.4-2.9-14.6-6.2c-5.8-4.7-9.9-11.6-11.1-17.7l-17.7 3.6c2.2 10.7 8.4 20.8 17.5 28.1c5 4 11.2 7.2 17.7 8.9c-7.8 13.8-18.1 26.4-30.9 38.1c-22.5 5.9-41.5 14.8-57.4 25.6c-6.7-19.3-5-47 4.9-73.8c10.6-28.4 29.9-54.2 49.9-66.7c4.9 2.1 10.4 3.1 15.7 3.4c11 .6 22.7-1.3 33.7-4c22.1-5.3 41.6-13.9 41.6-13.9l-7.2-16.5s-18.5 8.1-38.6 12.9c-10 2.4-20.4 4-28.5 3.5c-8-.4-12.5-2.5-14.6-5.7c-.8-1.3-1.2-3.8.6-8.6c1.8-4.9 5.6-11 9.9-16.7c8.5-11.3 18.6-20.8 18.6-20.8l-12.2-13.16S359.2 107.1 349.5 120c-4.9 6.5-9.5 13.6-12.3 21.2c-.9 2.4-1.6 4.9-2 7.5c-8.1 4.8-15.7 10.7-22.6 17.5c-6.8-44.5-4.3-92.12-2.2-140.32z\"/>",
@@ -419,8 +424,8 @@ function realFor(c,light){
 }
 function photosFor(c,light){ const out=realFor(c,light); refIds(c).forEach(id=>{ if(!out.includes(id)) out.push(id); }); return out; }
 /* etiquetas sobre a foto: uma linha só no topo; à esquerda luz, data e contagem, à direita "referência". Quebra de linha em vez de sobrepor. */
-function ltTag(l){ return `<span class="tag tagl"><span class="dot ${l}"></span>${l==="blue"?"Azul":"Branca"}</span>`; }
-const REF_TAG=`<span class="tag tagref" title="Foto da internet">Da internet</span>`;
+function ltTag(l){ return `<span class="tag tagl"><span class="dot ${l}"></span>${l==="blue"?tt("Azul"):tt("Branca")}</span>`; }
+const REF_TAG=`<span class="tag tagref" title="${tt("Foto da internet")}">${tt("Da internet")}</span>`;
 function tagRow(left,right){ return (left?`<span class="trow${right?" wref":""}">${left}</span>`:"")+(right||""); }
 function tapPh(h,attrs){ return h.replace('<div class="ph','<div '+attrs+' role="button" class="ph tap'); }
 function photoBox(c, light, extraTag, frag, rotate){
@@ -429,24 +434,24 @@ function photoBox(c, light, extraTag, frag, rotate){
     const list=a.map(id=>[id,light]).concat(bo.map(id=>[id,o]),rf.map(id=>[id,""]));
     if(list.length>1){
       const mixed=a.length&&bo.length;
-      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" ${thumbSrc(id)} alt="${esc(c.name)}${l?` sob luz ${l==="blue"?"azul":"branca"}`:", foto da internet"}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${list.length} fotos</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
+      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" ${thumbSrc(id)} alt="${!l?tt("{n}, foto da internet",{n:esc(c.name)}):l==="blue"?tt("{n} sob luz azul",{n:esc(c.name)}):tt("{n} sob luz branca",{n:esc(c.name)})}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${tt("{n} fotos",{n:list.length})}</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
     }
   }
   let pick = null;
   if(frag){ const p=frag.photos||{}; const o=light==="blue"?"white":"blue"; if(p[light]) pick={id:p[light],fallback:false}; else if(p[o]) pick={id:p[o],fallback:true}; }
   if(!pick) pick = coverFor(c, light);
   const k=catOf(c);
-  if(!pick) return `<div class="ph empty k-${k.k}" aria-label="${esc(capWord(k))} sem foto" role="img">${catIcon(k.k)}${extraTag||""}</div>`;
+  if(!pick) return `<div class="ph empty k-${k.k}" aria-label="${tt("{c} sem foto",{c:esc(capWord(k))})}" role="img">${catIcon(k.k)}${extraTag||""}</div>`;
   const isRef=isRefPh(c,pick.id);
   const tag = tagRow(pick.fallback&&!isRef ? ltTag(light==="blue"?"white":"blue") : "", isRef?REF_TAG:"");
-  return `<div class="ph"><img data-pid="${esc(pick.id)}" ${thumbSrc(pick.id)} alt="${esc(c.name)}${isRef?", foto da internet":` sob luz ${(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?"azul":"branca"}`}" loading="lazy">${tag}${extraTag||""}</div>`;
+  return `<div class="ph"><img data-pid="${esc(pick.id)}" ${thumbSrc(pick.id)} alt="${isRef?tt("{n}, foto da internet",{n:esc(c.name)}):(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?tt("{n} sob luz azul",{n:esc(c.name)}):tt("{n} sob luz branca",{n:esc(c.name)})}" loading="lazy">${tag}${extraTag||""}</div>`;
 }
 let toastT; function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast on"+(err?" err":""); clearTimeout(toastT); toastT=setTimeout(()=>t.className="toast",err?4200:1600); }
-function errMsg(e){ const c=e&&e.code; if(e&&/^Sem conexão/.test(e.message||"")) return e.message; if(c==="conflict") return "Não salvei, porque a ficha mudou em outro aparelho."; if(c==="42501"||/row-level security|Unauthorized|403/i.test((e&&e.message)||"")) return "Sem permissão: entre com a sua conta."; if(e&&/Failed to fetch|NetworkError/i.test(e.message||"")) return "Sem conexão. Tente de novo."; if(c==="quota_exceeded") return "Espaço do banco cheio: apague registros antigos."; if(c==="invalid_argument") return "Não foi possível salvar: sem permissão de edição ou dado inválido."; if(c==="resource_exhausted") return "Muitas alterações seguidas. Espere alguns segundos."; return "Falha ao salvar. Tente de novo."; }
+function errMsg(e){ const c=e&&e.code; const em=String((e&&e.message)||""); if(e&&(/^Sem conexão/.test(em)||em.indexOf(tt("Sem conexão"))===0)) return em; if(c==="conflict") return tt("Não salvei, porque a ficha mudou em outro aparelho."); if(c==="42501"||/row-level security|Unauthorized|403/i.test(em)) return tt("Sem permissão: entre com a sua conta."); if(e&&/Failed to fetch|NetworkError/i.test(em)) return tt("Sem conexão. Tente de novo."); if(c==="quota_exceeded") return tt("Espaço do banco cheio: apague registros antigos."); if(c==="invalid_argument") return tt("Não foi possível salvar: sem permissão de edição ou dado inválido."); if(c==="resource_exhausted") return tt("Muitas alterações seguidas. Espere alguns segundos."); return tt("Falha ao salvar. Tente de novo."); }
 function setBanner(t){ $("#banner").textContent = t||""; }
-function lightSeg(){ return `<div class="seg" role="group" aria-label="Luz da foto">
-  <button data-act="light" data-l="blue" aria-pressed="${S.light==="blue"}"><span class="dot blue"></span>Azul</button>
-  <button data-act="light" data-l="white" aria-pressed="${S.light==="white"}"><span class="dot white"></span>Branca</button></div>`; }
+function lightSeg(){ return `<div class="seg" role="group" aria-label="${tt("Luz da foto")}">
+  <button data-act="light" data-l="blue" aria-pressed="${S.light==="blue"}"><span class="dot blue"></span>${tt("Azul")}</button>
+  <button data-act="light" data-l="white" aria-pressed="${S.light==="white"}"><span class="dot white"></span>${tt("Branca")}</button></div>`; }
 
 /* ---------- views ---------- */
 function sortedTests(){ return S.tests.slice().sort((a,b)=>tkey(a)<tkey(b)?-1:1); }
@@ -458,66 +463,66 @@ function latestFor(p){ const ts=sortedTests(); for(let i=ts.length-1;i>=0;i--){ 
 function lastCards(){
   const t=lastTestRec(), a=lastTpaRec();
   const n=t?daysSince(t.date):null; const tone=n==null?"":n<=7?"ok":n<=14?"warn":"bad";
-  const big=n==null?"—":n<=0?"hoje":n===1?"ontem":n+" dias";
+  const big=n==null?"—":n<=0?tt("hoje"):n===1?tt("ontem"):tt("{n} dias",{n:tNum(n)});
   const lh=S.ro&&!roView("parametros")?"":' href="#parametros"';
-  const c1=`<a class="card pn-lc ${tone?"t-"+tone:""}"${lh}><span class="pn-lk">Último teste</span><span class="pn-lv">${big}</span><span class="pn-ls small muted">${t?fmtDate(t.date):"Nenhum teste registrado"}</span></a>`;
+  const c1=`<a class="card pn-lc ${tone?"t-"+tone:""}"${lh}><span class="pn-lk">${tt("Último teste")}</span><span class="pn-lv">${big}</span><span class="pn-ls small muted">${t?fmtDate(t.date):tt("Nenhum teste registrado")}</span></a>`;
   const m=a?daysSince(a.date):null;
-  const c2=`<a class="card pn-lc"${lh}><span class="pn-lk">Última TPA</span><span class="pn-lv num">${a?esc(String(a.tpaL).replace(".",","))+" L":"—"}</span><span class="pn-ls small muted">${a?fmtDate(a.date)+(m>0?" · há "+m+(m===1?" dia":" dias"):" · hoje"):"Nenhuma TPA registrada"}</span></a>`;
+  const c2=`<a class="card pn-lc"${lh}><span class="pn-lk">${tt("Última TPA")}</span><span class="pn-lv num">${a?esc(tNum(a.tpaL))+" L":"—"}</span><span class="pn-ls small muted">${a?fmtDate(a.date)+" · "+(m>0?ttn(m,"há {n} dia","há {n} dias"):tt("hoje")):tt("Nenhuma TPA registrada")}</span></a>`;
   return c1+c2;
 }
 /* ---------- compartilhamento por link (v1.161) ----------
    Dono: tabela shares (RLS só do dono). Visitante: função share_view(token) devolve só o aquário escolhido e as páginas marcadas (v1.176), sem valores pagos, preços e ex-habitantes. */
-const OFF_OK=new Set(["newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore"]);
+const OFF_OK=new Set(["lang","newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore"]);
 const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore"]);
 
 function modalTest(){
   const P=!S.editTest&&S.testPre; const t=S.editTest||Object.assign({date:today(),time:"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
-  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Teste de água">
-    <div class="mhead"><h2>${isNew?"Registrar teste ou TPA":"Editar registro"}</h2><button class="btn" data-act="close">Fechar</button></div>
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${tt("Teste de água")}">
+    <div class="mhead"><h2>${tt(isNew?"Registrar teste ou TPA":"Editar registro")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <form class="mbody" id="testform">
-      ${rmL?`<div class="t-rmlink">Lembrete: <b>${esc(rmL.name)}</b>. Salvar este registro marca o lembrete como feito.</div>`:""}
-      ${t._pend?`<div class="t-pend" role="status">${t._err?`Este teste não subiu: ${esc(t._err)} Toque em Salvar para tentar de novo ou em Descartar.`:"Este teste está guardado no aparelho e sobe sozinho quando a internet voltar."}</div>`:(isNew&&(S.off||navigator.onLine===false))?`<div class="t-pend" role="status">Sem conexão: o teste fica guardado no aparelho e sobe sozinho quando a internet voltar.</div>`:""}
+      ${rmL?`<div class="t-rmlink">${tt("Lembrete: <b>{n}</b>. Salvar este registro marca o lembrete como feito.",{n:esc(rmL.name)})}</div>`:""}
+      ${t._pend?`<div class="t-pend" role="status">${t._err?tt("Este teste não subiu: {e} Toque em Salvar para tentar de novo ou em Descartar.",{e:esc(t._err)}):tt("Este teste está guardado no aparelho e sobe sozinho quando a internet voltar.")}</div>`:(isNew&&(S.off||navigator.onLine===false))?`<div class="t-pend" role="status">${tt("Sem conexão: o teste fica guardado no aparelho e sobe sozinho quando a internet voltar.")}</div>`:""}
       <div class="form">
-        <div class="field"><label for="t-date">Data</label><input id="t-date" name="date" type="date" required value="${esc(t.date)}"></div>
-        <div class="field"><label for="t-time">Hora</label><input id="t-time" name="time" placeholder="~20h30" value="${esc(t.time||"")}"></div>
-        ${isNew&&!S.ro&&!S.off?`<div class="field wide"><button type="button" class="btn" data-act="icpimport">Importar laudo ICP (PDF)</button></div>`:""}
+        <div class="field"><label for="t-date">${tt("Data")}</label><input id="t-date" name="date" type="date" required value="${esc(t.date)}"></div>
+        <div class="field"><label for="t-time">${tt("Hora")}</label><input id="t-time" name="time" placeholder="${tt("~20h30")}" value="${esc(t.time||"")}"></div>
+        ${isNew&&!S.ro&&!S.off?`<div class="field wide"><button type="button" class="btn" data-act="icpimport">${tt("Importar laudo ICP (PDF)")}</button></div>`:""}
         ${tFields(t)}
-        <div class="field wide tpa-f"><label class="tpa-ck"><input type="checkbox" id="t-tpa" name="tpa" ${t.tpa?"checked":""} onchange="document.getElementById('t-tpal-f').hidden=!this.checked"> Fiz TPA</label>
-          <div id="t-tpal-f" ${t.tpa?"":"hidden"}><label for="t-tpal">Litros trocados</label><input id="t-tpal" name="tpal" inputmode="decimal" autocomplete="off" placeholder="ex.: 20" value="${t.tpaL!=null?esc(String(t.tpaL).replace(".",",")):""}"></div></div>
-        <div class="field wide"><label for="t-obs">Observações</label><textarea id="t-obs" name="obs" placeholder="TPA, dosagens, novos corais, comportamento…">${esc(t.obs||"")}</textarea></div>
+        <div class="field wide tpa-f"><label class="tpa-ck"><input type="checkbox" id="t-tpa" name="tpa" ${t.tpa?"checked":""} onchange="document.getElementById('t-tpal-f').hidden=!this.checked"> ${tt("Fiz TPA")}</label>
+          <div id="t-tpal-f" ${t.tpa?"":"hidden"}><label for="t-tpal">${tt("Litros trocados")}</label><input id="t-tpal" name="tpal" inputmode="decimal" autocomplete="off" placeholder="${tt("ex.: 20")}" value="${t.tpaL!=null?esc(String(t.tpaL).replace(".",DEC)):""}"></div></div>
+        <div class="field wide"><label for="t-obs">${tt("Observações")}</label><textarea id="t-obs" name="obs" placeholder="${tt("TPA, dosagens, novos corais, comportamento…")}">${esc(t.obs||"")}</textarea></div>
       </div>
-      <span class="small muted">Use vírgula ou ponto. Para leituras abaixo da escala do kit, digite “&lt;0,01”. Campos vazios ficam sem medição. Para registrar só a TPA, marque “Fiz TPA” e deixe os parâmetros vazios.</span>
+      <span class="small muted">${tt("Use vírgula ou ponto. Para leituras abaixo da escala do kit, digite “&lt;0,01”. Campos vazios ficam sem medição. Para registrar só a TPA, marque “Fiz TPA” e deixe os parâmetros vazios.")}</span>
       <div class="toolbar" style="justify-content:space-between">
-        ${isNew?"<span></span>":`<button type="button" class="btn ghost danger" data-act="deltest">${S.confirm.test?(t._pend?"Toque de novo para descartar":"Toque de novo para apagar"):(t._pend?"Descartar":"Apagar teste")}</button>`}
-        <button type="submit" class="btn primary">Salvar</button></div>
+        ${isNew?"<span></span>":`<button type="button" class="btn ghost danger" data-act="deltest">${tt(S.confirm.test?(t._pend?"Toque de novo para descartar":"Toque de novo para apagar"):(t._pend?"Descartar":"Apagar teste"))}</button>`}
+        <button type="submit" class="btn primary">${tt("Salvar")}</button></div>
     </form></div></div>`;
 }
 function ncThumb(light){
   const id=S.nc.cover[light]; const isRef=S.nc.gallery.some(g=>g.id===id&&g.ref);
-  return `<div class="ncph"><div class="ph ${id?"":"empty tap k-"+((GROUP_CAT[S.nc.group]||CATS[0]).k)}" ${id?"":`data-act="ncphoto" data-l="${light}" role="button" aria-label="Enviar foto ${light==="blue"?"azul":"branca"}"`}>${id?`<img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="">`:`<span class="small">sem foto</span>`}${tagRow("",isRef?REF_TAG:"")}</div>
-    <span class="small"><span class="dot ${light}"></span> ${light==="blue"?"Azul":"Branca"}</span>
-    <button class="btn sm" type="button" data-act="ncphoto" data-l="${light}">${id?"Trocar":"Enviar"}</button></div>`;
+  return `<div class="ncph"><div class="ph ${id?"":"empty tap k-"+((GROUP_CAT[S.nc.group]||CATS[0]).k)}" ${id?"":`data-act="ncphoto" data-l="${light}" role="button" aria-label="${light==="blue"?tt("Enviar foto azul"):tt("Enviar foto branca")}"`}>${id?`<img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="">`:`<span class="small">${tt("sem foto")}</span>`}${tagRow("",isRef?REF_TAG:"")}</div>
+    <span class="small"><span class="dot ${light}"></span> ${light==="blue"?tt("Azul"):tt("Branca")}</span>
+    <button class="btn sm" type="button" data-act="ncphoto" data-l="${light}">${tt(id?"Trocar":"Enviar")}</button></div>`;
 }
 function modalNewCoral(){
   const n=S.nc;
-  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Novo coral">
-    <div class="mhead"><h2>Adicionar coral</h2><button class="btn" data-act="close">Fechar</button></div>
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${tt("Novo coral")}">
+    <div class="mhead"><h2>${tt("Adicionar coral")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <form class="mbody" id="coralform">
       <div class="form">
-        <div class="field wide"><label for="n-name">Nome</label><input id="n-name" data-nc="name" required value="${esc(n.name)}" placeholder="Zoanthus Utter Chaos"></div>
-        <div class="field"><label for="n-group">Grupo</label><select id="n-group" data-nc="group">${CATS[0].groups.map(g=>`<option value="${g}" ${n.group===g?"selected":""}>${GROUP_LABEL[g]}</option>`).join("")}</select></div>
+        <div class="field wide"><label for="n-name">${tt("Nome")}</label><input id="n-name" data-nc="name" required value="${esc(n.name)}" placeholder="Zoanthus Utter Chaos"></div>
+        <div class="field"><label for="n-group">${tt("Grupo")}</label><select id="n-group" data-nc="group">${CATS[0].groups.map(g=>`<option value="${g}" ${n.group===g?"selected":""}>${GROUP_LABEL[g]}</option>`).join("")}</select></div>
         ${speciesField("n","data-nc",n.group,n.species,n.spOther)}
-        <div class="field"><label for="n-polyps">Pólipos/bocas na primeira muda</label><input id="n-polyps" data-nc="polyps" type="number" min="0" value="${esc(n.polyps)}"></div>
-        <div class="field"><label for="n-origin">Origem</label><input id="n-origin" data-nc="origin" value="${esc(n.origin)}" placeholder="Loja, leilão, display…"></div>
-        <div class="field"><label for="n-dip">Dip feito em</label><input id="n-dip" data-nc="dippedAt" type="date" value="${esc(n.dippedAt)}"></div>
+        <div class="field"><label for="n-polyps">${tt("Pólipos/bocas na primeira muda")}</label><input id="n-polyps" data-nc="polyps" type="number" min="0" value="${esc(n.polyps)}"></div>
+        <div class="field"><label for="n-origin">${tt("Origem")}</label><input id="n-origin" data-nc="origin" value="${esc(n.origin)}" placeholder="${tt("Loja, leilão, display…")}"></div>
+        <div class="field"><label for="n-dip">${tt("Dip feito em")}</label><input id="n-dip" data-nc="dippedAt" type="date" value="${esc(n.dippedAt)}"></div>
       </div>
-      <div class="sec"><h3>Fotos (opcional)</h3>
-        <div class="ncphotos">${ncThumb("blue")}${ncThumb("white")}</div>${(()=>{ const r=S.nc.gallery.filter(g=>g.ref).length; return r?`<span class="small muted">+ ${r} foto${r>1?"s":""} da internet</span>`:""; })()}
-        <div><button class="btn sm ghost" type="button" data-act="webtoggle" aria-expanded="${!!S.webOpen}">Buscar na internet</button></div>
+      <div class="sec"><h3>${tt("Fotos (opcional)")}</h3>
+        <div class="ncphotos">${ncThumb("blue")}${ncThumb("white")}</div>${(()=>{ const r=S.nc.gallery.filter(g=>g.ref).length; return r?`<span class="small muted">${ttn(r,"+ {n} foto da internet","+ {n} fotos da internet")}</span>`:""; })()}
+        <div><button class="btn sm ghost" type="button" data-act="webtoggle" aria-expanded="${!!S.webOpen}">${tt("Buscar na internet")}</button></div>
         ${S.webOpen?webPanel({name:n.name||""}):""}
       </div>
-      <span class="small muted">Coral de terceiros entra só depois de dip e inspeção.</span>
-      <div class="toolbar" style="justify-content:flex-end"><button type="submit" class="btn primary" ${S.saving?"disabled":""}>Adicionar</button></div>
+      <span class="small muted">${tt("Coral de terceiros entra só depois de dip e inspeção.")}</span>
+      <div class="toolbar" style="justify-content:flex-end"><button type="submit" class="btn primary" ${S.saving?"disabled":""}>${tt("Adicionar")}</button></div>
     </form></div></div>`;
 }
 /* carrossel em loop: uma cópia da última foto antes da primeira e uma da primeira depois da última;
@@ -561,10 +566,10 @@ function renderModal(){
 }
 /* fechar sempre responde: sem alterações fecha; com alterações pergunta uma vez (nunca salva sozinho) */
 function askDiscard(onDiscard){ const host=$("#askhost"); if(!host||host.innerHTML) return;
-  host.innerHTML=`<div class="overlay ask-ov sheet-ov" data-ask="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="Descartar alterações?">
-    <div class="mhead"><h2>Descartar alterações?</h2></div>
-    <div class="mbody"><p class="small muted">O que você mudou ainda não foi salvo.</p>
-      <div class="toolbar"><button class="btn primary danger-bg" type="button" data-ask="go">Descartar</button><button class="btn ghost" type="button" data-ask="no">Continuar editando</button></div></div></div></div>`;
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" data-ask="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${tt("Descartar alterações?")}">
+    <div class="mhead"><h2>${tt("Descartar alterações?")}</h2></div>
+    <div class="mbody"><p class="small muted">${tt("O que você mudou ainda não foi salvo.")}</p>
+      <div class="toolbar"><button class="btn primary danger-bg" type="button" data-ask="go">${tt("Descartar")}</button><button class="btn ghost" type="button" data-ask="no">${tt("Continuar editando")}</button></div></div></div></div>`;
   S.askOpen=true;
   host.querySelector('[data-ask="bg"]').addEventListener("click",e=>{ e.stopPropagation(); const a=e.target.closest("[data-ask]"); if(!a) return; const k=a.dataset.ask;
     if(k==="bg"&&e.target!==a) return; askClose(); if(k==="go") onDiscard(); }); }
@@ -573,7 +578,7 @@ function coralChanged(){ if(S.modalKind!=="coral"||!S.draft) return false; if(!S
   if((S.newUploads||[]).length) return true; return JSON.stringify(S.draft)!==S.draftOrig; }
 function closeModal(){
   if(S.askOpen) return;
-  if(S.merge&&S.modalKind==="coral"){ if(S.saving) return; S.merge=null; S.dirty=false; S.confirmClose=false; closeModalNow(true); toast("Aglutinação desfeita. Nada foi alterado."); return; }
+  if(S.merge&&S.modalKind==="coral"){ if(S.saving) return; S.merge=null; S.dirty=false; S.confirmClose=false; closeModalNow(true); toast(tt("Aglutinação desfeita. Nada foi alterado.")); return; }
   if(S.saving) return;
   if(S.modalKind==="tank"){ if(tkDirty()) askDiscard(()=>closeTankForm()); else closeTankForm(); return; }
   if(S.modalKind==="tanks"){ const go=()=>{ S.tkOrder=null; closeModalNow(); }; if(orderDirty()) askDiscard(go); else go(); return; }
@@ -625,28 +630,28 @@ function suggHTML(q){ const n=normTxt(q).trim(); if(n.length<3) return "";
   for(let k=tk.length;!all.length&&k>0;k--){ const ws=tk.slice(0,k).filter(w=>w.length>=3||k===1); if(!ws.length) continue; m=ws.join(" "); all=SP_INDEX.filter(x=>ws.every(w=>x.n.includes(w))); }
   const hits=all.slice(0,12); if(!hits.length) return "";
   return hits.map(x=>{ const l=spLabel(x.sp), K=GROUP_CAT[x.g]; const ws=m.split(" "); const al=ws.every(w=>x.b.includes(w))?"":(x.x.find(t=>ws.some(w=>normTxt(t).includes(w)))||"");
-    return `<button type="button" class="sugg" data-act="sugpick" data-g="${esc(x.g)}" data-sp="${esc(x.sp)}"><span>${esc(l.pop?l.pop.charAt(0).toUpperCase()+l.pop.slice(1):l.sci)}${al?` <span class="muted">· ${esc(al)}</span>`:""}</span><span class="small muted">${l.pop?`<i>${esc(l.sci)}</i> · `:""}${esc(K.l)}${K.groups.length>1?" · "+esc(GROUP_SHORT[x.g]):""}</span>${legChip(legOf({species:x.sp,group:x.g}))}</button>`; }).join("")+(all.length>hits.length?`<div class="small muted" style="padding:8px 12px">Mais ${all.length-hits.length} resultado${all.length-hits.length===1?"":"s"}: continue digitando</div>`:""); }
+    return `<button type="button" class="sugg" data-act="sugpick" data-g="${esc(x.g)}" data-sp="${esc(x.sp)}"><span>${esc(l.pop?l.pop.charAt(0).toUpperCase()+l.pop.slice(1):l.sci)}${al?` <span class="muted">· ${esc(al)}</span>`:""}</span><span class="small muted">${l.pop?`<i>${esc(l.sci)}</i> · `:""}${esc(K.l)}${K.groups.length>1?" · "+esc(GROUP_SHORT[x.g]):""}</span>${legChip(legOf({species:x.sp,group:x.g}))}</button>`; }).join("")+(all.length>hits.length?`<div class="small muted" style="padding:8px 12px">${ttn(all.length-hits.length,"Mais {n} resultado: continue digitando","Mais {n} resultados: continue digitando")}</div>`:""); }
 function updateSugg(q){ const b=$("#cf-sugg"); if(!b) return; const h=suggHTML(q); b.innerHTML=h; b.hidden=!h; if(h) requestAnimationFrame(()=>{ const ov=b.closest(".overlay"), bar=$("#savebar"); if(!ov) return; const r=b.getBoundingClientRect(), lim=(bar?bar.getBoundingClientRect().top:innerHeight)-8; if(r.bottom>lim){ const md=ov.classList.contains("ed-stack")&&b.closest(".modal"); const sc=md&&md.scrollHeight>md.clientHeight+1?md:ov; sc.scrollTop+=Math.min(r.bottom-lim, r.top-80); } }); }
 function saveCoral(){ if(!S.draft) return; S.dirty=true; S.confirmClose=false; updateSaveBar(); }
 function saveBar(){
   if(S.merge) return mergeBar();
-  if(S.isNew){ const w=S.draft&&S.draft.wish; return `<div class="mfoot dirty edit" id="savebar"><span class="st">${S.saving?"Adicionando…":w?"Ainda não adicionado à Wishlist":"Novo habitante ainda não adicionado"}</span>
-    <button class="btn ghost" data-act="close" ${S.saving?"disabled":""}>Cancelar</button>
-    <button class="btn primary" data-act="savecoral" ${S.saving?"disabled":""}>${w?"Adicionar à Wishlist":"Adicionar habitante"}</button></div>`; }
-  return `<div class="mfoot ${S.dirty?"dirty":""} edit" id="savebar"><span class="st">${S.saving?"Salvando…":S.dirty?"Alterações não salvas":"Tudo salvo"}</span>
-    <button class="btn ghost" data-act="discard" data-close="1" ${S.dirty&&!S.saving?"":"disabled"}>Descartar</button>
-    <button class="btn primary" data-act="savecoral" ${S.dirty&&!S.saving?"":"disabled"}>Salvar alterações</button></div>`;
+  if(S.isNew){ const w=S.draft&&S.draft.wish; return `<div class="mfoot dirty edit" id="savebar"><span class="st">${tt(S.saving?"Adicionando…":w?"Ainda não adicionado à Wishlist":"Novo habitante ainda não adicionado")}</span>
+    <button class="btn ghost" data-act="close" ${S.saving?"disabled":""}>${tt("Cancelar")}</button>
+    <button class="btn primary" data-act="savecoral" ${S.saving?"disabled":""}>${tt(w?"Adicionar à Wishlist":"Adicionar habitante")}</button></div>`; }
+  return `<div class="mfoot ${S.dirty?"dirty":""} edit" id="savebar"><span class="st">${tt(S.saving?"Salvando…":S.dirty?"Alterações não salvas":"Tudo salvo")}</span>
+    <button class="btn ghost" data-act="discard" data-close="1" ${S.dirty&&!S.saving?"":"disabled"}>${tt("Descartar")}</button>
+    <button class="btn primary" data-act="savecoral" ${S.dirty&&!S.saving?"":"disabled"}>${tt("Salvar alterações")}</button></div>`;
 }
 function updateSaveBar(){ const b=$("#savebar"); if(b) b.outerHTML=saveBar(); }
 async function saveCoralNow(){
   if(S.merge){ await mergeCommit(); return; }
   if(!S.draft||!S.dirty||S.saving) return;
-  if(!String(S.draft.name||"").trim()){ S.confirmClose=false; renderModal(); toast("Informe o nome.",true); setTimeout(()=>{ const n=$("#cf-name"); if(n) n.focus(); },60); return; }
+  if(!String(S.draft.name||"").trim()){ S.confirmClose=false; renderModal(); toast(tt("Informe o nome."),true); setTimeout(()=>{ const n=$("#cf-name"); if(n) n.focus(); },60); return; }
   const id=S.draft.id; const c=clone(S.draft); delete c.id; c.updatedAt=new Date().toISOString();
   S.saving=true; updateSaveBar();
   const wasNew=S.isNew;
   try{ await S.db.doc("corals/"+id).set(c); S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.isNew=false;
-    const del=(S.pendingDeletes||[]).splice(0); if(del.length) trashPhotos(del.map(g=>({path:g.id,kind:"coral",ref_id:id,ref_name:c.name||"",item:g}))); toast(wasNew?(c.wish?"Adicionado à Wishlist":capWord(catOf(c))+(catOf(c).fem?" adicionada":" adicionado")):"Alterações salvas"); }
+    const del=(S.pendingDeletes||[]).splice(0); if(del.length) trashPhotos(del.map(g=>({path:g.id,kind:"coral",ref_id:id,ref_name:c.name||"",item:g}))); toast(wasNew?(c.wish?tt("Adicionado à Wishlist"):catOf(c).addMsg):tt("Alterações salvas")); }
   catch(e){ toast(errMsg(e),true); }
   finally{ S.saving=false; if(S.modalKind==="coral") renderModal(); }
 }
@@ -666,16 +671,17 @@ const A = {
   authmode(el){ S.authMode=el.dataset.m||"login"; render(); },
   changepass(){ S.recovery=true; S.recoveryForced=false; render(); },
   theme(el){ applyTheme(el.dataset.t); render(); },
+  lang(el){ const l=el.dataset.l; if(!LANGS[l]||l===LANG) return; if(window.tyUso&&!S.ro) tyUso.ev("trocou_idioma",l); langSet(l,S.sb,!!(S.session&&S.session.user&&S.session.user.id&&!S.session.offline)); }, /* v1.226 */
   usostats(){ if(!tyUso.isOn()){ tyUso.actions.usostats(); return; }
-    askSheet("Desligar as estatísticas de uso?",`<p class="small muted">As estatísticas não levam seu nome, seu e-mail nem nada do que você cadastra. Elas mostram quais partes do app são usadas e são importantes para melhorar o Tank You.</p><p class="small muted">Tem certeza de que quer desligar?</p>`,
-      `<button class="btn primary" type="button" data-ask="keep">Manter ligado</button><button class="btn ghost" type="button" data-ask="off">Desligar</button>`,
+    askSheet(tt("Desligar as estatísticas de uso?"),`<p class="small muted">${tt("As estatísticas não levam seu nome, seu e-mail nem nada do que você cadastra. Elas mostram quais partes do app são usadas e são importantes para melhorar o Tank You.")}</p><p class="small muted">${tt("Tem certeza de que quer desligar?")}</p>`,
+      `<button class="btn primary" type="button" data-ask="keep">${tt("Manter ligado")}</button><button class="btn ghost" type="button" data-ask="off">${tt("Desligar")}</button>`,
       k=>{ if(k==="off") tyUso.actions.usostats(); else tyUso.ev("manteve_estatisticas"); }); }, usodays(el){ tyUso.actions.usodays(el); }, usomine(){ tyUso.actions.usomine(); },
-  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","conta"); toast("Link enviado para o seu e-mail"); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
+  async sendreset(){ const email=S.session&&S.session.user&&S.session.user.email; if(!email) return; const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","conta"); toast(tt("Link enviado para o seu e-mail")); if(S.recovery&&!S.recoveryForced){ S.recovery=false; render(); } } },
   async savecoral(el){ await saveCoralNow(); if(!S.dirty && S.modalKind==="coral"){ closeModalNow(true); } },
   async discard(el){ await discardCoral(); if(el.dataset.close) closeModalNow(true); else renderModal(); },
   keepediting(){ S.confirmClose=false; renderModal(); },
-  async ncphoto(el){ if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return; }
-    const f=await pickFile(); if(!f) return; let src; try{ src=await loadImage(f); }catch(e){ toast("Formato de imagem não suportado. Use JPG ou PNG.",true); return; }
+  async ncphoto(el){ if(!S.sb||!S.session){ toast(tt("Entre na sua conta para enviar fotos."),true); return; }
+    const f=await pickFile(); if(!f) return; let src; try{ src=await loadImage(f); }catch(e){ toast(tt("Formato de imagem não suportado. Use JPG ou PNG."),true); return; }
     const cv=await openCropper(src); if(!cv) return; const l=await askLight(); if(!l) return;
     const id=await uploadCanvas(cv); if(!id||S.modalKind!=="newcoral") return; ncPlace(l,id,""); },
   webtoggle(){ S.webOpen=!S.webOpen; S.webBlob=null;S.webUrl=""; renderModal(); },
@@ -684,9 +690,9 @@ const A = {
     try{
       if(!S.webBlob&&url){ await webLoadUrl(url); }
       if(S.webBlob){ await importBlob(S.webBlob,S.webSrc||""); return; }
-      if(!url){ webSt("Cole o link ou a imagem primeiro.",true); toast("Cole o link ou a imagem primeiro.",true); }
-      else toast("Não consegui baixar essa imagem. Veja o aviso no bloco.",true);
-    }catch(err){ webSt(err.message||"Falha ao importar.",true); toast(err.message||"Falha ao importar.",true); }
+      if(!url){ webSt(tt("Cole o link ou a imagem primeiro."),true); toast(tt("Cole o link ou a imagem primeiro."),true); }
+      else toast(tt("Não consegui baixar essa imagem. Veja o aviso no bloco."),true);
+    }catch(err){ webSt(err.message||tt("Falha ao importar."),true); toast(err.message||tt("Falha ao importar."),true); }
   },
   cancelpass(){ S.recovery=false; render(); },
   delacct(){ S.delInfo=!S.delInfo; render(); },
@@ -732,7 +738,7 @@ const A = {
   pfback(){ if(!S.pf) return; const from=S.pf.from; S.pf=null; S.confirm={}; if(from==="chart"){ closeModalNow(); return; } S.modalKind="plist"; renderModal(); },
   pfdel(){ const f=S.pf, g=S.pl; if(!f||!g||!f.k) return; if(!S.confirm.pfdel){ pfRead(); S.confirm={pfdel:true}; renderModal(); return; }
     g.custom=g.custom.filter(c=>c.k!==f.k); g.order=g.order.filter(k=>k!==f.k); g.hidden=g.hidden.filter(k=>k!==f.k); g.addOthers=g.addOthers.filter(k=>k!==f.k); const from=f.from; S.pf=null; S.confirm={}; S.modalKind="plist"; if(from==="chart") plSave(); else renderModal(); },
-  icpimport(){ if(!S.db||S.ro){ toast("Banco indisponível nesta visualização.",true); return; } const go=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="application/pdf,.pdf"; i.style.display="none"; document.body.appendChild(i); i.addEventListener("change",()=>{ const f=i.files&&i.files[0]; i.remove(); if(f) odNeed("icp").then(()=>icpImport(f),odFail); }); i.click(); };
+  icpimport(){ if(!S.db||S.ro){ toast(tt("Banco indisponível nesta visualização."),true); return; } const go=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="application/pdf,.pdf"; i.style.display="none"; document.body.appendChild(i); i.addEventListener("change",()=>{ const f=i.files&&i.files[0]; i.remove(); if(f) odNeed("icp").then(()=>icpImport(f),odFail); }); i.click(); };
     if(S.testDirty) askDiscard(go); else go(); },
   icptrack(el){ const r=S.icp&&S.icp.rows[+el.dataset.i]; if(!r) return; r.track=!r.track; r.on=r.track; r.pu=r.u; renderModal(); },
   icpall(){ S.icpAll=true; renderModal(); },
@@ -743,9 +749,9 @@ const A = {
   tgrow(el){ const g=S.tg; if(!g||g.mode!=="all") return; S.tgAll=g; S.tg=tgOne(el.dataset.k,g.vals[el.dataset.k],"all"); renderModal(); tgShowSel(); },
   tgtype(el){ const g=S.tg; if(!g||g.mode!=="all") return; const sc=el.parentNode.scrollLeft; const k=el.dataset.v; if(k==="custom") return; const pr=TG_PRESETS.find(x=>x.k===k); g.vals=pr?tgResolve(pr):tgDef(); renderModal(); const c=$(".tg-cards"); if(c) c.scrollLeft=sc; },
   tgresetall(){ const g=S.tg; if(!g||g.mode!=="all") return; g.vals=tgDef(); renderModal(); },
-  tgreset(){ const g=S.tg; if(!g||g.mode!=="one") return; const p=tgP(g.k); g.lo=tgFmt(p,p.ok[0]); g.hi=tgFmt(p,p.ok[1]); g.hint="Padrão do app: "+p.alvo+"."; g.ax=tgAxis(g.k,p.ok[0],p.ok[1],tgLast(p)); renderModal(); },
+  tgreset(){ const g=S.tg; if(!g||g.mode!=="one") return; const p=tgP(g.k); g.lo=tgFmt(p,p.ok[0]); g.hi=tgFmt(p,p.ok[1]); g.hint=tt("Padrão do app: {a}.",{a:p.alvo}); g.ax=tgAxis(g.k,p.ok[0],p.ok[1],tgLast(p)); renderModal(); },
   tgchip(el){ const g=S.tg; if(!g||g.mode!=="one") return; const p=tgP(g.k), k=el.dataset.v, sc=el.parentNode.scrollLeft; const pr=TG_PRESETS.find(x=>x.k===k); const r=pr?tgResolve(pr)[g.k]:p.ok;
-    g.lo=tgFmt(p,r[0]); g.hi=tgFmt(p,r[1]); g.hint=(pr?pr.l:"Padrão")+": "+alvoTxt(p,r[0],r[1])+"."; g.ax=tgAxis(g.k,r[0],r[1],tgLast(p)); renderModal(); const c=$(".tg-chips"); if(c) c.scrollLeft=sc; },
+    g.lo=tgFmt(p,r[0]); g.hi=tgFmt(p,r[1]); g.hint=(pr?pr.l:tt("Padrão"))+": "+alvoTxt(p,r[0],r[1])+"."; g.ax=tgAxis(g.k,r[0],r[1],tgLast(p)); renderModal(); const c=$(".tg-chips"); if(c) c.scrollLeft=sc; },
   tgstep(el){ const g=S.tg; if(!g||g.mode!=="one") return; const p=tgP(g.k), w=el.dataset.w, d=+el.dataset.d, step=TG_STEP[g.k]; const cur=numOrNull(g[w]); if(cur==null) return;
     const [lo,hi]=tgRange(g); let v=+(cur+d*step).toFixed(p.d); v=Math.max(0,v); if(w==="lo"&&hi!=null) v=Math.min(v,+(hi-step).toFixed(p.d)); if(w==="hi"&&lo!=null) v=Math.max(v,+(lo+step).toFixed(p.d));
     g[w]=tgFmt(p,v); tgSync(); },
@@ -762,9 +768,9 @@ const A = {
   rmsnooze(el){ rmMark(el.dataset.id,"snooze"); }, rmskip(el){ rmMark(el.dataset.id,"skip"); },
   rmedit(el){ rmOpenEdit(el.dataset.id); }, rmnew(){ rmOpenNew(); },
   async rmqpause(el){ const r0=rmGet(el.dataset.id); if(!r0) return; const r=clone(r0); r.paused=!r.paused; if(!r.paused&&r.next&&r.next<today()) r.next=today();
-    try{ await rmSave(r); toast(r.paused?"Lembrete pausado":"Lembrete retomado"); }catch(e){ toast(errMsg(e),true); } },
+    try{ await rmSave(r); toast(tt(r.paused?"Lembrete pausado":"Lembrete retomado")); }catch(e){ toast(errMsg(e),true); } },
   async rmqdel(el){ const id=el.dataset.id; if(S.rmqDel!==id){ S.rmqDel=id; clearTimeout(S.rmqDelT); S.rmqDelT=setTimeout(()=>{ if(S.rmqDel===id){ S.rmqDel=null; render(); } },4000); render(); return; }
-    S.rmqDel=null; clearTimeout(S.rmqDelT); try{ await S.db.doc("reminders/"+id).delete(); toast("Lembrete excluído"); }catch(e){ toast(errMsg(e),true); render(); } },
+    S.rmqDel=null; clearTimeout(S.rmqDelT); try{ await S.db.doc("reminders/"+id).delete(); toast(tt("Lembrete excluído")); }catch(e){ toast(errMsg(e),true); render(); } },
   rmprontos(){ if(S.modalKind==="rem"&&rmDirty()){ askDiscard(()=>{ S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); }); return; } S.rm=null; S.rmp={}; S.modalKind="rmprontos"; renderModal(); },
   rmpadd(){ rmProntosAdd(); },
   rmpre(el){ const p=RM_PRONTOS.flatMap(g=>g.items).find(x=>x.n===el.dataset.n); if(p&&S.rm){ rmApplyPre(S.rm,p); renderModal(); } },
@@ -774,29 +780,29 @@ const A = {
     if(k==="never"){ delete S.rm.end; renderModal(); return; }
     e.k=k; if(!e.since) e.since=rmStamp(); if(k==="count"&&!e.n) e.n=3; if(k==="date"&&!e.date) e.date=rmAdd(S.rm.next||today(),Math.max(1,(S.rm.mode==="dias"?7:+S.rm.every||1)*2)); S.rm.end=e; renderModal(); },
   rmendn(el){ if(!S.rm) return; S.rm.end=Object.assign({},S.rm.end||{},{k:"count",n:+el.dataset.v}); renderModal(); },
-  rmrestart(){ if(!S.rm) return; rmRestart(S.rm); renderModal(); toast("Começa de novo hoje. Toque em Salvar para confirmar."); if(window.tyUso) tyUso.ev("repetiu_lembrete"); },
+  rmrestart(){ if(!S.rm) return; rmRestart(S.rm); renderModal(); toast(tt("Começa de novo hoje. Toque em Salvar para confirmar.")); if(window.tyUso) tyUso.ev("repetiu_lembrete"); },
   rmrestartq(el){ const r0=rmGet(el.dataset.id); if(!r0) return; rmOpenEdit(r0.id); rmRestart(S.rm); renderModal(); if(window.tyUso) tyUso.ev("repetiu_lembrete"); },
   rmmode(el){ if(S.rm){ S.rm.mode=el.dataset.v; if(S.rm.mode==="dias"&&!(S.rm.days||[]).length) S.rm.days=[rmWd(S.rm.next||today())]; renderModal(); } },
   rmday(el){ if(!S.rm) return; const d=+el.dataset.v, a=new Set(S.rm.days||[]); a.has(d)?a.delete(d):a.add(d); S.rm.days=[...a].sort(); renderModal(); },
   rmparam(el){ if(!S.rm) return; const k=el.dataset.v, a=new Set(S.rm.params||[]); a.has(k)?a.delete(k):a.add(k); S.rm.params=PE().map(p=>p.k).filter(x=>a.has(x)); renderModal(); },
   async rmpause(){ if(!S.rm||!S.rm.id||S.saving) return; const r0=rmGet(S.rm.id); if(!r0) return; const r=clone(r0); r.paused=!r.paused; if(!r.paused&&r.next&&r.next<today()) r.next=today();
-    S.saving=true; try{ await rmSave(r); S.saving=false; closeModalNow(); toast(r.paused?"Lembrete pausado":"Lembrete retomado"); }catch(e){ S.saving=false; renderModal(); toast(errMsg(e),true); } },
-  async rmdel(){ if(!S.rm||!S.rm.id) return; if(!armConfirm("rm")){ renderModal(); return; } try{ await S.db.doc("reminders/"+S.rm.id).delete(); closeModalNow(); toast("Lembrete excluído"); }catch(e){ toast(errMsg(e),true); } },
-  edittest(el){ const t=S.tests.find(x=>x.id===el.dataset.id); if(!t) return; if(S.off&&!t._pend){ toast("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar.",true); return; } S.editTest=clone(t); S.testDirty=false; S.modalKind="test"; renderModal(); },
+    S.saving=true; try{ await rmSave(r); S.saving=false; closeModalNow(); toast(tt(r.paused?"Lembrete pausado":"Lembrete retomado")); }catch(e){ S.saving=false; renderModal(); toast(errMsg(e),true); } },
+  async rmdel(){ if(!S.rm||!S.rm.id) return; if(!armConfirm("rm")){ renderModal(); return; } try{ await S.db.doc("reminders/"+S.rm.id).delete(); closeModalNow(); toast(tt("Lembrete excluído")); }catch(e){ toast(errMsg(e),true); } },
+  edittest(el){ const t=S.tests.find(x=>x.id===el.dataset.id); if(!t) return; if(S.off&&!t._pend){ toast(tt("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar."),true); return; } S.editTest=clone(t); S.testDirty=false; S.modalKind="test"; renderModal(); },
   async deltest(){ if(!armConfirm("test")){ renderModal(); return; } const id=S.editTest.id;
-    if(S.editTest._pend){ try{ await Q.drop(id); if(window.tyUso) tyUso.ev("fila_descartou"); toast("Teste descartado"); closeModalNow(); }catch(e){ toast("Não consegui descartar.",true); } return; }
-    if(S.off){ toast("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar.",true); return; } try{ await S.db.doc("tests/"+id).delete(); toast("Teste apagado"); closeModalNow(); }catch(e){ toast(errMsg(e),true); } },
+    if(S.editTest._pend){ try{ await Q.drop(id); if(window.tyUso) tyUso.ev("fila_descartou"); toast(tt("Teste descartado")); closeModalNow(); }catch(e){ toast(tt("Não consegui descartar."),true); } return; }
+    if(S.off){ toast(tt("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar."),true); return; } try{ await S.db.doc("tests/"+id).delete(); toast(tt("Teste apagado")); closeModalNow(); }catch(e){ toast(errMsg(e),true); } },
   mergeopen(){ mergeSheet(); },
   mergeundo(){ mergeUndo(); },
   cancelmove(){ S.moveTo=null; S.moveToday=false; renderModal(); },
   async domove(){ const toW=S.moveTo==="__wish"; const to=toW?{id:S.tank,name:"Wishlist"}:S.tanks.find(t=>t.id===S.moveTo); if(!to||!S.draft||S.saving) return;
-    if(!String(S.draft.name||"").trim()){ toast("Informe o nome.",true); return; }
+    if(!String(S.draft.name||"").trim()){ toast(tt("Informe o nome."),true); return; }
     const id=S.draft.id; const c=clone(S.draft); delete c.id; const fromW=!!c.wish;
     if(toW){ c.wish=true; c.priority=c.priority||"media"; } else if(fromW) wishToHab(c); else if(S.moveToday) c.addedAt=today();
     c.updatedAt=new Date().toISOString();
     S.saving=true; updateSaveBar();
     try{ await S.db.doc("corals/"+id).set(c,to.id); const del=(S.pendingDeletes||[]).splice(0); if(del.length) trashPhotos(del.map(g=>({path:g.id,kind:"coral",ref_id:id,ref_name:c.name||"",item:g})));
-      S.dirty=false; S.newUploads=[]; S.saving=false; S.moveTo=null; S.moveToday=false; closeModalNow(); render(); toast(toW?"Movido para a Wishlist":fromW?`Agora está em ${to.name}`:`Movido para ${to.name}`); }
+      S.dirty=false; S.newUploads=[]; S.saving=false; S.moveTo=null; S.moveToday=false; closeModalNow(); render(); toast(toW?tt("Movido para a Wishlist"):fromW?tt("Agora está em {t}",{t:to.name}):tt("Movido para {t}",{t:to.name})); }
     catch(e){ S.saving=false; toast(errMsg(e),true); renderModal(); } },
   gowish(){ if(location.hash!=="#wishlist") location.hash="#wishlist"; else render(); },
   gocat(el){ const w=el.dataset.w==='1', F=S.F[w?"wishlist":"habitantes"]; F.cat=el.dataset.v; const fk=catByKey(F.cat); F.group=fa(F,"group").filter(g=>GROUP_CAT[g]===fk); saveF(); const h=w?"#wishlist":"#habitantes"; if(location.hash!==h) location.hash=h; else render(); },
@@ -805,7 +811,7 @@ const A = {
     S.draft=c; S.isNew=true; S.pendingDeletes=[]; S.dirty=true; S.confirmClose=false; S.newUploads=[]; S.webOpen=false; S.webBlob=null;S.webUrl=""; S.spOther=false; S.orOther=false; S.dipTouched=false; S.galleryPick=null; S.modalKind="coral"; S.draftOrig=JSON.stringify(c); renderModal();
     setTimeout(()=>{ const n=$("#cf-name"); if(n) n.focus(); },60); },
   comprei(){ const c=S.draft; if(!c||!c.wish) return; wishToHab(c); S.dipTouched=false; S.dirty=true; S.confirmClose=false; renderModal();
-    toast("Agora é um habitante. Confira os dados e toque em Salvar alterações."); },
+    toast(tt("Agora é um habitante. Confira os dados e toque em Salvar alterações.")); },
   newcoral(){ const K=catByKey(S.F.habitantes.cat||"corais");
     const c={id:rid("c"),name:"",group:K.groups[0],species:"",origin:"",addedAt:today(),dippedAt:K.dip?today():"",zone:"",notes:"",cover:{},gallery:[],frags:[],history:[]}; newFrags(c); snapHistory(c);
     S.draft=c; S.isNew=true; S.pendingDeletes=[]; S.dirty=true; S.confirmClose=false; S.newUploads=[]; S.webOpen=false; S.webBlob=null;S.webUrl=""; S.spOther=false; S.orOther=false; S.dipTouched=false; S.galleryPick=null; S.modalKind="coral"; S.draftOrig=JSON.stringify(c); renderModal();
@@ -815,7 +821,7 @@ const A = {
     c.cover=Object.assign({},c.cover);
     for(const l of ["blue","white"]){ if(c.cover[l]===id){ const nxt=gallerySorted(c).find(g=>g.light===l&&!g.frag&&!g.ref); if(nxt) c.cover[l]=nxt.id; else delete c.cover[l]; } }
     (c.frags||[]).forEach(f=>{ if(f.photos){ for(const l of ["blue","white"]) if(f.photos[l]===id) delete f.photos[l]; } });
-    (S.pendingDeletes=S.pendingDeletes||[]).push(g0?clone(g0):{id}); renderModal(); saveCoral(); toast("Foto removida. Toque em Salvar alterações."); },
+    (S.pendingDeletes=S.pendingDeletes||[]).push(g0?clone(g0):{id}); renderModal(); saveCoral(); toast(tt("Foto removida. Toque em Salvar alterações.")); },
   carprev(){ carGo(-1); },
   carnext(){ carGo(1); },
   srcdel(el){ srcDelSheet(el.dataset.v); },
@@ -830,34 +836,34 @@ const A = {
     const gal=gallerySorted(S.draft).filter(g=>!g.ref); if(!gal.length){ await photoAskFlow(fid); return; }
     const r=await pickFragPhoto(f); if(!r) return;
     if(r==="new"){ await photoAskFlow(fid); return; }
-    if(r==="none"){ f.photos={}; f.photoDate=""; renderModal(); saveCoral(0); toast("Foto removida da muda. Toque em Salvar alterações."); return; }
+    if(r==="none"){ f.photos={}; f.photoDate=""; renderModal(); saveCoral(0); toast(tt("Foto removida da muda. Toque em Salvar alterações.")); return; }
     const g=gallerySorted(S.draft).find(x=>x.id===r); if(!g) return; const o=g.light==="blue"?"white":"blue"; const ph=Object.assign({},f.photos,{[g.light]:g.id});
     if(ph[o]&&ph[o]!==g.id&&!(S.draft.gallery||[]).some(x=>x.id===ph[o])) delete ph[o];
-    f.photos=ph; f.photoDate=g.d||today(); S.light=g.light; renderModal(); saveCoral(0); toast(`Foto escolhida para ${f.label||"a muda"}. Toque em Salvar alterações.`); },
-  _addcover(l,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const c=S.draft; c.cover=Object.assign({},c.cover,{[l]:id}); c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today()},ex||{})); S.light=l; S.galleryPick=null; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto da internet adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
+    f.photos=ph; f.photoDate=g.d||today(); S.light=g.light; renderModal(); saveCoral(0); toast(f.label?tt("Foto escolhida para {l}. Toque em Salvar alterações.",{l:f.label}):tt("Foto escolhida para a muda. Toque em Salvar alterações.")); },
+  _addcover(l,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const c=S.draft; c.cover=Object.assign({},c.cover,{[l]:id}); c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today()},ex||{})); S.light=l; S.galleryPick=null; renderModal(); saveCoral(0); toast(tt(ex&&ex.ref?"Foto da internet adicionada. Toque em Salvar alterações.":"Foto adicionada. Toque em Salvar alterações.")); },
   _addfrag(l,fid,id,ex){ (S.newUploads=S.newUploads||[]).push(id); const f=fragById(fid); if(!f) return;
-    f.photos=Object.assign({},f.photos,{[l]:id}); f.photoDate=today(); const c=S.draft; c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today(),frag:fid},ex||{})); S.light=l; renderModal(); saveCoral(0); toast((ex&&ex.ref?"Foto da internet adicionada.":"Foto adicionada.")+" Toque em Salvar alterações."); },
+    f.photos=Object.assign({},f.photos,{[l]:id}); f.photoDate=today(); const c=S.draft; c.gallery=c.gallery||[]; c.gallery.push(Object.assign({id,light:l,d:today(),frag:fid},ex||{})); S.light=l; renderModal(); saveCoral(0); toast(tt(ex&&ex.ref?"Foto da internet adicionada. Toque em Salvar alterações.":"Foto adicionada. Toque em Salvar alterações.")); },
   removecoral(){ goneSheet(); },
   exf(el){ S.exF=el.dataset.f||""; render(); },
   async fav(el){ const id=el.dataset.id; const c0=S.allCorals.find(x=>x.id===id); if(!c0||c0.gone||c0.wish||el._busy) return; el._busy=true;
-    const on=!c0.fav; el.setAttribute("aria-pressed",on); el.setAttribute("aria-label",on?"Remover dos favoritos":"Favoritar"); el.title=on?"Remover dos favoritos":"Favoritar"; el.classList.remove("pop","unpop"); void el.offsetWidth; el.classList.add(on?"pop":"unpop"); if(navigator.vibrate){ try{ navigator.vibrate(on?18:8); }catch(e){} }
-    toast(on?`${c0.name||"Habitante"} favoritado`:`${c0.name||"Habitante"} saiu dos favoritos`);
+    const on=!c0.fav; el.setAttribute("aria-pressed",on); el.setAttribute("aria-label",tt(on?"Remover dos favoritos":"Favoritar")); el.title=tt(on?"Remover dos favoritos":"Favoritar"); el.classList.remove("pop","unpop"); void el.offsetWidth; el.classList.add(on?"pop":"unpop"); if(navigator.vibrate){ try{ navigator.vibrate(on?18:8); }catch(e){} }
+    toast(tt(on?"{n} favoritado":"{n} saiu dos favoritos",{n:c0.name||tt("Habitante")}));
     const c=clone(c0); delete c.id; if(on) c.fav=true; else delete c.fav; c.updatedAt=new Date().toISOString();
     try{ await S.db.doc("corals/"+id).set(c,tankOf("corals",id)||undefined); }catch(e){ toast(errMsg(e),true); if(el.isConnected){ el.setAttribute("aria-pressed",!on); el.classList.remove("pop","unpop"); } }
     el._busy=false; },
   async exback(){ const c0=S.allCorals.find(x=>x.id===S.rsId); if(!c0||!c0.gone||S.saving) return;
     let to=tankOf("corals",c0.id); if(S.tanks.length>1){ to=await pickBackTank(c0,to); if(!to) return; }
     const c=clone(c0); delete c.id; delete c.gone; c.updatedAt=new Date().toISOString(); const tk=S.tanks.find(t=>t.id===to);
-    S.saving=true; try{ await S.db.doc("corals/"+c0.id).set(c,to||undefined); S.saving=false; renderModal(); toast(`${c0.name||"Habitante"} voltou ${tk&&S.tanks.length>1?"para "+tk.name:"ao aquário"}`); }catch(e){ S.saving=false; toast(errMsg(e),true); } },
+    S.saving=true; try{ await S.db.doc("corals/"+c0.id).set(c,to||undefined); S.saving=false; renderModal(); toast(tk&&S.tanks.length>1?tt("{n} voltou para {t}",{n:c0.name||tt("Habitante"),t:tk.name}):tt("{n} voltou ao aquário",{n:c0.name||tt("Habitante")})); }catch(e){ S.saving=false; toast(errMsg(e),true); } },
   async exdel(){ if(!armConfirm("exdel")){ renderModal(); return; } const id=S.rsId; const c0=S.allCorals.find(x=>x.id===id); if(!c0) return;
-    try{ await S.db.doc("corals/"+id).delete(); toast(`${c0.name||"Habitante"} apagado definitivamente`); closeModalNow(); render(); }catch(e){ toast(errMsg(e),true); } },
+    try{ await S.db.doc("corals/"+id).delete(); toast(tt("{n} apagado definitivamente",{n:c0.name||tt("Habitante")})); closeModalNow(); render(); }catch(e){ toast(errMsg(e),true); } },
   async delcoral(){ if(!armConfirm("coral")){ renderModal(); return; } const id=S.draft.id; S.dirty=false;
-    try{ await S.db.doc("corals/"+id).delete(); toast(capWord(catOf(S.draft))+(catOf(S.draft).fem?" apagada":" apagado")); S.modalKind=null; S.draft=null; S.confirm={}; renderModal(); }catch(e){ toast(errMsg(e),true); } },
+    try{ await S.db.doc("corals/"+id).delete(); toast(catOf(S.draft).delMsg); S.modalKind=null; S.draft=null; S.confirm={}; renderModal(); }catch(e){ toast(errMsg(e),true); } },
 };
 A.spSug=(el)=>{ const v=el.dataset.v||""; if(el.dataset.pre==="n"){ if(S.nc){ S.nc.species=v; S.nc.spOther=false; } renderModal(); } else if(S.draft){ S.draft.species=v; S.spOther=false; renderModal(); saveCoral(); } };
 document.addEventListener("input", e=>{ const t=e.target; if(t&&t.id&&/-sp-other$/.test(t.id)){ const pre=t.id.replace(/-sp-other$/,""); const d=document.getElementById(pre+"-sp-sug"); if(d) d.innerHTML=spSugHTML(t.value,pre); } });
 document.addEventListener("click", e=>{ if(S.tpOpen&&!(e.target.closest&&e.target.closest("#tankpick"))){ S.tpOpen=false; renderTankPick(); }
-  const el=e.target.closest("[data-act]"); if(!el) return; const lk=e.target.closest("a.ccard[href]"); if(lk&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button>0)) return; const f=A[el.dataset.act]; if(!f){ const k=odAct(el.dataset.act); if(k) odNeed(k).then(()=>{ if(el.isConnected) el.click(); },odFail); return; } if(S.ro&&!RO_OK.has(el.dataset.act)){ e.preventDefault(); return; } if(S.off&&!OFF_OK.has(el.dataset.act)){ e.preventDefault(); toast("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar.",true); return; } if(el.dataset.act!=="bgclose") e.preventDefault(); if(window.tyUso&&!S.ro) tyUso.tap(el.dataset.act); f(el,e); });
+  const el=e.target.closest("[data-act]"); if(!el) return; const lk=e.target.closest("a.ccard[href]"); if(lk&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button>0)) return; const f=A[el.dataset.act]; if(!f){ const k=odAct(el.dataset.act); if(k) odNeed(k).then(()=>{ if(el.isConnected) el.click(); },odFail); return; } if(S.ro&&!RO_OK.has(el.dataset.act)){ e.preventDefault(); return; } if(S.off&&!OFF_OK.has(el.dataset.act)){ e.preventDefault(); toast(tt("Sem conexão: dá para ver, mas não para alterar. Espere a internet voltar."),true); return; } if(el.dataset.act!=="bgclose") e.preventDefault(); if(window.tyUso&&!S.ro) tyUso.tap(el.dataset.act); f(el,e); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.tpOpen){ S.tpOpen=false; renderTankPick(); return; } if(e.key==="Escape" && S.askOpen){ askClose(); return; } if(e.key==="Escape" && S.modalKind && !$("#cropper").innerHTML) closeModal(); });
 document.addEventListener("input", e=>{
   const t=e.target;
@@ -922,7 +928,7 @@ document.addEventListener("keydown", e=>{
   e.preventDefault(); b.click();
 });
 /* v1.218: envio dos formulários de entrar, criar conta e esqueci minha senha */
-const authErr=e=>(e&&(e.status===429||e.code==="over_email_send_rate_limit"||e.code==="over_request_rate_limit"))?"Espere um minuto antes de pedir outro e-mail.":(e&&e.message)||"Não deu certo. Tente de novo.";
+const authErr=e=>(e&&(e.status===429||e.code==="over_email_send_rate_limit"||e.code==="over_request_rate_limit"))?tt("Espere um minuto antes de pedir outro e-mail."):(e&&e.message)||tt("Não deu certo. Tente de novo.");
 async function authSubmit(fm,fd,sub){
   if(fm.id==="forgotform"){
     const email=String(fd.get("email")).trim(), via=(sub&&sub.dataset&&sub.dataset.via)||fm.dataset.via||"senha";
@@ -931,18 +937,18 @@ async function authSubmit(fm,fd,sub){
       /* e-mail sem conta: responde igual, para não revelar quem tem cadastro */
       const semConta=error&&(error.code==="otp_disabled"||error.code==="signup_disabled"||error.code==="user_not_found"||/signups not allowed/i.test(error.message||""));
       if(error&&!semConta){ toast(authErr(error),true); return; }
-      if(window.tyUso) tyUso.ev("pediu_link_entrada","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para entrar chega em instantes. Abra o link no aparelho em que você quer entrar e confira também o spam.");
+      if(window.tyUso) tyUso.ev("pediu_link_entrada","login"); S.authMode="login"; render(); setBanner(tt("Se o e-mail estiver cadastrado, o link para entrar chega em instantes. Abra o link no aparelho em que você quer entrar e confira também o spam."));
       return;
     }
     const {error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-    if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","login"); S.authMode="login"; render(); setBanner("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam."); }
+    if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("pediu_nova_senha","login"); S.authMode="login"; render(); setBanner(tt("Se o e-mail estiver cadastrado, o link para redefinir a senha chega em instantes. Confira também o spam.")); }
     return;
   }
     const email=String(fd.get("email")).trim(), password=String(fd.get("password"));
-    if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast("As senhas não conferem.",true); return; }
+    if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast(tt("As senhas não conferem."),true); return; }
     if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui."); } }
-    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":error.message,true); }
+      if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner(tt("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui.")); } }
+    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?tt("E-mail ou senha incorretos (ou e-mail ainda não confirmado)."):error.message,true); }
 }
 /* guarda qual botão de envio foi tocado (navegadores antigos não informam e.submitter) */
 document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("button[data-via]"); if(b&&b.form) b.form.dataset.via=b.dataset.via; },true);
@@ -956,11 +962,11 @@ document.addEventListener("submit", async e=>{
   }
   if(fm.id==="newpassform"){
     const a=String(fd.get("password")), b=String(fd.get("password2"));
-    if(a!==b){ toast("As senhas não conferem.",true); return; }
+    if(a!==b){ toast(tt("As senhas não conferem."),true); return; }
     const {error}=await S.sb.auth.updateUser({password:a});
     if(error){ toast(error.message,true); return; }
     if(window.tyUso) tyUso.ev("trocou_senha");
-    S.recovery=false; S.recoveryForced=false; setBanner(""); toast(S.inviteFlow?"Senha criada":"Senha alterada"); render(); if(S.inviteFlow) loadMembers(); return;
+    S.recovery=false; S.recoveryForced=false; setBanner(""); toast(tt(S.inviteFlow?"Senha criada":"Senha alterada")); render(); if(S.inviteFlow) loadMembers(); return;
   }
   if(fm.id==="tankform"){ await saveTank(); return; }
   if(fm.id==="cvform"){ cvSend(); return; }
@@ -968,30 +974,30 @@ document.addEventListener("submit", async e=>{
   if(fm.id==="remform"){ await rmSubmit(); return; }
   if(fm.id==="pform"){ pfSubmit(); return; }
   if(fm.id==="testform"){
-    if(!S.db){ toast("Banco indisponível nesta visualização.",true); return; }
+    if(!S.db){ toast(tt("Banco indisponível nesta visualização."),true); return; }
     const out={date:fd.get("date"), time:String(fd.get("time")||"").trim(), obs:String(fd.get("obs")||"").trim(), qual:{}};
     const AP=allP();
-    for(const p of AP){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(`Valor inválido em ${p.l}.`,true); return; } if(r.v!=null){ out[p.k]=r.v; if(r.q) out.qual[p.k]=r.q; } }
-    if(!out.date){ toast("Informe a data.",true); return; }
+    for(const p of AP){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(tt("Valor inválido em {p}.",{p:p.l}),true); return; } if(r.v!=null){ out[p.k]=r.v; if(r.q) out.qual[p.k]=r.q; } }
+    if(!out.date){ toast(tt("Informe a data."),true); return; }
     if(S.editTest){ const o=S.editTest; Object.keys(o).forEach(k=>{ if(k==="icp"||(/^x_/.test(k)&&!AP.some(p=>p.k===k))){ out[k]=o[k]; if(o.qual&&o.qual[k]) out.qual[k]=o.qual[k]; } }); }
     const hasP=Object.keys(out).some(k=>(/^x_/.test(k)||PARAMS.some(p=>p.k===k))&&out[k]!=null);
-    if(fd.get("tpa")){ const r=parseNum(fd.get("tpal")); if(r.bad||r.v==null||!(r.v>0)){ toast("Informe os litros da TPA.",true); return; } out.tpa=true; out.tpaL=r.v; }
-    else if(!hasP){ toast("Informe ao menos um parâmetro ou marque TPA.",true); return; }
+    if(fd.get("tpa")){ const r=parseNum(fd.get("tpal")); if(r.bad||r.v==null||!(r.v>0)){ toast(tt("Informe os litros da TPA."),true); return; } out.tpa=true; out.tpaL=r.v; }
+    else if(!hasP){ toast(tt("Informe ao menos um parâmetro ou marque TPA."),true); return; }
     const id=(S.editTest&&S.editTest.id)||rid("t"); out.updatedAt=new Date().toISOString();
     const isNewT=!S.editTest, pendE=!!(S.editTest&&S.editTest._pend);
     if(pendE||(isNewT&&(S.off||(S.session&&S.session.offline)||navigator.onLine===false))){ await queueTest(id,out,pendE); return; }
     try{ await S.db.doc("tests/"+id).set(out); }catch(err){ if(isNewT&&netErr(err)){ await queueTest(id,out,false); return; } toast(errMsg(err),true); return; }
     let rd=[]; if(isNewT){ try{ rd=await rmAfterTest(out,id); }catch(_){} } else { S.rmLink=null; S.testPre=null; }
-    toast(rd.length?(rd.length===1?"Salvo. Lembrete concluído: "+rd[0]:"Salvo. "+rd.length+" lembretes concluídos"):"Teste salvo"); closeModalNow();
+    toast(rd.length?(rd.length===1?tt("Salvo. Lembrete concluído: {n}",{n:rd[0]}):tt("Salvo. {n} lembretes concluídos",{n:rd.length})):tt("Teste salvo")); closeModalNow();
   }
   if(fm.id==="coralform"){
-    if(!S.db){ toast("Banco indisponível nesta visualização.",true); return; }
-    const n=S.nc; const name=String(n.name||"").trim(); if(!name){ toast("Informe o nome.",true); return; }
-    const id=rid("c"); const f={id:rid("f"),label:"Muda 1",polyps:Math.max(0,+n.polyps||0),status:"matriz",photos:{},history:[]}; snapFrag(f);
+    if(!S.db){ toast(tt("Banco indisponível nesta visualização."),true); return; }
+    const n=S.nc; const name=String(n.name||"").trim(); if(!name){ toast(tt("Informe o nome."),true); return; }
+    const id=rid("c"); const f={id:rid("f"),label:tt("Muda 1"),polyps:Math.max(0,+n.polyps||0),status:"matriz",photos:{},history:[]}; snapFrag(f);
     const c={name,group:n.group,species:String(n.species||"").trim(),origin:String(n.origin||""),dippedAt:n.dippedAt||"",addedAt:today(),zone:"",notes:"",check:false,cover:Object.assign({},n.cover),gallery:n.gallery.slice(),frags:[f],history:[]}; snapHistory(c);
     c.updatedAt=new Date().toISOString();
     S.saving=true;
-    try{ await S.db.doc("corals/"+id).set(c); S.nc.uploads=[]; S.modalKind=null; renderModal(); S.corals.push(Object.assign({id},c)); openCoral(id); toast("Coral adicionado"); }catch(err){ toast(errMsg(err),true); }
+    try{ await S.db.doc("corals/"+id).set(c); S.nc.uploads=[]; S.modalKind=null; renderModal(); S.corals.push(Object.assign({id},c)); openCoral(id); toast(tt("Coral adicionado")); }catch(err){ toast(errMsg(err),true); }
     finally{ S.saving=false; }
   }
 });
@@ -999,14 +1005,14 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=1"],icp:["js/icp.js?v=1"],tour:["js/tour.js?v=1"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=2"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
 const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"]};
 const OD={};
-function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error("não carregou: "+src)); }; document.body.appendChild(s); }); }
+function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }
 function odOk(k){ return !!(OD[k]&&OD[k].ok); }
 function odAct(act){ for(const k in OD_ACTS) if(OD_ACTS[k].includes(act)) return k; return null; }
-function odFail(){ toast("Não foi possível abrir esta parte do app agora. Verifique a conexão e tente de novo.",true); }
+function odFail(){ toast(tt("Não foi possível abrir esta parte do app agora. Verifique a conexão e tente de novo."),true); }
 /* tela que depende de uma parte: mostra "Carregando…" e desenha de novo quando ela chega */
-function odWait(k,then){ odNeed(k).then(then,odFail); return `<p class="small muted">Carregando…</p>`; }
+function odWait(k,then){ odNeed(k).then(then,odFail); return `<p class="small muted">${tt("Carregando…")}</p>`; }

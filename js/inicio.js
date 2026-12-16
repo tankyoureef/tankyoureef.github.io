@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- routing ---------- */
-function safeRender(){ try{ render(); }catch(e){ fail("Erro ao desenhar a tela: "+(e&&e.message||e)); } }
+function safeRender(){ try{ render(); }catch(e){ fail(tt("Erro ao desenhar a tela: {e}",{e:(e&&e.message||e)})); } }
 function tryPendingOpen(){ const id=S.pendingOpen; if(!id||!S.allCorals||!S.allCorals.length) return; const c=S.allCorals.find(x=>x.id===id); if(!c) return; S.pendingOpen=null;
   const t=tankOf("corals",id); if(t&&t!==S.tank) setTank(t,true); applyTank(); if(c.wish&&S.view!=="wishlist"){ history.replaceState(null,"","#wishlist"); S.view="wishlist"; } render(); openResumo(id); }
 function route(){ let h=location.hash.replace("#","");
@@ -8,7 +8,7 @@ function route(){ let h=location.hash.replace("#","");
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h.startsWith("convidado/")){ S.cvId=decodeURIComponent(h.slice(10)); if(S.cved&&S.cved.id!==S.cvId) S.cved=null; h="convidado"; }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado","idioma"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
   if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="convidados"&&S.view!=="convidados"&&S.cv&&!S.cv.loading) loadMembers(); if(nv==="convidar"&&S.view!=="convidar") S.cvf=null; if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
   /* v1.181: o que fica atrás do menu, e se a subpágina veio do menu (o "←" volta no histórico) */
@@ -22,9 +22,9 @@ route();
 /* ---------- data (Supabase) ---------- */
 /* ficha salva em outro aparelho depois de aberta: pergunta antes de gravar por cima */
 function askConflict(gone){ return new Promise(res=>{ const host=document.createElement("div"); document.body.appendChild(host);
-  const title=gone?"Esta ficha foi excluída em outro aparelho":"Esta ficha mudou em outro aparelho";
-  const body=gone?"Ela foi excluída depois que você abriu aqui. Se salvar, ela volta com as suas alterações.":"Ela foi salva em outro aparelho depois que você abriu aqui. Se você salvar, as alterações feitas lá se perdem.";
-  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${esc(body)}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="fresh">${gone?"Não salvar":"Ver a versão nova"}</button><button class="btn ghost" type="button" data-cf="keep">${gone?"Salvar mesmo assim":"Salvar a minha"}</button></div></div></div></div>`;
+  const title=gone?tt("Esta ficha foi excluída em outro aparelho"):tt("Esta ficha mudou em outro aparelho");
+  const body=gone?tt("Ela foi excluída depois que você abriu aqui. Se salvar, ela volta com as suas alterações."):tt("Ela foi salva em outro aparelho depois que você abriu aqui. Se você salvar, as alterações feitas lá se perdem.");
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${esc(body)}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="fresh">${gone?tt("Não salvar"):tt("Ver a versão nova")}</button><button class="btn ghost" type="button" data-cf="keep">${gone?tt("Salvar mesmo assim"):tt("Salvar a minha")}</button></div></div></div></div>`;
   host.addEventListener("click",e=>{ const a=e.target.closest("[data-cf]"); if(!a) return; if(a.dataset.cf==="bg"&&e.target!==a) return; e.stopPropagation(); host.remove(); res(a.dataset.cf==="keep"?"keep":"fresh"); }); }); }
 /* estatísticas de uso (uso.js): registro novo vira um evento, sem nada do conteúdo */
 function usoNew(col,d){ if(col==="tests"){ if(!(d&&d.icp)) tyUso.ev("lancou_teste"); }
@@ -32,19 +32,19 @@ function usoNew(col,d){ if(col==="tests"){ if(!(d&&d.icp)) tyUso.ev("lancou_test
   else if(col==="reminders") tyUso.ev("criou_lembrete",S.modalKind==="rmprontos"?"pronto":"zero");
   else tyUso.ev("novo_registro",col); /* coleção nova: conta sozinha, sem precisar de código novo */ }
 function askLeave(n){ return new Promise(res=>{ const host=document.createElement("div"); document.body.appendChild(host);
-  const title=n===1?"Você tem 1 teste esperando internet":"Você tem "+n+" testes esperando internet";
-  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${n===1?"Ele ainda não subiu. Se você sair agora, ele se perde.":"Eles ainda não subiram. Se você sair agora, eles se perdem."}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="stay">Ficar</button><button class="btn ghost danger" type="button" data-cf="go">Sair mesmo assim</button></div></div></div></div>`;
+  const title=ttn(n,"Você tem {n} teste esperando internet","Você tem {n} testes esperando internet");
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${n===1?tt("Ele ainda não subiu. Se você sair agora, ele se perde."):tt("Eles ainda não subiram. Se você sair agora, eles se perdem.")}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="stay">${tt("Ficar")}</button><button class="btn ghost danger" type="button" data-cf="go">${tt("Sair mesmo assim")}</button></div></div></div></div>`;
   host.addEventListener("click",e=>{ const a=e.target.closest("[data-cf]"); if(!a) return; if(a.dataset.cf==="bg"&&e.target!==a) return; e.stopPropagation(); host.remove(); res(a.dataset.cf==="go"); }); }); }
 function makeDB(sb){
   const L={tests:[],corals:[],reminders:[]}, C={tests:new Map(),corals:new Map(),reminders:new Map()}, T={tests:new Map(),corals:new Map(),reminders:new Map()}, U={tests:new Map(),corals:new Map(),reminders:new Map()};
   const emit=col=>{ S.rowTank[col]=T[col]; const docs=[...C[col].entries()].map(([id,d])=>({id,exists:true,data:()=>d})); L[col].forEach(f=>f({docs,metadata:{fromCache:false}})); };
-  async function load(col){ if(S.session&&S.session.offline) throw new Error("Sem conexão."); const {data,error}=await sb.from(col).select("id,data,tank_id,updated_at"); if(error) throw error; C[col]=new Map(data.map(r=>[r.id,r.data])); T[col]=new Map(data.map(r=>[r.id,r.tank_id])); U[col]=new Map(data.map(r=>[r.id,r.updated_at])); emit(col); }
+  async function load(col){ if(S.session&&S.session.offline) throw new Error(tt("Sem conexão.")); const {data,error}=await sb.from(col).select("id,data,tank_id,updated_at"); if(error) throw error; C[col]=new Map(data.map(r=>[r.id,r.data])); T[col]=new Map(data.map(r=>[r.id,r.tank_id])); U[col]=new Map(data.map(r=>[r.id,r.updated_at])); emit(col); }
   return {
     load, reload(){ return Promise.all(["tests","corals","reminders"].map(c=>load(c).catch(()=>{}))); },
     reset(){ ["tests","corals","reminders"].forEach(c=>{ C[c]=new Map(); T[c]=new Map(); U[c]=new Map(); emit(c); }); },
     collection(col){ return { onSnapshot(next,err){ L[col].push(next); load(col).catch(e=>err&&err(e)); return ()=>{}; } }; },
     doc(path){ const [col,id]=path.split("/"); return {
-      async set(data,toTank){ if(S.off) throw new Error("Sem conexão: não dá para salvar agora."); const tank_id=toTank||T[col].get(id)||S.tank; if(!tank_id) throw new Error("Selecione um aquário primeiro.");
+      async set(data,toTank){ if(S.off) throw new Error(tt("Sem conexão: não dá para salvar agora.")); const tank_id=toTank||T[col].get(id)||S.tank; if(!tank_id) throw new Error(tt("Selecione um aquário primeiro."));
         const known=U[col].get(id), now=new Date().toISOString(); let stamp=null;
         if(known){ /* só grava se ninguém salvou esta ficha desde que ela foi carregada aqui */
           const {data:rows,error}=await sb.from(col).update({data,tank_id,updated_at:now}).eq("id",id).eq("updated_at",known).select("updated_at"); if(error) throw error;
@@ -57,7 +57,7 @@ function makeDB(sb){
         if(!stamp){ const {data:rows,error}=await sb.from(col).upsert({id,data,tank_id,updated_at:now}).select("updated_at"); if(error) throw error; stamp=(rows&&rows[0]&&rows[0].updated_at)||now; }
         if(!known&&window.tyUso) usoNew(col,data);
         C[col].set(id,clone(data)); T[col].set(id,tank_id); U[col].set(id,stamp); emit(col); },
-      async delete(){ if(S.off) throw new Error("Sem conexão: não dá para apagar agora."); const {error}=await sb.from(col).delete().eq("id",id); if(error) throw error; C[col].delete(id); T[col].delete(id); U[col].delete(id); emit(col); } }; }
+      async delete(){ if(S.off) throw new Error(tt("Sem conexão: não dá para apagar agora.")); const {error}=await sb.from(col).delete().eq("id",id); if(error) throw error; C[col].delete(id); T[col].delete(id); U[col].delete(id); emit(col); } }; }
   };
 }
 /* visitante do link: lê tudo de uma vez pela função share_view; nada é gravado */
@@ -72,17 +72,17 @@ async function loadShare(sb){
   S.allTests=T.map(r=>Object.assign({id:r.id},r.data)); S.allCorals=C.map(r=>normCoral(Object.assign({id:r.id},r.data)));
   applyTank();
 }
-function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aberto só para ver."); };
+function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está aberto só para ver.")); };
   return { load:()=>Promise.resolve(), reload(){ return loadShare(sb).then(()=>render()).catch(()=>{}); }, reset(){},
     collection(){ return { onSnapshot(){ return ()=>{}; } }; }, doc(){ return { set:no, delete:no }; } }; }
 (async ()=>{
-  if(!window.supabase){ setBanner("Não foi possível carregar o app. Verifique a conexão e recarregue."); return; }
+  if(!window.supabase){ setBanner(tt("Não foi possível carregar o app. Verifique a conexão e recarregue.")); return; }
   const noLock=async(name,timeout,fn)=>await fn();
-  if(S.ro){ document.documentElement.classList.add("ro"); setBanner("Abrindo o aquário compartilhado…");
+  if(S.ro){ document.documentElement.classList.add("ro"); setBanner(tt("Abrindo o aquário compartilhado…"));
     let sb; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"ty-share",lock:noLock}}); }
-    catch(e){ fail("Erro ao iniciar: "+(e&&e.message||e)); return; }
+    catch(e){ fail(tt("Erro ao iniciar: {e}",{e:(e&&e.message||e)})); return; }
     S.sb=sb; S.session={ro:true,user:{email:""}}; S.db=roDB(sb);
-    try{ await loadShare(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION,{share:true}); }catch(e){ S.authReady=true; fail("Não consegui abrir o aquário compartilhado ("+errMsg(e)+"). Verifique a internet e toque em Tentar de novo."); return; }
+    try{ await loadShare(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION,{share:true}); }catch(e){ S.authReady=true; fail(tt("Não consegui abrir o aquário compartilhado ({e}). Verifique a internet e toque em Tentar de novo.",{e:errMsg(e)})); return; }
     S.authReady=true; setBanner(""); route();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && !S.modalKind) loadShare(sb).then(route).catch(()=>{}); });
     return; }
@@ -90,23 +90,23 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
   if(/type=invite/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; S.inviteFlow=true; }
   let sb;
   try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:noLock}}); }
-  catch(e){ fail("Erro ao iniciar: "+(e&&e.message||e)); return; }
+  catch(e){ fail(tt("Erro ao iniciar: {e}",{e:(e&&e.message||e)})); return; }
   S.sb=sb; S.db=makeDB(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION);
   let subscribed=false;
   const start=()=>{
-    if(window.tyUso) tyUso.checkAdmin();
+    if(window.tyUso) tyUso.checkAdmin(); langSync(sb,S.session); /* v1.226: idioma salvo na conta */
     if(subscribed){ S.db.reload(); loadTanks().catch(()=>{}); return; } subscribed=true;
     const uid=()=>S.session&&S.session.user&&S.session.user.id;
     const offOr=fb=>{ if(S.early){ S.early=false; renderOffbar(); } enterOffline(uid()).then(ok=>{ if(!ok) fb(); }).catch(()=>fb()); };
     loadTanks().catch(e=>offOr(()=>setBanner(errMsg(e))));
-    const timer=setTimeout(()=>offOr(()=>fail("Os dados ainda não chegaram. Verifique a conexão.")),navigator.onLine===false?1500:10000);
-    let gt=false,gc=false; const done=()=>{ if(gt&&gc){ clearTimeout(timer); if(!S.off) setBanner(""); S.dataReady=true; offCheck(); let pv=null; try{ pv=sessionStorage.getItem("ty-ptr"); sessionStorage.removeItem("ty-ptr"); }catch(e){} if(pv) toast(pv!==APP_VERSION?"App atualizado para "+APP_VERSION:"Atualizado"); } };
+    const timer=setTimeout(()=>offOr(()=>fail(tt("Os dados ainda não chegaram. Verifique a conexão."))),navigator.onLine===false?1500:10000);
+    let gt=false,gc=false; const done=()=>{ if(gt&&gc){ clearTimeout(timer); if(!S.off) setBanner(""); S.dataReady=true; offCheck(); let pv=null; try{ pv=sessionStorage.getItem("ty-ptr"); sessionStorage.removeItem("ty-ptr"); }catch(e){} if(pv) toast(pv!==APP_VERSION?tt("App atualizado para {v}",{v:APP_VERSION}):tt("Atualizado")); } };
     S.db.collection("tests").onSnapshot(s=>{ S.allTests=s.docs.map(d=>Object.assign({id:d.id},d.data())); applyTank(); gt=true; done(); render(); if(S.dataReady) offCheck(); }, e=>{ clearTimeout(timer); offOr(()=>setBanner(errMsg(e))); });
     S.db.collection("reminders").onSnapshot(s=>{ S.allRems=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.remsReady=true; S.remsErr=null; render(); if(S.modalKind==="rem"||S.modalKind==="rmprontos") renderModal(); if(S.dataReady) offCheck(); },
-      e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?"Os lembretes ainda não foram ativados no banco de dados.":"Não consegui carregar os lembretes agora."; render(); });
+      e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?tt("Os lembretes ainda não foram ativados no banco de dados."):tt("Não consegui carregar os lembretes agora."); render(); });
     S.db.collection("corals").onSnapshot(s=>{
       S.allCorals=s.docs.map(d=>normCoral(Object.assign({id:d.id},d.data()))); applyTank(); gc=true; done(); if(S.pendingOpen) setTimeout(tryPendingOpen,0);
-      if(gc&&S.session&&!S.allCorals.length&&!S.allTests.length&&!S.tanks.length) setBanner("Nenhum dado visível para esta conta. Confira se entrou com o e-mail certo.");
+      if(gc&&S.session&&!S.allCorals.length&&!S.allTests.length&&!S.tanks.length) setBanner(tt("Nenhum dado visível para esta conta. Confira se entrou com o e-mail certo."));
       render(); if(S.dataReady) offCheck();
       if(S.modalKind==="coral" && S.draft && !S.dirty && !S.saving && !S.isNew){
         const fresh=S.allCorals.find(c=>c.id===S.draft.id);
@@ -123,7 +123,7 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
     S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.allRems=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; S.draft=null; renderModal(); };
   let session=null, authErr=null;
   try{
-    const r=await Promise.race([sb.auth.getSession(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("tempo esgotado ao verificar o login")),navigator.onLine===false?2500:9000))]);
+    const r=await Promise.race([sb.auth.getSession(), new Promise((_,rej)=>setTimeout(()=>rej(new Error(tt("tempo esgotado ao verificar o login"))),navigator.onLine===false?2500:9000))]);
     session=r&&r.data?r.data.session:null; authErr=(r&&r.error)||null;
   }catch(e){ authErr=e; }
   S.authReady=true;
@@ -131,7 +131,7 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
   if(!session&&netErr){
     if(S.early){ S.early=false; renderOffbar(); }
     const ok=await enterOffline(null);
-    if(!ok&&authErr){ render(); fail("Não consegui verificar o login ("+(authErr&&authErr.message||authErr)+"). Verifique a internet e toque em Tentar de novo."); return; }
+    if(!ok&&authErr){ render(); fail(tt("Não consegui verificar o login ({e}). Verifique a internet e toque em Tentar de novo.",{e:(authErr&&authErr.message||authErr)})); return; }
   } else { if(!session&&authErr) OFF.clear(); if(!session&&S.early) earlyUndo(); S.session=session; setBanner(""); }
   if(session&&!subscribed) start(); render();
   /* conexão voltou: com login válido, troca a cópia local pelos dados do banco */
@@ -178,9 +178,9 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&own
     await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true})),sleep(5000)]);
   }
   async function refresh(){
-    busy=true; el.classList.add("anim","busy"); el.classList.remove("ready"); el.style.opacity="1"; el.style.transform="translateY(14px)"; el.setAttribute("aria-label","Atualizando…");
+    busy=true; el.classList.add("anim","busy"); el.classList.remove("ready"); el.style.opacity="1"; el.style.transform="translateY(14px)"; el.setAttribute("aria-label",tt("Atualizando…"));
     const t0=Date.now();
-    if(navigator.onLine===false){ await sleep(500); hide(); busy=false; toast("Sem conexão. Tente de novo quando a internet voltar.",true); return; }
+    if(navigator.onLine===false){ await sleep(500); hide(); busy=false; toast(tt("Sem conexão. Tente de novo quando a internet voltar."),true); return; }
     try{ await updateSW(); }catch(e){}
     const wait=500-(Date.now()-t0); if(wait>0) await sleep(wait);
     try{ sessionStorage.setItem("ty-ptr",APP_VERSION); }catch(e){}
