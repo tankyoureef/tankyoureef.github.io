@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.228";
+const APP_VERSION="v1.229";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -276,7 +276,7 @@ function dayN(iso){ const st=(curTank()||{}).startedAt; if(!st||!iso) return nul
 function fmt(v,d){ if(v==null||v==="") return "—"; return Number(v).toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function fmtV(p,t){ const v=t[p.k]; if(v==null) return "—"; const q=(t.qual||{})[p.k]; return (q||"")+fmt(v,p.d); }
 function parseNum(s){ s=String(s??"").trim(); if(!s) return {v:null}; let q=""; if(/^[<>]/.test(s)){ q=s[0]; s=s.slice(1).trim(); }
-  if(DEC!=="."&&/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,""); s=s.replace(",","."); const v=Number(s); return isNaN(v)?{v:null,bad:true}:{v,q}; }
+  if(DEC!=="."&&/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,""); else if(DEC==="."&&/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s=s.replace(/,/g,""); /* v1.229: em inglês a vírgula separa o milhar ("1,300" = 1300) */ s=s.replace(",","."); const v=Number(s); return isNaN(v)?{v:null,bad:true}:{v,q}; }
 function minutes(t){ const m=String(t||"").match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i); if(!m) return 0; let h=+m[1]; if(/\d\s*p\.?\s?m\b/i.test(String(t))&&h<12) h+=12; return h*60+(+(m[2]||0)); }
 const tkey = t => t.date + String(minutes(t.time)).padStart(4,"0");
 function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
@@ -798,7 +798,7 @@ const A = {
   mergeopen(){ mergeSheet(); },
   mergeundo(){ mergeUndo(); },
   cancelmove(){ S.moveTo=null; S.moveToday=false; renderModal(); },
-  async domove(){ const toW=S.moveTo==="__wish"; const to=toW?{id:S.tank,name:"Wishlist"}:S.tanks.find(t=>t.id===S.moveTo); if(!to||!S.draft||S.saving) return;
+  async domove(){ const toW=S.moveTo==="__wish"; const to=toW?{id:S.tank,name:tt("Wishlist")}:S.tanks.find(t=>t.id===S.moveTo); if(!to||!S.draft||S.saving) return;
     if(!String(S.draft.name||"").trim()){ toast(tt("Informe o nome."),true); return; }
     const id=S.draft.id; const c=clone(S.draft); delete c.id; const fromW=!!c.wish;
     if(toW){ c.wish=true; c.priority=c.priority||"media"; } else if(fromW) wishToHab(c); else if(S.moveToday) c.addedAt=today();
@@ -1008,7 +1008,7 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=3"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
 const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"]};
 const OD={};
