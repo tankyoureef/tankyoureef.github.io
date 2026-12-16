@@ -97,7 +97,7 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
     if(window.tyUso) tyUso.checkAdmin();
     if(subscribed){ S.db.reload(); loadTanks().catch(()=>{}); return; } subscribed=true;
     const uid=()=>S.session&&S.session.user&&S.session.user.id;
-    const offOr=fb=>{ enterOffline(uid()).then(ok=>{ if(!ok) fb(); }).catch(()=>fb()); };
+    const offOr=fb=>{ if(S.early){ S.early=false; renderOffbar(); } enterOffline(uid()).then(ok=>{ if(!ok) fb(); }).catch(()=>fb()); };
     loadTanks().catch(e=>offOr(()=>setBanner(errMsg(e))));
     const timer=setTimeout(()=>offOr(()=>fail("Os dados ainda não chegaram. Verifique a conexão.")),navigator.onLine===false?1500:10000);
     let gt=false,gc=false; const done=()=>{ if(gt&&gc){ clearTimeout(timer); if(!S.off) setBanner(""); S.dataReady=true; offCheck(); let pv=null; try{ pv=sessionStorage.getItem("ty-ptr"); sessionStorage.removeItem("ty-ptr"); }catch(e){} if(pv) toast(pv!==APP_VERSION?"App atualizado para "+APP_VERSION:"Atualizado"); } };
@@ -115,6 +115,12 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
       }
     }, e=>{ clearTimeout(timer); offOr(()=>setBanner(errMsg(e))); });
   };
+  /* v1.225: com login salvo neste aparelho, abre na hora com a cópia guardada (a mesma do modo sem internet) e troca pelos dados do banco quando chegam.
+     Enquanto isso a barra mostra "Atualizando…" e só dá para fazer o que o modo sem internet permite. */
+  if(!S.recovery&&navigator.onLine!==false){ let su=""; try{ const v=JSON.parse(localStorage.getItem("sb-"+new URL(SB_URL).hostname.split(".")[0]+"-auth-token")||"null"); su=(v&&v.user&&v.user.id)||""; }catch(_){}
+    if(su){ S.early=true; let ok=false; try{ ok=await enterOffline(su); }catch(_){} if(!ok) S.early=false; } }
+  const earlyUndo=()=>{ S.early=false; S.off=false; document.documentElement.classList.remove("off"); S.dataReady=false; S.tanksFresh=false;
+    S.tests=[]; S.corals=[]; S.allTests=[]; S.allCorals=[]; S.allRems=[]; S.tanks=[]; S.tanksLoaded=false; S.tpOpen=false; S.modalKind=null; S.draft=null; renderModal(); };
   let session=null, authErr=null;
   try{
     const r=await Promise.race([sb.auth.getSession(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("tempo esgotado ao verificar o login")),navigator.onLine===false?2500:9000))]);
@@ -123,10 +129,11 @@ function roDB(sb){ const no=async()=>{ throw new Error("Este aquário está aber
   S.authReady=true;
   const netErr=navigator.onLine===false||(!!authErr&&authErr.name!=="AuthApiError");
   if(!session&&netErr){
+    if(S.early){ S.early=false; renderOffbar(); }
     const ok=await enterOffline(null);
     if(!ok&&authErr){ render(); fail("Não consegui verificar o login ("+(authErr&&authErr.message||authErr)+"). Verifique a internet e toque em Tentar de novo."); return; }
-  } else { if(!session&&authErr) OFF.clear(); S.session=session; setBanner(""); }
-  if(session) start(); render();
+  } else { if(!session&&authErr) OFF.clear(); if(!session&&S.early) earlyUndo(); S.session=session; setBanner(""); }
+  if(session&&!subscribed) start(); render();
   /* conexão voltou: com login válido, troca a cópia local pelos dados do banco */
   const reconnect=()=>{ renderOffbar(); if(!S.session) return;
     if(S.session.offline){ sb.auth.getSession().then(r=>{ const s=r&&r.data&&r.data.session; if(s&&S.session&&S.session.offline){ if(s.user.id!==S.session.user.id) return; S.session=s; start(); render(); } }).catch(()=>{}); return; }

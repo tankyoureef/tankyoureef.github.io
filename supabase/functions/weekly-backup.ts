@@ -6,7 +6,8 @@
 // 1. Salva tanks, corals, tests, reminders, shares e photo_trash (todas as contas) em backups/db/AAAA-MM-DD.json (bucket privado). Guarda as últimas 12 semanas.
 // 2. Copia para backups/photos/ toda foto do bucket photos que ainda não tem cópia. A cópia nunca é apagada.
 // 3. Lixeira: para cada foto em photo_trash há mais de 30 dias que não está em uso em nenhum aquário ou habitante,
-//    confere que a cópia existe, apaga do bucket photos e tira da lixeira.
+//    confere que a cópia existe, apaga do bucket photos (junto com a miniatura <nome>.t.jpg) e tira da lixeira.
+// v1.225: miniaturas (<nome>.t.jpg) não entram no backup; dá para refazer a partir da foto (função miniaturas).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -79,10 +80,10 @@ Deno.serve(async (req) => {
     let copied = 0;
     const failed: string[] = [];
     for (const p of src) {
-      if (have.has(p)) continue;
+      if (have.has(p) || /\.t\.jpg$/i.test(p)) continue;
       try { await mirror(p); have.add(p); copied++; } catch (_) { failed.push(p); }
     }
-    report.photos = { total: src.length, copied, failed: failed.length };
+    report.photos = { total: src.filter((p) => !/\.t\.jpg$/i.test(p)).length, copied, failed: failed.length };
 
     // 3. lixeira
     const cutoff = Date.now() - TRASH_DAYS * 86400000;
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
           if (src.includes(row.path)) { skipped++; continue; }
         }
       }
-      const rm = await sb.storage.from(SRC).remove([row.path]);
+      const rm = await sb.storage.from(SRC).remove([row.path, row.path.replace(/\.jpg$/i, ".t.jpg")]);
       if (rm.error) { skipped++; continue; }
       await sb.from("photo_trash").delete().eq("path", row.path);
       purged++;

@@ -280,6 +280,14 @@ function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*
 const SLAB = {ok:"No alvo", warn:"Atenção", bad:"Fora", none:"Sem dado"};
 const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}` : "";
 const imgURL = id => id ? ((S.off&&OFF.urls.get(id))||imgNet(id)) : "";
+/* v1.225: miniaturas. Cada foto nova sobe também como <nome>.t.jpg (lado maior até 480 px, ~30 KB) e as listas usam essa miniatura.
+   Foto sem miniatura (antiga ou enviada por uma versão anterior): a imagem cai sozinha na foto inteira (data-full). Sem internet, usa a cópia local. */
+const THUMB_PX=480;
+const thumbOk = id => typeof id==="string" && /\.jpg$/i.test(id) && !/\.t\.jpg$/i.test(id) && !/^(https?:|data:|blob:|img\/)/.test(id);
+const thumbOf = id => id.replace(/\.jpg$/i,".t.jpg");
+const imgThumb = id => { if(!id) return ""; const loc=S.off&&OFF.urls.get(id); if(loc) return loc; return thumbOk(id)?imgNet(thumbOf(id)):imgURL(id); };
+function thumbSrc(id){ const t=imgThumb(id), f=imgURL(id); return `src="${esc(t)}"`+(t!==f?` data-full="${esc(f)}"`:""); }
+document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG"||!im.dataset.full) return; const f=im.dataset.full; delete im.dataset.full; e.stopImmediatePropagation(); im.src=f; },true);
 /* ---------- v1.162: cópia local para abrir sem internet (só leitura) ----------
    IndexedDB "tankyou-off:<pasta>": store "kv" (chave "snap" = aquários, testes e habitantes da conta + hora da cópia)
    e store "ph" (caminho da foto -> foto reduzida, lado maior 640 px). Grava só com a conta logada, online e com os dados
@@ -352,7 +360,7 @@ const Q={items:[], busy:false, ready:false,
     } finally{ Q.busy=false; }
     if(sent||failed){ Q.refresh(); toast(failed?(failed===1?"1 teste não subiu. Abra o teste em Parâmetros.":failed+" testes não subiram. Abra em Parâmetros."):(sent===1?"1 teste enviado":sent+" testes enviados"),!!failed); } }
 };
-function offLabel(){ if(!S.offAt) return "Sem conexão · mostrando a última cópia salva · testes novos ficam guardados";
+function offLabel(){ if(S.early) return "Atualizando…"; if(!S.offAt) return "Sem conexão · mostrando a última cópia salva · testes novos ficam guardados";
   const d=new Date(S.offAt), n=new Date(), day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
   const diff=Math.round((day(n)-day(d))/864e5), hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   const when=diff===0?"de hoje":diff===1?"de ontem":"de "+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
@@ -375,7 +383,7 @@ async function enterOffline(uid){
     if(!S.tank||!S.tanks.some(t=>t.id===S.tank)) S.tank=snap.tank||((S.tanks[0]||{}).id)||""; applyTank(); }
   await OFF.urlsLoad(); setBanner(""); const rt=document.getElementById("retry"); if(rt) rt.hidden=true;
   if(["log","lixeira","compartilhar"].includes(S.view)) route(); else render(); return true; }
-function leaveOffline(){ if(!S.off) return; S.off=false; document.documentElement.classList.remove("off"); render(); if(S.modalKind) renderModal(); OFF.saveSoon(); }
+function leaveOffline(){ S.early=false; if(!S.off) return; S.off=false; document.documentElement.classList.remove("off"); render(); if(S.modalKind) renderModal(); OFF.saveSoon(); }
 function offCheck(){ if(S.dataReady&&S.tanksFresh){ if(S.off) leaveOffline(); else OFF.saveSoon(); setTimeout(()=>Q.flush(),0); } }
 function totals(c){ const fs=(c.frags||[]).filter(f=>!INACTIVE.has(f.status)); const pc=catOf(c).polyps; return {frags:fs.length, polyps:pc?fs.reduce((a,f)=>a+(+f.polyps||0),0):0}; }
 function qtyOf(c){ const v=parseInt(c.qty,10); return v>0?v:1; }
@@ -414,7 +422,7 @@ function photoBox(c, light, extraTag, frag, rotate){
     const list=a.map(id=>[id,light]).concat(bo.map(id=>[id,o]),rf.map(id=>[id,""]));
     if(list.length>1){
       const mixed=a.length&&bo.length;
-      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="${esc(c.name)}${l?` sob luz ${l==="blue"?"azul":"branca"}`:", foto da internet"}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${list.length} fotos</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
+      return `<div class="ph rot">${list.map(([id,l],i)=>`<div class="rs ${i===0?"on":""}"><img data-pid="${esc(id)}" ${thumbSrc(id)} alt="${esc(c.name)}${l?` sob luz ${l==="blue"?"azul":"branca"}`:", foto da internet"}" loading="lazy">${tagRow((l&&(mixed||!a.length)?ltTag(l):"")+`<span class="tag tagcount">${list.length} fotos</span>`,l?"":REF_TAG)}</div>`).join("")}${extraTag||""}</div>`;
     }
   }
   let pick = null;
@@ -424,7 +432,7 @@ function photoBox(c, light, extraTag, frag, rotate){
   if(!pick) return `<div class="ph empty k-${k.k}" aria-label="${esc(capWord(k))} sem foto" role="img">${catIcon(k.k)}${extraTag||""}</div>`;
   const isRef=isRefPh(c,pick.id);
   const tag = tagRow(pick.fallback&&!isRef ? ltTag(light==="blue"?"white":"blue") : "", isRef?REF_TAG:"");
-  return `<div class="ph"><img data-pid="${esc(pick.id)}" src="${esc(imgURL(pick.id))}" alt="${esc(c.name)}${isRef?", foto da internet":` sob luz ${(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?"azul":"branca"}`}" loading="lazy">${tag}${extraTag||""}</div>`;
+  return `<div class="ph"><img data-pid="${esc(pick.id)}" ${thumbSrc(pick.id)} alt="${esc(c.name)}${isRef?", foto da internet":` sob luz ${(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?"azul":"branca"}`}" loading="lazy">${tag}${extraTag||""}</div>`;
 }
 let toastT; function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast on"+(err?" err":""); clearTimeout(toastT); toastT=setTimeout(()=>t.className="toast",err?4200:1600); }
 function errMsg(e){ const c=e&&e.code; if(e&&/^Sem conexão/.test(e.message||"")) return e.message; if(c==="conflict") return "Não salvei, porque a ficha mudou em outro aparelho."; if(c==="42501"||/row-level security|Unauthorized|403/i.test((e&&e.message)||"")) return "Sem permissão: entre com a sua conta."; if(e&&/Failed to fetch|NetworkError/i.test(e.message||"")) return "Sem conexão. Tente de novo."; if(c==="quota_exceeded") return "Espaço do banco cheio: apague registros antigos."; if(c==="invalid_argument") return "Não foi possível salvar: sem permissão de edição ou dado inválido."; if(c==="resource_exhausted") return "Muitas alterações seguidas. Espere alguns segundos."; return "Falha ao salvar. Tente de novo."; }

@@ -1,16 +1,15 @@
 const CACHE = "tankyou-v223";
 const SHELL = ["./", "index.html", "supabase.js", "icons/icon-v3-192.png", "icons/icon-v3-512.png", "icons/apple-touch-icon-v3.png", "icons/mark.png", "icons/favicon-v3-32.png", "icons/y-coral.png", "especies.js?v=47", "fotos.js?v=4", "origens.js?v=1", "uso.js?v=9", "css/app.css?v=1", "js/nucleo.js?v=1", "js/painel.js?v=1", "js/habitantes.js?v=1", "js/conta.js?v=1", "js/inicio.js?v=1", "js/biblioteca.js?v=1", "js/icp.js?v=1", "js/tour.js?v=1", "fonts/dmsans-latin.woff2", "fonts/dmsans-latin-ext.woff2", "fonts/nunito-latin.woff2", "fonts/nunito-latin-ext.woff2"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+/* v1.225: instala pedindo os arquivos ao servidor (cache: "reload"), para a cópia nova nunca sair de um arquivo velho guardado pelo navegador */
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-/* página: rede primeiro; sem internet, ou se a rede não responder em 4 s, abre a cópia guardada (v1.162: modo offline) */
+/* página: v1.225 abre na hora a cópia guardada e atualiza a cópia pela rede por trás (antes esperava a rede até 4 s).
+   Versão nova do app: o navegador confere o sw.js a cada abertura; a versão nova entra na abertura seguinte (ou na hora, puxando a tela para atualizar).
+   Sem cópia guardada (primeira visita), vai à rede. */
 function page(e) {
   const net = fetch(e.request, { cache: "no-cache" }).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put("index.html", cp)); } return r; });
   e.waitUntil(net.then(() => {}, () => {}));
-  return new Promise(res => {
-    let done = false; const fin = r => { if (!done && r) { done = true; res(r); } };
-    const t = setTimeout(() => caches.match("index.html").then(fin), 4000);
-    net.then(r => { clearTimeout(t); fin(r); }, () => { clearTimeout(t); caches.match("index.html").then(h => { fin(h || Response.error()); }); });
-  });
+  return caches.match("index.html").then(hit => hit || net.catch(() => Response.error()));
 }
 self.addEventListener("fetch", e => {
   const req = e.request; const url = new URL(req.url);

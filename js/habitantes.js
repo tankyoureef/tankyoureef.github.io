@@ -219,7 +219,7 @@ function farolOpen(el){ const id=el.dataset.id; if(S.fpopId===id){ farolClose();
 document.addEventListener("click",e=>{ if(S.fpopId&&!e.target.closest("#fpop,.farol")) farolClose(); },true);
 window.addEventListener("scroll",e=>{ if(S.fpopId&&!(e.target&&e.target.id==="fpop")) farolClose(); },true);
 function wthumb(c){ const p=coverFor(c,S.light)||coverFor(c,S.light==="blue"?"white":"blue"); const k=catOf(c).k;
-  return `<span class="wthumb ${p?"":"k-"+k}">${p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:catIcon(k)}</span>`; }
+  return `<span class="wthumb ${p?"":"k-"+k}">${p?`<img ${thumbSrc(p.id)} alt="" loading="lazy">`:catIcon(k)}</span>`; }
 const IC_DOTS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 const IC_GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const IC_PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -428,7 +428,7 @@ const RS_K={f:"Guerra física",q:"Guerra química",t:"Território / briga",p:"Pr
 function rsCompat(c,ci){ const near=[],far=[]; const pool=(S.corals||[]).concat(c.wish?(S.wish||[]):[]).filter(x=>x.id!==c.id);
   for(const b of pool){ const bi=spInfo(b); const r=rsPair(c,ci&&ci.d,b,bi&&bi.d); if(!r) continue; (r.near?near:far).push(Object.assign({o:b},r)); }
   return {near,far}; }
-function rsAv(c,sz){ const p=coverFor(c,S.light); return `<span class="rs-av" style="${sz?`width:${sz}px;height:${sz}px`:""}">${p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:`<i class="k-${catOf(c).k}">${catIcon(catOf(c).k)}</i>`}</span>`; }
+function rsAv(c,sz){ const p=coverFor(c,S.light); return `<span class="rs-av" style="${sz?`width:${sz}px;height:${sz}px`:""}">${p?`<img ${thumbSrc(p.id)} alt="" loading="lazy">`:`<i class="k-${catOf(c).k}">${catIcon(catOf(c).k)}</i>`}</span>`; }
 const RS_IC={
   fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   care:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
@@ -655,7 +655,7 @@ function photoCol(c,gal,main){ return `
           </div>
           ${S.webOpen?`<div class="edit">${webPanel(c)}</div>`:""}
           <span class="small muted">Você recorta em 4:3 e escolhe se é luz azul, luz branca ou da internet. As fotos antigas ficam no histórico abaixo.</span>
-          ${gal.length?`<div><h3 style="margin-bottom:6px">Histórico de fotos</h3><div class="gallery">${gal.map(gp=>`<div class="gthumb"><button class="gpick" data-act="gpick" data-id="${esc(gp.id)}" aria-label="Ver foto de ${fmtDate(gp.d)}"><img data-pid="${esc(gp.id)}" src="${esc(imgURL(gp.id))}" alt="" loading="lazy"><span>${gp.ref?"Internet":gp.light==="blue"?"Az":"Br"} ${fmtDate(gp.d,true)}</span></button><button class="gdel edit" type="button" data-act="gdel" data-id="${esc(gp.id)}" aria-label="Apagar esta foto"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg></button></div>`).join("")}</div></div>`:""}
+          ${gal.length?`<div><h3 style="margin-bottom:6px">Histórico de fotos</h3><div class="gallery">${gal.map(gp=>`<div class="gthumb"><button class="gpick" data-act="gpick" data-id="${esc(gp.id)}" aria-label="Ver foto de ${fmtDate(gp.d)}"><img data-pid="${esc(gp.id)}" ${thumbSrc(gp.id)} alt="" loading="lazy"><span>${gp.ref?"Internet":gp.light==="blue"?"Az":"Br"} ${fmtDate(gp.d,true)}</span></button><button class="gdel edit" type="button" data-act="gdel" data-id="${esc(gp.id)}" aria-label="Apagar esta foto"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg></button></div>`).join("")}</div></div>`:""}
 `; }
 function modalCoral(){
   const c=S.draft; const t=totals(c); const gal=gallerySorted(c); const K=catOf(c); const PK=hasPolyps(c); const showFrags=K.frags||(c.frags||[]).length>0;
@@ -768,7 +768,7 @@ function mergeSheet(){ const c0=S.draft; if(!c0) return; if(S.dirty){ toast("Sal
   const me=S.allCorals.find(x=>x.id===c0.id); if(!me) return; const cands=mergeCands(me); if(!cands.length){ toast("Nenhum outro do mesmo gênero neste aquário."); return; }
   const host=$("#cropper"); const K=catOf(me); const sp=spKey(me); const sel=new Set();
   const close=()=>{ host.innerHTML=""; };
-  const thumb=x=>{ const cv=coverFor(x,"blue")||coverFor(x,"white"); return cv?`<img src="${esc(imgURL(cv.id))}" alt="" loading="lazy">`:catIcon(catOf(x).k); };
+  const thumb=x=>{ const cv=coverFor(x,"blue")||coverFor(x,"white"); return cv?`<img ${thumbSrc(cv.id)} alt="" loading="lazy">`:catIcon(catOf(x).k); };
   const info=x=>{ const g=(x.gallery||[]).length, f=(x.frags||[]).length; return `Entrada ${fmtDate(x.addedAt)} · ${g} foto${g===1?"":"s"}${K.frags?` · ${f} ${U(K,f)}`:""}${K.qty?` · ${qtyOf(x)} un.`:""}`; };
   const draw=()=>{ host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Aglutinar duplicados">
       <div class="mhead"><h2>Aglutinar em ${esc(me.name||"este")}</h2></div><div class="mbody">
@@ -967,7 +967,7 @@ function pickFragPhoto(f){ return new Promise(res=>{ const host=$("#cropper"); l
   host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Foto da muda">
     <div class="mhead"><h2>Foto de ${esc(f.label||"muda")}</h2><button class="btn" type="button" data-pk="">Fechar</button></div>
     <div class="mbody"><span class="small muted">Toque na foto que mostra ${esc(f.label||"esta muda")}. A lixeira apaga a foto do habitante.</span>
-      <div class="pkgrid">${gal.map(g=>{ const u=users(g.id); return `<div class="pkit"><button type="button" data-pk="${esc(g.id)}" class="${cur.includes(g.id)?"on":""}" aria-label="Foto de ${fmtDate(g.d)}, luz ${g.light==="blue"?"azul":"branca"}"><img data-pid="${esc(g.id)}" src="${esc(imgURL(g.id))}" alt="" loading="lazy"><span class="pl"><span class="dot ${g.light}"></span> ${fmtDate(g.d,true)}${u.length?"<br>"+esc(u.join(", ")):""}</span></button><button type="button" class="pkdel ${conf===g.id?"conf":""}" data-del="${esc(g.id)}" aria-label="Apagar esta foto">${conf===g.id?"Apagar?":`<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg>`}</button></div>`; }).join("")}</div>
+      <div class="pkgrid">${gal.map(g=>{ const u=users(g.id); return `<div class="pkit"><button type="button" data-pk="${esc(g.id)}" class="${cur.includes(g.id)?"on":""}" aria-label="Foto de ${fmtDate(g.d)}, luz ${g.light==="blue"?"azul":"branca"}"><img data-pid="${esc(g.id)}" ${thumbSrc(g.id)} alt="" loading="lazy"><span class="pl"><span class="dot ${g.light}"></span> ${fmtDate(g.d,true)}${u.length?"<br>"+esc(u.join(", ")):""}</span></button><button type="button" class="pkdel ${conf===g.id?"conf":""}" data-del="${esc(g.id)}" aria-label="Apagar esta foto">${conf===g.id?"Apagar?":`<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg>`}</button></div>`; }).join("")}</div>
       <div class="toolbar"><button class="btn sm" type="button" data-pk="new">Enviar nova foto</button>${cur.length?`<button class="btn sm ghost" type="button" data-pk="none">Tirar a foto desta muda</button>`:""}</div></div></div></div>`;
   host.querySelectorAll("button[data-pk]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); done(b.dataset.pk||null); }));
   host.querySelectorAll("button[data-del]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); const id=b.dataset.del;
@@ -1041,8 +1041,16 @@ async function uploadCanvas(cv){
   const path=(S.tank&&tankShared(S.tank)?tankOwner(S.tank):uid)+"/p/"+today()+"-"+rid("")+".jpg"; /* convidado: foto vai para a pasta do dono do aquário */
   const {error}=await S.sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
   if(error){ toast(errMsg(error),true); return null; }
+  await uploadThumb(cv,path);
   if(window.tyUso) tyUso.ev("adicionou_foto");
   return path;
+}
+/* v1.225: miniatura da foto (THUMB_PX no lado maior). Se falhar, a lista usa a foto inteira; o envio da foto não depende disto. */
+async function uploadThumb(cv,path){
+  try{ const k=Math.min(1,THUMB_PX/Math.max(cv.width,cv.height)); const t=document.createElement("canvas"); t.width=Math.max(1,Math.round(cv.width*k)); t.height=Math.max(1,Math.round(cv.height*k));
+    const c=t.getContext("2d"); c.imageSmoothingQuality="high"; c.drawImage(cv,0,0,t.width,t.height);
+    const b=await new Promise(r=>t.toBlob(r,"image/jpeg",0.74)); if(!b) return;
+    await S.sb.storage.from("photos").upload(thumbOf(path),b,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false}); }catch(_){ }
 }
 async function fetchRemote(url){
   const {data:{session}}=await S.sb.auth.getSession(); if(!session) throw new Error("Entre na sua conta.");
