@@ -94,7 +94,7 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
   S.sb=sb; S.db=makeDB(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION);
   let subscribed=false;
   const start=()=>{
-    if(window.tyUso) tyUso.checkAdmin(); langSync(sb,S.session); /* v1.224: idioma salvo na conta */
+    if(window.tyUso) tyUso.checkAdmin(); langSync(sb,S.session); /* v1.226: idioma salvo na conta */
     if(subscribed){ S.db.reload(); loadTanks().catch(()=>{}); return; } subscribed=true;
     const uid=()=>S.session&&S.session.user&&S.session.user.id;
     const offOr=fb=>{ if(S.early){ S.early=false; renderOffbar(); } enterOffline(uid()).then(ok=>{ if(!ok) fb(); }).catch(()=>fb()); };

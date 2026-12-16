@@ -3,7 +3,7 @@ const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
 const APP_VERSION="v1.226";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
-i18nDom(); /* v1.224: textos fixos do index.html no idioma escolhido (js/idioma.js) */
+i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
 window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail(tt("Erro no app: {m}",{m:e.message||tt("desconhecido")})); });
 window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail(tt("Sem conexão com o banco de dados. Verifique a internet.")); else fail(tt("Erro no app: {m}",{m})); });
@@ -217,7 +217,7 @@ const abc=(a,b)=>tCmp(a,b);
 const isOther=g=>/outros$/.test(g);
 function groupsSorted(K){ return K.groups.slice().sort((a,b)=>(isOther(a)-isOther(b))||abc(GROUP_LABEL[a],GROUP_LABEL[b])); }
 const ORIGINS = ["Display","Loja","Leilão","Troca","Hobbista"];
-/* v1.224: ORIGINS é o valor salvo no banco; ORIGIN_L é o nome mostrado no idioma ativo (originL serve para qualquer origem salva) */
+/* v1.226: ORIGINS é o valor salvo no banco; ORIGIN_L é o nome mostrado no idioma ativo (originL serve para qualquer origem salva) */
 const ORIGIN_L={Display:tt("Display"),Loja:tt("Loja"),"Leilão":tt("Leilão"),Troca:tt("Troca"),Hobbista:tt("Hobbista")};
 function originL(o){ const h=ORIGINS.find(x=>x.toLowerCase()===String(o||"").trim().toLowerCase()); return h?ORIGIN_L[h]:String(o||""); }
 const QUAR = {"":"—", loja:tt("Feita pela loja"), casa:tt("Feita em casa"), nenhuma:tt("Sem quarentena")};
@@ -671,7 +671,7 @@ const A = {
   authmode(el){ S.authMode=el.dataset.m||"login"; render(); },
   changepass(){ S.recovery=true; S.recoveryForced=false; render(); },
   theme(el){ applyTheme(el.dataset.t); render(); },
-  lang(el){ const l=el.dataset.l; if(!LANGS[l]||l===LANG) return; if(window.tyUso&&!S.ro) tyUso.ev("trocou_idioma",l); langSet(l,S.sb,!!(S.session&&S.session.user&&S.session.user.id&&!S.session.offline)); }, /* v1.224 */
+  lang(el){ const l=el.dataset.l; if(!LANGS[l]||l===LANG) return; if(window.tyUso&&!S.ro) tyUso.ev("trocou_idioma",l); langSet(l,S.sb,!!(S.session&&S.session.user&&S.session.user.id&&!S.session.offline)); }, /* v1.226 */
   usostats(){ if(!tyUso.isOn()){ tyUso.actions.usostats(); return; }
     askSheet(tt("Desligar as estatísticas de uso?"),`<p class="small muted">${tt("As estatísticas não levam seu nome, seu e-mail nem nada do que você cadastra. Elas mostram quais partes do app são usadas e são importantes para melhorar o Tank You.")}</p><p class="small muted">${tt("Tem certeza de que quer desligar?")}</p>`,
       `<button class="btn primary" type="button" data-ask="keep">${tt("Manter ligado")}</button><button class="btn ghost" type="button" data-ask="off">${tt("Desligar")}</button>`,

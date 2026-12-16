@@ -1,5 +1,5 @@
 "use strict";
-/* v1.224: idiomas do app (português do Brasil, inglês dos EUA, espanhol da Espanha).
+/* v1.226: idiomas do app (português do Brasil, inglês dos EUA, espanhol da Espanha).
    Como funciona:
    - O português fica escrito no próprio código e serve de chave. Para mostrar um texto, use tt("Texto em português").
      Com variáveis: tt("Conta desde {d}",{d:data}). Com número: ttn(n,"{n} aquário","{n} aquários") devolve "3 aquários" já traduzido.

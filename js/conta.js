@@ -83,7 +83,7 @@ function vConta(){
     </div>
   </section>`;
 }
-/* v1.224: escolha do idioma (Conta → Preferências → Idioma). Cada idioma aparece escrito nele mesmo. */
+/* v1.226: escolha do idioma (Conta → Preferências → Idioma). Cada idioma aparece escrito nele mesmo. */
 function vIdioma(){
   const sub={pt:tt("Português do Brasil"),en:tt("Inglês dos Estados Unidos"),es:tt("Espanhol da Espanha")};
   const row=l=>`<button type="button" class="ac-r lang-r" role="radio" aria-checked="${l===LANG}" data-act="lang" data-l="${l}" lang="${LANGS[l].loc}"><span class="ac-ic t-flag">${langFlag(l)}</span><span class="ac-tx"><span class="ac-t">${esc(LANGS[l].nome)}</span><span class="ac-s" lang="${LOC}">${sub[l]}</span></span><span class="lang-ck" aria-hidden="true">${l===LANG?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</span></button>`;
@@ -309,7 +309,7 @@ function openCoralLog(){ const c=S.draft; if(!c||!c.id) return; const L=S.logC={
   logLoad(L); }
 let logT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="log-q"||!S.log) return; clearTimeout(logT); const v=e.target.value.trim(); logT=setTimeout(()=>{ if(v===S.log.q) return; S.log.q=v; logLoad(S.log); },350); });
-/* v1.224: idiomas na tela de entrada (antes do login não dá para abrir a Conta) */
+/* v1.226: idiomas na tela de entrada (antes do login não dá para abrir a Conta) */
 function loginLangs(){ return `<div class="lang-pick" role="group" aria-label="${tt("Idioma")}">${LANG_ORDER.map(l=>`<button type="button" class="btn ghost sm" data-act="lang" data-l="${l}" lang="${LANGS[l].loc}" aria-pressed="${l===LANG}">${langFlag(l)}${esc(LANGS[l].nome.split(" (")[0])}</button>`).join("")}</div>`; }
 function vLogin(){
   const m=S.authMode||"login";
