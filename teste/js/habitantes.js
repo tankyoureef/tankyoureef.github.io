@@ -1,0 +1,1272 @@
+"use strict";
+/* Origem (v1.84): várias origens/nomes ao mesmo tempo; nomes aparecem como chips sob a origem */
+function origSelect(F,list,chip){ const vs=fixOrigF(F), opts=originOpts(list); if(opts.length<2&&!vs.length&&!(opts[0]&&opts[0].names.length)) return "";
+  const c=(v,l)=>chip("store",v,l);
+  return `<div class="field"><span class="flabel">Origem</span><div class="filters">${c("","Todas")}${opts.map(e=>c(e.k?"o:"+e.k:"__noorig",e.k?e.l:"Sem origem")).join("")}</div>
+    ${opts.filter(e=>e.k&&e.names.length).map(e=>`<span class="flabel sub">${esc(e.l)}: nome</span><div class="filters">${e.names.map(([nk,l])=>c("s:"+e.k+"|"+nk,l)).join("")}${e.noName?c("n:"+e.k,"sem nome"):""}</div>`).join("")}</div>`; }
+/* Filtros pelo resumo da espécie (v1.84): valores são índices das escalas de especies.js */
+const rng=r=>r?Array.from({length:r[1]-r[0]+1},(_,i)=>r[0]+i):null;
+const SPF_ALL=["coral","anem","fish","inv","alga"];
+const SPF=[
+ {k:"care",l:"Cuidado",kinds:SPF_ALL,common:1,o:["Iniciante","Moderado","Avançado"],g:d=>d.care},
+ {k:"growth",l:"Crescimento",kinds:["coral","alga"],common:1,o:["Lento","Moderado","Rápido"],g:d=>d.growth},
+ {k:"flow",l:"Fluxo",kinds:["coral","anem"],common:1,o:["Baixo","Médio","Alto"],g:d=>rng(d.flow)},
+ {k:"light",l:"Luz",kinds:["coral","anem","alga"],common:1,o:["Baixa","Média","Alta"],g:d=>rng(d.light)},
+ {k:"temper",l:"Temperamento",kinds:["coral","anem","fish"],common:1,o:["Pacífico","Semi-agressivo","Agressivo"],g:d=>d.t==="anem"?d.aggr:Math.min(2,d.temper|0)},
+ {k:"size",l:"Tamanho adulto",kinds:SPF_ALL,common:1,o:["até 10 cm","10 a 30 cm","mais de 30 cm"],g:d=>d.adult>0?(d.adult<=10?0:d.adult<=30?1:2):null},
+ {k:"minL",l:"Litragem mínima",kinds:SPF_ALL,common:1,o:["até 100 L","100 a 300 L","mais de 300 L"],g:d=>d.minL>0?(d.minL<=100?0:d.minL<=300?1:2):null},
+ {k:"alt",l:"Posição no aquário",kinds:SPF_ALL,common:1,o:["Topo","Meio","Fundo"],g:d=>d.pos&&!d.pos.sump&&d.pos.alt&&d.pos.alt.length?d.pos.alt:null},
+ {k:"jump",l:"Salta do aquário",kinds:["fish"],common:1,o:["Não","Às vezes","Muito"],g:d=>d.jump},
+ {k:"reef",l:"Com corais",kinds:["fish","inv"],common:1,o:["Reef safe","Cautela","Não"],g:d=>d.reef},
+ {k:"wild",l:"Cativeiro ou selvagem",kinds:["fish"],common:1,o:["Cativeiro","Ambos","Selvagem"],g:d=>d.origin}];
+const CAT_KIND={corais:"coral",peixes:"fish",invert:"inv",anem:"anem",alga:"alga"};
+function spAttrs(F){ const kind=F.cat?CAT_KIND[F.cat]:null; return SPF.filter(a=>kind?a.kinds.includes(kind):a.common); }
+function spVals(c,a){ const i=spInfo(c); if(!i||!i.d||!a.kinds.includes(i.d.t)) return null; let v; try{ v=a.g(i.d); }catch(e){ return null; } return v==null?null:Array.isArray(v)?v:[v]; }
+function spActive(F){ const sp=F.sp||{}; return spAttrs(F).filter(a=>(sp[a.k]||[]).length); }
+function applyF(items,F){
+  const q=normTxt(F.q).trim();
+  const fk=F.cat?catByKey(F.cat):null;
+  const gs=fa(F,"group").filter(g=>!fk||GROUP_CAT[g]===fk);
+  let out=items.filter(it=>(!fk||catOf(it.c)===fk)&&(!gs.length||gs.includes(it.c.group))&&(!q||normTxt(it.c.name).includes(q)));
+  if(fa(F,"fav").length) out=out.filter(it=>it.c.fav);
+  const ov=fixOrigF(F); if(ov.length) out=out.filter(it=>matchOrig(it.c,ov));
+  const pr=fa(F,"prio"); if(pr.length) out=out.filter(it=>pr.includes(it.c.priority||"media"));
+  const cm=roHab()?fa(F,"comp"):[]; if(cm.length) out=out.filter(it=>cm.includes(farolKey(it.c)));
+  const ph=fa(F,"photo"); if(ph.length) out=out.filter(it=>ph.some(v=>v==="none"?(!hasPhoto(it.c,it.f,"blue")&&!hasPhoto(it.c,it.f,"white")):hasPhoto(it.c,it.f,v)));
+  if(F.noprice) out=out.filter(it=>!(it.prices||[]).length);
+  const pr2=priceRng(F); if(!F.noprice&&(pr2.a!=null||pr2.b!=null)) out=out.filter(it=>(it.prices||[]).some(p=>(pr2.a==null||p>=pr2.a)&&(pr2.b==null||p<=pr2.b)));
+  spActive(F).forEach(a=>{ const sel=F.sp[a.k]; out=out.filter(it=>{ const v=spVals(it.c,a); return v&&v.some(x=>sel.includes(x)); }); });
+  const byName=(a,b)=>String(a.c.name).localeCompare(String(b.c.name),"pt-BR");
+  const nullsLast=(x,y,dir)=>{ if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return dir*(x<y?-1:x>y?1:0); };
+  const cmp={
+    name:byName,
+    polyps:(a,b)=>(b.polyps-a.polyps)||byName(a,b),
+    added_asc:(a,b)=>nullsLast(a.added||null,b.added||null,1)||byName(a,b),
+    added_desc:(a,b)=>nullsLast(a.added||null,b.added||null,-1)||byName(a,b),
+    price_asc:(a,b)=>nullsLast(a.price,b.price,1)||byName(a,b),
+    price_desc:(a,b)=>nullsLast(a.price,b.price,-1)||byName(a,b),
+    prio_desc:(a,b)=>(PRIO_N[b.c.priority||"media"]-PRIO_N[a.c.priority||"media"])||byName(a,b),
+    prio_asc:(a,b)=>(PRIO_N[a.c.priority||"media"]-PRIO_N[b.c.priority||"media"])||byName(a,b),
+  }[F.sort]||byName;
+  return out.sort(cmp);
+}
+function fCtx(view){ const F=S.F[view]; const fk=F.cat?catByKey(F.cat):null; const WV=view==="wishlist"; return {F,fk,WV,grp:fa(F,"group").filter(g=>!fk||GROUP_CAT[g]===fk),SO:(WV?SORTS_W:SORTS).filter(o=>!S.ro||!/^price/.test(o[0]))}; }
+const COMP_L={ok:"Compatível",warn:"Atenção",bad:"Não compatível",none:"Sem dados"};
+/* textos do que está filtrado, por filtro (vazio = sem filtro) */
+function fLab(view){ const {F,WV,grp}=fCtx(view); const L={};
+  if(grp.length) L.group=grp.map(g=>GROUP_SHORT[g]||g).join(", ");
+  if(!WV&&fa(F,"fav").length) L.fav="Só favoritos";
+  const pf=fa(F,"photo").map(v=>(PHOTO_F.find(x=>x[0]===v)||[0,v])[1]); if(pf.length) L.photo=pf.join(", ");
+  const vs=fixOrigF(F); if(vs.length){ const opts=originOpts(habSrc());
+    L.store=vs.map(v=>{ if(v==="__noorig") return "Sem origem"; const t=v[0], r=v.slice(2); const og=k=>opts.find(x=>x.k===k);
+      if(t==="o"){ const e=og(r); return e?e.l:r; } if(t==="n"){ const e=og(r); return (e?e.l:r)+" sem nome"; }
+      const i=r.indexOf("|"), e=og(r.slice(0,i)), nm=e&&e.names.find(n=>n[0]===r.slice(i+1)); return nm?nm[1]:r.slice(i+1); }).join(", "); }
+  if(WV){ const pr=fa(F,"prio").map(k=>PRIO[k]||k); if(pr.length) L.prio=pr.join(", "); const cm=fa(F,"comp").map(k=>COMP_L[k]||k); if(cm.length) L.comp=cm.join(", "); }
+  if(F.noprice) L.price="Sem preço"; else { const r=priceRng(F); if(r.a!=null||r.b!=null) L.price=r.a!=null&&r.b!=null?brl(r.a)+" a "+brl(r.b):r.a!=null?"a partir de "+brl(r.a):"até "+brl(r.b); }
+  spActive(F).forEach(a=>{ L["sp:"+a.k]=F.sp[a.k].slice().sort().map(i=>a.o[i]).join(" ou "); });
+  return L; }
+const F_NAMES={fav:"Favoritos",price:"Preço",group:"Grupo",photo:"Foto",store:"Origem",prio:"Prioridade",comp:"Compatibilidade"};
+function filterBar(view,count,total){
+  const {F,SO}=fCtx(view); const L=fLab(view); const ks=Object.keys(L); const n=(F.sort!=="name"?1:0)+ks.length;
+  S.fCnt={view,count,total};
+  const sortLabel=(SO.find(x=>x[0]===F.sort)||SO[0])[1];
+  const chips=ks.map(k=>{ if(k.startsWith("sp:")){ const a=SPF.find(x=>x.k===k.slice(3)); return `<button data-act="spclr" data-a="${a.k}" aria-pressed="true">${a.l}: ${esc(L[k])} <span aria-hidden="true">×</span></button>`; }
+    if(k==="price") return `<button data-act="pclr" aria-pressed="true">Preço: ${esc(L[k])} <span aria-hidden="true">×</span></button>`;
+    return `<button data-act="fset" data-k="${k}" data-v="" aria-pressed="true">${F_NAMES[k]}: ${esc(L[k])} <span aria-hidden="true">×</span></button>`; }).join("");
+  return `<div class="fbar">
+    <div class="frow"><input class="search" id="q" type="search" placeholder="Buscar por nome" value="${esc(F.q)}" aria-label="Buscar por nome">
+      <button class="btn fbtn" data-act="fsopen" aria-haspopup="dialog">Filtros${n?` <span class="badge">${n}</span>`:""}</button></div>
+    ${chips?`<div class="filters spact">${chips}</div>`:""}
+    ${n||F.q?`<span class="small muted">${count} de ${total}${F.sort!=="name"?" · "+sortLabel:""}</span>`:""}
+  </div>`;
+}
+/* Filtros em folha (v1.95): uma linha por filtro com a escolha atual; abre um bloco por vez; o botão de baixo mostra quantos sobram */
+function fsOpen(){ if(S.fsOpen) return; S.fsOpen=true; S.fsRow=null; try{ history.pushState({ty:"fs"},"",location.href); S.fsHist=true; }catch(e){} document.body.style.overflow="hidden"; drawFS(); }
+function fsClose(viaPop){ if(!S.fsOpen) return; S.fsOpen=false; const h=$("#fshost"); if(h) h.innerHTML=""; if(!S.modalKind) document.body.style.overflow="";
+  if(S.fsHist&&!viaPop){ S.fsHist=false; S.ignorePop=true; try{ history.back(); }catch(e){} } else S.fsHist=false; }
+function drawFS(){ const h=$("#fshost"); if(!h||!S.fsOpen) return; const view=S.view; if(!S.F[view]){ fsClose(); return; }
+  const prev=h.querySelector(".fs-body"); const sc=prev?prev.scrollTop:0; const ae=document.activeElement; const aid=ae&&h.contains(ae)&&(ae.id==="pmin"||ae.id==="pmax")?ae.id:null; const apos=aid?ae.selectionStart:0;
+  const {F,fk,WV,grp,SO}=fCtx(view); const L=fLab(view); const n=(F.sort!=="name"?1:0)+Object.keys(L).length;
+  const cn=S.fCnt&&S.fCnt.view===view?S.fCnt:{count:0,total:0};
+  const used=GROUPS.filter(g=>(!fk||GROUP_CAT[g]===fk)&&(WV?(S.wish||[]):S.corals).some(c=>c.group===g));
+  const chip=(k,v,l)=>{ const sel=k==="group"?grp:fa(F,k); return `<button data-act="fset" data-k="${k}" data-v="${esc(v)}" aria-pressed="${v===""?!sel.length:sel.includes(v)}">${l}</button>`; };
+  const secs=[];
+  secs.push({id:"sort",l:"Ordenar por",v:(SO.find(x=>x[0]===F.sort)||SO[0])[1],on:F.sort!=="name",b:`<select id="f-sort" data-fk="sort" aria-label="Ordenar por">${SO.map(([k,l])=>`<option value="${k}" ${F.sort===k?"selected":""}>${l}</option>`).join("")}</select>`});
+  if(used.length>1) secs.push({id:"group",l:"Grupo",v:L.group,b:`<div class="filters">${chip("group","","Todos")}${used.map(g=>chip("group",g,GROUP_SHORT[g])).join("")}</div>`});
+  if(WV) secs.push({id:"prio",l:"Prioridade",v:L.prio,b:`<div class="filters">${chip("prio","","Todas")}${["alta","media","baixa"].map(k=>chip("prio",k,PRIO[k])).join("")}</div>`});
+  if(WV&&roHab()) secs.push({id:"comp",l:"Compatibilidade",v:L.comp,b:`<div class="filters">${chip("comp","","Todas")}${["ok","warn","bad","none"].map(k=>chip("comp",k,COMP_L[k])).join("")}</div>`});
+  if(!WV) secs.push({id:"fav",l:"Favoritos",v:L.fav,b:`<div class="filters">${chip("fav","","Todos")}${chip("fav","1","Só favoritos")}</div>`});
+  if(!WV){ const o=origSelect(F,habSrc(),chip); if(o) secs.push({id:"store",l:"Origem",v:L.store,b:o.replace('<span class="flabel">Origem</span>',"")}); }
+  if(!S.ro) secs.push({id:"price",l:"Preço",v:L.price,b:`<div class="filters" style="margin-bottom:8px"><button data-act="fnop" aria-pressed="${!!F.noprice}">Só sem preço</button></div><div class="fs-price"><label>Mínimo (R$)<input id="pmin" inputmode="decimal" placeholder="0" value="${esc(F.pmin||"")}"></label><label>Máximo (R$)<input id="pmax" inputmode="decimal" placeholder="sem limite" value="${esc(F.pmax||"")}"></label></div>`});
+  secs.push({id:"photo",l:"Foto",v:L.photo,b:`<div class="filters">${PHOTO_F.map(([k,l])=>chip("photo",k,l)).join("")}</div>`});
+  const sa=spAttrs(F);
+  const rows=secs.concat([{head:"Da espécie"+(fk?" · "+fk.l.toLowerCase():"")}],sa.map(a=>({id:"sp:"+a.k,l:a.l,v:L["sp:"+a.k],b:`<div class="filters">${a.o.map((l,i)=>`<button data-act="spset" data-a="${a.k}" data-v="${i}" aria-pressed="${(F.sp[a.k]||[]).includes(i)}">${l}</button>`).join("")}</div>`}))).map(x=>{
+    if(x.head) return `<div class="fs-sub">${esc(x.head)}</div>`;
+    const open=S.fsRow===x.id; const on=x.on!==undefined?x.on:!!x.v;
+    return `<div class="fs-sec"><button type="button" class="fs-row" data-act="fsrow" data-s="${esc(x.id)}" aria-expanded="${open}"><span class="fs-l">${esc(x.l)}</span><span class="fs-v${on?" on":""}">${esc(x.v||"Qualquer")}</span><span class="chev" aria-hidden="true">▾</span></button>${open?`<div class="fs-c">${x.b}</div>`:""}</div>`; }).join("");
+  const c=cn.count; const txt=c===0?"Nenhum resultado":WV?`Ver ${c} na Wishlist`:`Ver ${c} habitante${c===1?"":"s"}`;
+  h.innerHTML=`<div class="fs-ov" data-act="fsbg"><div class="fs-sheet" role="dialog" aria-modal="true" aria-label="Filtros"><div class="fs-head"><span class="fs-grab" aria-hidden="true"></span><div class="fs-t"><h2>Filtros</h2><button type="button" class="btn ghost sm" data-act="fclear" ${n?"":"disabled"}>Limpar</button></div></div>
+    <div class="fs-body">${rows}</div><div class="fs-foot"><button type="button" class="btn primary" data-act="fsclose">${txt}</button></div></div></div>`;
+  const nb=h.querySelector(".fs-body"); if(nb) nb.scrollTop=sc; if(S.fsReveal&&nb){ S.fsReveal=false; const sec=nb.querySelector(".fs-sec .fs-row[aria-expanded=true]"), box=sec&&sec.parentElement; if(box){ const nr=nb.getBoundingClientRect(), br=box.getBoundingClientRect(); let d=br.bottom-nr.bottom+12; if(br.top-d<nr.top) d=br.top-nr.top; if(d>0) nb.scrollTo({top:nb.scrollTop+d,behavior:"smooth"}); } } if(aid){ const el=$("#"+aid); if(el){ el.focus(); try{ el.setSelectionRange(apos,apos); }catch(e){} } } }
+function habSrc(){ return S.view==="wishlist"?(S.wish||[]):S.corals; }
+function catBar(){
+  const F=S.F[S.view==="wishlist"?"wishlist":"habitantes"]; const src=habSrc(); const cnt=k=>src.filter(c=>catOf(c)===k).length;
+  const b=(v,l,n)=>`<button data-act="fcat" data-v="${v}" aria-pressed="${(F.cat||"")===v}">${l}<span class="n">${n}</span></button>`;
+  return `<div class="cats" role="group" aria-label="Categoria">${b("","Todos",src.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}</div>`;
+}
+const PRIO={alta:"Alta",media:"Média",baixa:"Baixa"};
+function priceRow(c){ const w=!!c.wish, p=w?parseNum(String(c.maxPrice||"")).v:paidOf(c); if(!(p>0)) return "";
+  return `<div class="pcC ${w?"plan":"paid"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.4.7-2.4 1.8 0 2.6 5 1.2 5 3.9 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2.1-.4-2.7-1.2M12 6.5v1.6M12 15.8v1.7"/></svg><span class="pc-lab">${w?"Valor previsto":"Valor pago"}${!w&&catOf(c).qty&&qtyOf(c)>1&&paidUnit(c)?`<small class="pc-each">${brl(paidUnit(c))} cada · ${qtyOf(c)} un.</small>`:""}</span><span class="pc-v">${brl(p)}</span></div>`; }
+function wishMax(c){ const p=parseNum(String(c.maxPrice||"")); return p.v>0?p.v:null; }
+const FAROL=[["ok","Compatível"],["warn","Atenção"],["bad","Não compatível"]];
+/* farol da Wishlist (v1.71): pior caso entre o animal e os habitantes do aquário; litragem mínima conta como atenção.
+   v1.163: a cor considera só os habitantes; conflitos com outros itens da Wishlist aparecem à parte, entre parênteses, sem mudar a cor */
+function farolSev(c,cd,r){ if(r.k==="p") return 2; const ka=rsKind(c,cd), kb=rsKind(r.o,(spInfo(r.o)||{}).d); if(ka==="anem"&&kb==="anem") return 2; if(/belisca corais|come corais/i.test(r.why)) return 2; return 1; }
+function farolOf(c){ const info=spInfo(c); if(!info) return {s:-1,why:["Espécie ainda sem dados na base"],items:[]};
+  const cp=rsCompat(c,info); let sv=0; const why=[], items=[];
+  const tpl=(t,o)=>{ let x=String(t||""); [[c.name,"{c}"],[o.name,"{o}"]].forEach(([n,k])=>{ if(n&&n.length>2) x=x.split(n).join(k); }); return x; };
+  let wn=0; cp.far.forEach(r=>{ const x=farolSev(c,info.d,r), w=!!r.o.wish; if(w) wn++; else sv=Math.max(sv,x); why.push((x===2?"Não compatível":"Atenção")+": "+(r.o.name||"?")+(w?" (Wishlist)":"")+" · "+r.why); items.push({sev:x,txt:tpl(r.why,r.o),name:(r.o.name||"?")+(w?" (Wishlist)":""),w}); });
+  const tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0; if(L&&info.d.minL&&L<info.d.minL){ sv=Math.max(sv,1); why.push(`Atenção: pede pelo menos ${info.d.minL} L (meu: ${L} L)`); items.push({sev:1,txt:`Pede pelo menos ${info.d.minL} L (meu aquário: ${L} L)`,name:""}); }
+  return {s:sv,why,items,wn}; }
+const FAROL_K=["ok","warn","bad"];
+function farolKey(c){ const f=farolOf(c); return f.s<0?"none":FAROL_K[f.s]; }
+function farolHTML(c){ if(!roHab()) return ""; const f=farolOf(c); const [k,l]=f.s<0?["none","Sem dados"]:FAROL[f.s]; const tap=f.s>=1||f.wn>0;
+  return `<${tap?"button type=\"button\" data-act=\"farol\" data-id=\""+esc(c.id)+"\"":"span"} class="farol f-${k}" aria-label="Compatibilidade: ${esc(l)}${tap?". Toque para ver o motivo":""}"><i></i><b>${esc(l)}</b></${tap?"button":"span"}>`; }
+/* ações rápidas da Wishlist (v1.81): deslizar no celular, ícones no computador */
+function askSheet(title,body,btns,onPick){ const host=$("#askhost"); if(!host||host.innerHTML) return;
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" data-ask="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody">${body}<div class="toolbar" style="flex-wrap:wrap">${btns}</div></div></div></div>`;
+  S.askOpen=true; host.querySelector('[data-ask="bg"]').addEventListener("click",e=>{ e.stopPropagation(); const a=e.target.closest("[data-ask]"); if(!a) return; if(a.dataset.ask==="bg"&&e.target!==a) return; const k=a.dataset.ask; askClose(); if(k!=="bg"&&k!=="no") onPick(k); }); }
+function wmenuClose(){ const m=document.getElementById("wmenu"); if(m) m.remove(); document.querySelectorAll(".wdots.on").forEach(b=>b.classList.remove("on")); }
+function wmenuOpen(btn){ const id=btn.dataset.id; if(btn.classList.contains("on")){ wmenuClose(); return; } wmenuClose(); swClose(); btn.classList.add("on");
+  const m=document.createElement("div"); m.id="wmenu"; m.className="wmenu"; m.setAttribute("role","menu");
+  m.innerHTML=`<button type="button" role="menuitem" data-act="wedit" data-id="${id}">${IC_PEN}Editar</button><button type="button" role="menuitem" class="b" data-act="wbuy" data-id="${id}">${IC_CART}Comprei</button><div class="hr"></div><button type="button" role="menuitem" class="d" data-act="wdel" data-id="${id}">${IC_X}Remover</button>`;
+  document.body.appendChild(m); const r=btn.getBoundingClientRect(), h=m.offsetHeight;
+  m.style.right=Math.max(8,innerWidth-r.right)+"px"; m.style.top=(r.bottom+4+h>innerHeight-8?Math.max(8,r.top-4-h):r.bottom+4)+"px"; }
+document.addEventListener("pointerdown",e=>{ if(document.getElementById("wmenu")&&!(e.target.closest&&e.target.closest("#wmenu,.wdots.on"))) wmenuClose(); },true);
+window.addEventListener("scroll",()=>wmenuClose(),{passive:true,capture:true}); window.addEventListener("resize",wmenuClose); window.addEventListener("hashchange",wmenuClose);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ wmenuClose(); if(S.fsOpen&&!S.askOpen) fsClose(); } });
+function wishPeek(){ try{ if(S.ro||S.view!=="wishlist"||!matchMedia("(hover:none)").matches||localStorage.getItem("ty-peek")) return; const w=document.querySelector(".wsw"); if(!w) return; localStorage.setItem("ty-peek","1");
+  setTimeout(()=>{ if(!w.isConnected||w.classList.contains("open")||w.classList.contains("drag")) return; w.classList.add("peek"); requestAnimationFrame(()=>w.style.setProperty("--sx","-22px"));
+    setTimeout(()=>{ if(!w.classList.contains("open")) w.style.removeProperty("--sx"); },650); setTimeout(()=>w.classList.remove("peek"),950); },500); }catch(e){} }
+function swClose(except){ document.querySelectorAll(".wsw.open").forEach(w=>{ if(w!==except){ w.classList.remove("open"); w.style.removeProperty("--sx"); } }); }
+(function(){ let st=null; const W=192;
+  document.addEventListener("pointerdown",e=>{ if(S.ro) return; const w=e.target.closest&&e.target.closest(".wsw"); if(!w||e.pointerType==="mouse"||e.target.closest(".wacts")){ if(!(e.target.closest&&e.target.closest(".wsw"))) swClose(); return; } swClose(w); st={w,x:e.clientX,y:e.clientY,base:w.classList.contains("open")?-W:0,on:false,id:e.pointerId}; },true);
+  document.addEventListener("pointermove",e=>{ if(!st||e.pointerId!==st.id) return; const dx=e.clientX-st.x, dy=e.clientY-st.y;
+    if(!st.on){ if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2){ if(Math.abs(dy)>12) st=null; return; } st.on=true; st.w.classList.add("drag"); }
+    st.w.style.setProperty("--sx",Math.max(-W,Math.min(0,st.base+dx))+"px"); },true);
+  const end=e=>{ if(!st||e.pointerId!==st.id) return; const w=st.w, on=st.on; st=null; if(!on) return; w.classList.remove("drag"); const cur=parseFloat(getComputedStyle(w.firstElementChild.nextElementSibling).transform.split(",")[4])||0;
+    S.swSup=Date.now(); if(cur<-W/2){ w.classList.add("open"); w.style.setProperty("--sx",-W+"px"); } else { w.classList.remove("open"); w.style.removeProperty("--sx"); } };
+  document.addEventListener("pointerup",end,true); document.addEventListener("pointercancel",end,true);
+})();
+function wishBuy(id){ const c=(S.wish||[]).find(x=>x.id===id); if(!c) return; const ts=S.tanks.slice(); if(!ts.length) return; const cur=ts.find(t=>t.id===S.tank);
+  const order=(cur?[cur]:[]).concat(ts.filter(t=>!cur||t.id!==cur.id).sort((a,b)=>abc(a.name,b.name)));
+  askSheet("Comprei! Em qual aquário?",`<p class="small muted">${esc(c.name)} sai da Wishlist e entra como habitante, com entrada hoje.</p>`,
+    order.map((t,i)=>`<button class="btn ${i===0?"primary":""}" type="button" data-ask="${esc(t.id)}">${esc(t.name)}</button>`).join("")+`<button class="btn ghost" type="button" data-ask="no">Cancelar</button>`,
+    async tid=>{ const x=clone(c); delete x.id; wishToHab(x); x.updatedAt=new Date().toISOString();
+      try{ await S.db.doc("corals/"+id).set(x,tid); const t=S.tanks.find(t=>t.id===tid); toast(`${c.name} agora está em ${t?t.name:"seu aquário"}`); }catch(e){ toast(errMsg(e),true); } }); }
+function wishDel(id){ const c=(S.wish||[]).find(x=>x.id===id); if(!c) return;
+  askSheet("Remover da Wishlist?",`<p class="small muted">${esc(c.name)} será removido da Wishlist.</p>`,`<button class="btn primary danger-bg" type="button" data-ask="go">Remover</button><button class="btn ghost" type="button" data-ask="no">Cancelar</button>`,
+    async()=>{ try{ await S.db.doc("corals/"+id).delete(); toast("Removido da Wishlist"); }catch(e){ toast(errMsg(e),true); } }); }
+/* v1.167: frases do pop-up do farol sem ambiguidade: "Estes animais…" = os da lista abaixo; o animal da Wishlist aparece pelo nome */
+const FAROL_FRASES=[
+  [/^Libera terpenos que irritam corais duros$/,"Estes animais liberam terpenos que irritam corais duros"],
+  [/^Cresce por cima e cobre os vizinhos$/,"Estes animais crescem por cima e cobrem os vizinhos"],
+  [/^Tem varredores: queima quem encosta$/,"Estes animais têm varredores e queimam quem encosta"],
+  [/^Os dois soltam tentáculos: brigam se encostarem$/,"{c} e estes animais soltam tentáculos e brigam se encostarem"],
+  [/^Anêmona anda e queima corais$/,"Estas anêmonas andam e queimam corais"],
+  [/^Belisca corais$/,"Estes animais beliscam corais"],
+  [/^Pode derrubar mudas soltas$/,"Estes animais podem derrubar mudas soltas"],
+  [/^Come corais$/,"Estes animais comem corais"],
+  [/^Queima corais em que encosta$/,"{c} queima os corais em que encosta, como estes"],
+  [/^Anêmonas diferentes brigam$/,"{c} briga com estas anêmonas"],
+  [/^Pode capturar peixes pequenos à noite$/,"{c} pode capturar estes peixes pequenos à noite"],
+  [/^Disputam toca e território$/,"{c} disputa toca e território com estes animais"],
+  [/^Cirurgiões brigam entre si$/,"{c} pode brigar com estes cirurgiões"],
+  [/^Donzelas brigam entre si$/,"{c} pode brigar com estas donzelas"],
+  [/^Peixes-anjo brigam entre si$/,"{c} pode brigar com estes peixes-anjo"],
+  [/^Disputam os mesmos copépodes$/,"{c} disputa os copépodes com estes animais"],
+  [/^Predador: pode comer peixes pequenos$/,"Estes animais são predadores e podem comer {c}"],
+  [/^Agressivo: pode perseguir$/,"Estes animais são agressivos e podem perseguir {c}"],
+  [/^Territorial \((.+)\): pode perseguir$/,"Estes animais são territoriais ($1) e podem perseguir {c}"],
+  [/^A anêmona pode capturar peixes pequenos$/,"Estas anêmonas podem capturar {c}"],
+  [/^Come os copépodes da população$/,"{c} come os copépodes de que estes animais também precisam"],
+  [/^Ataca outros camarões$/,"Estes animais atacam outros camarões"],
+  [/^Come camarões pequenos$/,"Estes animais comem camarões pequenos"],
+  [/^Come invertebrados$/,"Estes animais comem invertebrados"],
+  [/^Sofre com os terpenos do \{c\}$/,"Estes animais sofrem com os terpenos de {c}"],
+  [/^\{c\} cresce por cima dele$/,"{c} cresce por cima destes animais"],
+  [/^Os varredores do \{c\} queimam este coral$/,"Os varredores de {c} queimam estes corais"],
+  [/^\{c\} pode comê-lo$/,"{c} pode comer estes animais"],
+  [/^\{c\} pode persegui-lo$/,"{c} pode perseguir estes animais"],
+  [/^\{c\} pode comer este peixe$/,"{c} pode comer estes peixes"],
+  [/^\{c\} pode derrubar esta muda se estiver solta$/,"{c} pode derrubar estas mudas se estiverem soltas"],
+  [/^\{c\} (belisca corais|come camarões pequenos|come invertebrados|come corais|ataca outros camarões)$/,"{c} $1, como estes"],
+  [/^\{o\} come camarões pequenos$/,"Estes animais comem camarões pequenos"],
+  [/^\{o\} come invertebrados$/,"Estes animais comem invertebrados"]];
+function farolFrase(t,cn){ t=String(t||""); for(const [re,to] of FAROL_FRASES){ if(re.test(t)){ t=t.replace(re,to); break; } }
+  t=t.replace(/\{c\}/g,cn).replace(/\b(d)o \{o\}/gi,"$1estes animais").replace(/\{o\}/g,"estes animais");
+  return t.charAt(0).toUpperCase()+t.slice(1); }
+function farolClose(){ const e=document.getElementById("fpop"); if(e) e.remove(); S.fpopId=null; }
+function farolOpen(el){ const id=el.dataset.id; if(S.fpopId===id){ farolClose(); return; } farolClose(); const c=(S.wish||[]).find(x=>x.id===id); if(!c) return;
+  const f=farolOf(c); if(f.s<0) return; const k=FAROL_K[f.s]; const lv=FAROL[f.s]; const DOT={ok:"#22c55e",warn:"#facc15",bad:"#ef4444"};
+  const sub=t=>farolFrase(t,c.name||"Este animal");
+  /* v1.168: um grupo por motivo, com habitantes e itens da Wishlist juntos (estes com "(Wishlist)" ao lado) */
+  const G=new Map(); f.items.forEach(it=>{ const txt=sub(it.txt); if(!G.has(txt)) G.set(txt,{sev:it.sev,txt,hab:false,names:[]}); const g=G.get(txt); g.sev=Math.max(g.sev,it.sev); if(!it.w) g.hab=true; if(it.name&&!g.names.some(x=>x.n===it.name)) g.names.push({n:it.name,w:!!it.w}); });
+  const rows=[...G.values()].sort((a,b)=>(b.hab-a.hab)||(b.sev-a.sev)||abc(a.txt,b.txt)).map(g=>`<li><b><i style="background:${g.sev===2?"#ef4444":"#facc15"}"></i>${esc(g.txt)}${g.names.length?":":""}</b>${g.names.length?`<ul>${g.names.sort((a,b)=>(a.w-b.w)||abc(a.n,b.n)).map(x=>`<li>${esc(x.n)}</li>`).join("")}</ul>`:""}</li>`).join("");
+  const box=document.createElement("div"); box.id="fpop"; box.setAttribute("role","dialog"); box.innerHTML=`<h4><i style="background:${DOT[k]}"></i>${esc(lv[1])} · ${esc(c.name)}</h4><ul class="fg">${rows}</ul>`;
+  document.body.appendChild(box); S.fpopId=id; const r=el.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight, vw=window.innerWidth, vh=window.innerHeight;
+  let left=Math.min(Math.max(8,r.right-w),vw-w-8); let top=r.bottom+6; if(top+h>vh-8) top=Math.max(8,r.top-h-6); box.style.left=left+"px"; box.style.top=top+"px"; }
+document.addEventListener("click",e=>{ if(S.fpopId&&!e.target.closest("#fpop,.farol")) farolClose(); },true);
+window.addEventListener("scroll",e=>{ if(S.fpopId&&!(e.target&&e.target.id==="fpop")) farolClose(); },true);
+function wthumb(c){ const p=coverFor(c,S.light)||coverFor(c,S.light==="blue"?"white":"blue"); const k=catOf(c).k;
+  return `<span class="wthumb ${p?"":"k-"+k}">${p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:catIcon(k)}</span>`; }
+const IC_DOTS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const IC_GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+const IC_PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const IC_CART='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l2-8H6"/></svg>';
+const IC_X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function wishCard(c){ if(S.ro) return `<div class="wsw ro-w">${wishCard0(c)}</div>`; const id=esc(c.id); return `<div class="wsw" data-id="${id}"><div class="wacts"><button type="button" class="a-ed" data-act="wedit" data-id="${id}" aria-label="Editar ${esc(c.name)}">${IC_PEN}Editar</button><button type="button" class="a-buy" data-act="wbuy" data-id="${id}" aria-label="Comprei ${esc(c.name)}">${IC_CART}Comprei</button><button type="button" class="a-del" data-act="wdel" data-id="${id}" aria-label="Remover ${esc(c.name)} da Wishlist">${IC_X}Remover</button></div>${wishCard0(c)}<button type="button" class="wdots" data-act="wmenu" data-id="${id}" aria-label="Ações de ${esc(c.name)}" aria-haspopup="menu">${IC_DOTS}</button></div>`; }
+function wishCard0(c){ const K=catOf(c), pr=c.priority||"media", mx=wishMax(c);
+  const bits=[esc(K.l)+(K.groups.length>1&&GROUP_SHORT[c.group]?" · "+esc(GROUP_SHORT[c.group]):""), mx?`até R$ ${esc(fmt(mx,0))}`:""].filter(Boolean).join(" · ");
+  return `<a class="ccard wcard" href="#h/${esc(c.id)}" data-act="open" data-id="${esc(c.id)}">${wthumb(c)}<div class="info"><span class="name">${esc(c.name)}</span>
+    <span class="stats">${bits}</span>
+    <span class="wtags"><span class="chip prio-${pr}">Prioridade ${esc(PRIO[pr]||"Média").toLowerCase()}</span>${c.species&&c.species.replace(/ \(.*\)$/,"")!==c.name?` <span class="chip neutral">${esc(c.species.replace(/ \(.*\)$/,""))}</span>`:""}${legChip(legOf(c))}</span></div>${farolHTML(c)}</a>`; }
+function vHabitantes(){
+  const W=S.view==="wishlist"; const F=S.F[W?"wishlist":"habitantes"]; const fk=F.cat?catByKey(F.cat):null;
+  const all=habSrc().map(c=>{ const t=totals(c); return {c,polyps:hasPolyps(c)?t.polyps:-1,added:c.addedAt||"",price:W?wishMax(c):coralPrice(c),prices:W?(wishMax(c)!=null?[wishMax(c)]:[]):coralPrices(c)}; });
+  const list=applyF(all,F); const inCat=fk?all.filter(it=>catOf(it.c)===fk).length:all.length;
+  const cards=W?list.map(({c})=>wishCard(c)).join(""):list.map(({c})=>{const t=totals(c);
+    return `<a class="ccard" href="#h/${esc(c.id)}" data-act="open" data-id="${esc(c.id)}">${photoBox(c,S.light,"",null,true)}
+      <div class="info"><span class="name">${esc(c.name)}</span><span class="stats num">${statsLine(c,t)}</span>
+      <span><span class="chip neutral">${esc(c.species?c.species.replace(/ \(.*\)$/,""):(GROUP_SHORT[c.group]||"—"))}</span>${legChip(legOf(c))}</span></div>${c.fav?`<svg class="favmark" viewBox="0 0 24 24" role="img" aria-label="Favorito"><path d="${FAV_P}"/></svg>`:""}</a>`;}).join("");
+  return `<section class="sec">
+    <div class="sechead"><h2>${W?"Wishlist":"Habitantes"}</h2>${S.ro?"":`<a class="btn sm libbtn" href="${libHref()}">${IC_BOOK}Biblioteca</a>`}<div class="toolbar">${W?"":lightSeg()+laySeg("habitantes")}<button class="btn primary edit" data-act="${W?"newwish":"newcoral"}">${W?"Adicionar à Wishlist":"Adicionar"}</button></div></div>
+    ${!all.length&&!fk?"":catBar()+filterBar(W?"wishlist":"habitantes",list.length,inCat)}
+    ${W&&all.length&&roHab()?`<div class="farol-leg small muted"><span class="farol f-ok"><i></i></span>Compatível <span class="farol f-warn"><i></i></span>Atenção <span class="farol f-bad"><i></i></span>Não compatível <span class="muted">· com os habitantes</span></div>`:""}
+    ${cards?`<div class="grid ${W?"list wlist":lay("habitantes")}">${cards}</div>`:!all.length&&!fk?(W?cvCard({t:"Sua Wishlist está vazia",p:S.ro?"Nenhum animal na Wishlist ainda.":"Abra a Biblioteca, conheça os animais e toque no coração dos que você quer ter.",b:"Abrir Biblioteca",ic:IC_BOOK,pri:1,v:"wishlist"}):cvCard({t:"Nenhum habitante ainda",p:S.ro?"Nenhum habitante cadastrado ainda.":"Cadastre os animais que já estão no seu aquário para acompanhar cada um.",b:"Adicionar habitante",pri:1,v:"habitantes"})):`<div class="card empty-state">${W&&!inCat?(fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} na Wishlist.`:"A Wishlist está vazia."):inCat?"Nada com esses filtros.":fk?`Nenhum${fk.fem?"a":""} ${esc(fk.one)} cadastrad${fk.fem?"a":"o"} ainda.`:"Nada cadastrado ainda."}</div>`}
+  </section>`;
+}
+
+function themePref(){ try{ return localStorage.getItem("ty-theme")||"system"; }catch(e){ return "system"; } }
+function applyTheme(t){ const r=document.documentElement; if(t==="light"||t==="dark") r.setAttribute("data-theme",t); else r.removeAttribute("data-theme"); try{ if(t==="system") localStorage.removeItem("ty-theme"); else localStorage.setItem("ty-theme",t); }catch(e){} }
+/* ---------- coral modal ---------- */
+function coralNavIds(){ const seen=new Set(); return [...document.querySelectorAll("a.ccard[data-id]")].map(a=>a.dataset.id).filter(id=>id&&!seen.has(id)&&seen.add(id)); }
+function navTarget(dir){ const R=S.modalKind==="resumo"; if((!R&&(S.modalKind!=="coral"||!S.draft||S.isNew||S.saving))||$("#cropper").innerHTML) return {ok:false};
+  const ids=coralNavIds(), i=ids.indexOf(R?S.rsId:S.draft.id); if(i<0||ids.length<2) return {ok:false};
+  const j=i+dir; return {ok:true, id:(j>=0&&j<ids.length)?ids[j]:null}; }
+function navGo(id,dir){ if(S.modalKind==="resumo") openResumo(id); else openCoral(id,!!S.editBack); const ov=document.querySelector("#modal .overlay"); if(ov){ ov.scrollTop=0; const md=ov.querySelector(":scope>.modal"); if(md) md.scrollTop=0; } const m=document.querySelector("#modal .overlay .modal");
+  if(m){ m.classList.remove("nav-l","nav-r"); void m.offsetWidth; m.classList.add(dir>0?"nav-r":"nav-l"); } }
+function navCoral(dir){ const t=navTarget(dir); if(!t.ok) return false;
+  if(!t.id){ toast(dir>0?"Este é o último habitante da lista.":"Este é o primeiro habitante da lista."); return false; }
+  if(S.dirty){ toast("Há alterações não salvas. Salve ou descarte antes de passar para outro habitante.",true); return false; }
+  navGo(t.id,dir); return true; }
+(function(){ let x0=null,y0=0,t0=0,drag=false,tgt=null,el=null,dx=0;
+  const hscroll=n0=>{ for(let n=n0;n&&n!==document.body;n=n.parentElement){ if(n.scrollWidth>n.clientWidth+2){ const ox=getComputedStyle(n).overflowX; if(ox==="auto"||ox==="scroll") return true; } } return false; };
+  const reset=()=>{ if(el){ el.style.transition="transform .18s ease-out, opacity .18s"; el.style.transform=""; el.style.opacity=""; const e2=el; setTimeout(()=>{ e2.style.transition=""; },200); } x0=null; drag=false; el=null; };
+  document.addEventListener("touchstart",e=>{ x0=null; drag=false; if((S.modalKind!=="coral"&&S.modalKind!=="resumo")||e.touches.length!==1) return; const t=e.target;
+    if(!t.closest||!t.closest("#modal .overlay .modal")||t.closest("#cropper,input,textarea,select,[contenteditable],.car,.gallery")||hscroll(t)) return;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); dx=0; },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(x0===null) return; const t=e.touches[0]; dx=t.clientX-x0; const dy=t.clientY-y0;
+    if(!drag){ if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ x0=null; return; } if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5) return;
+      tgt=navTarget(dx<0?1:-1); if(!tgt.ok){ x0=null; return; } el=document.querySelector("#modal .overlay .modal"); if(!el){ x0=null; return; } drag=true; el.style.transition="none"; }
+    if(e.cancelable) e.preventDefault();
+    const free=tgt.id&&!S.dirty; const off=free?dx:dx*0.25; el.style.transform=`translateX(${off}px)`; el.style.opacity=free?String(Math.max(.5,1-Math.abs(dx)/(window.innerWidth*1.4))):""; },{passive:false});
+  document.addEventListener("touchend",()=>{ if(x0===null) return; if(!drag){ x0=null; return; }
+    const dir=dx<0?1:-1, fast=Math.abs(dx)>40&&Date.now()-t0<300, far=Math.abs(dx)>Math.min(110,window.innerWidth*0.28);
+    if(!(far||fast)){ reset(); return; }
+    if(!tgt.id){ reset(); toast(dir>0?"Este é o último habitante da lista.":"Este é o primeiro habitante da lista."); return; }
+    if(S.dirty){ reset(); toast("Há alterações não salvas. Salve ou descarte antes de passar para outro habitante.",true); return; }
+    const e2=el, id=tgt.id; x0=null; drag=false; el=null;
+    e2.style.transition="transform .14s ease-in, opacity .14s"; e2.style.transform=`translateX(${dir>0?"-":""}${window.innerWidth}px)`; e2.style.opacity=".3";
+    setTimeout(()=>navGo(id,dir),140); },{passive:true});
+  document.addEventListener("touchcancel",()=>{ if(drag) reset(); x0=null; },{passive:true});
+  document.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return; if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+    const a=document.activeElement; if(a&&a.matches&&a.matches("input,textarea,select,[contenteditable]")) return;
+    if(S.vw||(S.modalKind!=="coral"&&S.modalKind!=="resumo")) return; if(navCoral(e.key==="ArrowRight"?1:-1)) e.preventDefault(); });
+})();
+/* foto em tela cheia com zoom de pinça */
+function openViewer(ids,i){ if(!ids||!ids.length) return; const host=$("#viewer");
+  S.vw={ids,i:Math.max(0,Math.min(i,ids.length-1)),s:1,x:0,y:0,hist:false};
+  host.innerHTML=`<div class="viewer" role="dialog" aria-modal="true" aria-label="Foto em tela cheia"><div class="vw-stage"><img class="vw-img" alt=""></div>
+    <div class="vw-top"><span class="vw-count num"></span><button type="button" class="vw-x" aria-label="Fechar foto">×</button></div>
+    ${ids.length>1?`<button type="button" class="vw-nav vw-prev" aria-label="Foto anterior">‹</button><button type="button" class="vw-nav vw-next" aria-label="Próxima foto">›</button>`:""}</div>`;
+  try{ history.pushState({ty:"foto"},"",location.href); S.vw.hist=true; }catch(e){}
+  const v=host.querySelector(".viewer"), img=host.querySelector(".vw-img"), stage=host.querySelector(".vw-stage");
+  host.querySelector(".vw-x").addEventListener("click",e=>{ e.stopPropagation(); closeViewer(); });
+  host.querySelectorAll(".vw-nav").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); vwGo(b.classList.contains("vw-next")?1:-1); }));
+  const pts=new Map(); let g=null, lastTap=0, moved=false;
+  const apply=(anim)=>{ const w=S.vw; img.style.transition=anim?"transform .2s ease-out":"none"; img.style.transform=`translate(${w.x}px,${w.y}px) scale(${w.s})`; };
+  const clamp=()=>{ const w=S.vw, r=stage.getBoundingClientRect(); const nw=img.naturalWidth||1, nh=img.naturalHeight||1, f=Math.min(r.width/nw,r.height/nh); const bw=nw*f, bh=nh*f;
+    const mx=Math.max(0,(bw*w.s-r.width)/2), my=Math.max(0,(bh*w.s-r.height)/2); w.x=Math.max(-mx,Math.min(mx,w.x)); w.y=Math.max(-my,Math.min(my,w.y)); };
+  const zoomAt=(ns,cx,cy)=>{ const w=S.vw, r=stage.getBoundingClientRect(); ns=Math.max(1,Math.min(5,ns)); const ox=cx-(r.left+r.width/2), oy=cy-(r.top+r.height/2);
+    w.x=ox-(ox-w.x)*ns/w.s; w.y=oy-(oy-w.y)*ns/w.s; w.s=ns; if(w.s<=1.01){ w.s=1; w.x=0; w.y=0; } clamp(); };
+  S.vw.apply=apply; S.vw.img=img;
+  stage.addEventListener("pointerdown",e=>{ try{stage.setPointerCapture(e.pointerId);}catch(_){} pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=false;
+    const w=S.vw; if(pts.size===2){ const [a,b]=[...pts.values()]; g={k:"pinch",d0:Math.hypot(a.x-b.x,a.y-b.y)||1,s0:w.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,x0:w.x,y0:w.y}; }
+    else if(pts.size===1){ g={k:"one",sx:e.clientX,sy:e.clientY,x0:w.x,y0:w.y,t:Date.now()}; } });
+  stage.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)||!g) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); const w=S.vw;
+    if(g.k==="pinch"&&pts.size>=2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+      w.s=g.s0; w.x=g.x0+(mx-g.mx); w.y=g.y0+(my-g.my); zoomAt(g.s0*d/g.d0,mx,my); moved=true; apply(false); return; }
+    if(g.k==="one"){ const dx=e.clientX-g.sx, dy=e.clientY-g.sy; if(Math.abs(dx)>6||Math.abs(dy)>6) moved=true;
+      if(w.s>1){ w.x=g.x0+dx; w.y=g.y0+dy; clamp(); apply(false); }
+      else { img.style.transition="none"; img.style.transform=Math.abs(dx)>Math.abs(dy)?`translateX(${dx}px)`:`translateY(${Math.max(0,dy)}px)`; v.style.background=Math.abs(dy)>Math.abs(dx)&&dy>0?`rgba(0,0,0,${Math.max(.35,1-dy/500)})`:""; } } });
+  const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); const w=S.vw; if(!w) return;
+    if(g&&g.k==="pinch"){ if(pts.size===1){ const [a]=[...pts.values()]; g={k:"one",sx:a.x,sy:a.y,x0:w.x,y0:w.y,t:Date.now()}; } else g=null; apply(true); return; }
+    if(g&&g.k==="one"&&pts.size===0){ const dx=e.clientX-g.sx, dy=e.clientY-g.sy; g=null;
+      if(w.s<=1){ v.style.background="";
+        if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)&&w.ids.length>1){ vwGo(dx<0?1:-1); return; }
+        if(dy>110&&Math.abs(dy)>Math.abs(dx)){ closeViewer(); return; }
+        apply(true); }
+      if(!moved){ const now=Date.now(); if(now-lastTap<300){ lastTap=0; if(w.s>1){ w.s=1; w.x=0; w.y=0; } else zoomAt(2.5,e.clientX,e.clientY); apply(true); } else lastTap=now; } } };
+  stage.addEventListener("pointerup",up); stage.addEventListener("pointercancel",up);
+  stage.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(S.vw.s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY); apply(false); },{passive:false});
+  vwShow(); requestAnimationFrame(()=>v.classList.add("on")); }
+function vwShow(){ const w=S.vw; if(!w) return; w.s=1; w.x=0; w.y=0; const id=w.ids[w.i]; w.img.src=/^(img\/|data:)/.test(id)?id:imgURL(id); /* v1.198: a biblioteca abre a foto de referência inteira */ w.img.alt=`Foto ${w.i+1} de ${w.ids.length}`; w.apply(false);
+  const c=$("#viewer .vw-count"); if(c) c.textContent=w.ids.length>1?`${w.i+1} / ${w.ids.length}`:""; }
+function vwGo(d){ const w=S.vw; if(!w||w.ids.length<2) return; w.i=(w.i+d+w.ids.length)%w.ids.length; vwShow(); }
+function closeViewer(){ const w=S.vw; if(!w) return; S.vw=null; $("#viewer").innerHTML=""; if(w.hist){ S.ignorePop=true; history.back(); } }
+document.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("#car .slide img"); if(!im||(!S.draft&&S.modalKind!=="resumo")) return; e.stopPropagation(); e.preventDefault();
+  const ids=[...document.querySelectorAll("#car .slide:not(.clone) img")].map(x=>x.dataset.pid); openViewer(ids,ids.indexOf(im.dataset.pid)); },true);
+document.addEventListener("keydown",e=>{ if(!S.vw) return; if(e.key==="Escape"){ e.stopImmediatePropagation(); closeViewer(); } else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); vwGo(e.key==="ArrowRight"?1:-1); } },true);
+/* ficha aberta ocupa uma entrada no histórico: o gesto/botão voltar fecha a ficha em vez de trocar de aba */
+function modalHistSync(){ const want=!!S.modalKind; if(want&&!S.histModal){ try{ history.pushState({ty:"ficha"},"",location.href); S.histModal=true; }catch(e){} } else if(!want&&S.histModal){ S.histModal=false; S.ignorePop=true; history.back(); } }
+window.addEventListener("popstate",()=>{ if(S.ignorePop){ S.ignorePop=false; return; } if(S.fsOpen){ S.fsHist=false; fsClose(true); return; } if(S.vw){ S.vw.hist=false; closeViewer(); return; } if(!S.histModal) return; S.histModal=false;
+  if(!S.modalKind) return;
+  if(S.askOpen){ askClose(); modalHistSync(); return; }
+  if(cropperBack()){ modalHistSync(); return; }
+  closeModal(); modalHistSync(); });
+/* voltar do celular com uma janela por cima da ficha (recorte, histórico, mapa, escolha de foto…): fecha só essa janela */
+function cropperBack(){ const h=$("#cropper"); if(!h||!h.innerHTML) return false;
+  if(document.getElementById("ormap")){ orClose(); return true; }
+  if(S.rsMap){ closeRsMap(); return true; }
+  const b=h.querySelector('#cr-cancel,[data-sd="no"],[data-act="lgclose"],[data-pk=""],[data-l=""],[data-mgo="no"],[data-gn="no"],[data-bt="no"]');
+  if(b) b.click(); else h.innerHTML=""; if(S.logC&&!h.innerHTML) S.logC=null; return true; }
+function openCoral(id,back){ if(S.ro||S.off){ openResumo(id); return; } const c=S.allCorals.find(x=>x.id===id); if(!c) return; S.editBack=back?id:null; S.merge=null; S.moveTo=null; S.moveToday=false; S.draft=clone(c); S.isNew=false; S.pendingDeletes=[]; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.webOpen=false; S.webBlob=null;S.webUrl=""; S.spOther=false; S.orOther=false; S.dipTouched=false; S.galleryPick=null; S.modalKind="coral"; renderModal(); }
+/* ---------- ficha-resumo (v1.62): abre ao tocar no habitante; o lápis leva à ficha de edição ---------- */
+let SPIDX=null;
+function spKeyNorm(s){ return normTxt(s).replace(/\s+/g," ").trim(); }
+function spIndex(){ if(SPIDX) return SPIDX; const I=window.SPINFO; if(!I) return {}; SPIDX={}; for(const k in I.data) if(I.data[k]) SPIDX[spKeyNorm(k)]=I.data[k]; return SPIDX; }
+function spInfo(c){ const I=window.SPINFO; if(!I||!c) return null; const idx=spIndex();
+  const sp=spKeyNorm(String(c.species||"").replace(/\(.*$/,""));
+  if(sp&&!/^outr/.test(sp)){ if(idx[sp]) return {d:idx[sp],lvl:"sp"}; const g=sp.split(" ")[0]; if(idx[g]) return {d:idx[g],lvl:"gen",g}; return null; }
+  const ws=normTxt(c.name||"").trim().split(/\s+/).filter(Boolean); for(const nm of ws){ const byN=I.byName[nm]; if(byN&&idx[spKeyNorm(byN)]) return {d:idx[spKeyNorm(byN)],lvl:"nome"}; }
+  if(ws[0]&&idx[ws[0]]) return {d:idx[ws[0]],lvl:"gen",g:ws[0]};
+  const byG=I.byGroup[c.group]; if(byG&&idx[spKeyNorm(byG)]) return {d:idx[spKeyNorm(byG)],lvl:"grupo"};
+  return null; }
+/* sugestão "Você quis dizer…?" (v1.151): nome digitado que não existe na base → chave mais parecida (distância de edição) */
+function spLev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>4) return 99; let p=[]; for(let j=0;j<=n;j++) p[j]=j; for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function spSuggest(val){ const idx=spIndex(); const s=spKeyNorm(String(val||"").replace(/\(.*$/,"")); if(s.length<4||/^outr/.test(s)||idx[s]) return ""; const hasG=!!idx[s.split(" ")[0]]; let best="",bd=99; for(const k in idx){ const kk=k.split(" ").length>1&&s.split(" ").length===1?k.split(" ")[0]:k; const d=spLev(s,kk); const lim=hasG?2:Math.max(2,Math.ceil(s.length*0.25)); if(d<=lim&&d<bd){ bd=d; best=k; } } return best; }
+function spSugHTML(val,pre){ const k=spSuggest(val); if(!k) return ""; const nm=k.charAt(0).toUpperCase()+k.slice(1); return `Você quis dizer <b>${esc(nm)}</b>? <button type="button" class="btn ghost sm" data-act="spSug" data-v="${esc(nm)}" data-pre="${pre}">Usar este nome</button>`; }
+/* alerta legal (v1.92): d.leg={k:"proibido"|"invasora",t:texto,s:fonte}; vale para a espécie ou o gênero, nunca por nome ou grupo */
+function legOf(c){ const i=spInfo(c); return i&&i.d&&i.d.leg&&(i.lvl==="sp"||i.lvl==="gen")?i.d.leg:null; }
+function legChip(l){ return l?`<span class="chip ${l.k==="proibido"?"bad":"warn"}" title="${esc(l.t)}">${l.k==="proibido"?"Proibido no BR":"Invasora no BR"}</span>`:""; }
+function legBox(l){ return l?`<div class="rs-leg ${l.k}"><b>${l.k==="proibido"?"Proibido no Brasil":"Espécie invasora no Brasil"}</b><span>${esc(l.t)}</span>${l.s?`<span class="small">Fonte: ${esc(l.s)}</span>`:""}</div>`:""; }
+function rsKind(c,d){ if(d) return d.t; const k=catOf(c).k; return k==="peixes"?"fish":k==="anem"?"anem":k==="corais"?"coral":k==="alga"?"alga":"inv"; }
+const HARD=new Set(["lps","sps","nps"]);
+function rsPair(a,ad,b,bd){
+  const ka=rsKind(a,ad), kb=rsKind(b,bd), ga=genusOf(a), gb=genusOf(b), has=(d,t)=>!!(d&&d.tags&&d.tags.includes(t));
+  const N=(why)=>({near:true,why}), F=(k,why,cm)=>({near:false,k,why,cm});
+  if(ka==="coral"){
+    if(kb==="coral"){ if(!ad||!bd) return null;
+      if(ga&&ga===gb) return N("Mesmo gênero");
+      if(has(ad,"euph")&&has(bd,"euph")) return N("Euphyllia: costumam se tolerar");
+      if(has(bd,"chem")&&HARD.has(a.group)) return F("q","Libera terpenos que irritam corais duros");
+      if(has(ad,"chem")&&HARD.has(b.group)) return F("q",`Sofre com os terpenos do ${a.name}`);
+      if(has(bd,"encroach")) return F("f","Cresce por cima e cobre os vizinhos",bd.dist);
+      if(has(ad,"encroach")) return F("f",`${a.name} cresce por cima dele`,ad.dist);
+      if(bd.temper===2) return F("f","Tem varredores: queima quem encosta",Math.max(ad.dist||0,bd.dist||0));
+      if(ad.temper===2) return F("f",`Os varredores do ${a.name} queimam este coral`,Math.max(ad.dist||0,bd.dist||0));
+      if(ad.temper>=1&&bd.temper>=1) return F("f","Os dois soltam tentáculos: brigam se encostarem",10);
+      return N("Sem guerra conhecida"); }
+    if(kb==="anem") return F("f","Anêmona anda e queima corais",bd?bd.dist:20);
+    if(kb==="fish"){ if(bd&&bd.host&&bd.host.includes(ga)) return N("Pode adotar como hospedeiro"); if(bd&&bd.reef===2) return F("f","Belisca corais"); return null; }
+    if(kb==="inv"&&has(bd,"knocks")) return F("f","Pode derrubar mudas soltas");
+    if(kb==="inv"&&bd&&bd.reef===2) return F("p","Come corais");
+    return null; }
+  if(ka==="anem"){
+    if(kb==="coral") return F("f","Queima corais em que encosta",ad?ad.dist:20);
+    if(kb==="anem") return ga===gb?N("Mesma espécie"):F("q","Anêmonas diferentes brigam");
+    if(kb==="fish"){ if(ad&&ad.host&&ad.host.includes(gb)) return N("Pode ser hospedeira deste palhaço"); if(bd&&bd.adult&&bd.adult<=8) return F("p","Pode capturar peixes pequenos à noite"); }
+    return null; }
+  if(ka==="fish"){
+    if(kb==="fish"){ if(!ad||!bd) return null;
+      if(has(ad,"cave")&&has(bd,"cave")) return F("t","Disputam toca e território");
+      if(has(ad,"tang")&&has(bd,"tang")) return F("t","Cirurgiões brigam entre si");
+      if(has(ad,"pods")&&has(bd,"pods")) return F("c","Disputam os mesmos copépodes");
+      if((has(bd,"eatfish")||has(bd,"predfish"))&&ad.adult&&ad.adult<=10) return F("p","Predador: pode comer peixes pequenos");
+      if((has(ad,"eatfish")||has(ad,"predfish"))&&bd.adult&&bd.adult<=10) return F("p",`${a.name} pode comê-lo`);
+      if(has(ad,"damsel")&&has(bd,"damsel")) return F("t","Donzelas brigam entre si");
+      if(has(ad,"angel")&&has(bd,"angel")) return F("t","Peixes-anjo brigam entre si");
+      if(ad.temper===0&&(bd.temper===2||(bd.temper===1&&bd.terr))) return F("t",bd.temper===2?"Agressivo: pode perseguir":`Territorial (${bd.terr}): pode perseguir`);
+      if(bd.temper===0&&(ad.temper===2||(ad.temper===1&&ad.terr))) return F("t",`${a.name} pode persegui-lo`);
+      return N("Convive bem"); }
+    if(kb==="coral"){ if(ad&&ad.host&&ad.host.includes(gb)) return N("Pode adotar como hospedeiro"); if(ad&&ad.reef===2) return F("f",`${a.name} belisca corais`); return null; }
+    if(kb==="anem"){ if(ad&&ad.host&&ad.host.includes(gb)) return N("Pode adotar como hospedeira"); if(ad&&ad.adult&&ad.adult<=8) return F("p","A anêmona pode capturar peixes pequenos"); return null; }
+    if(kb==="inv"&&ad){ if(has(ad,"eatshrimp")&&has(bd,"shrimp")) return F("p",`${a.name} come camarões pequenos`);
+      if(has(ad,"eatinv")) return F("p",`${a.name} come invertebrados`);
+      if(has(bd,"eatfish")&&ad.adult&&ad.adult<=10) return F("p","Predador: pode comer peixes pequenos");
+      if(has(ad,"pods")&&has(bd,"pods")) return F("c","Come os copépodes da população"); }
+    return null; }
+  if(ka==="inv"&&kb==="fish"&&bd){
+    if(has(bd,"eatshrimp")&&has(ad,"shrimp")) return F("p",`${b.name} come camarões pequenos`);
+    if(has(bd,"eatinv")) return F("p",`${b.name} come invertebrados`);
+    if(has(ad,"eatfish")&&bd.adult&&bd.adult<=10) return F("p",`${a.name} pode comer este peixe`);
+    if(has(ad,"shrimp")&&/Limpador/.test(ad.role||"")) return N("Limpa os peixes");
+    return null; }
+  if(ka==="inv"&&kb==="coral"){ if(ad&&has(ad,"knocks")) return F("f",`${a.name} pode derrubar esta muda se estiver solta`); if(ad&&ad.reef===2) return F("p",`${a.name} come corais`); return null; }
+  if(ka==="inv"&&kb==="inv"){
+    if(has(ad,"hermit")&&has(bd,"snail")) return F("p","Paguros podem matar caramujos pela concha");
+    if(has(ad,"snail")&&has(bd,"hermit")) return F("p","Paguros podem matar caramujos pela concha");
+    if(has(ad,"shrimp")&&has(bd,"shrimpAggr")) return F("f","Ataca outros camarões");
+    if(has(ad,"shrimpAggr")&&has(bd,"shrimp")) return F("f",`${a.name} ataca outros camarões`);
+    if(has(bd,"eatshrimp")&&has(ad,"shrimp")) return F("p","Come camarões pequenos");
+    if(has(ad,"eatshrimp")&&has(bd,"shrimp")) return F("p",`${a.name} come camarões pequenos`);
+    if(has(bd,"eatinv")) return F("p","Come invertebrados");
+    if(has(ad,"eatinv")) return F("p",`${a.name} come invertebrados`); }
+  return null; }
+const RS_K={f:"Guerra física",q:"Guerra química",t:"Território / briga",p:"Predação",c:"Disputa por comida"};
+function rsCompat(c,ci){ const near=[],far=[]; const pool=(S.corals||[]).concat(c.wish?(S.wish||[]):[]).filter(x=>x.id!==c.id);
+  for(const b of pool){ const bi=spInfo(b); const r=rsPair(c,ci&&ci.d,b,bi&&bi.d); if(!r) continue; (r.near?near:far).push(Object.assign({o:b},r)); }
+  return {near,far}; }
+function rsAv(c,sz){ const p=coverFor(c,S.light); return `<span class="rs-av" style="${sz?`width:${sz}px;height:${sz}px`:""}">${p?`<img src="${esc(imgURL(p.id))}" alt="" loading="lazy">`:`<i class="k-${catOf(c).k}">${catIcon(catOf(c).k)}</i>`}</span>`; }
+const RS_IC={
+  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  care:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  flow:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>', grow:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  temp:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', dist:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10c3 1.5 6-1.5 9 0s6 1.5 9 0"/>', size:'<path d="M4 20L20 4M4 14v6h6M20 10V4h-6"/>',
+  jump:'<path d="M3 18c3-6 7-9 12-9M11 5l4 4-4 4M3 21h18"/>', wild:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  ok:'<path d="M5 12l5 5 9-10"/>', no:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>', chem:'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/>',
+  drop:'<path d="M12 3c-2 4-6 5-6 10a6 6 0 0 0 12 0c0-5-4-6-6-10z"/>', pos:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18M8 15l2-4 3 2 2-3"/>',
+  role:'<path d="M4 20h16M6 16l4-8 4 5 4-9"/>', map:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="10.5"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'};
+function rsI(k){ return `<svg class="rs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RS_IC[k]}</svg>`; }
+function rsFlt(k,vals,inner){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c||c.gone||!SPF.some(a=>a.k===k)) return inner; return `<button type="button" class="rs-flt" data-act="rsflt" data-a="${k}" data-v="${vals.join(",")}" title="Ver na lista só com este valor">${inner}</button>`; }
+function rsScale(ic,lab,sc,a,b,cls,note,span,fk){ const txt=sc.slice(a,b+1).join(" a ").toLowerCase().replace(/^./,x=>x.toUpperCase());
+  return `<div class="card rs-t ${cls} ${span?"span2":""}"><div class="rs-lab">${rsI(ic)}${lab}</div><div class="rs-val">${fk?rsFlt(fk,Array.from({length:b-a+1},(_,i)=>a+i),esc(txt)):esc(txt)}</div>
+    <div class="rs-bar">${sc.map((t,i)=>`<i class="${i>=a&&i<=b?"on":""}"></i>`).join("")}</div><div class="rs-ends"><span>${sc[0]}</span><span>${sc[sc.length-1]}</span></div>${note?`<div class="rs-note">${esc(note)}</div>`:""}</div>`; }
+function rsPar(p){ const M=500,L=Math.min(p[0],M)/M*100,R=Math.min(p[1],M)/M*100;
+  return `<div class="card rs-t span2"><div class="rs-lab">${rsI("sun")}PAR<span class="num rs-parv">${p[0]}–${p[1]}</span></div><div class="rs-ruler"><i style="left:${L}%;width:${Math.max(2,R-L)}%"></i></div><div class="rs-ticks num"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div></div>`; }
+function rsNums(arr){ return `<div class="rs-nums">${arr.map(n=>`<div class="card"><span class="rs-nic">${rsI(n.i)}</span><b class="num">${n.f?rsFlt(n.f[0],n.f[1],esc(String(n.v))+(n.u?`<small> ${n.u}</small>`:"")):esc(String(n.v))+(n.u?`<small> ${n.u}</small>`:"")}</b><span class="rs-lab2">${n.l}${n.ok===true?` <em class="ok">✓</em>`:n.ok===false?` <em class="bad">!</em>`:""}</span>${n.s?`<span class="rs-note">${esc(n.s)}</span>`:""}</div>`).join("")}</div>`; }
+function rsPos(p){ if(!p) return ""; const W=300,H=118,sY=84,alt=p.alt||[];
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posição no aquário"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" class="pz-bg"/>`;
+  [["Topo",6,32],["Meio",32,58],["Fundo",58,84]].forEach(([l,a,b],i)=>{ const on=alt.includes(i)&&!p.sump; g+=`<rect x="2" y="${a}" width="${W-4}" height="${b-a}" class="${on?"pz-on":"pz-off"}"/>${i?`<line x1="2" x2="${W-2}" y1="${a}" y2="${a}" class="pz-ln"/>`:""}<text x="${W-10}" y="${a+17}" text-anchor="end" class="${on?"pz-ton":"pz-t"}">${l}</text>`; });
+  const sand=p.base==="areia", rock=p.base==="rocha";
+  g+=`<path d="M2 ${sY} Q60 ${sY-4} 120 ${sY} T${W-2} ${sY-2} V${H-10} Q${W-2} ${H-2} ${W-10} ${H-2} H10 Q2 ${H-2} 2 ${H-10}z" class="${sand?"pz-sand on":"pz-sand"}"/><text x="${W-10}" y="${H-10}" text-anchor="end" class="${sand?"pz-tsand":"pz-t"}">Areia</text>`;
+  g+=`<path d="M20 ${sY+2} L28 64 Q40 40 62 46 Q74 22 98 34 Q120 30 130 56 Q150 60 154 ${sY+2}z" class="${rock?"pz-rock on":"pz-rock"}"/>`;
+  let m=[];
+  if(p.cave==="areia"){ g+=`<path d="M196 ${sY-1} Q196 ${sY+22} 214 ${sY+22} Q232 ${sY+22} 232 ${sY-1}z" class="pz-cave"/>`; m=[[214,72]]; }
+  else if(p.cave){ g+=`<path d="M100 ${sY+2} Q100 70 112 70 Q124 70 124 ${sY+2}z" class="pz-cave"/>`; m=[[136,78]]; }
+  else if(p.base==="coluna"){ const y=alt.includes(1)?44:alt.includes(0)?20:70; m=[[200,y],[228,y+7],[250,y-4]]; }
+  else if(sand) m=[[214,sY+3]];
+  else if(rock){ const y=alt.includes(0)?32:alt.includes(1)?44:62; m=[[alt.includes(0)?86:62,y]]; }
+  if(!p.sump) m.forEach(([x,y])=>g+=`<circle cx="${x}" cy="${y}" r="7" class="pz-mk"/>`);
+  if(p.sump) g+=`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" class="pz-dim"/><rect x="60" y="36" width="180" height="56" rx="8" class="pz-sump"/><text x="150" y="68" text-anchor="middle" class="pz-ton">Sump / refúgio</text>`;
+  g+=`</svg>`;
+  const ttl=p.sump?"Sump / refúgio":[alt.map(i=>["Topo","Meio","Fundo"][i]).join(" a ").toLowerCase().replace(/^./,x=>x.toUpperCase()), {rocha:"na rocha",areia:"na areia",coluna:"nadando livre"}[p.base]||""].filter(Boolean).join(", ");
+  return `<div class="card rs-t span2 rs-pos"><div class="rs-lab">${rsI("pos")}Posição no aquário</div><div class="rs-val">${esc(ttl)}</div>${g}
+    ${(p.needs||[]).length?`<div class="rs-chips">${p.needs.map(n=>`<span class="chip ${/espaço em volta|bombas|não colar|tampa/i.test(n)?"bad":/areia|toca/i.test(n)?"warn":"acc"}">${esc(n)}</span>`).join("")}</div>`:""}${p.note?`<div class="rs-note">${esc(p.note)}</div>`:""}</div>`; }
+const RS_FOOD=["Ração","Congelado","Vivo","Artêmia","Alga","Microvida","Detritos","Plâncton","Outros"];
+function rsFood(f,fn){ if(!f) return ""; return `<div class="rs-sec"><h3 class="rs-h">O que come</h3><div class="rs-chips">${RS_FOOD.map((l,i)=>f[i]?`<span class="chip ok">✓ ${l}</span>`:i<5?`<span class="chip neutral off">${l}</span>`:"").join("")}</div>${fn?`<p class="small rs-fn">${esc(fn)}</p>`:""}</div>`; }
+function rsBody(c,info){ const d=info.d, k=d.t, tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0;
+  const lit={i:"tank",l:"Litragem mín.",v:d.minL,u:"L",ok:L?L>=d.minL:undefined,s:L?`meu: ${L} L`:"",f:d.minL>0?["minL",[d.minL<=100?0:d.minL<=300?1:2]]:null};
+  const adult={i:"size",l:"Adulto",v:d.adult?d.adult:"espalha",u:d.adult?"cm":"",f:d.adult>0?["size",[d.adult<=10?0:d.adult<=30?1:2]]:null};
+  const C3=["ok","warn","bad"]; let t="";
+  if(k==="coral"){ const sc=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),
+      rsScale("grow","Crescimento",["Lento","Moderado","Rápido"],d.growth,d.growth,"acc",undefined,undefined,"growth"),
+      rsScale("flow","Fluxo",["Baixo","Médio","Alto"],d.flow[0],d.flow[1],"acc",undefined,undefined,"flow"), rsScale("sun","Luz",["Baixa","Média","Alta"],d.light[0],d.light[1],"acc",undefined,undefined,"light")];
+    t=sc.join("")+(d.par?rsPar(d.par):"")+rsScale("temp","Temperamento",["Pacífico","Semi-agressivo","Agressivo"],d.temper,d.temper,C3[d.temper],d.tnote,true,"temper")+`<div class="span2">${rsNums([{i:"dist",l:"Distância",v:d.dist,u:"cm"},lit,adult])}</div>`+rsPos(d.pos); }
+  else if(k==="anem"){ t=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("temp","Agressividade",["Baixa","Média","Alta"],d.aggr,d.aggr,C3[d.aggr],undefined,undefined,"temper"),
+      rsScale("flow","Fluxo",["Baixo","Médio","Alto"],d.flow[0],d.flow[1],"acc",undefined,undefined,"flow"),rsScale("sun","Luz",["Baixa","Média","Alta"],d.light[0],d.light[1],"acc",undefined,undefined,"light")].join("")+(d.par?rsPar(d.par):"")+
+      rsScale("jump","Anda pelo aquário",["Pouco","Às vezes","Muito"],d.moves,d.moves,C3[d.moves],"",true)+
+      `<div class="span2">${rsNums([{i:"dist",l:"Distância",v:d.dist,u:"cm"},lit,adult])}</div>`+rsPos(d.pos); }
+  else if(k==="fish"){ const T=["Pacífico","Semiagressivo","Agressivo"], tm=Math.min(2,d.temper|0);
+    t=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("temp","Temperamento",T,tm,tm,C3[tm],d.tnote,undefined,"temper").replace(/<\/div>$/,d.terr?`<div class="rs-chips"><span class="chip warn">Territorial: ${esc(d.terr)}</span></div></div>`:"</div>"),
+      rsScale("jump","Salta do aquário",["Não","Às vezes","Muito"],d.jump,d.jump,C3[d.jump],d.jump?"precisa de tampa":"",undefined,"jump"),
+      rsScale("wild","Origem",["Cativeiro","Ambos","Selvagem"],d.origin,d.origin,["ok","acc","warn"][d.origin],undefined,undefined,"wild")].join("")+
+      `<div class="span2">${rsNums([lit,adult,{i:"ok",l:"Com corais",v:["Reef safe","Cautela","Não"][d.reef],u:"",f:["reef",[d.reef]]}])}</div>`+rsPos(d.pos); }
+  else if(k==="alga"){ t=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("sun","Luz",["Baixa","Média","Alta"],d.light[0],d.light[1],"acc",undefined,undefined,"light"),
+      rsScale("grow","Crescimento",["Lento","Moderado","Rápido"],d.growth,d.growth,"acc",undefined,undefined,"growth"),rsScale("drop","Exporta nutrientes",["Pouco","Médio","Muito"],d.exp,d.exp,["warn","acc","ok"][d.exp]),
+      rsScale("temp","Invasiva",["Não","Atenção","Sim"],d.inv,d.inv,C3[d.inv],"",true)].join("")+
+      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}Onde manter</div><div class="rs-val">${{display:"No aquário principal",sump:"No sump / refúgio",ambos:"Aquário ou refúgio"}[d.local]||"—"}</div>${d.eaten?`<div class="rs-note">Quem come: ${esc(d.eaten)}</div>`:""}${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(r)}</span>`).join("")}</div>`:""}</div>`+rsPos(d.pos); }
+  else { t=[rsScale("care","Cuidado",["Iniciante","Moderado","Avançado"],d.care,d.care,C3[d.care],undefined,undefined,"care"),rsScale("ok","Com corais",["Reef safe","Cautela","Não"],d.reef,d.reef,C3[d.reef],undefined,undefined,"reef")].join("")+
+      `<div class="card rs-t span2 wide"><div class="rs-lab">${rsI("role")}Função</div><div class="rs-val">${esc(d.role||"—")}</div>${(d.risks||[]).length?`<div class="rs-chips">${d.risks.map(r=>`<span class="chip warn">${esc(r)}</span>`).join("")}</div>`:""}</div>`+
+      (d.minL?`<div class="span2">${rsNums([lit,adult])}</div>`:"")+rsPos(d.pos); }
+  return `<div class="rs-tiles">${t}</div>${(k==="fish"||k==="inv")?rsFood(d.food,d.fn):""}${d.host&&d.host.length&&k==="anem"?`<div class="rs-sec"><h3 class="rs-h">Hospeda</h3><div class="rs-chips"><span class="chip acc">Palhaços (Amphiprion)</span></div></div>`:""}`; }
+function rsList(arr,near,lim){ const rows=(lim?arr.slice(0,lim):arr);
+  if(near) return `<div class="rs-chips">${rows.map(x=>`<span class="rs-pchip">${rsAv(x.o)}${esc(x.o.name)}${x.o.wish?' <small class="muted">· Wishlist</small>':""}</span>`).join("")}${lim&&arr.length>lim?`<button class="rs-pchip more" data-act="rsall">+${arr.length-lim}</button>`:""}</div>`;
+  const by={}; rows.forEach(x=>(by[x.k]=by[x.k]||[]).push(x));
+  return Object.keys(by).map(k=>`<div class="rs-grp">${rsI(k==="q"?"chem":k==="f"?"drop":"temp")}${RS_K[k]}</div>${by[k].map(x=>`<div class="rs-row">${rsAv(x.o)}<div><div class="nm">${esc(x.o.name)}${x.o.wish?' <small class="muted">· Wishlist</small>':""}</div><div class="rs">${esc(x.why)}</div></div>${x.cm?`<span class="chip bad num">${x.cm} cm</span>`:""}</div>`).join("")}`).join(""); }
+function rsCompatHTML(c,ci,cp){ const k=rsKind(c,ci&&ci.d); const tk=curTank(); const all=S.rsAll;
+  if(!cp.near.length&&!cp.far.length) return `<div class="rs-sec"><div class="rs-cmph"><h3 class="rs-h">No ${esc(tk?tk.name:"aquário")}</h3></div><div class="card rs-empty small muted">${(S.corals||[]).length>1?"Nenhum conflito ou afinidade conhecida com os habitantes deste aquário.":"Sem outros habitantes neste aquário."}</div></div>`;
+  const nearT=k==="coral"?"Pode ficar perto":"Convive bem", farT=k==="coral"?"Manter longe":"Atenção";
+  return `<div class="rs-sec"><div class="rs-cmph"><h3 class="rs-h">No ${esc(tk?tk.name:"aquário")}</h3><button class="rs-mapbtn" data-act="rsmap">${rsI("map")}Ver mapa</button></div>
+    <div class="rs-cmp">${cp.near.length?`<div class="card rs-near"><div class="rs-ch ok">${rsI("ok")}${nearT}<span class="num">${cp.near.length}</span></div>${rsList(cp.near,true,all?0:8)}</div>`:""}
+    ${cp.far.length?`<div class="card rs-far"><div class="rs-ch bad">${rsI("no")}${farT}<span class="num">${cp.far.length}</span></div>${rsList(cp.far,false,all?0:6)}${!all&&cp.far.length>6?`<button class="btn sm rs-allbtn" data-act="rsall">Ver todos (${cp.far.length})</button>`:""}</div>`:""}</div></div>`; }
+/* fundo desfocado da ficha-resumo (v1.73): a claridade média da foto (16×16 px, uma vez por foto) deixa o véu mais forte em fotos claras */
+const RS_LUM={};
+function rsBg(c,K){ const pk=coverFor(c,S.light); return rsBgUrl(pk?imgURL(pk.id):"",K); }
+function rsBgUrl(url,K){ if(!url) return `<div class="rs-bg" aria-hidden="true"><i class="k-${K.k}"></i><b></b></div>`;
+  if(RS_LUM[url]==null){ RS_LUM[url]=.5; const im=new Image(); im.crossOrigin="anonymous";
+    im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=cv.height=16; const g=cv.getContext("2d"); g.drawImage(im,0,0,16,16); const d=g.getImageData(0,0,16,16).data; let t=0; for(let j=0;j<d.length;j+=4) t+=(.2126*d[j]+.7152*d[j+1]+.0722*d[j+2])/255;
+      RS_LUM[url]=+(t/256).toFixed(2); const bg=document.querySelector("#modal .rs-bg"); if(bg&&bg.dataset.u===url) bg.style.setProperty("--rs-l",RS_LUM[url]); }catch(e){} }; im.src=url; }
+  return `<div class="rs-bg" aria-hidden="true" data-u="${esc(url)}" style="--rs-l:${RS_LUM[url]}"><i style="background-image:url('${esc(url)}')"></i><b></b></div>`; }
+const FAV_P="M12 20.5s-7.5-4.6-9.2-9.5C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.2 6.5-1.7 4.9-9.2 9.5-9.2 9.5z";
+const IC_HEART=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FAV_P}"/></svg>`;
+function favBtn(c){ if(S.ro||S.off) return ""; const on=!!c.fav; return `<button type="button" class="favbtn" data-act="fav" data-id="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?"Remover dos favoritos":"Favoritar"}" title="${on?"Remover dos favoritos":"Favoritar"}">${IC_HEART}</button>`; }
+function modalResumo(){ const c=S.allCorals.find(x=>x.id===S.rsId); if(!c) return ""; const info=spInfo(c); const K=catOf(c); const tk=S.tanks.find(t=>t.id===tankOf("corals",c.id))||curTank(); const G=c.gone;
+  const oLt=S.light==="blue"?"white":"blue"; const rsFb=!realFor(c,S.light).length&&realFor(c,oLt).length>0; const slides=rsFb?photosFor(c,oLt):photosFor(c,S.light); const main=slides.length?`<div class="carwrap"><div class="car" id="car">${slides.map((id,i)=>`<div class="slide"><div class="ph"><img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="Foto ${i+1} de ${slides.length}" ${i>1?'loading="lazy"':""}>${tagRow(rsFb&&!isRefPh(c,id)?ltTag(oLt):"",isRefPh(c,id)?REF_TAG:"")}</div></div>`).join("")}</div>${slides.length>1?`<button class="carnav prev" type="button" data-act="carprev" aria-label="Foto anterior">‹</button><button class="carnav next" type="button" data-act="carnext" aria-label="Próxima foto">›</button>`:""}</div>${slides.length>1?`<div class="dots" id="cardots">${slides.map((_,i)=>`<span class="${i===0?"on":""}"></span>`).join("")}</div>`:""}`:(S.ro||S.off)?photoBox(c,S.light):tapPh(photoBox(c,S.light),`data-act="rsphadd" aria-label="Enviar foto"`);
+  const lvl=info?(info.lvl!=="sp"?`<span class="small muted">${info.lvl==="gen"?"Consenso do gênero · não é recomendação desta espécie":info.lvl==="grupo"?"Dados gerais do grupo (estimado)":"Estimado pelo nome"}${S.ro?"":" · confira a espécie no lápis"}</span>`:info.d.ver===2?`<span class="small muted">Consenso da comunidade · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:info.d.ver?`<span class="small muted">Verificado · fontes: ${esc((info.d.src||[]).join(", "))}</span>`:`<span class="small muted">Consenso do gênero · não é recomendação desta espécie · a revisar</span>`):"";
+  const cp=info?rsCompat(c,info):{near:[],far:[]}; S.rsCp=cp;
+  const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(c.name||"Sem nome")}</h2>${G||c.wish?"":favBtn(c)}</div><div class="small muted">${c.species?`<i>${esc(c.species.replace(/ \(.*\)$/,""))}</i>${/\(/.test(c.species)?" ("+esc(c.species.replace(/^.*\(|\)$/g,""))+")":""} · `:""}${esc(GROUP_SHORT[c.group]||K.l)}</div>
+    <div class="rs-chips" style="margin-top:8px">${G?`<span class="chip ${GONE_CLS[G.reason]||"neutral"}">${esc(GONE[G.reason]||"Removido")}${G.at?" em "+fmtDate(G.at):""}</span>`:""}${c.wish?`<span class="chip acc">Wishlist</span>`:""}${tk?`<span class="chip neutral">${esc(tk.name)}</span>`:""}${c.addedAt&&!c.wish?`<span class="chip neutral">Entrada ${fmtDate(c.addedAt)}</span>`:""}${originChip(c)}${K.qty&&qtyOf(c)>1?`<span class="chip neutral">${qtyOf(c)} un.</span>`:""}</div>${priceRow(c)}`;
+  return `<div class="overlay rs-glass" data-act="bgclose">${rsBg(c,K)}<div class="modal rs" role="dialog" aria-modal="true" aria-label="Resumo de ${esc(c.name)}">
+    <div class="mhead"><div style="min-width:0"><h2>${esc(c.name||"Sem nome")}</h2><span class="small muted">Resumo</span></div>
+      <div class="toolbar">${G?"":`<button class="btn primary rs-pen" data-act="rsedit" aria-label="Editar ficha" title="Editar ficha">${rsI("pen")}<span>Editar</span></button>`}<button class="btn" data-act="close">Fechar</button></div></div>
+    <div class="mbody"><div class="cols">
+      <div class="photo">${main}<div class="toolbar">${lightSeg()}</div><div class="rs-headm">${head}</div>${info&&info.d.tip?`<div class="rs-tip">${rsI("temp")}<span>${esc(info.d.tip)}</span></div>`:""}${legBox(legOf(c))}</div>
+      <div style="display:grid;gap:16px;align-content:start">
+        ${G?exBox(c):""}
+        ${info?`<div class="rs-sec"><h3 class="rs-h">Resumo da espécie</h3>${lvl}${rsBody(c,info)}</div>${G||!roHab()?"":rsCompatHTML(c,info,cp)}`:`<div class="card rs-empty"><b>Resumo ainda não pesquisado</b><p class="small muted">${c.species?`A espécie “${esc(c.species)}” ainda não está na base.`:"Este habitante não tem espécie cadastrada."}${S.ro?"":" Toque em Editar para conferir a espécie."} Espécies novas entram na base nas próximas versões.</p></div>`}
+        ${orBox(c)}
+        ${parBox(parSrc(parKeyOf(c),c.group,K,info&&info.d),true)}
+        ${srcLinks(String(c.species||"").replace(/\s*\(.*$/,""),K)}
+      </div></div></div></div></div>`; }
+function openResumo(id){ const c=S.allCorals.find(x=>x.id===id); if(!c) return; closeRsMap(); S.draft=null; S.dirty=false; S.confirmClose=false; S.rsId=id; S.rsAll=false; S.modalKind="resumo"; renderModal(); }
+function rsMapBox(){ const m=$("#modal .modal.rs"); const vw=window.innerWidth, vh=window.innerHeight;
+  if(!m||vw<=760) return {l:0,t:0,w:vw,h:vh}; const r=m.getBoundingClientRect(); const t=Math.max(r.top,8), bt=Math.min(r.bottom,vh-8);
+  return {l:r.left,t,w:r.width,h:Math.max(360,bt-t)}; }
+/* mapa de vizinhança com zoom (v1.96): pinça no celular, + − e níveis no desktop, arrastar com zoom; o nome fica em 13 px sobre a foto */
+const RS_ZMAX=4, RS_GMIN=10, RS_NAME_MIN=64;
+function rsMapData(){ const c=S.allCorals.find(x=>x.id===S.rsId), cp=S.rsCp; if(!c||!cp) return null;
+  return {c,cp,k:rsKind(c,(spInfo(c)||{}).d),near:cp.near.slice(0,12),far:cp.far.slice(0,20)}; }
+const rsDesk=()=>matchMedia("(pointer:fine)").matches;
+/* posições no zoom z: fotos crescem com z, o espaço entre elas encolhe até RS_GMIN e nunca encostam; os círculos abraçam as fotos */
+function rsMapLayout(D,z,vw,vh){
+  const sz=Math.max(260,Math.min(vw-24,vh-16,720)), big=Math.round(Math.min(84,Math.max(36,sz*.12)));
+  const dN=big*z, dF=(big-4)*z, nN=D.near.length, nF=D.far.length;
+  const G=Math.max(RS_GMIN,Math.min(24,Math.max(16,sz*.28-big))/z);
+  let RN=Math.max(sz*.28,dN+G); if(nN>1) RN=Math.max(RN,(dN+G)/(2*Math.sin(Math.PI/nN)));
+  const aN=i=>-1.2+i*2*Math.PI/Math.max(nN,1), aF=i=>-1.45+i*2*Math.PI/Math.max(nF,1);
+  let RF=Math.max(sz/2-big/2-4,RN+(dN+dF)/2+G); if(nF>1) RF=Math.max(RF,(dF+G)/(2*Math.sin(Math.PI/nF)));
+  const ok=R=>{ for(let i=0;i<nF;i++){ const fx=Math.cos(aF(i))*R, fy=Math.sin(aF(i))*R;
+    for(let j=0;j<nN;j++) if(Math.hypot(fx-Math.cos(aN(j))*RN,fy-Math.sin(aN(j))*RN)<(dF+dN)/2+G) return false; } return true; };
+  let n=0; while(!ok(RF)&&n++<2000) RF+=1;
+  return {dN,dF,RN,RF,aN,aF,rN:RN+dN/2+8,rF:RF+dF/2+8,E:RF+dF/2+8};
+}
+function rsMapHTML(){ const D=rsMapData(); if(!D) return ""; const {c,cp,k,near,far}=D; const B=rsMapBox(); const desk=rsDesk();
+  const kinds=[...new Set(far.map(x=>x.k))];
+  const node=(x,cls,i)=>`<button type="button" class="rs-mav ${cls} ${x.k==="q"?"dash":""}" data-act="rsmapsel" data-i="${i}" aria-label="${esc(x.o.name)}">${rsAv(x.o)}<span class="rs-mnm">${esc(x.o.name)}</span></button>`;
+  const lv=[1,2,4].map(n=>`<b data-zc="${n}" role="button">${n}×</b>`).join("");
+  const ctl=desk?`<div class="rs-zc" data-zc-box><button type="button" class="rs-zb" data-zc="fit" aria-label="Ajustar à tela" title="Ajustar à tela">${rsI("fit")}</button><button type="button" class="rs-zb" data-zc="in" aria-label="Ampliar">+</button><button type="button" class="rs-zb" data-zc="out" aria-label="Reduzir">−</button><div class="rs-seg v">${lv}</div></div>`
+    :`<div class="rs-seg rs-segtop">${lv}</div>`;
+  return `<div class="rs-mapov" data-mp="bg"></div><div class="modal rs-mapm" role="dialog" aria-modal="true" aria-label="Mapa de vizinhança" style="left:${B.l}px;top:${B.t}px;width:${B.w}px;height:${B.h}px">
+    <div class="mhead"><div><h2>Mapa de vizinhança</h2><span class="small muted">${esc(c.name)} · ${esc((curTank()||{}).name||"")}</span></div><button class="btn" data-mp="x" aria-label="Fechar mapa">✕</button></div>
+    <div class="mbody"><div class="rs-mtip" id="rsMtip"></div>
+      <div class="rs-vp" id="rsVp"><div class="rs-r2"></div><div class="rs-r1"></div><span class="rs-rl ok">perto</span><span class="rs-rl bad">${k==="coral"?"longe":"atenção"}</span>
+        <span class="rs-mav ctr" aria-label="${esc(c.name)}">${rsAv(c)}<span class="rs-mnm">${esc(c.name)}</span></span>
+        ${near.map((x,i)=>node(x,"ok",i)).join("")}${far.map((x,i)=>node(x,"bad",near.length+i)).join("")}
+        ${ctl}<div class="rs-mini" id="rsMini"><i class="rs-mini-c"></i><i class="rs-mini-v"></i></div></div>
+      <div class="rs-leg"><span class="ok">● ${k==="coral"?"Pode ficar perto":"Convive bem"} (${cp.near.length})</span>${kinds.map(x=>`<span class="bad">${x==="q"?"◌":"●"} ${RS_K[x]}</span>`).join("")}</div>
+      ${cp.near.length>near.length||cp.far.length>far.length?`<p class="small muted" style="text-align:center">Mostrando ${near.length+far.length} de ${cp.near.length+cp.far.length}. A lista completa está no resumo.</p>`:""}</div></div>`; }
+function openRsMap(){ S.rsMap=true; S.rsSel=null; S.rsZ=1; S.rsPan={x:0,y:0}; renderRsMap(); }
+function rsMapMetrics(){ const vp=$("#rsVp"); const D=rsMapData(); if(!vp||!D) return null; const vw=vp.clientWidth, vh=vp.clientHeight;
+  const L1=rsMapLayout(D,1,vw,vh); const k=Math.min(1.5,(Math.min(vw,vh)/2-8)/L1.E); return {vp,D,vw,vh,k}; }
+function rsMapClamp(M,z){ const L=rsMapLayout(M.D,z,M.vw,M.vh), h=L.E*M.k, lx=Math.max(0,h-M.vw/2+40), ly=Math.max(0,h-M.vh/2+40), p=S.rsPan;
+  p.x=Math.max(-lx,Math.min(lx,p.x)); p.y=Math.max(-ly,Math.min(ly,p.y)); }
+function rsMapPaint(){ const M=rsMapMetrics(); if(!M) return; const {vp,D,vw,vh,k}=M, z=S.rsZ, L=rsMapLayout(D,z,vw,vh); rsMapClamp(M,z);
+  const cx=vw/2+S.rsPan.x, cy=vh/2+S.rsPan.y, near=D.near, far=D.far;
+  const put=(el,x,y,d)=>{ const s=d*k; el.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--mw:${Math.max(s,84)}px`; el.classList.toggle("nm",s>=RS_NAME_MIN); };
+  const r2=vp.querySelector(".rs-r2"), r1=vp.querySelector(".rs-r1");
+  r2.style.cssText=`left:${cx-L.rF*k}px;top:${cy-L.rF*k}px;width:${2*L.rF*k}px;height:${2*L.rF*k}px`;
+  r1.style.cssText=`left:${cx-L.rN*k}px;top:${cy-L.rN*k}px;width:${2*L.rN*k}px;height:${2*L.rN*k}px`;
+  vp.querySelector(".rs-rl.ok").style.cssText=`left:${cx}px;top:${cy-L.rN*k-9}px`; vp.querySelector(".rs-rl.bad").style.cssText=`left:${cx}px;top:${cy+L.rF*k-9}px`;
+  put(vp.querySelector(".rs-mav.ctr"),cx,cy,L.dN);
+  vp.querySelectorAll(".rs-mav[data-i]").forEach(b=>{ const i=+b.dataset.i, bad=i>=near.length, j=bad?i-near.length:i, R=bad?L.RF:L.RN, a=bad?L.aF(j):L.aN(j);
+    put(b,cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*k,bad?L.dF:L.dN); b.classList.toggle("sel",S.rsSel===i); });
+  const sel=S.rsSel!=null?(S.rsSel<near.length?near[S.rsSel]:far[S.rsSel-near.length]):null, tip=$("#rsMtip");
+  tip.innerHTML=sel?`<b>${esc(sel.o.name)}</b><span>${sel.near?(D.k==="coral"?"Pode ficar perto":"Convive bem"):RS_K[sel.k]}${sel.cm?` · ≥ ${sel.cm} cm`:""} · ${esc(sel.why)}</span>`
+    :`<span class="muted">${z>1?"Arraste para mover o mapa":(rsDesk()?"Use + e − ou a roda do mouse para ampliar":"Pinça com dois dedos para ampliar")}</span>`;
+  const lv=z<1.5?"1":z<3?"2":"4"; vp.querySelectorAll(".rs-seg b").forEach(b=>b.classList.toggle("on",b.dataset.zc===lv));
+  const dis=(s,v)=>{ const b=vp.querySelector(`[data-zc="${s}"]`); if(b) b.classList.toggle("off",v); }; dis("in",z>=RS_ZMAX-.01); dis("out",z<=1.01); dis("fit",z<=1.01&&!S.rsPan.x&&!S.rsPan.y);
+  const mini=$("#rsMini"); mini.style.display=z>1.01?"block":"none"; if(z>1.01){ const f=26/(L.E*k), v=mini.querySelector(".rs-mini-v");
+    v.style.cssText=`width:${vw*f}px;height:${vh*f}px;left:${38-vw*f/2-S.rsPan.x*f}px;top:${38-vh*f/2-S.rsPan.y*f}px`; } }
+function rsMapZoomTo(z2,fx,fy){ const M=rsMapMetrics(); if(!M) return; z2=Math.max(1,Math.min(RS_ZMAX,z2)); const E1=rsMapLayout(M.D,S.rsZ,M.vw,M.vh).E, E2=rsMapLayout(M.D,z2,M.vw,M.vh).E, r=E2/E1;
+  S.rsPan.x=fx-(fx-S.rsPan.x)*r; S.rsPan.y=fy-(fy-S.rsPan.y)*r; S.rsZ=z2; rsMapPaint(); }
+function rsMapTween(z2){ const z0=S.rsZ, t0=performance.now(); const step=t=>{ if(!S.rsMap) return; const p=Math.min(1,(t-t0)/160), e=1-Math.pow(1-p,3); rsMapZoomTo(z0+(z2-z0)*e,0,0); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function rsMapFit(){ const z0=S.rsZ, p0={...S.rsPan}, t0=performance.now(); const step=t=>{ if(!S.rsMap) return; const p=Math.min(1,(t-t0)/180), e=1-Math.pow(1-p,3); S.rsZ=z0+(1-z0)*e; S.rsPan={x:p0.x*(1-e),y:p0.y*(1-e)}; rsMapPaint(); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function rsMapWire(host){ const vp=$("#rsVp"), P=new Map(); let g=null, noClick=false;
+  const rel=e=>{ const r=vp.getBoundingClientRect(); return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}; };
+  const begin=()=>{ const ps=[...P.values()]; if(ps.length===1) g={t:"d",x:ps[0].x,y:ps[0].y,p:{...S.rsPan},moved:false};
+    else if(ps.length>=2){ const a=ps[0],b=ps[1]; g={t:"p",d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:S.rsZ,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,p:{...S.rsPan},E:rsMapLayout(rsMapData(),S.rsZ,vp.clientWidth,vp.clientHeight).E,moved:true}; } else g=null; };
+  vp.addEventListener("pointerdown",e=>{ if(e.target.closest("[data-zc]")||e.target.closest("[data-zc-box]")) return; P.set(e.pointerId,{...rel(e)}); begin(); });
+  vp.addEventListener("pointermove",e=>{ if(!P.has(e.pointerId)||!g) return; P.set(e.pointerId,rel(e)); const ps=[...P.values()];
+    if(g.t==="d"){ const dx=ps[0].x-g.x, dy=ps[0].y-g.y; if(!g.moved&&Math.hypot(dx,dy)>6){ g.moved=true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
+      if(g.moved&&S.rsZ>1.01){ S.rsPan={x:g.p.x+dx,y:g.p.y+dy}; rsMapPaint(); } }
+    else if(g.t==="p"&&ps.length>=2){ const a=ps[0],b=ps[1], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2, z2=Math.max(1,Math.min(RS_ZMAX,g.z*d/g.d));
+      const M=rsMapMetrics(); const r=rsMapLayout(M.D,z2,M.vw,M.vh).E/g.E; S.rsPan={x:mx-(g.mx-g.p.x)*r,y:my-(g.my-g.p.y)*r}; S.rsZ=z2; rsMapPaint(); } });
+  const up=e=>{ if(!P.has(e.pointerId)) return; if(g&&g.moved){ noClick=true; setTimeout(()=>{ noClick=false; },60); } P.delete(e.pointerId); begin(); };
+  vp.addEventListener("pointerup",up); vp.addEventListener("pointercancel",up);
+  vp.addEventListener("wheel",e=>{ e.preventDefault(); const f=rel(e); rsMapZoomTo(S.rsZ*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),f.x,f.y); },{passive:false});
+  vp.addEventListener("click",e=>{ const z=e.target.closest("[data-zc]"); if(z){ e.stopPropagation(); const a=z.dataset.zc; if(z.classList.contains("off")) return;
+      if(a==="fit") rsMapFit(); else if(a==="in") rsMapTween(Math.min(RS_ZMAX,S.rsZ*1.5)); else if(a==="out") rsMapTween(Math.max(1,S.rsZ/1.5)); else if(a==="1") rsMapFit(); else rsMapTween(+a); return; }
+    const b=e.target.closest('[data-act="rsmapsel"]'); if(b){ e.stopPropagation(); if(noClick) return; S.rsSel=+b.dataset.i; rsMapPaint(); } }); }
+function renderRsMap(){ const host=$("#cropper"); if(!S.rsMap){ return; } host.innerHTML=rsMapHTML();
+  host.querySelector('[data-mp="x"]').addEventListener("click",e=>{ e.stopPropagation(); closeRsMap(); });
+  host.querySelector('[data-mp="bg"]').addEventListener("click",e=>{ if(e.target===e.currentTarget) closeRsMap(); });
+  rsMapWire(host); rsMapPaint(); }
+window.addEventListener("resize",()=>{ if(S.rsMap) renderRsMap(); });
+function closeRsMap(){ orClose(); if(!S.rsMap) return; S.rsMap=false; S.rsSel=null; $("#cropper").innerHTML=""; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.rsMap){ e.stopImmediatePropagation(); closeRsMap(); } },true);
+function gallerySorted(c){ return (c.gallery||[]).slice().sort((a,b)=>a.d<b.d?1:-1); }
+function growthSVG(h){
+  if(!h||h.length<2) return `<div class="nodata">O gráfico de crescimento aparece a partir da segunda contagem de pólipos.</div>`;
+  const W=520,H=150,L=34,R=14,T=12,B=24; const xs=h.map(a=>Date.parse(a.d)); const x0=Math.min(...xs), x1=Math.max(...xs)||x0+1;
+  const ys=h.map(a=>a.polyps); const y1=Math.max(...ys)*1.15+1, y0=0;
+  const sx=x=>L+(x-x0)/((x1-x0)||1)*(W-L-R), sy=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  let g=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`;
+  const mx=Math.max(...ys); g+=`<line x1="${L}" x2="${W-R}" y1="${sy(mx).toFixed(1)}" y2="${sy(mx).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${L-6}" y="${(sy(mx)+3).toFixed(1)}" text-anchor="end">${mx}</text><text x="${L-6}" y="${H-B+3}" text-anchor="end">0</text>`;
+  const pth=h.map((a,i)=>(i?"L":"M")+sx(xs[i]).toFixed(1)+" "+sy(a.polyps).toFixed(1)).join(" ");
+  g+=`<path d="${pth} L${sx(xs[xs.length-1]).toFixed(1)} ${H-B} L${sx(xs[0]).toFixed(1)} ${H-B} Z" fill="var(--band)"/><path d="${pth}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  h.forEach((a,i)=>{ const last=i===h.length-1; g+=`<circle cx="${sx(xs[i]).toFixed(1)}" cy="${sy(a.polyps).toFixed(1)}" r="${last?4.5:2.6}" fill="${last?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="1.6"><title>${fmtDate(a.d)}: ${a.polyps} pólipos, ${a.frags} mudas</title></circle>`; });
+  g+=`<text x="${L}" y="${H-6}">${fmtDate(h[0].d,true)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${fmtDate(h[h.length-1].d,true)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pólipos ao longo do tempo" style="width:100%;height:auto"><style>text{fill:var(--muted);font:10px var(--mono)}</style>${g}</svg>`;
+}
+function carMain(c,gal){
+  const slides=photosFor(c,S.light);
+  let main;
+  if(slides.length<1) main=tapPh(photoBox(c,S.light),`data-act="phadd" aria-label="Enviar foto"`);
+  else {
+    const meta=id=>gal.find(g=>g.id===id)||{};
+    const slideHTML=(id,i,cl)=>{ const m=meta(id); return `<div class="slide${cl?" clone":""}"${cl?' aria-hidden="true"':""}><div class="ph"><img data-pid="${esc(id)}" src="${esc(imgURL(id))}" alt="Foto ${i+1} de ${slides.length}" ${i>1&&!cl?'loading="lazy"':""}>${tagRow(m.d?`<span class="tag">${i===0&&!m.ref?"Capa · ":""}${fmtDate(m.d)}${m.frag?" · "+esc((fragById(m.frag)||{}).label||"muda"):""}</span>`:(i===0&&!m.ref?`<span class="tag">Capa</span>`:""),m.ref?REF_TAG:"")}</div></div>`; };
+    const last=slides.length-1, loop=slides.length>1;
+    main=`<div class="carwrap"><div class="car" id="car">${loop?slideHTML(slides[last],last,true):""}${slides.map((id,i)=>slideHTML(id,i,false)).join("")}${loop?slideHTML(slides[0],0,true):""}</div>
+      ${slides.length>1?`<button class="carnav prev" type="button" data-act="carprev" aria-label="Foto anterior">‹</button><button class="carnav next" type="button" data-act="carnext" aria-label="Próxima foto">›</button>`:""}</div>
+      ${slides.length>1?`<div class="dots" id="cardots">${slides.map((_,i)=>`<span class="${i===0?"on":""}"></span>`).join("")}</div>`:""}`;
+  }
+  return main; }
+function photoCol(c,gal,main){ return `
+          ${main}
+          <div class="toolbar">${lightSeg()}</div>
+          <div class="toolbar edit">
+            <button class="btn sm" data-act="cover">Nova foto</button>
+            <button class="btn sm ghost" data-act="webtoggle" aria-expanded="${!!S.webOpen}">Buscar na internet</button>
+          </div>
+          ${S.webOpen?`<div class="edit">${webPanel(c)}</div>`:""}
+          <span class="small muted">Você recorta em 4:3 e escolhe se é luz azul, luz branca ou da internet. As fotos antigas ficam no histórico abaixo.</span>
+          ${gal.length?`<div><h3 style="margin-bottom:6px">Histórico de fotos</h3><div class="gallery">${gal.map(gp=>`<div class="gthumb"><button class="gpick" data-act="gpick" data-id="${esc(gp.id)}" aria-label="Ver foto de ${fmtDate(gp.d)}"><img data-pid="${esc(gp.id)}" src="${esc(imgURL(gp.id))}" alt="" loading="lazy"><span>${gp.ref?"Internet":gp.light==="blue"?"Az":"Br"} ${fmtDate(gp.d,true)}</span></button><button class="gdel edit" type="button" data-act="gdel" data-id="${esc(gp.id)}" aria-label="Apagar esta foto"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg></button></div>`).join("")}</div></div>`:""}
+`; }
+function modalCoral(){
+  const c=S.draft; const t=totals(c); const gal=gallerySorted(c); const K=catOf(c); const PK=hasPolyps(c); const showFrags=K.frags||(c.frags||[]).length>0;
+  const main=carMain(c,gal);
+  const frags=(c.frags||[]).map((f,i)=>`
+    <div class="card frag st-${esc(f.status)}">
+      ${tapPh(photoBox(c,S.light,"",f),`data-act="fragpick" data-frag="${esc(f.id)}" aria-label="Escolher a foto de ${esc(f.label||"")}"`)}
+      <div class="fbody">
+        <div class="row"><input class="lbl" data-ff="label" data-frag="${esc(f.id)}" value="${esc(f.label||(Ucap(K,1)+" "+(i+1)))}" aria-label="Nome da muda">
+          ${PK?`<span class="stepper"><button class="edit" data-act="pol" data-frag="${esc(f.id)}" data-d="-1" aria-label="Menos um pólipo">−</button><label class="polw"><input class="num polin" data-ff="polyps" data-frag="${esc(f.id)}" type="number" inputmode="numeric" min="0" step="1" value="${+f.polyps||0}" aria-label="Pólipos/bocas de ${esc(f.label||"")}"><span>pól.</span></label><button class="edit" data-act="pol" data-frag="${esc(f.id)}" data-d="1" aria-label="Mais um pólipo">+</button></span>`:""}</div>
+        <div class="row">
+          <select data-ff="status" data-frag="${esc(f.id)}" aria-label="Status da muda">${Object.entries(STATUS).filter(([k])=>k!=="disponivel").sort((a,b)=>abc(a[1],b[1])).map(([k,l])=>`<option value="${k}" ${(f.status==="disponivel"?"crescendo":f.status)===k?"selected":""}>${l}</option>`).join("")}</select>
+          <input class="price num" data-ff="price" data-frag="${esc(f.id)}" inputmode="decimal" placeholder="R$ pago" value="${f.price!=null?esc(String(f.price).replace(".",",")):""}" aria-label="Valor pago (R$)">
+          <button class="btn sm ghost edit" data-act="fragphoto" data-frag="${esc(f.id)}">Foto</button>
+          <button class="btn sm ghost danger edit" data-act="delfrag" data-frag="${esc(f.id)}">${S.confirm["f"+f.id]?"Confirmar":"Remover"}</button>
+        </div>
+        <span class="small muted">${(f.history&&f.history.length)?`${f.history.length} contage${f.history.length===1?"m":"ns"} · desde ${fmtDate(f.history[0].d)}`:""}${f.photoDate?` · foto de ${fmtDate(f.photoDate)}`:""}</span>${fragTrace(c,f)}
+      </div>
+    </div>`).join("");
+  return `<div class="overlay" data-act="bgclose"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
+    <div class="mhead"><div><h2>${esc(c.name||(S.isNew?"Novo habitante":"Sem nome"))}</h2><span class="small muted num">${S.isNew?"Ainda não adicionado · ":""}${showFrags?`${t.frags} ${U(K,t.frags)} ativ${K.unit?"o":"a"}${t.frags===1?"":"s"}${PK?` · ${t.polyps} pólipo${t.polyps===1?"":"s"}`:""}${t.avail?` · ${t.avail} à venda`:""}`:esc(K.l)}</span></div>
+      <button class="btn" data-act="close">Fechar</button></div>
+    <div class="mbody">
+      <div class="cols">
+        <div class="photo">
+          ${photoCol(c,gal,main)}
+        </div>
+        <div style="display:grid;gap:18px">
+          <div class="form">
+            <div class="field wide"><label for="cf-name">Nome</label><input id="cf-name" data-cf="name" value="${esc(c.name)}" autocomplete="off" placeholder="Digite 3 letras para buscar"><div class="suggs" id="cf-sugg" hidden></div></div>
+            <div class="field"><label for="cf-cat">Categoria</label><select id="cf-cat" data-cf="cat">${CATS.slice().sort((a,b)=>abc(a.l,b.l)).map(k=>`<option value="${k.k}" ${K===k?"selected":""}>${k.l}</option>`).join("")}</select></div>
+            ${K.groups.length>1?`<div class="field"><label for="cf-group">Grupo</label><select id="cf-group" data-cf="group">${groupsSorted(K).map(g=>`<option value="${g}" ${c.group===g?"selected":""}>${GROUP_LABEL[g]}</option>`).join("")}</select></div>`:""}
+            ${speciesField("cf","data-cf",c.group,c.species||"",S.spOther)}
+            ${K.qty?`<div class="field"><label for="cf-qty">Quantidade</label><span class="stepper"><button type="button" class="edit" data-act="qty" data-d="-1" aria-label="Menos uma unidade">−</button><label class="polw"><input id="cf-qty" class="num polin" data-cf="qty" type="number" inputmode="numeric" min="1" step="1" value="${qtyOf(c)}"><span>un.</span></label><button type="button" class="edit" data-act="qty" data-d="1" aria-label="Mais uma unidade">+</button></span></div>`:""}
+            
+            ${originField(c,S.orOther)}
+            ${K.frags?"":`<div class="field"><label for="cf-paid">${K.qty?"Valor pago por unidade (R$)":"Valor pago (R$)"}</label><input id="cf-paid" data-cf="paid" inputmode="decimal" placeholder="Ex.: 180" value="${esc(c.paid||"")}"></div>`}
+            <div class="field"><label for="cf-added">Entrada no aquário</label><input id="cf-added" type="date" data-cf="addedAt" value="${esc(c.addedAt||"")}"></div>
+            <div class="field"><label for="cf-quar">Quarentena</label><select id="cf-quar" data-cf="quarantine">${Object.entries(QUAR).sort((a,b)=>(a[0]?1:0)-(b[0]?1:0)||abc(a[1],b[1])).map(([k,l])=>`<option value="${k}" ${(c.quarantine||"")===k?"selected":""}>${l}</option>`).join("")}</select></div>
+            ${K.dip?`<div class="field"><label for="cf-dip">Último dip</label><input id="cf-dip" type="date" data-cf="dippedAt" value="${esc(c.dippedAt||"")}"></div>`:""}
+            <div class="field wide"><label for="cf-notes">Notas</label><textarea id="cf-notes" data-cf="notes" placeholder="Comportamento, PAR, pragas observadas, vizinhos…">${esc(c.notes||"")}</textarea></div>
+          </div>
+          ${showFrags?`<div class="sec">
+            <div class="sechead"><h3>${Ucap(K,2)}</h3><button class="btn sm edit" data-act="addfrag">Adicionar ${U(K,1)}</button></div>
+            <div class="frags">${frags||`<div class="card empty-state small">Nenhum${K.unit?"":"a"} ${U(K,1)}.</div>`}</div>
+          </div>`:""}
+          ${PK?`<div class="sec"><h3>Crescimento (pólipos/bocas nas mudas ativas)</h3><div class="card" style="padding:10px 12px">${growthSVG(c.history)}</div></div>`:""}
+          ${S.isNew?"":moveBox(c)}
+          ${S.isNew?"":mergeBox(c)}
+          ${S.isNew?"":`<div class="toolbar edit" style="justify-content:space-between"><button class="btn sm ghost" data-act="coralLog">Histórico de alterações</button><button class="btn sm ghost danger" data-act="removecoral">Remover do aquário</button></div>`}
+        </div>
+      </div>
+    </div>${saveBar()}</div></div>`;
+}
+/* mover (v1.71): habitante → Wishlist deste aquário ou outro aquário; item da Wishlist → este aquário ou outro, já como habitante */
+function moveBox(c){ const W=!!c.wish; const cur=curTank(); const sorted=S.tanks.slice().sort((a,b)=>abc(a.name,b.name));
+  const opts=W?sorted.map(t=>[t.id,t.id===S.tank?`${t.name} (este aquário)`:t.name]):[["__wish",`Wishlist${cur?" do "+cur.name:""}`]].concat(sorted.filter(t=>t.id!==S.tank).map(t=>[t.id,t.name]));
+  if(!opts.length) return "";
+  const to=S.moveTo==="__wish"?{id:"__wish",name:"Wishlist"}:S.tanks.find(t=>t.id===S.moveTo); const nm=esc(c.name||(W?"Este animal":"Este habitante"));
+  const msg=!to?"":W?`${nm} sai da Wishlist e entra em <b>${esc(to.name)}</b> como habitante, com entrada hoje${catOf(c).frags?" e a primeira muda":""}. Fotos e observações vão junto.`
+    :to.id==="__wish"?`${nm} sai do aquário e volta para a <b>Wishlist</b>. Fotos, ${catOf(c).frags?"mudas, ":""}histórico e datas ficam guardados.`
+    :`${nm} vai para <b>${esc(to.name)}</b>, com ${catOf(c).frags?"mudas, ":""}fotos e histórico.`;
+  return `<div class="card movebox edit"><div class="field"><label for="cf-move">${W?"Mover para o aquário":"Mover para outro aquário ou Wishlist"}</label><select id="cf-move" data-move="1"><option value="">—</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${S.moveTo===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+    ${to?`<span class="small">${msg}</span>
+    ${W||to.id==="__wish"?"":`<label class="small chk"><input type="checkbox" id="cf-movetoday" ${S.moveToday?"checked":""}> Atualizar a entrada no aquário para hoje</label>`}
+    <div class="toolbar"><button class="btn primary sm" data-act="domove">Mover para ${esc(to.name)}</button><button class="btn ghost sm" data-act="cancelmove">Cancelar</button></div>`:""}</div>`; }
+function wishToHab(c){ const K=catOf(c); delete c.wish; delete c.priority; const mp=c.maxPrice; delete c.maxPrice; c.addedAt=today(); if(K.dip&&!c.dippedAt) c.dippedAt=today(); c.origin=c.origin||""; newFrags(c); { const v=parseNum(String(mp||"")).v; if(v>0){ if(K.frags&&c.frags&&c.frags[0]) c.frags[0].price=v; else if(!c.paid) c.paid=mp; } } snapHistory(c); return c; }
+/* ---------- aglutinar duplicados (v1.52) ---------- */
+function genusOf(c){ const s=normTxt(String(c.species||"").replace(/\(.*$/,"")).trim(); if(s&&!/^outr/.test(s)) return s.split(/\s+/)[0]; return normTxt(String(c.name||"")).trim().split(/\s+/)[0]||""; }
+function spKey(c){ return normTxt(String(c.species||"").replace(/\(.*$/,"")).trim(); }
+function mergeCands(c){ const g=genusOf(c), k=catOf(c).k; if(!g||c.wish) return [];
+  const sp=spKey(c);
+  return S.corals.filter(x=>x.id!==c.id&&!x.wish&&catOf(x).k===k&&genusOf(x)===g)
+    .sort((a,b)=>((spKey(b)===sp)-(spKey(a)===sp))||abc(a.name||"",b.name||"")); }
+function ridTime(id){ const n=parseInt(String(id||"").slice(1,-4),36); return isFinite(n)?n:Infinity; }
+function olderFirst(a,b){ const x=a.addedAt||"9999", y=b.addedAt||"9999"; return x<y?-1:x>y?1:ridTime(a.id)-ridTime(b.id); }
+const TRACE=["addedAt","origin","source","dippedAt"];
+function stampTrace(f,o){ for(const k of TRACE) if(f[k]==null&&o[k]) f[k]=o[k]; }
+function fragTrace(c,f){ const df=k=>f[k]&&String(f[k]).trim().toLowerCase()!==String(c[k]||"").trim().toLowerCase(); const p=[];
+  if(df("addedAt")) p.push("Entrada "+fmtDate(f.addedAt));
+  if(df("origin")||df("source")) p.push([f.origin||c.origin,f.source].filter(Boolean).join(" "));
+  if(df("dippedAt")) p.push("Dip "+fmtDate(f.dippedAt));
+  return p.length?`<span class="small muted">Veio de: ${esc(p.join(" · "))}</span>`:""; }
+function mergeBox(c){ if(S.merge) return ""; const n=mergeCands(c).length; if(!n) return "";
+  return `<div class="card movebox edit"><div class="field"><label>Aglutinar duplicados</label><span class="small muted">${n} ${n===1?"outro":"outros"} do mesmo gênero neste aquário. Você vê uma prévia antes de confirmar.</span></div>
+    <div class="toolbar"><button class="btn sm" type="button" data-act="mergeopen">Aglutinar…</button></div></div>`; }
+function buildMerge(list){ // list[0] = coral de origem (onde a ação foi aberta); os outros entram como mudas novas
+  const K=catOf(list[0]); const base=clone(list[0]); delete base.id; const today_=today();
+  base.gallery=(base.gallery||[]).slice(); base.cover=Object.assign({},base.cover);
+  const coverOf=o=>{ const cv=o.cover||{}; const ph={}; for(const l of ["blue","white"]) if(cv[l]&&(o.gallery||[]).some(g=>g.id===cv[l]&&!g.ref)) ph[l]=cv[l]; return ph; };
+  base.frags=(base.frags||[]).map(f=>{ const x=clone(f); stampTrace(x,list[0]); return x; });
+  if(base.frags.length===1&&!Object.keys(base.frags[0].photos||{}).length){ const ph=coverOf(list[0]); if(Object.keys(ph).length){ base.frags[0].photos=ph; base.frags[0].photoDate=base.frags[0].photoDate||((base.gallery.find(g=>g.id===Object.values(ph)[0])||{}).d||""); } }
+  const gids=new Set(base.gallery.map(g=>g.id));
+  const notes=[String(base.notes||"").trim()].filter(Boolean); let qty=qtyOf(list[0]);
+  base.merged=(base.merged||[]).slice();
+  for(const o of list.slice(1)){
+    for(const g of (o.gallery||[])) if(!gids.has(g.id)){ gids.add(g.id); base.gallery.push(clone(g)); }
+    for(const l of ["blue","white"]) if(!base.cover[l]&&o.cover&&o.cover[l]) base.cover[l]=o.cover[l];
+    const fr=(o.frags||[]).map(f=>clone(f)); const ph=coverOf(o);
+    if(fr.length===1&&!Object.keys(fr[0].photos||{}).length&&Object.keys(ph).length){ fr[0].photos=ph; fr[0].photoDate=fr[0].photoDate||(((o.gallery||[]).find(g=>g.id===Object.values(ph)[0])||{}).d||""); }
+    for(const f of fr){ stampTrace(f,o); f.label=Ucap(K,1)+" "+(base.frags.length+1); base.frags.push(f); }
+    for(const k of ["species","zone","quarantine"]) if(!base[k]&&o[k]) base[k]=o[k];
+    const nt=String(o.notes||"").trim(); if(nt&&!notes.includes(nt)) notes.push(nt);
+    qty+=qtyOf(o);
+    base.merged.push({id:o.id,name:o.name||"",addedAt:o.addedAt||"",at:today_});
+  }
+  base.notes=notes.join("\n\n"); if(K.qty) base.qty=qty;
+  if(K.frags) snapHistory(base); return base; }
+function mergeSheet(){ const c0=S.draft; if(!c0) return; if(S.dirty){ toast("Salve ou descarte as alterações antes de aglutinar.",true); return; }
+  const me=S.allCorals.find(x=>x.id===c0.id); if(!me) return; const cands=mergeCands(me); if(!cands.length){ toast("Nenhum outro do mesmo gênero neste aquário."); return; }
+  const host=$("#cropper"); const K=catOf(me); const sp=spKey(me); const sel=new Set();
+  const close=()=>{ host.innerHTML=""; };
+  const thumb=x=>{ const cv=coverFor(x,"blue")||coverFor(x,"white"); return cv?`<img src="${esc(imgURL(cv.id))}" alt="" loading="lazy">`:catIcon(catOf(x).k); };
+  const info=x=>{ const g=(x.gallery||[]).length, f=(x.frags||[]).length; return `Entrada ${fmtDate(x.addedAt)} · ${g} foto${g===1?"":"s"}${K.frags?` · ${f} ${U(K,f)}`:""}${K.qty?` · ${qtyOf(x)} un.`:""}`; };
+  const draw=()=>{ host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Aglutinar duplicados">
+      <div class="mhead"><h2>Aglutinar em ${esc(me.name||"este")}</h2></div><div class="mbody">
+      <span class="small muted">Marque os cadastros repetidos. Eles entram neste como ${K.frags?`${U(K,2)} novas, com as fotos deles`:"um só"}.</span>
+      <div class="mglist">${cands.map(x=>`<label class="mgrow"><input type="checkbox" data-mg="${esc(x.id)}" ${sel.has(x.id)?"checked":""}><span class="mgth${(coverFor(x,"blue")||coverFor(x,"white"))?"":" k-"+catOf(x).k}">${thumb(x)}</span><span class="mgtx"><b>${esc(x.name||"Sem nome")}</b><span class="small muted">${spKey(x)===sp?"":esc(x.species||"")+" · "}${info(x)}</span></span></label>`).join("")}</div>
+      <div class="toolbar"><button class="btn primary sm" type="button" data-mgo="next" ${sel.size?"":"disabled"}>Ver prévia${sel.size?` (${sel.size+1} em 1)`:""}</button><button class="btn ghost sm" type="button" data-mgo="no">Cancelar</button></div></div></div></div>`;
+    host.querySelectorAll("input[data-mg]").forEach(i=>i.addEventListener("change",e=>{ e.stopPropagation(); if(i.checked) sel.add(i.dataset.mg); else sel.delete(i.dataset.mg); draw(); }));
+    host.querySelectorAll("button[data-mgo]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); const a=b.dataset.mgo;
+      if(a==="no"){ close(); return; }
+      if(a==="next"&&sel.size){ const others=cands.filter(x=>sel.has(x.id)).sort(olderFirst); close();
+        S.draft=Object.assign({id:me.id},buildMerge([me,...others])); S.merge={ids:others.map(x=>x.id),names:others.map(x=>x.name||"Sem nome")};
+        S.dirty=true; S.confirmClose=false; renderModal(); const ov=$("#modal .overlay"); if(ov){ ov.scrollTop=0; const md=ov.querySelector(":scope>.modal"); if(md) md.scrollTop=0; }
+        toast("Prévia: confira e, no fim da ficha, toque em Confirmar ou Desfazer."); } })); };
+  draw(); }
+function mergeBar(){ const n=S.merge.ids.length;
+  return `<div class="mfoot mgfoot dirty edit" id="savebar"><span class="st">${S.saving?"Aglutinando…":`Prévia: ${n+1} em 1. Ação irreversível.`}</span>
+    <button class="btn ghost" data-act="mergeundo" ${S.saving?"disabled":""}>Desfazer</button>
+    <button class="btn primary danger-bg" data-act="savecoral" ${S.saving?"disabled":""}>Confirmar</button></div>`; }
+function mergeUndo(){ S.merge=null; const fresh=S.draft&&S.allCorals.find(c=>c.id===S.draft.id); if(fresh) S.draft=clone(fresh); S.dirty=false; S.confirmClose=false; renderModal(); toast("Aglutinação desfeita. Nada foi alterado."); }
+async function mergeCommit(){ const m=S.merge; if(!m||!S.draft||S.saving) return; const id=S.draft.id; const c=clone(S.draft); delete c.id; c.updatedAt=new Date().toISOString();
+  S.saving=true; updateSaveBar();
+  try{ await S.db.doc("corals/"+id).set(c); }
+  catch(e){ S.saving=false; updateSaveBar(); toast(errMsg(e)+" Nada foi apagado.",true); return; }
+  let fail=0; for(const x of m.ids){ try{ await S.db.doc("corals/"+x).delete(); }catch(_){ fail++; } }
+  S.merge=null; S.saving=false; S.dirty=false; S.confirmClose=false; renderModal(); render();
+  toast(fail?`Aglutinado, mas ${fail} cadastro${fail===1?"":"s"} não ${fail===1?"foi apagado":"foram apagados"}. Apague manualmente.`:`${m.ids.length+1} cadastros aglutinados`,!!fail); }
+function modalWish(){
+  const c=S.draft; const K=catOf(c); const gal=gallerySorted(c);
+  return `<div class="overlay" data-act="bgclose"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(c.name||"Wishlist")}">
+    <div class="mhead"><div><h2>${esc(c.name||(S.isNew?"Novo na Wishlist":"Sem nome"))}</h2><span class="small muted">${S.isNew?"Ainda não adicionado · ":""}Wishlist · ${esc(K.l)}</span></div>
+      <button class="btn" data-act="close">Fechar</button></div>
+    <div class="mbody"><div class="cols">
+      <div class="photo">
+${photoCol(c,gal,carMain(c,gal))}
+      </div>
+      <div style="display:grid;gap:18px;align-content:start">
+      <div class="form">
+        <div class="field wide"><label for="cf-name">Nome</label><input id="cf-name" data-cf="name" value="${esc(c.name)}" autocomplete="off" placeholder="Digite 3 letras para buscar"><div class="suggs" id="cf-sugg" hidden></div></div>
+        <div class="field"><label for="cf-cat">Categoria</label><select id="cf-cat" data-cf="cat">${CATS.slice().sort((a,b)=>abc(a.l,b.l)).map(k=>`<option value="${k.k}" ${K===k?"selected":""}>${k.l}</option>`).join("")}</select></div>
+        ${K.groups.length>1?`<div class="field"><label for="cf-group">Grupo</label><select id="cf-group" data-cf="group">${groupsSorted(K).map(g=>`<option value="${g}" ${c.group===g?"selected":""}>${GROUP_LABEL[g]}</option>`).join("")}</select></div>`:""}
+        ${speciesField("cf","data-cf",c.group,c.species||"",S.spOther)}
+        <div class="field"><label for="cf-prio">Prioridade</label><select id="cf-prio" data-cf="priority">${Object.entries(PRIO).map(([k,l])=>`<option value="${k}" ${(c.priority||"media")===k?"selected":""}>${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="cf-max">Valor previsto (R$)</label><input id="cf-max" data-cf="maxPrice" inputmode="decimal" placeholder="Ex.: 150" value="${esc(c.maxPrice||"")}"></div>
+        
+        <div class="field wide"><label for="cf-notes">Observações</label><textarea id="cf-notes" data-cf="notes" placeholder="Onde encontrar, cor desejada, cuidados…">${esc(c.notes||"")}</textarea></div>
+      </div>
+      ${S.isNew?"":moveBox(c)}
+      ${S.isNew?"":`<div class="toolbar edit" style="justify-content:space-between"><button class="btn primary" data-act="comprei">Comprei</button><button class="btn sm ghost danger" data-act="delcoral">${S.confirm.coral?"Toque de novo para tirar da Wishlist":"Tirar da Wishlist"}</button></div>
+      <span class="small muted">"Comprei" leva para a ficha de habitante com a entrada de hoje. Nada muda até você salvar.</span>`}
+      </div>
+    </div></div>${saveBar()}</div></div>`;
+}
+/* ---------- remover do aquário (v1.71): data.gone={reason:morreu|vendido|doado, at:AAAA-MM-DD}; dados e fotos ficam ---------- */
+const GONE={morreu:"Morreu",vendido:"Vendido",doado:"Doado"}, GONE_CLS={morreu:"bad",vendido:"ok",doado:"acc"};
+function goneSheet(){ const c0=S.draft; if(!c0||!c0.id||S.saving) return; const host=$("#cropper"); const id=c0.id, nm=c0.name||"este habitante"; let why="", d=today(), hard=false, busy=false, ht=null;
+  const close=()=>{ clearTimeout(ht); host.innerHTML=""; };
+  const draw=()=>{ host.innerHTML=`<div class="overlay crop-ov sheet-ov" data-gn="bg"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Remover do aquário">
+    <div class="mhead"><h2>Remover do aquário</h2></div>
+    <div class="mbody"><p style="margin:0">Por que <b>${esc(nm)}</b> saiu do aquário?</p>
+      <div class="gn-opts" role="radiogroup" aria-label="Motivo">${Object.keys(GONE).map(k=>`<button type="button" class="gn-o gn-${k}" role="radio" aria-checked="${why===k}" data-gn="w" data-w="${k}">${GONE[k]}</button>`).join("")}</div>
+      <div class="field"><label for="gn-d">Data</label><input id="gn-d" type="date" value="${esc(d)}" max="${today()}"></div>
+      ${S.dirty?`<p class="small" style="margin:0;color:var(--warn)">As alterações não salvas da ficha serão descartadas.</p>`:""}
+      <p class="small muted" style="margin:0">Os dados e as fotos ficam guardados no menu ☰ › Ex-habitantes.</p>
+      <div class="toolbar"><button class="btn primary danger-bg" type="button" data-gn="go" ${why&&!busy?"":"disabled"}>${busy?"Removendo…":"Remover"}</button><button class="btn ghost" type="button" data-gn="no">Cancelar</button></div>
+      <div class="gn-hard"><button type="button" class="btn sm ghost danger" data-gn="hard">${hard?"Toque de novo para apagar tudo, sem volta":"Cadastro errado? Apagar definitivamente"}</button></div>
+    </div></div></div>`;
+    const di=host.querySelector("#gn-d"); di.addEventListener("change",()=>{ d=di.value||today(); });
+    host.querySelector('[data-gn="bg"]').addEventListener("click",async e=>{ e.stopPropagation(); const a=e.target.closest("[data-gn]"); if(!a||busy) return; const k=a.dataset.gn;
+      if(k==="bg"){ if(e.target===a) close(); return; }
+      if(k==="no"){ close(); return; }
+      if(k==="w"){ why=a.dataset.w; draw(); return; }
+      if(k==="hard"){ if(!hard){ hard=true; draw(); ht=setTimeout(()=>{ hard=false; if(host.innerHTML) draw(); },4000); return; }
+        busy=true; draw(); try{ await S.db.doc("corals/"+id).delete(); close(); S.dirty=false; closeModalNow(); render(); toast(`${nm} apagado definitivamente`); }catch(err){ busy=false; draw(); toast(errMsg(err),true); } return; }
+      if(k==="go"&&why){ const fresh=S.allCorals.find(x=>x.id===id); if(!fresh){ close(); return; }
+        busy=true; draw(); const c=clone(fresh); delete c.id; c.gone={reason:why,at:d||today()}; c.updatedAt=new Date().toISOString();
+        try{ await S.db.doc("corals/"+id).set(c); close(); await discardCoral(); closeModalNow(); render(); toast(`${nm} removido do aquário · ${GONE[why]}`); }
+        catch(err){ busy=false; draw(); toast(errMsg(err),true); } } }); };
+  draw(); }
+function goneCounts(){ const n={morreu:0,vendido:0,doado:0}; (S.gone||[]).forEach(c=>{ if(n[c.gone.reason]!=null) n[c.gone.reason]++; }); return n; }
+function exCard(){ const n=goneCounts(), t=(S.gone||[]).length;
+  const txt=t?[`${n.morreu} ${n.morreu===1?"morreu":"morreram"}`,`${n.vendido} ${n.vendido===1?"vendido":"vendidos"}`,`${n.doado} ${n.doado===1?"doado":"doados"}`].join(" · "):"Ninguém saiu do aquário ainda.";
+  return `<div class="card"><h3>Ex-habitantes</h3><div class="row"><a class="btn" href="#ex">Ver lista${t?` (${t})`:""}</a></div><span class="small muted">${txt}</span></div>`; }
+function vEx(){ const n=goneCounts(), all=(S.gone||[]).slice().sort((a,b)=>String(b.gone.at||"").localeCompare(String(a.gone.at||""))||String(a.name||"").localeCompare(String(b.name||""),"pt-BR"));
+  const f=GONE[S.exF]?S.exF:""; const list=f?all.filter(c=>c.gone.reason===f):all; const multi=S.tanks.length>1;
+  const fb=(k,l,c)=>`<button data-act="exf" data-f="${k}" aria-pressed="${f===k}">${l} <span class="n">${c}</span></button>`;
+  const rows=list.map(c=>{ const K=catOf(c), G=c.gone, tk=multi?S.tanks.find(t=>t.id===tankOf("corals",c.id)):null;
+    const sub=[c.species?esc(c.species.replace(/ \(.*\)$/,"")):esc(GROUP_SHORT[c.group]||K.l), tk&&esc(tk.name)].filter(Boolean).join(" · ");
+    return `<a class="card exr" href="#h/${esc(c.id)}" data-act="open" data-id="${esc(c.id)}">${rsAv(c,44)}<span class="exi"><b>${esc(c.name||"Sem nome")}</b><span class="small muted">${sub}</span></span><span class="exs"><span class="chip ${GONE_CLS[G.reason]||"neutral"}">${esc(GONE[G.reason]||"Removido")}</span><span class="small muted num">${G.at?fmtDate(G.at,true):""}</span></span></a>`; }).join("");
+  return `<section class="sec">
+    <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="Voltar para Conta">←</a><h2>Ex-habitantes</h2></div>
+    <div class="filters" role="group" aria-label="Motivo">${fb("","Todos",all.length)}${fb("morreu","Morreu",n.morreu)}${fb("vendido","Vendido",n.vendido)}${fb("doado","Doado",n.doado)}</div>
+    <div class="exl">${rows||`<div class="card empty-state small">${all.length?"Nenhum com esse motivo.":"Ninguém saiu do aquário ainda. Para tirar um habitante, abra a ficha dele e toque em Remover do aquário."}</div>`}</div>
+  </section>`; }
+/* v1.74: com mais de um aquário, Voltar ao aquário pergunta o destino (pré-marca o de origem) */
+function pickBackTank(c0,cur){ return new Promise(res=>{ const host=$("#cropper"); let sel=S.tanks.some(t=>t.id===cur)?cur:"";
+  const done=v=>{ host.innerHTML=""; res(v); };
+  const draw=()=>{ host.innerHTML=`<div class="overlay crop-ov sheet-ov" data-bt="bg"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Voltar para qual aquário?">
+    <div class="mhead"><h2>Voltar para qual aquário?</h2></div>
+    <div class="mbody"><p style="margin:0">Escolha onde <b>${esc(c0.name||"o habitante")}</b> vai ficar.</p>
+      <div class="bt-list" role="radiogroup" aria-label="Aquário">${S.tanks.map(t=>`<button type="button" class="bt-o" role="radio" aria-checked="${sel===t.id}" data-bt="t" data-id="${esc(t.id)}">${tankThumb(t)}<span class="bt-n">${esc(t.name||"Aquário")}</span>${t.id===cur?`<span class="small muted">onde estava</span>`:""}</button>`).join("")}</div>
+      <div class="toolbar"><button class="btn primary" type="button" data-bt="go" ${sel?"":"disabled"}>Voltar ao aquário</button><button class="btn ghost" type="button" data-bt="no">Cancelar</button></div></div></div></div>`;
+    host.querySelector('[data-bt="bg"]').addEventListener("click",e=>{ e.stopPropagation(); const a=e.target.closest("[data-bt]"); if(!a) return; const k=a.dataset.bt;
+      if(k==="bg"){ if(e.target===a) done(null); return; } if(k==="no"){ done(null); return; }
+      if(k==="t"){ sel=a.dataset.id; draw(); return; } if(k==="go"&&sel) done(sel); }); };
+  draw(); }); }
+function exBox(c){ const G=c.gone;
+  return `<div class="card exbox"><b>${esc(GONE[G.reason]||"Removido")}${G.at?" em "+fmtDate(G.at):""}</b><span class="small muted">Não está mais no aquário. Os dados e as fotos continuam guardados.</span>
+    <div class="toolbar"><button class="btn" data-act="exback" ${S.saving?"disabled":""}>Voltar ao aquário</button><button class="btn sm ghost danger" data-act="exdel">${S.confirm.exdel?"Toque de novo para apagar, sem volta":"Apagar definitivamente"}</button></div></div>`; }
+function armConfirm(key){ if(S.confirm[key]) return true; S.confirm[key]=true; setTimeout(()=>{ if(S.confirm[key]){ S.confirm[key]=false; if(S.modalKind) renderModal(); } },4000); return false; }
+
+async function pickFile(){ return new Promise(res=>{ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; i.style.display="none"; document.body.appendChild(i);
+  i.addEventListener("change",()=>{ res(i.files&&i.files[0]||null); i.remove(); }); i.click(); }); }
+async function loadImage(file){
+  const url=URL.createObjectURL(file); const img=new Image();
+  try{ await new Promise((r,j)=>{ img.onload=r; img.onerror=()=>j(new Error("img")); img.src=url; }); }
+  finally{ setTimeout(()=>URL.revokeObjectURL(url),1000); }
+  const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,2400/Math.max(w,h));
+  const cv=document.createElement("canvas"); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  const c=cv.getContext("2d"); c.imageSmoothingQuality="high"; c.drawImage(img,0,0,cv.width,cv.height); return cv;
+}
+function scaled(src,n){ const o=document.createElement("canvas"); o.width=o.height=n; const c=o.getContext("2d"); c.imageSmoothingQuality="high"; c.drawImage(src,0,0,n,n); return o; }
+function compactDataURL(cv){
+  for(const [n,q] of [[800,0.8],[800,0.68],[640,0.68],[520,0.6]]){ const d=scaled(cv,Math.min(n,cv.width)).toDataURL("image/jpeg",q); if(d.length<230000) return d; }
+  return null;
+}
+/* v1.187: r = largura/altura do recorte. v1.199: 4:3 em tudo (habitantes, Wishlist e foto do aquário) */
+function openCropper(src,r){ r=r>0?r:4/3; return new Promise(resolve=>{
+  const host=$("#cropper"); let img=src;
+  host.innerHTML=`<div class="overlay crop-ov"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Recortar foto">
+    <div class="mhead"><h2>Recortar foto</h2><button class="btn" id="cr-cancel" type="button">Cancelar</button></div>
+    <div class="mbody">
+      <div class="cropbox" style="aspect-ratio:${r===1?"1/1":r.toFixed(4)+"/1"}"><canvas id="cr-cv" aria-label="Área de recorte ${r===1?"quadrada":"horizontal, proporção 4:3"}"></canvas></div>
+      <div class="toolbar"><label for="cr-zoom" class="small muted">Zoom</label><input id="cr-zoom" type="range" min="1" max="5" step="0.01" value="1" style="flex:1;min-width:120px">
+        <button class="btn sm" id="cr-rot" type="button">Girar 90°</button></div>
+      <span class="small muted">Arraste a foto para posicionar. Dê zoom com dois dedos ou com o controle.</span>
+      <div class="toolbar" style="justify-content:flex-end"><button class="btn primary" id="cr-ok" type="button">Usar esta foto</button></div>
+    </div></div></div>`;
+  const cv=$("#cr-cv"), ctx=cv.getContext("2d"), box=cv.parentElement, zin=$("#cr-zoom");
+  const dpr=Math.min(2,window.devicePixelRatio||1); let V=0, VH=0, base=1, z=1, ox=0, oy=0;
+  const sz=()=>{ V=box.clientWidth||320; VH=V/r; cv.width=Math.round(V*dpr); cv.height=Math.round(VH*dpr); cv.style.width=V+"px"; cv.style.height=VH+"px"; base=Math.max(V/img.width,VH/img.height); };
+  const clamp=()=>{ const s=base*z; ox=Math.min(0,Math.max(V-img.width*s,ox)); oy=Math.min(0,Math.max(VH-img.height*s,oy)); };
+  const center=()=>{ const s=base*z; ox=(V-img.width*s)/2; oy=(VH-img.height*s)/2; };
+  const draw=()=>{ clamp(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle="#000"; ctx.fillRect(0,0,V,VH); ctx.imageSmoothingQuality="high";
+    const s=base*z; ctx.drawImage(img,ox,oy,img.width*s,img.height*s);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; ctx.beginPath();
+    for(let i=1;i<3;i++){ ctx.moveTo(V*i/3,0); ctx.lineTo(V*i/3,VH); ctx.moveTo(0,VH*i/3); ctx.lineTo(V,VH*i/3); } ctx.stroke(); };
+  const zoomAt=(nz,px,py)=>{ nz=Math.min(5,Math.max(1,nz)); const s0=base*z, s1=base*nz; ox=px-(px-ox)*s1/s0; oy=py-(py-oy)*s1/s0; z=nz; zin.value=z; draw(); };
+  sz(); center(); draw();
+  const pts=new Map(); let pinch=null;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+  cv.addEventListener("pointerdown",e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} pts.set(e.pointerId,pos(e)); pinch=null; });
+  cv.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; const prev=pts.get(e.pointerId), cur=pos(e); pts.set(e.pointerId,cur);
+    if(pts.size===1){ ox+=cur.x-prev.x; oy+=cur.y-prev.y; draw(); return; }
+    const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y)||1, mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    if(pinch){ ox+=mx-pinch.mx; oy+=my-pinch.my; zoomAt(z*d/pinch.d,mx,my); } pinch={d,mx,my}; });
+  const up=e=>{ pts.delete(e.pointerId); pinch=null; }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); const p=pos(e); zoomAt(z*Math.exp(-e.deltaY*0.0015),p.x,p.y); },{passive:false});
+  zin.addEventListener("input",()=>zoomAt(+zin.value,V/2,VH/2));
+  $("#cr-rot").addEventListener("click",()=>{ const rc=document.createElement("canvas"); rc.width=img.height; rc.height=img.width; const c=rc.getContext("2d"); c.translate(rc.width,0); c.rotate(Math.PI/2); c.drawImage(img,0,0); img=rc; base=Math.max(V/img.width,VH/img.height); z=1; zin.value=1; center(); draw(); });
+  const onResize=()=>{ const s=base*z, fx=(V/2-ox)/s, fy=(VH/2-oy)/s; sz(); const s2=base*z; ox=V/2-fx*s2; oy=VH/2-fy*s2; draw(); };
+  window.addEventListener("resize",onResize);
+  const finish=v=>{ window.removeEventListener("resize",onResize); host.innerHTML=""; resolve(v); };
+  $("#cr-cancel").addEventListener("click",()=>finish(null));
+  $("#cr-ok").addEventListener("click",()=>{ const s=base*z; const OUT=Math.max(r===1?600:800,Math.min(r===1?1200:1600,Math.round(V/s))); const k=OUT/V;
+    const o=document.createElement("canvas"); o.width=OUT; o.height=Math.round(OUT/r); const c=o.getContext("2d"); c.imageSmoothingQuality="high";
+    c.drawImage(img,ox*k,oy*k,img.width*s*k,img.height*s*k); finish(o); });
+}); }
+async function uploadPhoto(r){
+  if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return null; }
+  const f=await pickFile(); if(!f) return null;
+  let src; try{ src=await loadImage(f); }catch(e){ toast("Formato de imagem não suportado. Use JPG ou PNG.",true); return null; }
+  const cv=await openCropper(src,r); if(!cv) return null;
+  return uploadCanvas(cv);
+}
+function addCover(l,id){ A._addcover(l,id); }
+function addFragPhoto(l,fid,id){ A._addfrag(l,fid,id); }
+/* v1.174: toda foto nova, do aparelho ou de link, pergunta: luz azul, luz branca ou da internet */
+function askLight(){ return new Promise(res=>{ const host=$("#cropper");
+  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Tipo da foto">
+    <div class="mhead"><h2>Tipo da foto</h2></div>
+    <div class="mbody"><p>Essa foto foi tirada sob luz azul ou branca, ou é uma foto da internet?</p>
+      <div class="toolbar"><button class="btn" type="button" data-l="blue"><span class="dot blue"></span>Azul</button><button class="btn" type="button" data-l="white"><span class="dot white"></span>Branca</button><button class="btn" type="button" data-l="ref"><span class="dot ref"></span>Da internet</button><button class="btn ghost" type="button" data-l="">Cancelar</button></div></div></div></div>`;
+  host.querySelectorAll("button[data-l]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); host.innerHTML=""; res(b.dataset.l||null); }));
+}); }
+/* grava a foto já enviada conforme a escolha: luz azul/branca vira foto real (da muda, se pedida para uma), referência vai para a galeria do habitante */
+function placePhoto(l,id,fid,srcUrl){ if(!S.draft) return;
+  if(l==="ref"){ addRefPhoto(id,srcUrl||""); if(fid) toast("Foto da internet adicionada ao habitante. A muda continua sem foto real. Toque em Salvar alterações."); return; }
+  const ex=srcUrl?{src:srcUrl}:null;
+  if(fid) A._addfrag(l,fid,id,ex); else A._addcover(l,id,ex);
+}
+function pickFragPhoto(f){ return new Promise(res=>{ const host=$("#cropper"); let conf=null;
+  const done=v=>{ host.innerHTML=""; res(v); };
+  const draw=()=>{ const gal=gallerySorted(S.draft).filter(g=>!g.ref); if(!gal.length){ done(null); return; } const fr=S.draft.frags||[];
+  const users=id=>fr.filter(x=>Object.values(x.photos||{}).includes(id)).map(x=>x.label||"").filter(Boolean);
+  const cur=Object.values(f.photos||{});
+  host.innerHTML=`<div class="overlay crop-ov sheet-ov"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Foto da muda">
+    <div class="mhead"><h2>Foto de ${esc(f.label||"muda")}</h2><button class="btn" type="button" data-pk="">Fechar</button></div>
+    <div class="mbody"><span class="small muted">Toque na foto que mostra ${esc(f.label||"esta muda")}. A lixeira apaga a foto do habitante.</span>
+      <div class="pkgrid">${gal.map(g=>{ const u=users(g.id); return `<div class="pkit"><button type="button" data-pk="${esc(g.id)}" class="${cur.includes(g.id)?"on":""}" aria-label="Foto de ${fmtDate(g.d)}, luz ${g.light==="blue"?"azul":"branca"}"><img data-pid="${esc(g.id)}" src="${esc(imgURL(g.id))}" alt="" loading="lazy"><span class="pl"><span class="dot ${g.light}"></span> ${fmtDate(g.d,true)}${u.length?"<br>"+esc(u.join(", ")):""}</span></button><button type="button" class="pkdel ${conf===g.id?"conf":""}" data-del="${esc(g.id)}" aria-label="Apagar esta foto">${conf===g.id?"Apagar?":`<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4l.6 1H14v1.6H2V3h3.4zM3.4 5.6h9.2l-.7 8.2a1.3 1.3 0 0 1-1.3 1.2H5.4a1.3 1.3 0 0 1-1.3-1.2z" fill="currentColor"/></svg>`}</button></div>`; }).join("")}</div>
+      <div class="toolbar"><button class="btn sm" type="button" data-pk="new">Enviar nova foto</button>${cur.length?`<button class="btn sm ghost" type="button" data-pk="none">Tirar a foto desta muda</button>`:""}</div></div></div></div>`;
+  host.querySelectorAll("button[data-pk]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); done(b.dataset.pk||null); }));
+  host.querySelectorAll("button[data-del]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); const id=b.dataset.del;
+    if(conf!==id){ conf=id; draw(); return; } conf=null; A.gdel({dataset:{id}}); draw(); })); };
+  draw();
+}); }
+/* v1.170: habitante sem foto pergunta antes de onde vem a foto: do aparelho ou link da internet */
+function photoSrcAsk(go){
+  if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return; }
+  askSheet("Adicionar foto",`<p class="small muted" style="margin:0">Envie uma foto do celular ou do computador, ou use o link de uma imagem da internet. Depois do recorte você escolhe: luz azul, luz branca ou da internet.</p>`,
+    `<button class="btn" type="button" data-ask="dev">Foto do aparelho</button><button class="btn" type="button" data-ask="web">Link da internet</button><button class="btn ghost" type="button" data-ask="no">Cancelar</button>`, k=>go(k));
+}
+function photoGo(k,fid){ if(k==="dev") photoDevFlow(fid); else if(k==="web") photoWebFlow(fid); }
+function photoAskFlow(fid){ if(!S.draft) return; photoSrcAsk(k=>photoGo(k,fid)); }
+async function photoDevFlow(fid){
+  if(!S.draft) return;
+  if(!S.sb||!S.session){ toast("Entre na sua conta para enviar fotos.",true); return; }
+  const f=await pickFile(); if(!f) return;
+  let src; try{ src=await loadImage(f); }catch(e){ toast("Formato de imagem não suportado. Use JPG ou PNG.",true); return; }
+  const cv=await openCropper(src); if(!cv) return;
+  const l=await askLight(); if(!l) return;
+  const id=await uploadCanvas(cv); if(!id||!S.draft) return;
+  placePhoto(l,id,fid,"");
+}
+/* link da internet: mesmo download do "Buscar na internet" (fetch-image), depois recorte, luz e envio; entra como referência */
+function photoWebAsk(c){ return new Promise(res=>{ const host=$("#cropper"); let blob=null, srcUrl="", seq=0, prevURL="", t=null, closed=false;
+  const q=((c&&c.name)||"")+" "+((c&&catOf(c).web)||""); const g="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q.trim());
+  host.innerHTML=`<div class="overlay crop-ov sheet-ov" data-pw="bg"><div class="modal narrow sheet" role="dialog" aria-modal="true" aria-label="Foto da internet">
+    <div class="mhead"><h2>Foto da internet</h2><button class="btn" type="button" data-pw="no">Cancelar</button></div>
+    <div class="mbody">
+      <ol class="small muted" style="margin:0;padding-left:18px;display:grid;gap:2px"><li>Abra o Google Imagens (já pesquisando o nome).</li><li>Toque e segure a foto escolhida → <b>Copiar endereço da imagem</b> ou <b>Copiar imagem</b>.</li><li>Volte aqui e cole abaixo.</li></ol>
+      <a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Abrir Google Imagens: “${esc(q.trim())}”</a>
+      <div class="field"><label for="pw-url">Link da imagem (ou toque e segure no campo para colar)</label>
+        <input id="pw-url" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+      <div class="small muted" id="pw-st" role="status">Cole o link: a imagem é baixada sozinha.</div>
+      <img id="pw-prev" alt="" style="display:none;max-width:120px;max-height:120px;border-radius:10px">
+      <div class="toolbar"><button class="btn primary" type="button" data-pw="ok" disabled>Continuar</button></div>
+      <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>da internet</b>.</span>
+    </div></div></div>`;
+  const inp=host.querySelector("#pw-url"), st=host.querySelector("#pw-st"), im=host.querySelector("#pw-prev"), ok=host.querySelector('[data-pw="ok"]');
+  const say=(m,err)=>{ st.textContent=m; st.style.color=err?"var(--bad)":""; };
+  const setBlob=(b,u)=>{ blob=b; srcUrl=u||""; try{ if(prevURL) URL.revokeObjectURL(prevURL); prevURL=b?URL.createObjectURL(b):""; }catch(_){ prevURL=""; } im.style.display=prevURL?"block":"none"; if(prevURL) im.src=prevURL; ok.disabled=!b; };
+  const done=v=>{ if(closed) return; closed=true; clearTimeout(t); seq++; document.removeEventListener("keydown",onKey,true); host.innerHTML=""; try{ if(prevURL) URL.revokeObjectURL(prevURL); }catch(_){} res(v); };
+  const onKey=e=>{ if(e.key==="Escape"){ e.stopImmediatePropagation(); done(null); } else if(e.key==="Enter"&&e.target===inp&&blob){ e.preventDefault(); done({blob,src:srcUrl}); } };
+  document.addEventListener("keydown",onKey,true);
+  const load=async url=>{ const my=++seq; setBlob(null);
+    if(!/^https?:\/\/\S+$/i.test(url)){ say(url?"Esse não parece um link (precisa começar com http).":"Cole o link: a imagem é baixada sozinha.",!!url); return; }
+    say("Baixando imagem…");
+    try{ const b=await fetchRemote(url); if(my!==seq) return; setBlob(b,url); say("Imagem pronta. Toque em Continuar para recortar."); }
+    catch(err){ if(my!==seq) return; say((err.message||"Não consegui baixar a imagem.")+" Se não der, toque e segure a foto no Google, escolha Copiar imagem e cole no campo.",true); } };
+  inp.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(()=>load(inp.value.trim()),500); });
+  inp.addEventListener("paste",e=>{ const items=[...((e.clipboardData&&e.clipboardData.items)||[])]; const it=items.find(i=>i.type&&i.type.startsWith("image/"));
+    if(it){ e.preventDefault(); clearTimeout(t); seq++; setBlob(it.getAsFile(),""); say("Imagem pronta. Toque em Continuar para recortar."); } });
+  host.querySelector('[data-pw="bg"]').addEventListener("click",e=>{ e.stopPropagation(); const a=e.target.closest("[data-pw]"); if(!a) return; const k=a.dataset.pw;
+    if(k==="bg"&&e.target!==a) return; if(k==="ok"){ if(blob) done({blob,src:srcUrl}); return; } done(null); });
+  setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(_){} },50);
+}); }
+async function photoWebFlow(fid){
+  const c=S.draft; if(!c) return;
+  const r=await photoWebAsk(c); if(!r||!S.draft) return;
+  let src; try{ src=await loadImage(r.blob); }catch(e){ toast("Formato de imagem não suportado.",true); return; }
+  const cv=await openCropper(src); if(!cv) return;
+  const l=await askLight(); if(!l) return;
+  const id=await uploadCanvas(cv); if(!id||!S.draft) return;
+  placePhoto(l,id,fid,r.src||"");
+}
+async function uploadCanvas(cv){
+  toast("Enviando foto…");
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.86));
+  const uid=S.session&&S.session.user&&S.session.user.id; if(!uid){ toast("Entre na sua conta para enviar fotos.",true); return null; }
+  const path=(S.tank&&tankShared(S.tank)?tankOwner(S.tank):uid)+"/p/"+today()+"-"+rid("")+".jpg"; /* convidado: foto vai para a pasta do dono do aquário */
+  const {error}=await S.sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+  if(error){ toast(errMsg(error),true); return null; }
+  if(window.tyUso) tyUso.ev("adicionou_foto");
+  return path;
+}
+async function fetchRemote(url){
+  const {data:{session}}=await S.sb.auth.getSession(); if(!session) throw new Error("Entre na sua conta.");
+  const r=await fetch("about:blank#bloqueado",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({url})});
+  if(!r.ok){ let e={}; try{ e=await r.json(); }catch(_){}
+    const m={invalid_url:"Esse link não é válido.",blocked_url:"Esse endereço não é permitido.",not_an_image:"O link não aponta para uma imagem. No Google, use \"Copiar endereço da imagem\".",too_large:"Imagem grande demais (máx. 10 MB).",fetch_failed:"O site da imagem recusou o download. Tente outra foto.",not_owner:"Só a conta dona do mudário pode importar."}[e.error];
+    throw new Error(m||"Não consegui baixar a imagem.");
+  }
+  return await r.blob();
+}
+async function importBlob(blob,srcUrl){
+  let src; try{ src=await loadImage(blob); }catch(e){ toast("Formato de imagem não suportado.",true); return; }
+  const cv=await openCropper(src); if(!cv) return;
+  const l=await askLight(); if(!l) return;
+  const id=await uploadCanvas(cv); if(!id) return;
+  if(S.modalKind==="newcoral"&&S.nc){ S.webBlob=null;S.webUrl=""; S.webOpen=false; ncPlace(l,id,srcUrl||""); return; }
+  if(!S.draft) return;
+  S.webBlob=null;S.webUrl=""; S.webOpen=false; placePhoto(l,id,null,srcUrl||"");
+}
+/* cadastro novo: luz azul/branca ocupa a vaga daquela luz; referência fica só na galeria */
+function ncPlace(l,id,srcUrl){ if(!S.nc) return; S.nc.uploads.push(id);
+  if(l==="ref"){ S.nc.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); renderModal(); toast("Foto da internet adicionada."); return; }
+  S.nc.cover[l]=id; S.nc.gallery.push(Object.assign({id,light:l,d:today()},srcUrl?{src:srcUrl}:{})); renderModal(); }
+/* v1.171: foto de referência entra só na galeria do habitante, sem luz e sem virar capa de uma luz */
+function addRefPhoto(id,srcUrl){ const c=S.draft; if(!c) return; (S.newUploads=S.newUploads||[]).push(id); c.gallery=c.gallery||[]; c.gallery.push({id,d:today(),ref:true,src:srcUrl||""}); S.galleryPick=null; S.carTo=id; renderModal(); saveCoral(0); toast("Foto da internet adicionada. Toque em Salvar alterações."); }
+function webPanel(c){
+  const q=(c.name||"")+" "+catOf(c).web;
+  const g="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
+  return `<div class="card webp">
+    <h3>Buscar foto na internet</h3>
+    <ol class="small muted steps"><li>Abra o Google Imagens (já pesquisando o nome).</li><li>Toque e segure a foto escolhida → <b>Copiar endereço da imagem</b> ou <b>Copiar imagem</b>.</li><li>Volte aqui e cole abaixo.</li></ol>
+    <a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Abrir Google Imagens: “${esc(q)}”</a>
+    <div class="field"><label for="web-url">Link da imagem (ou toque e segure no campo para colar)</label>
+      <input id="web-url" type="url" inputmode="url" placeholder="https://…" autocomplete="off" value="${esc(S.webUrl||"")}"></div>
+    <div class="small muted" id="web-status" role="status">${S.webBlob?"Imagem pronta. Toque em Usar esta foto.":"Cole o link: a imagem é baixada sozinha."}</div><img id="web-prev" alt="" style="display:${S.webBlob?"block":"none"};max-width:120px;max-height:120px;border-radius:10px;margin:4px 0" ${S.webBlob?`src="${S.webPrev||""}"`:""}>
+    <div class="row"><button class="btn sm" data-act="webimport">Usar esta foto</button></div>
+    <span class="small muted">Depois do recorte você escolhe se é luz azul, luz branca ou <b>da internet</b>.</span>
+  </div>`;
+}
+function webSt(msg,err){ const st=document.getElementById("web-status"); if(st){ st.textContent=msg; st.style.color=err?"var(--bad)":""; } }
+function webPrev(blob){ try{ if(S.webPrev) URL.revokeObjectURL(S.webPrev); S.webPrev=blob?URL.createObjectURL(blob):""; }catch(_){ S.webPrev=""; } const im=document.getElementById("web-prev"); if(im){ if(S.webPrev){ im.src=S.webPrev; im.style.display="block"; } else im.style.display="none"; } }
+let webSeq=0;
+async function webLoadUrl(url){
+  const my=++webSeq; S.webBlob=null;S.webUrl=""; webPrev(null);
+  if(!/^https?:\/\/\S+$/i.test(url)){ webSt(url?"Esse não parece um link (precisa começar com http).":"Cole o link: a imagem é baixada sozinha.",!!url); return; }
+  webSt("Baixando imagem…");
+  try{ const blob=await fetchRemote(url); if(my!==webSeq) return; S.webBlob=blob; S.webSrc=url; webPrev(blob); webSt("Imagem pronta. Toque em Usar esta foto."); }
+  catch(err){ if(my!==webSeq) return; webSt((err.message||"Não consegui baixar a imagem.")+" Se não der, toque e segure a foto no Google, escolha Copiar imagem e cole no campo.",true); }
+}
+document.addEventListener("input", e=>{ if(e.target&&e.target.id==="web-url"){ S.webUrl=e.target.value; clearTimeout(S.webT); S.webT=setTimeout(()=>webLoadUrl(S.webUrl.trim()),500); } });
+document.addEventListener("paste", e=>{
+  if(!e.target||e.target.id!=="web-url") return;
+  const items=[...((e.clipboardData&&e.clipboardData.items)||[])]; const img=items.find(i=>i.type&&i.type.startsWith("image/"));
+  if(img){ e.preventDefault(); S.webBlob=img.getAsFile(); S.webSrc=""; webPrev(S.webBlob); webSt("Imagem pronta. Toque em Usar esta foto."); }
+});
+document.addEventListener("error", e=>{ const im=e.target; if(im&&im.tagName==="IMG"&&im.dataset.pid) im.classList.add("broken"); }, true);
+
+/* v1.209: guarda o teste na fila (novo sem internet, ou correção de um que ainda não subiu) */
+async function queueTest(id,out,pendE){ const it=pendE?Q.get(id):null; const tank=(it&&it.tank)||S.tank; if(!tank){ toast("Selecione um aquário primeiro.",true); return; }
+  const rm=it?it.rm:(S.rmLink||null); S.rmLink=null; S.testPre=null;
+  try{ await Q.add(id,tank,out,rm); }catch(e){ toast("Não consegui guardar o teste neste aparelho.",true); return; }
+  if(!pendE&&window.tyUso) tyUso.ev("teste_na_fila",Q.canSend()?"rede_falhou":"sem_internet");
+  closeModalNow(); if(Q.canSend()){ toast("Teste salvo"); Q.flush(); } else toast("Sem internet: teste guardado. Ele sobe quando a conexão voltar."); }
+/* ---------- Biblioteca de animais (v1.179) ----------
+   Todas as espécies da base (SPECIES + especies.js) com foto, busca e filtros; ficha para qualquer espécie, mesmo sem animal cadastrado.
+   Botões Wishlist e Aquário abrem o formulário de sempre já preenchido: nada é salvo sem o Salvar dele.
+   Entradas: menu ☰ (Conta) > Explorar > Biblioteca de animais e o botão Biblioteca no topo de Habitantes e Wishlist (pronto para ir para um menu ☰ depois: libHref()). */
+let LIB=null;
+const LIB_PAGE=48;
+function libHref(){ return "#biblioteca"; }
+function libNameOf(label,sci){ const al=((label.match(/\((.*)\)/)||[])[1]||"").split(/,\s*/).map(s=>s.trim()).filter(s=>s&&!/^sp\.?$/i.test(s));
+  const pick=al.find(s=>s.length>=4)||""; return {name:pick?pick.charAt(0).toUpperCase()+pick.slice(1):sci, al}; }
+function libAll(){ if(LIB) return LIB; const idx=spIndex(); const out=[], seen=new Set();
+  for(const g of GROUPS){ for(const s of (SPECIES[g]||[])){ const sci=String(s).replace(/\s*\(.*$/,"").trim(); const key=spKeyNorm(sci); if(!key||/^outr/.test(key)||seen.has(key)) continue; seen.add(key);
+      const nm=libNameOf(String(s),sci); out.push({key,label:String(s),sci,name:nm.name,al:nm.al,g,K:GROUP_CAT[g],d:idx[key]||null,txt:normTxt(s+" "+(GROUP_LABEL[g]||"")+" "+(typeof SP_NEWNAME!=="undefined"&&SP_NEWNAME[key]||[]).join(" "))}); } }
+  LIB=out; return out; }
+/* animais dele com essa espécie: habitantes de todos os aquários e Wishlist */
+function libMine(it){ const k=it.key; const has=[], wish=[];
+  for(const c of (S.allCorals||[])){ if(c.gone) continue; const sp=spKeyNorm(String(c.species||"").replace(/\(.*$/,"")); if(sp!==k) continue; (c.wish?wish:has).push(c); }
+  return {has,wish}; }
+function spRef(key){ const P=window.SP_PH||{}; const r=P[key]; return r?{f:"img/especies/"+key.replace(/[^a-z0-9]+/g,"-")+".jpg",a:r.a,l:r.l,u:r.u,p:r.p||"",e:!!r.e}:null; }
+const IC_LIBHEART=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${FAV_P}"/></svg>`;
+const IC_LIBOK='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IC_BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>';
+/* ---------- Parecidos, apelidos e fontes (biblioteca etapa 3) ----------
+   Parecidos: todas as espécies da base que se encaixam, por peso; 4 à vista e o resto em "Ver todos" (v1.201). Alto: mesmo gênero e mesmo grupo do app. Médio: porte adulto a até 30% e mesma dieta e posição
+   (nos corais, que não têm porte nem dieta na base, posição e luz). Baixo: temperamento e cuidado, só para dizer o que muda.
+   Cada parecido ganha uma frase curta do porquê e do que muda. Parecido só de aparência ("mesma cor") fica de fora. */
+const PAR_CACHE={};
+function parKeyOf(c){ return spKeyNorm(String((c&&c.species)||"").replace(/\(.*$/,"").replace(/\/.*$/,"")).replace(/ (sp|spp)\.?$/,"").trim(); }
+function parFoodEq(a,b){ if(!a||!b) return false; let i=0,u=0; for(let j=0;j<Math.max(a.length,b.length);j++){ const x=!!a[j], y=!!b[j]; if(x&&y) i++; if(x||y) u++; } return u>0&&i/u>=.75; }
+function parPosEq(a,b){ if(!a||!b) return false; const aa=a.alt||[], bb=b.alt||[]; return aa.some(x=>bb.includes(x))&&(a.base||"")===(b.base||""); }
+function parLt(d){ return d&&d.light?(+d.light[0]||0)+(+d.light[1]||0):null; }
+function parCmp(src,it){ const da=src.d||{}, db=it.d, ga=src.key.split(" ")[0];
+  const gen=ga===it.key.split(" ")[0], grp=!!src.g&&it.g===src.g;
+  const size=da.adult>0&&db.adult>0&&Math.abs(db.adult-da.adult)<=.3*da.adult;
+  const coral=!da.adult&&!da.food, lt=parLt(da)!=null&&parLt(da)===parLt(db);
+  const dp=coral?parPosEq(da.pos,db.pos)&&lt:parFoodEq(da.food,db.food)&&parPosEq(da.pos,db.pos);
+  return {gen,grp,size,dp,coral}; }
+function parFind(src){ const ck=src.key+"|"+(src.g||""); if(PAR_CACHE[ck]) return PAR_CACHE[ck];
+  const da=src.d||{}, ga=src.key.split(" ")[0], out=[];
+  libAll().forEach((it,i)=>{ if(it.key===src.key||it.key===ga||it.K!==src.K||!it.d) return; const r=parCmp(src,it), db=it.d;
+    if(!r.gen&&!r.grp&&!(r.dp&&(r.size||r.coral))) return;
+    let s=(r.gen?100:0)+(r.grp?60:0)+(r.size?25:0)+(r.dp?20:0);
+    if(da.care!=null&&db.care!=null) s-=3*Math.abs(da.care-db.care); if(da.temper!=null&&db.temper!=null) s-=2*Math.abs(da.temper-db.temper);
+    if(!it.key.includes(" ")) s-=8;
+    out.push({it,s,i,r}); });
+  out.sort((a,b)=>b.s-a.s||a.i-b.i);
+  /* no máximo 2 de cada gênero de fora, e nunca o gênero sozinho junto de uma espécie dele */
+  /* v1.201: mostra todos. Os 4 primeiros seguem a regra antiga (no máximo 2 de cada gênero de fora); o resto vem depois, pela ordem de peso */
+  const pick=[], rest=[], per={};
+  for(const x of out){ const g=x.it.key.split(" ")[0];
+    if(pick.concat(rest).some(y=>y.it.key.split(" ")[0]===g&&(!y.it.key.includes(" ")||!x.it.key.includes(" ")))) continue;
+    if(pick.length<4&&(g===ga||(per[g]||0)<2)){ per[g]=(per[g]||0)+1; pick.push(x); } else rest.push(x); }
+  return PAR_CACHE[ck]=pick.concat(rest).map(x=>({it:x.it,why:parWhy(src,x.it,x.r)})); }
+function parWhy(src,it,r){ const da=src.d||{}, db=it.d, fem=!!(it.K&&it.K.fem), o=w=>fem?w.replace(/o$/,"a"):w;
+  const ch=[r.gen?"Mesmo gênero":r.grp?"Mesmo grupo":r.coral?"Mesma posição e luz":r.size&&r.dp?"Mesmo porte e dieta":"Mesma dieta e posição"];
+  if((r.gen||r.grp)&&r.size) ch.push("mesmo porte");
+  if(da.reef===0&&db.reef===2) ch.push("não é reef safe"); else if(da.reef===0&&db.reef===1) ch.push("cautela com corais"); else if(da.reef>0&&db.reef===0) ch.push("reef safe");
+  if(da.care!=null&&db.care!=null){ if(db.care<da.care) ch.push("mais fácil"); else if(db.care>da.care) ch.push("mais difícil"); else if(da.care===2) ch.push(o("também avançado")); }
+  if(!r.size&&da.adult>0&&db.adult>0) ch.push(db.adult>da.adult?`cresce até ${db.adult} cm`:`fica em ${db.adult} cm`);
+  if(da.temper!=null&&db.temper!=null&&db.temper!==da.temper) ch.push(db.temper>da.temper?o("mais agressivo"):o("menos agressivo"));
+  const la=parLt(da), lb=parLt(db); if(la!=null&&lb!=null&&la!==lb) ch.push(lb>la?"pede mais luz":"pede menos luz");
+  const parts=ch.slice(0,3);
+  if(parts.length<3&&db.minL&&da.minL&&db.minL!==da.minL) parts.push(`${db.minL.toLocaleString("pt-BR")} L`);
+  return parts.join(", "); }
+function parSrc(key,g,K,d){ return key&&!/^outr/.test(key)&&d?{key,g,K,d}:null; }
+function parBox(src,tank){ if(!src||S.ro) return ""; const L=parFind(src); if(!L.length) return "";
+  return `<div class="card par-card"><h3 class="rs-h">${tank?"Parecidos para a Wishlist":"Parecidos"}</h3>
+    <details class="par-why"><summary>Por quê?</summary><p class="small muted">Primeiro entram as espécies do mesmo gênero e do mesmo grupo do app; depois as de porte adulto parecido (até 30% de diferença) com a mesma dieta e a mesma posição no aquário. Temperamento e cuidado só dizem o que muda.</p></details>
+    <div class="par-list">${L.map(x=>parRow(x,tank)).join("")}</div>
+    ${L.length>PAR_TOP?`<button type="button" class="btn sm par-more" data-act="parmore" aria-expanded="false" data-n="${L.length}">Ver todos (${L.length})</button>`:""}</div>`; }
+const PAR_TOP=4;
+function parRow(x,tank){ const it=x.it, m=libMine(it), r=spRef(it.key);
+  const ph=r?`<img src="${esc(r.f)}" alt="" loading="lazy">`:`<i class="k-${it.K.k}">${catIcon(it.K.k)}</i>`;
+  const k=esc(it.key);
+  const b=!tank?"":m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${esc(it.name)} já está na Wishlist">${IC_LIBOK}Na Wishlist</button>`
+    :m.has.length?`<span class="small muted par-has">No aquário</span>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="Adicionar ${esc(it.name)} à Wishlist">${IC_LIBHEART}Wishlist</button>`;
+  return `<div class="par-it"><button type="button" class="par-open" data-act="libopen" data-k="${k}" aria-label="Abrir a ficha de ${esc(it.name)}: ${esc(x.why)}"><span class="par-ph">${ph}</span><span class="par-tx"><b>${esc(it.name)}</b>${normTxt(it.name)!==normTxt(it.sci)?`<i>${esc(it.sci)}</i>`:""}<span>${esc(x.why)}</span></span></button>${b}</div>`; }
+/* nomes que mudaram no WoRMS (v1.203): entram na busca da biblioteca */
+const SP_NEWNAME={"australophyllia wilsoni":["Symphyllia wilsoni"],"acropora loripes":["Acropora rosaria"],"acropora millepora":["Acropora prostrata"],"acropora muricata":["Acropora formosa"],"amphiprion biaculeatus":["Premnas biaculeatus"],"azurina cyanea":["Chromis cyanea"],"azurina multilineata":["Chromis multilineata"],"blastomussa merleti":["Blastomussa merletti"],"briareum":["Pachyclavularia"],"caulastraea":["Caulastrea"],"centropyge loriculus":["Centropyge loricula"],"eques lanceolatus":["Equetus lanceolatus"],"fimbriaphyllia":["Euphyllia"],"fimbriaphyllia ancora":["Euphyllia ancora"],"fimbriaphyllia divisa":["Euphyllia divisa"],"fimbriaphyllia paradivisa":["Euphyllia paradivisa"],"fimbriaphyllia sp.":["Euphyllia sp."],"fimbriaphyllia yaeyamaensis":["Euphyllia yaeyamaensis"],"litophyton":["Nephthea"],"lobophyllia":["Symphyllia"],"lysiosquilla":["Lysiosquillina"],"mirolabrichthys evansi":["Pseudanthias evansi"],"mirolabrichthys tuka":["Pseudanthias tuka"],"nemanthias bicolor":["Pseudanthias bicolor"],"nemanthias dispar":["Pseudanthias dispar"],"ostracion cubicum":["Ostracion cubicus"],"phymanthus crucifer":["Epicystis crucifer"],"pictichromis diadema":["Pseudochromis diadema"],"pictichromis paccagnellae":["Pseudochromis paccagnellae"],"pteropterus antennatus":["Pterois antennata"],"pteropterus radiatus":["Pterois radiata"],"radianthus crispa":["Heteractis crispa"],"radianthus doreensis":["Macrodactyla doreensis"],"radianthus magnifica":["Heteractis magnifica"],"radianthus malu":["Heteractis malu"],"sclerophytum asterolobatum":["Sinularia asterolobata"],"sclerophytum flexibile":["Sinularia flexibilis"],"sinularia brassica":["Sinularia dura"],"trachyphyllia":["Wellsophyllia"],"zebrasoma velifer":["Zebrasoma veliferum"],"zoramia leptacanthus":["Zoramia leptacantha"]}
+/* Fontes com link: Wikipédia e, só para peixes, FishBase, montados a partir do nome científico; abrem fora do app */
+function srcLinks(sci,K,plain){ const nm=String(sci||"").replace(/\s*\/.*$/,"").trim(), k=spKeyNorm(nm), ok=/^[a-z]+( [a-z-]+)?$/.test(k)&&!/ (sp|spp)\.?$/.test(k)&&!/^outr/.test(k);
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`, ws=nm.split(/\s+/);
+  const fb=ok&&K&&K.k==="peixes"?a(ws.length>1?`https://www.fishbase.se/summary/${encodeURIComponent(ws[0])}-${encodeURIComponent(ws[1])}.html`:`https://www.fishbase.se/identification/SpeciesList.php?genus=${encodeURIComponent(ws[0])}`,"FishBase"):"";
+  const wk=ok?a(`https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(nm)}&go=Ir`,"Wikipédia"):"";
+  return `<p class="small muted rs-src">Fontes: ${[fb,wk,plain?"consenso do hobby":"consenso do hobby (LiveAquaria, Reef2Reef, ReefBuilders)"].filter(Boolean).join(" · ")}.${fb||wk?" Os links abrem fora do app.":""}${plain?"":" Valores de referência; ainda em revisão."}</p>`; }
+/* ---------- Origem no mapa (v1.184, biblioteca etapa 2) ----------
+   De onde vem cada espécie: regiões marinhas a partir dos registros do OBIS e do GBIF, gravadas em origens.js (carrega só quando uma ficha abre; o sw.js guarda para usar sem internet).
+   Mapa-múndi apagado centrado no Indo-Pacífico, oceano aceso em ciano, pontos pulsando devagar (parados com movimento reduzido). */
+const OR_SRC="../origens.js?v=1";
+let OR_LOADING=null;
+function orLoad(){ if(window.SPORIG) return Promise.resolve(true); if(OR_LOADING) return OR_LOADING;
+  OR_LOADING=new Promise(res=>{ const s=document.createElement("script"); s.src=OR_SRC; s.onload=()=>res(!!window.SPORIG); s.onerror=()=>{ OR_LOADING=null; s.remove(); res(false); }; document.head.appendChild(s); });
+  return OR_LOADING; }
+function orKey(c){ const sp=spKeyNorm(String((c&&c.species)||"").replace(/\(.*$/,"").replace(/\/.*$/,"")).replace(/ (sp|spp)\.?$/,"").trim(); return /^[a-z]+( [a-z-]+)?$/.test(sp)?sp:""; }
+/* espécie primeiro; sem ela, o gênero (Zoanthus, Palythoa, Acropora…), que junta as espécies dele */
+function orData(c){ const k=orKey(c), O=window.SPORIG; if(!k||!O) return null; let s=O.s[k], gen="";
+  if(!s){ const g=k.split(" ")[0]; if(O.s[g]){ s=O.s[g]; gen=g[0].toUpperCase()+g.slice(1); } } if(!s) return null;
+  const regs=s[0].split(",").filter(r=>O.R[r]); const pts=s[1].split(" ").map(p=>p.split(",").map(Number));
+  const ocs=[...new Set(regs.map(r=>O.R[r][1]))]; return {k,gen,regs,pts,ocs,n:s[2],src:s[3]}; }
+const OR_OCN={ind:"Índico",pac:"Pacífico",atlw:"Atlântico",atle:"Atlântico"};
+function orJoin(a){ return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1]; }
+function orOceans(d){ return orJoin(["ind","pac","atlw","atle"].filter(o=>d.ocs.includes(o)).map(o=>OR_OCN[o]).filter((v,i,a)=>a.indexOf(v)===i)); }
+function orLine(d){ const O=window.SPORIG, nm=d.regs.map(r=>O.R[r][0]); const shown=nm.slice(0,3), more=nm.length-shown.length;
+  return `${orOceans(d)}: ${more>0?shown.join(", ")+` e mais ${more} ${more>1?"regiões":"região"}`:orJoin(shown)}.`; }
+/* caixa enquadrando os pontos, na proporção pedida, sem sair do mapa */
+function orBBox(pts,R,pad){ const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  let w=x1-x0,h=y1-y0; if(w/h<R){ const nw=h*R; x0-=(nw-w)/2; w=nw; } else { const nh=w/R; y0-=(nh-h)/2; h=nh; }
+  if(w>1000){ w=1000; h=w/R; } if(x0<0) x0=0; if(x0+w>1000) x0=1000-w; if(y0<0) y0=0; if(y0+h>520) y0=Math.max(0,520-h);
+  return [x0,y0,w,h].map(n=>Math.round(n)); }
+let OR_UID=0;
+function orSVG(d,mode,vb,dw){ const O=window.SPORIG, u=vb[2]/(dw||280), id="orG"+(++OR_UID), r=(n)=>+(n*u).toFixed(2);
+  const glow=d.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?8:15)}" fill="url(#${id})"/>`).join("");
+  const dots=d.pts.map((p,i)=>`<circle class="or-pt" cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?1.6:2.3)}"/>`+(i%2?"":`<circle class="or-ring" cx="${p[0]}" cy="${p[1]}" r="${r(3)}" stroke-width="${r(.8)}" style="animation-delay:${(i%5)*.45}s"/>`)).join("");
+  let extra="", hits="";
+  /* v1.198: cada ponto ganha uma área de toque com o nome da região mais próxima (entre as regiões da espécie); o toque mostra o nome */
+  if(mode!=="mini"){ const rn=p=>{ let best="",bd=1e9; d.regs.forEach(rg=>{ const R=O.R[rg]; const dd=Math.hypot(p[0]-R[2],p[1]-R[3]); if(dd<bd){ bd=dd; best=R[0]; } }); return best; };
+    hits=d.pts.map(p=>{ const n=rn(p); return n?`<circle class="or-hit" cx="${p[0]}" cy="${p[1]}" r="${r(mode==="world"?7:11)}" data-rg="${esc(n)}"><title>${esc(n)}</title></circle>`:""; }).join(""); }
+  if(mode==="world"){ const b=orBBox(d.pts,1.25,70);
+    extra=Object.entries(O.OC).map(([k,v])=>`<text class="or-oc${d.ocs.includes(k)?" on":""}" x="${v[1]}" y="${v[2]}" font-size="${r(11.5)}" text-anchor="${v[3]}">${v[0]}</text>`).join("")
+      +`<rect class="or-box2" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="${r(4)}" stroke-width="${r(1)}"/>`; }
+  if(mode==="zoom"){ /* um nome curto por região (até 5): fica do lado de fora do grupo de pontos, dentro do quadro, sem encostar em outro nome */
+    const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2, fs=r(12), H=fs*1.35, L=[];
+    d.regs.slice(0,5).forEach(rg=>{ const R=O.R[rg]; let best=null,bd=1e9; d.pts.forEach(p=>{ const dd=Math.hypot(p[0]-R[2],p[1]-R[3]); if(dd<bd){ bd=dd; best=p; } }); if(!best) return;
+      const nm=R[4]||R[0], tw=nm.length*fs*.56, right=best[0]>=cx; let x=best[0]+(right?r(16):-r(16)), y=best[1]+(best[1]>=cy?r(14):-r(10));
+      x=right?Math.min(x,vb[0]+vb[2]-tw-r(4)):Math.max(x,vb[0]+tw+r(4)); y=Math.min(Math.max(y,vb[1]+H),vb[1]+vb[3]-r(5));
+      L.push({p:best,nm,x,y,right,tw}); });
+    for(let it=0;it<40;it++){ let moved=false; for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i],b=L[j];
+      const ax0=a.right?a.x:a.x-a.tw, bx0=b.right?b.x:b.x-b.tw; if(ax0<bx0+b.tw&&bx0<ax0+a.tw&&Math.abs(a.y-b.y)<H){ const dy=(H-Math.abs(a.y-b.y))/2+.5; if(a.y<=b.y){ a.y-=dy; b.y+=dy; } else { a.y+=dy; b.y-=dy; } moved=true; } }
+      L.forEach(l=>{ l.y=Math.min(Math.max(l.y,vb[1]+H),vb[1]+vb[3]-r(5)); }); if(!moved) break; }
+    extra=L.map(l=>`<line class="or-lead" x1="${l.p[0]}" y1="${l.p[1]}" x2="${(l.right?l.x-r(2):l.x+r(2)).toFixed(1)}" y2="${(l.y-fs*.35).toFixed(1)}" stroke-width="${r(.7)}"/><text class="or-pl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" font-size="${fs}" stroke-width="${r(2.6)}" text-anchor="${l.right?"start":"end"}">${esc(l.nm)}</text>`).join(""); }
+  return `<defs><radialGradient id="${id}"><stop offset="0" class="or-gs" stop-opacity=".5"/><stop offset="1" class="or-gs" stop-opacity="0"/></radialGradient></defs><path class="or-land" d="${O.land}"/><g>${glow}</g>${dots}${extra}${hits}<g class="or-tipg"></g>`; }
+/* caixa "De onde vem" da ficha (biblioteca e animal do aquário) */
+function orBox(c){ if(!orKey(c)) return "";
+  if(!window.SPORIG){ orLoad().then(ok=>{ const el=document.querySelector('#modal [data-orwait]'); if(el) el.outerHTML=ok?orBox(c):""; }); return `<div class="card or-card" data-orwait><h3 class="rs-h">De onde vem</h3><p class="small muted">Carregando o mapa…</p></div>`; }
+  const d=orData(c); if(!d) return orKey(c).includes(" ")?`<div class="card or-card"><h3 class="rs-h">De onde vem</h3><p class="small muted">Ainda sem registros de onde esta espécie vive na natureza.</p></div>`:"";
+  const vb=orBBox(d.pts,1.6,60);
+  return `<div class="card or-card"><div class="or-h"><h3 class="rs-h">De onde vem</h3><button type="button" class="rs-mapbtn" data-act="orabrir" data-sp="${esc(c.species||"")}" data-nm="${esc(c.name||"")}" data-g="${esc(c.group||"")}">${rsI("map")}Abrir mapa</button></div>
+    <button type="button" class="or-mini" data-act="orabrir" data-sp="${esc(c.species||"")}" data-nm="${esc(c.name||"")}" data-g="${esc(c.group||"")}" aria-label="Abrir o mapa de origem"><svg viewBox="${vb.join(" ")}" role="img" aria-label="Mapa com as regiões onde vive">${orSVG(d,"mini",vb)}</svg></button>
+    <p class="small or-line">${esc(orLine(d))}</p>${d.gen?`<p class="small muted">Mapa do gênero ${esc(d.gen)}, juntando as espécies dele.</p>`:""}</div>`; }
+const OR_ORIG=["Os do comércio vêm de criação em cativeiro","Vêm de criação e da natureza","Quase todos vêm da natureza"];
+/* infográfico em tela cheia */
+function orOpen(sp,name,g){ const c={species:sp,name,group:g}; const d=orData(c); if(!d) return; orClose();
+  const O=window.SPORIG, info=spInfo(c), leg=legOf(c), oi=info&&info.lvl==="sp"&&info.d.origin!=null?OR_ORIG[info.d.origin]:"";
+  const dw=Math.min(window.innerWidth-24,736)-26, zb=orBBox(d.pts,dw>500?2.2:1.25,70*(dw>500?1:.8)), wv=[0,70,1000,360];
+  const facts=[leg?`<div class="or-f legal"><i></i><span><small>Alerta legal</small>${esc(leg.k==="proibido"?"Proibido no Brasil. ":"Espécie invasora no Brasil. ")}${esc(leg.t)}</span></div>`:"",
+    `<div class="or-f"><i></i><span><small>${d.ocs.length>1&&new Set(d.ocs.map(o=>OR_OCN[o])).size>1?"Oceanos":"Oceano"}</small>${esc(orOceans(d))}</span></div>`,
+    `<div class="or-f"><i></i><span><small>Onde já foi vista</small>${esc(orJoin(d.regs.map(r=>O.R[r][0])))}</span></div>`,
+    oi?`<div class="or-f mut"><i></i><span><small>Nos aquários</small>${esc(oi)}</span></div>`:""].join("");
+  const nm=name||sp.replace(/ \(.*$/,"");
+  const el=document.createElement("div"); el.id="ormap"; el.innerHTML=`<div class="or-ov" data-or="x"></div><div class="modal or-m" role="dialog" aria-modal="true" aria-label="De onde vem ${esc(nm)}">
+    <div class="mhead"><div style="min-width:0"><h2>De onde vem ${g&&catOf(c).fem?"a":"o"} ${esc(nm)}</h2><span class="small muted"><i>${esc(sp.replace(/ \(.*$/,""))}</i></span></div><button class="btn" data-or="x" aria-label="Fechar mapa">Fechar</button></div>
+    <div class="mbody"><div class="or-cap">No mapa-múndi</div><div class="or-mapw"><svg viewBox="${wv.join(" ")}" role="img" aria-label="Mapa-múndi com ${esc(orOceans(d))} e a área de ocorrência destacados">${orSVG(d,"world",[0,70,1000,360],dw)}</svg></div>
+      <div class="or-cap">De perto</div><div class="or-mapw"><svg viewBox="${zb.join(" ")}" role="img" aria-label="Mapa aproximado com os lugares onde vive">${orSVG(d,"zoom",zb,dw)}</svg></div>
+      <div class="or-facts">${facts}</div>
+      <p class="small muted or-src">${d.gen?`Mapa do gênero ${esc(d.gen)}, juntando as espécies dele. `:""}Regiões a partir de ${d.n.toLocaleString("pt-BR")} registros na natureza (${esc(d.src.replace("+"," e "))}). O mapa mostra onde ${d.gen?"o gênero":"a espécie"} vive, não de onde veio o seu animal.</p></div></div>`;
+  document.body.appendChild(el); el.addEventListener("click",e=>{ if(e.target.closest('[data-or="x"]')){ orClose(); return; } const h=e.target.closest(".or-hit"); orTip(h,el); }); const b=el.querySelector('.btn[data-or="x"]'); if(b) b.focus(); }
+/* v1.198: nome do lugar ao tocar num ponto; some ao tocar fora ou em outro mapa */
+function orTip(h,root){ root.querySelectorAll(".or-tipg").forEach(g=>g.innerHTML=""); if(!h) return; const svg=h.ownerSVGElement, g=svg&&svg.querySelector(".or-tipg"); if(!g) return;
+  const vb=svg.viewBox.baseVal, u=vb.width/(svg.clientWidth||vb.width), fs=13*u, nm=h.dataset.rg, cx=+h.getAttribute("cx"), cy=+h.getAttribute("cy");
+  const tw=nm.length*fs*.56+fs*1.2, th=fs*1.9; let x=Math.min(Math.max(cx-tw/2,vb.x+2*u),vb.x+vb.width-tw-2*u), y=cy-th-9*u; if(y<vb.y+2*u) y=cy+9*u;
+  g.innerHTML=`<circle class="or-sel" cx="${cx}" cy="${cy}" r="${(6*u).toFixed(2)}" stroke-width="${(1.6*u).toFixed(2)}"/><rect class="or-tipb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="${(th/2).toFixed(1)}"/><text class="or-tipt" x="${(x+tw/2).toFixed(1)}" y="${(y+th/2+fs*.36).toFixed(1)}" font-size="${fs.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
+function orClose(){ const el=document.getElementById("ormap"); if(el) el.remove(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ormap")){ e.stopImmediatePropagation(); orClose(); } },true);
+Object.assign(A,{ orabrir(el){ const sp=el.dataset.sp, nm=el.dataset.nm, g=el.dataset.g; orLoad().then(ok=>{ if(ok) orOpen(sp,nm,g); else toast("Não deu para abrir o mapa agora. Confira a internet.",true); }); } });
+OFF_OK.add("orabrir"); RO_OK.add("orabrir");

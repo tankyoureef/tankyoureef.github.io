@@ -18,3 +18,11 @@ Controle de aquário marinho (display, nano ou mudário): parâmetros da água c
 - A cópia é apagada ao sair da conta ou se outra conta entrar no mesmo aparelho. O link de visitante (`?s=`) não grava cópia.
 - O `sw.js` busca o `index.html` na rede primeiro e usa a cópia guardada se a rede falhar ou demorar mais de 4 s.
 - Nada mudou no banco. Edição offline (fila de gravações) ainda não existe.
+
+## Arquivos do app (desde v1.223)
+- `index.html` só tem a estrutura da página. O visual está em `css/app.css` e o código em `js/`.
+- Entram ao abrir, nesta ordem: `js/nucleo.js` (configuração, ajudantes, salvar, ações dos botões), `js/painel.js` (Painel, Parâmetros, Lembretes, alvos, primeiro uso), `js/habitantes.js` (Habitantes, Wishlist, filtros, fichas), `js/conta.js` (Conta, aquários, compartilhar, convites, sino, menu) e `js/inicio.js` (rotas, dados do Supabase, início).
+- Entram só quando usados: `js/biblioteca.js` (com `fotos.js`), `js/icp.js` (leitura do laudo ICP) e `js/tour.js`. O carregador fica no fim de `js/nucleo.js` (`odNeed`).
+- O `sw.js` guarda todos os arquivos para o app abrir sem internet.
+- Ao mudar um arquivo, aumente o `?v=` dele em todos os lugares onde aparece (`index.html`, `OD_FILES` em `js/nucleo.js` e `sw.js`).
+- Funções usadas ao carregar um arquivo precisam estar num arquivo carregado antes dele.
