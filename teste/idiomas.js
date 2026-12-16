@@ -6,7 +6,8 @@
    1) toda frase usada em tt("…"), ttn(n,"…","…") e data-i18n / data-i18n-aria do index.html existe em i18n/en.js e i18n/es.js;
    2) as variáveis {assim} são as mesmas na frase e nas traduções;
    3) nenhuma tradução está vazia;
-   4) avisa (sem erro) sobre traduções que sobraram e chamadas tt() sem frase escrita no código. */
+   4) os textos e nomes das espécies existem em i18n/especies-en.js e especies-es.js;
+   5) avisa (sem erro) sobre traduções que sobraram e chamadas tt() sem frase escrita no código. */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -87,6 +88,35 @@ for (const L of LANGS) {
   extra.forEach(k => console.log(`· [${L}] tradução que não é mais usada: ${JSON.stringify(k)}`));
   errors += miss.length + bad.length + empty.length;
   console.log(`${miss.length + bad.length + empty.length ? "✗" : "✓"} ${L}: ${used.size - miss.length} de ${used.size} frases traduzidas`);
+}
+/* v1.227: dados das espécies (especies.js, pragas da Biblioteca, regiões do mapa e nomes populares de SPECIES).
+   Textos: i18n/especies-<lang>.js → TY_SP (chave = texto em português). Nomes: TY_SPN (chave = nome científico normalizado). */
+if (!ONLY) {
+  const normTxt = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[-_/]/g, " ").toLowerCase();
+  const key = x => normTxt(x).replace(/\s+/g, " ").trim();
+  const T = new Set(), addT = v => { if (typeof v === "string" && /[a-zà-ú]{2}/i.test(v)) T.add(v); };
+  const w = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, "especies.js"), "utf8"), { window: w });
+  for (const o of Object.values(w.SPINFO.data)) { if (!o) continue;
+    ["tip", "tnote", "terr", "eaten", "role", "fn"].forEach(f => addT(o[f])); (o.risks || []).forEach(addT);
+    if (o.pos) { addT(o.pos.note); (o.pos.needs || []).forEach(addT); } if (o.leg) addT(o.leg.t); }
+  const bi = fs.readFileSync(path.join(ROOT, "js/biblioteca.js"), "utf8"), pa = bi.indexOf("const PRAGAS=["), pb = bi.indexOf("\n];", pa);
+  vm.runInNewContext("(" + bi.slice(pa + 13, pb + 2) + ")", { tt: x => x }).forEach(p => ["n", "r", "f", "c"].forEach(f => addT(p[f])));
+  const wo = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, "origens.js"), "utf8"), { window: wo });
+  Object.values(wo.SPORIG.R).forEach(r => { addT(r[0]); addT(r[4]); });
+  const nu = fs.readFileSync(path.join(ROOT, "js/nucleo.js"), "utf8"), na = nu.indexOf("const SPECIES = {"), nb = nu.indexOf("\n};", na);
+  const SP = vm.runInNewContext("(" + nu.slice(na + 16, nb + 2) + ")"), N = new Set();
+  for (const g in SP) SP[g].forEach(x => { const m = /^(.*?) \((.*)\)$/.exec(x); if (m) N.add(key(m[1])); });
+  for (const L of LANGS) {
+    const ctx = { window: {} };
+    try { vm.runInNewContext(fs.readFileSync(path.join(ROOT, "i18n", "especies-" + L + ".js"), "utf8"), ctx); } catch (e) { console.log(`✗ i18n/especies-${L}.js não abre: ${e.message}`); errors++; continue; }
+    const D = ctx.window.TY_SP || {}, DN = ctx.window.TY_SPN || {};
+    const miss = [...T].filter(k => !Object.prototype.hasOwnProperty.call(D, k) || !String(D[k]).trim());
+    const missN = [...N].filter(k => !DN[k]);
+    miss.forEach(k => console.log(`✗ [${L}] espécie sem tradução: ${JSON.stringify(k)}`));
+    missN.forEach(k => console.log(`· [${L}] sem nome popular (aparece só o científico): ${k}`));
+    errors += miss.length;
+    console.log(`${miss.length ? "✗" : "✓"} ${L}: ${T.size - miss.length} de ${T.size} textos de espécies; ${N.size - missN.length} de ${N.size} nomes populares`);
+  }
 }
 warn.forEach(w => console.log("· " + w));
 

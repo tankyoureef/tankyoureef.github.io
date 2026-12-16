@@ -34,3 +34,5 @@ O app fala português do Brasil, inglês dos EUA e espanhol da Espanha. O texto 
 Ordem da escolha: idioma salvo na conta (user_metadata.lang) → escolha do aparelho (localStorage `ty-lang`) → idioma do celular → inglês. Trocar em Conta → Idioma recarrega o app.
 
 Ao criar ou mudar um texto, rode `node teste/idiomas.js`: ele aponta frase sem tradução, `{variável}` diferente e tradução vazia. `node teste/idiomas.js --pendentes` estima quantas frases ainda estão fora do `tt()`. Ao mudar um dicionário, suba `I18N_V` em `js/idioma.js` e o `?v=` dele no `sw.js`.
+
+Dados das espécies (desde v1.227): `i18n/especies-en.js` e `especies-es.js` trazem `TY_SP` (texto em português de especies.js, pragas e regiões → tradução) e `TY_SPN` (nome científico normalizado → nomes populares, o primeiro é o principal). Nas telas, `tsp(texto)` traduz o dado e `tspName(chave)` dá os nomes; a lógica continua comparando o português. Ao mudar esses arquivos, suba `SP_I18N_V` em `js/idioma.js` e o `?v=` no `sw.js`. Moeda: `$` nos três idiomas.
