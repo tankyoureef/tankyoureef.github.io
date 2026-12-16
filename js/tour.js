@@ -4,12 +4,12 @@
    Fundo escurecido com um recorte em volta de cada parte do app e uma caixa de texto. Passo que não aparece na tela é pulado.
    Conta na medição como tour_app (passo visto, concluiu ou parou). */
 const TOUR=[
-  {k:"painel",sel:'#nav a[data-v="painel"]',t:"Painel",p:"O resumo do seu aquário: o que pede atenção, seus habitantes e a Wishlist."},
-  {k:"parametros",sel:'#nav a[data-v="parametros"]',t:"Parâmetros",p:"Aqui você registra os testes da água e acompanha a evolução de cada parâmetro."},
-  {k:"habitantes",sel:'#nav a[data-v="habitantes"]',t:"Habitantes",p:"Aqui você cadastra os corais, peixes e invertebrados do seu aquário."},
-  {k:"wishlist",sel:'#nav a[data-v="wishlist"]',t:"Wishlist",p:"Os animais que você quer ter. Guarde pela Biblioteca, tocando no coração."},
-  {k:"menu",sel:"#menubtn",t:"Menu",p:"Seus aquários, lembretes, compartilhamentos, backup e preferências ficam aqui."},
-  {k:"aquario",sel:"#tankpick .tpbtn",t:"Trocar de aquário",p:"Toque aqui para trocar de aquário ou criar um novo."}];
+  {k:"painel",sel:'#nav a[data-v="painel"]',t:tt("Painel"),p:tt("O resumo do seu aquário: o que pede atenção, seus habitantes e a Wishlist.")},
+  {k:"parametros",sel:'#nav a[data-v="parametros"]',t:tt("Parâmetros"),p:tt("Aqui você registra os testes da água e acompanha a evolução de cada parâmetro.")},
+  {k:"habitantes",sel:'#nav a[data-v="habitantes"]',t:tt("Habitantes"),p:tt("Aqui você cadastra os corais, peixes e invertebrados do seu aquário.")},
+  {k:"wishlist",sel:'#nav a[data-v="wishlist"]',t:tt("Wishlist"),p:tt("Os animais que você quer ter. Guarde pela Biblioteca, tocando no coração.")},
+  {k:"menu",sel:"#menubtn",t:tt("Menu"),p:tt("Seus aquários, lembretes, compartilhamentos, backup e preferências ficam aqui.")},
+  {k:"aquario",sel:"#tankpick .tpbtn",t:tt("Trocar de aquário"),p:tt("Toque aqui para trocar de aquário ou criar um novo.")}];
 function tourEl(s){ const el=document.querySelector(s.sel); if(!el||el.closest("[hidden]")) return null; const r=el.getBoundingClientRect(); return r.width&&r.height?el:null; }
 function tourStart(){ if(S.tour) return; const steps=TOUR.filter(s=>tourEl(s)); if(!steps.length) return;
   S.tour={steps,i:0}; onbEv("inicio","tour_app");
@@ -19,8 +19,8 @@ function tourShow(){ const T=S.tour, host=document.getElementById("tour"); if(!T
   if(!el){ T.steps.splice(T.i,1); if(T.i>=T.steps.length) return tourEnd(true); return tourShow(); }
   if(T.seen!==T.i){ T.seen=T.i; onbEv(s.k,"tour_app"); }
   const last=T.i===T.steps.length-1, box=host.querySelector(".tour-box");
-  box.innerHTML=`<span class="small muted">${T.i+1} de ${T.steps.length}</span><h2 id="tour-t">${esc(s.t)}</h2><p id="tour-p">${esc(s.p)}</p>
-    <div class="tour-act"><button type="button" class="btn ghost" data-act="tourskip">${last?"Fechar":"Pular"}</button><button type="button" class="btn primary" data-act="tournext">${last?"Entendi":"Próximo"}</button></div>`;
+  box.innerHTML=`<span class="small muted">${tt("{i} de {n}",{i:T.i+1,n:T.steps.length})}</span><h2 id="tour-t">${esc(s.t)}</h2><p id="tour-p">${esc(s.p)}</p>
+    <div class="tour-act"><button type="button" class="btn ghost" data-act="tourskip">${last?tt("Fechar"):tt("Pular")}</button><button type="button" class="btn primary" data-act="tournext">${last?tt("Entendi"):tt("Próximo")}</button></div>`;
   tourPlace(); const b=box.querySelector('[data-act="tournext"]'); if(b) b.focus({preventScroll:true}); }
 function tourPlace(){ const T=S.tour, host=document.getElementById("tour"); if(!T||!host) return; const el=tourEl(T.steps[T.i]); if(!el) return;
   const r=el.getBoundingClientRect(), pad=6, hole=host.querySelector(".tour-hole"), box=host.querySelector(".tour-box");

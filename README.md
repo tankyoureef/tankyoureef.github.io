@@ -26,3 +26,11 @@ Controle de aquário marinho (display, nano ou mudário): parâmetros da água c
 - O `sw.js` guarda todos os arquivos para o app abrir sem internet.
 - Ao mudar um arquivo, aumente o `?v=` dele em todos os lugares onde aparece (`index.html`, `OD_FILES` em `js/nucleo.js` e `sw.js`).
 - Funções usadas ao carregar um arquivo precisam estar num arquivo carregado antes dele.
+
+## Idiomas (desde v1.224)
+
+O app fala português do Brasil, inglês dos EUA e espanhol da Espanha. O texto em português escrito no código é a própria chave: `tt("Meus aquários")`, `ttn(n,"{n} aquário","{n} aquários")`, `tNum(n)`. Os dicionários `i18n/en.js` e `i18n/es.js` trazem só as traduções, e o app baixa apenas o do idioma ativo (português não precisa de dicionário). Textos fixos do `index.html` usam `data-i18n` e `data-i18n-aria`.
+
+Ordem da escolha: idioma salvo na conta (user_metadata.lang) → escolha do aparelho (localStorage `ty-lang`) → idioma do celular → inglês. Trocar em Conta → Idioma recarrega o app.
+
+Ao criar ou mudar um texto, rode `node teste/idiomas.js`: ele aponta frase sem tradução, `{variável}` diferente e tradução vazia. `node teste/idiomas.js --pendentes` estima quantas frases ainda estão fora do `tt()`. Ao mudar um dicionário, suba `I18N_V` em `js/idioma.js` e o `?v=` dele no `sw.js`.
