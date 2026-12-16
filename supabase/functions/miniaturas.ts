@@ -1,7 +1,8 @@
 // Tank You v1.224: gera as miniaturas (<nome>.t.jpg, lado maior até 480 px) das fotos que ainda não têm.
 // Uso único, na publicação da v1.224 (fotos novas já sobem com miniatura pelo app). Pode ser apagada depois.
 // Edge Function "miniaturas" (verify_jwt false). Mesma chave do backup: header x-backup-key, conferida por public.backup_key_ok.
-// Cada chamada faz até LOTE fotos (limite de CPU da função) e responde quantas fez e quantas faltam; chamar de novo até faltar 0.
+// Cada chamada faz até LOTE fotos (limite de CPU da função), em ordem de nome, depois de {"depois": "<caminho>"} do corpo,
+// e responde quantas fez, quantas faltam e o último caminho tentado; chamar de novo com esse caminho até faltar 0.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import jpeg from "npm:jpeg-js@0.4.4";
 
@@ -9,7 +10,7 @@ const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SRC = "photos";
 const MAXPX = 480;
-const LOTE = 3;
+const LOTE = 1; // uma foto por chamada: fotos grandes passam do limite de CPU com 3
 
 // redução por média de área (sem serrilhado)
 export function reduzir(img: { width: number; height: number; data: Uint8Array }, max: number) {
@@ -57,12 +58,15 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const all = await listAll("");
+    let depois = "";
+    try { const b = await req.json(); if (b && typeof b.depois === "string") depois = b.depois; } catch (_) { /* sem corpo */ }
+    const all = (await listAll("")).sort();
     const have = new Set(all);
-    const todo = all.filter((p) => /\.jpg$/i.test(p) && !/\.t\.jpg$/i.test(p) && !have.has(p.replace(/\.jpg$/i, ".t.jpg")));
+    const todo = all.filter((p) => /\.jpg$/i.test(p) && !/\.t\.jpg$/i.test(p) && !have.has(p.replace(/\.jpg$/i, ".t.jpg")) && p > depois);
     let feitas = 0;
     const falhas: string[] = [];
-    for (const p of todo.slice(0, LOTE)) {
+    const lote = todo.slice(0, LOTE);
+    for (const p of lote) {
       try {
         const dl = await sb.storage.from(SRC).download(p);
         if (dl.error || !dl.data) throw new Error(dl.error?.message ?? "download");
@@ -73,7 +77,7 @@ Deno.serve(async (req) => {
         feitas++;
       } catch (e) { falhas.push(`${p}: ${String((e as Error).message ?? e)}`); }
     }
-    return new Response(JSON.stringify({ ok: true, feitas, faltam: todo.length - feitas, falhas }), { headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ ok: true, feitas, faltam: todo.length - lote.length, ultimo: lote.length ? lote[lote.length - 1] : depois, falhas }), { headers: { "Content-Type": "application/json" } });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: String((e as Error).message ?? e) }), { status: 500, headers: { "Content-Type": "application/json" } });
   }
