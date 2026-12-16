@@ -18,16 +18,22 @@ const LANGS={
   es:{loc:"es-ES",nome:"Español (España)",
     flag:'<svg viewBox="0 0 21 14" aria-hidden="true"><rect width="21" height="14" fill="#aa151b"/><rect y="3.5" width="21" height="7" fill="#f1bf00"/></svg>'}};
 const LANG_ORDER=["pt","en","es"];
-const I18N_V={en:2,es:2}; /* ao mudar i18n/en.js ou i18n/es.js, aumente o número aqui e em sw.js */
+const I18N_V={en:3,es:3}; /* ao mudar i18n/en.js ou i18n/es.js, aumente o número aqui e em sw.js */
+const SP_I18N_V={en:1,es:1}; /* v1.227: i18n/especies-en.js e especies-es.js (textos e nomes das espécies); mesmo cuidado com sw.js */
 function langDetect(){ const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
   for(const l of L){ const p=String(l||"").toLowerCase().slice(0,2); if(LANGS[p]) return p; } return "en"; }
 const LANG=(()=>{ let l=null; try{ l=localStorage.getItem("ty-lang"); }catch(e){} return LANGS[l]?l:langDetect(); })();
 const LOC=LANGS[LANG].loc;
 document.documentElement.lang=LOC;
 /* baixa o dicionário do idioma ativo antes dos outros arquivos do app (o português não precisa de dicionário) */
-if(LANG!=="pt") document.write('<script src="../i18n/'+LANG+'.js?v='+I18N_V[LANG]+'"><\/script>');
+if(LANG!=="pt") document.write('<script src="../i18n/'+LANG+'.js?v='+I18N_V[LANG]+'"><\/script><script src="i18n/especies-'+LANG+'.js?v='+SP_I18N_V[LANG]+'"><\/script>');
 function tt(s,v){ let r=s; if(LANG!=="pt"){ const D=window.TY_I18N; if(D&&Object.prototype.hasOwnProperty.call(D,s)) r=D[s]; }
   if(v) r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m); return r; }
+/* v1.227: textos que vêm dos dados das espécies (especies.js, pragas, regiões do mapa). O código continua comparando o português;
+   só o que aparece na tela passa por tsp(). Sem tradução, mostra o português. */
+function tsp(s){ if(LANG==="pt"||!s||typeof s!=="string") return s; const D=window.TY_SP; return D&&Object.prototype.hasOwnProperty.call(D,s)?D[s]:s; }
+/* nomes populares no idioma ativo: chave = nome científico normalizado (spKeyNorm); devolve null quando não há */
+function tspName(key){ if(LANG==="pt") return null; const D=window.TY_SPN; return D&&Object.prototype.hasOwnProperty.call(D,key)?D[key]:null; }
 function tNum(n,o){ return Number(n).toLocaleString(LOC,o); }
 function ttn(n,one,many,v){ return tt(n===1?one:many,Object.assign({n:tNum(n)},v||{})); }
 /* datas e nomes de dias/meses no formato do idioma (pt: 16/12/26, en: 12/16/26, es: 16/12/26) */
