@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 17 473 562">
+  <title>Tank You — símbolo minimalista com pólipos, quadrado 1:1</title>
+  <defs>
+    <linearGradient id="cGrad" gradientUnits="userSpaceOnUse" x1="25" y1="100" x2="480" y2="75">
+      <stop offset="0" stop-color="#ed29d8"/>
+      <stop offset="0.32" stop-color="#ac2feb"/>
+      <stop offset="0.52" stop-color="#5940e7"/>
+      <stop offset="0.73" stop-color="#167be9"/>
+      <stop offset="1" stop-color="#13c9ed"/>
+    </linearGradient>
+  </defs>
+  <path d="M 252,575 C 225,575 197,570 196,558 C 194,548 208,539 212,521 C 218,500 206,476 186,458 C 177,451 157,441 156,430 C 154,419 163,408 174,409 C 184,409 193,420 202,434 C 210,447 219,454 223,449 C 231,442 218,404 204,384 C 181,349 147,322 116,300 C 94,284 69,276 58,266 C 45,254 52,239 63,234 C 76,228 86,239 96,248 C 107,257 117,262 121,254 C 126,245 109,222 96,207 C 79,188 53,173 34,165 C 19,158 13,147 23,135 C 34,121 47,130 57,138 C 75,151 82,169 93,164 C 103,159 96,134 96,105 C 96,91 95,79 108,72 C 119,65 138,69 147,79 C 156,90 149,109 150,128 C 150,157 153,181 160,180 C 165,180 171,159 176,146 C 180,134 191,131 202,138 C 214,145 215,154 208,168 C 195,194 180,224 178,239 C 175,257 183,277 191,286 C 198,295 203,279 208,262 C 213,246 224,242 234,250 C 245,257 245,268 238,282 C 225,308 234,329 250,344 C 260,354 275,348 287,333 C 305,311 326,292 321,262 C 318,242 300,234 285,219 C 275,210 270,198 280,191 C 290,183 304,188 312,198 C 323,213 331,226 335,222 C 342,215 331,175 320,150 C 313,134 298,117 299,103 C 299,94 306,85 317,82 C 329,79 339,87 342,100 C 347,119 350,142 360,138 C 369,134 372,100 377,70 C 381,48 381,27 394,23 C 406,18 423,23 429,34 C 435,47 419,75 414,94 C 408,114 407,132 415,132 C 424,131 435,110 447,102 C 461,92 473,98 478,109 C 484,123 469,133 452,145 C 424,165 405,190 396,219 C 391,234 398,237 409,229 C 423,220 445,205 456,200 C 467,195 479,203 482,214 C 486,227 475,236 456,244 C 429,255 405,260 385,277 C 374,287 368,300 376,303 C 382,305 387,300 392,305 C 400,311 397,320 389,324 C 376,329 367,324 357,333 C 343,347 328,374 314,406 C 304,429 290,459 295,481 C 297,489 307,476 310,470 C 317,459 326,458 334,465 C 344,474 336,484 324,497 C 310,513 299,534 306,545 C 313,554 317,563 300,569 C 286,574 271,575 252,575 Z" fill="url(#cGrad)"/>
+<g transform="translate(33 145) rotate(-55)">
+    <ellipse rx="12" ry="7" fill="#8520c7"/>
+    <ellipse cx="0" cy="-1" rx="8.16" ry="4.34" fill="#f4a8f9"/>
+  </g>
+  <g transform="translate(123 80) rotate(0)">
+    <ellipse rx="20" ry="10" fill="#9f25c9"/>
+    <ellipse cx="0" cy="-1" rx="13.600000000000001" ry="6.2" fill="#f7a7f6"/>
+  </g>
+  <g transform="translate(196 143) rotate(17)">
+    <ellipse rx="13" ry="7" fill="#8e2bca"/>
+    <ellipse cx="0" cy="-1" rx="8.84" ry="4.34" fill="#f8abf7"/>
+  </g>
+  <g transform="translate(69 246) rotate(-53)">
+    <ellipse rx="12" ry="7" fill="#8f27d4"/>
+    <ellipse cx="0" cy="-1" rx="8.16" ry="4.34" fill="#f3a4ef"/>
+  </g>
+  <g transform="translate(229 255) rotate(20)">
+    <ellipse rx="12" ry="7" fill="#772bd1"/>
+    <ellipse cx="0" cy="-1" rx="8.16" ry="4.34" fill="#e9a4ff"/>
+  </g>
+  <g transform="translate(174 420) rotate(-42)">
+    <ellipse rx="12" ry="7" fill="#6529d2"/>
+    <ellipse cx="0" cy="-1" rx="8.16" ry="4.34" fill="#dca5ff"/>
+  </g>
+  <g transform="translate(291 199) rotate(-30)">
+    <ellipse rx="13" ry="7" fill="#1858d6"/>
+    <ellipse cx="0" cy="-1" rx="8.84" ry="4.34" fill="#92e8ff"/>
+  </g>
+  <g transform="translate(316 95) rotate(-17)">
+    <ellipse rx="13" ry="8" fill="#1857d3"/>
+    <ellipse cx="0" cy="-1" rx="8.84" ry="4.96" fill="#9bebff"/>
+  </g>
+  <g transform="translate(408 33) rotate(12)">
+    <ellipse rx="18" ry="9" fill="#1258d6"/>
+    <ellipse cx="0" cy="-1" rx="12.24" ry="5.58" fill="#a1f4ff"/>
+  </g>
+  <g transform="translate(464 110) rotate(31)">
+    <ellipse rx="13" ry="7" fill="#086cbf"/>
+    <ellipse cx="0" cy="-1" rx="8.84" ry="4.34" fill="#a3efff"/>
+  </g>
+  <g transform="translate(468 216) rotate(61)">
+    <ellipse rx="14" ry="8" fill="#0867ce"/>
+    <ellipse cx="0" cy="-1" rx="9.520000000000001" ry="4.96" fill="#94edff"/>
+  </g>
+  <g transform="translate(387 313) rotate(28)">
+    <ellipse rx="5" ry="4" fill="#1763c9"/>
+    <ellipse cx="0" cy="-1" rx="3.4000000000000004" ry="2.48" fill="#83dfff"/>
+  </g>
+  <g transform="translate(325 471) rotate(37)">
+    <ellipse rx="11" ry="6" fill="#2456d6"/>
+    <ellipse cx="0" cy="-1" rx="7.48" ry="3.7199999999999998" fill="#83dfff"/>
+  </g>
+</svg>

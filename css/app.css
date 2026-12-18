@@ -50,7 +50,10 @@ h1{font-size:33px;font-weight:800;letter-spacing:-.06em;line-height:1}
 .wm{display:inline-block;white-space:nowrap;padding-top:6px}
 .wm .wa{background:linear-gradient(90deg,var(--brand-a),var(--brand-m));-webkit-background-clip:text;background-clip:text;color:transparent}
 .wm .wb{background:linear-gradient(90deg,var(--brand-n),var(--brand-b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.wm img{height:1.4em;width:auto;vertical-align:-.07em;margin:0 -.3em 0 -.26em;position:relative}
+/* v1.234: logo nova (arquivos em icons/logo-escuro.svg e logo-claro.svg), uma para cada tema */
+.wm{line-height:0;padding-top:4px}.wm img{height:46px;width:auto;display:block}.wm .wm-l{display:none}
+:root[data-theme="light"] .wm .wm-d{display:none}:root[data-theme="light"] .wm .wm-l{display:block}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .wm .wm-d{display:none}:root:not([data-theme="dark"]) .wm .wm-l{display:block}}
 .login .logo{width:72px;height:72px;border-radius:18px;justify-self:center}
 h2{font-size:19px;font-weight:800}
 h3{font-size:15px;font-weight:600;font-family:var(--body)}
