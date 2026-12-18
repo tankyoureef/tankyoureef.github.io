@@ -2213,6 +2213,14 @@ window.TY_I18N={
 "Acima do alvo, mas caindo na direção certa.":"Above target, but heading the right way.",
 "Abaixo do alvo, mas subindo na direção certa.":"Below target, but heading the right way.",
 "Abaixo do alvo e ainda caindo.":"Below target and still falling.",
-"Editar teste de {d}":"Edit test from {d}"
+"Editar teste de {d}":"Edit test from {d}",
+"Vai copiar para {t} ao salvar ✓":"Will copy to {t} on save ✓",
+"Vai copiar para todos ao salvar ✓":"Will copy to all on save ✓",
+"Copiar esta lista para…":"Copy this list to…",
+"Para qual aquário copiar":"Which tank to copy to",
+"Para qual aquário você quer copiar esta lista?":"Which tank do you want to copy this list to?",
+"Todos os meus outros aquários ({n})":"All my other tanks ({n})",
+"Ao salvar, {t} recebe esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá. Toque no botão de novo para cancelar.":"When you save, {t} gets this order, the hidden ones and your parameters. Parameters that only exist there stay there. Tap the button again to cancel.",
+"Toque no botão de novo para cancelar.":"Tap the button again to cancel."
 };
 if(window.i18nLate) i18nLate();

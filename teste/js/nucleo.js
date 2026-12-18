@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.246-teste";
+const APP_VERSION="v1.247-teste";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -787,7 +787,8 @@ const A = {
   plhide(el){ const g=S.pl; if(!g) return; const k=el.dataset.k; g.hidden=g.hidden.includes(k)?g.hidden.filter(x=>x!==k):g.hidden.concat(k); renderModal(); },
   pledit(el){ pfOpen(el.dataset.k,"plist"); },
   pladd(){ pfOpen(null,"plist"); },
-  plcopy(){ const g=S.pl; if(!g) return; if(g.copyAll){ g.copyAll=false; S.confirm={}; } else if(S.confirm.plcopy){ g.copyAll=true; S.confirm={}; } else S.confirm={plcopy:true}; renderModal(); },
+  plcopy(){ const g=S.pl; if(!g) return; if(g.copyTo){ g.copyTo=null; g.copyPick=false; } else g.copyPick=!g.copyPick; renderModal(); },
+  plcopyto(el){ const g=S.pl; if(!g) return; g.copyTo=el.dataset.id||null; g.copyPick=false; renderModal(); },
   plsave(){ plSave(); },
   pfback(){ if(!S.pf) return; const from=S.pf.from; S.pf=null; S.confirm={}; if(from==="chart"){ closeModalNow(); return; } S.modalKind="plist"; renderModal(); },
   pfdel(){ const f=S.pf, g=S.pl; if(!f||!g||!f.k) return; if(!S.confirm.pfdel){ pfRead(); S.confirm={pfdel:true}; renderModal(); return; }

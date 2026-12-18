@@ -663,16 +663,16 @@ function tFields(t){ const AP=allP(), shown=AP.filter(p=>!p.hid||t[p.k]!=null), 
     +(rest.length?`<div class="field wide"><button type="button" class="btn sm ghost" onclick="document.querySelectorAll('.t-hidf').forEach(e=>e.hidden=false);this.parentNode.remove()">${tt("Mostrar ocultos ({n})",{n:rest.length})}</button></div>`:""); }
 /* ---------- editar a lista de parâmetros do aquário (v1.182) ---------- */
 function plOpen(){ const t=curTank(); if(!t||S.ro) return; const c=pCfg(t);
-  S.pl={order:allP(t).map(p=>p.k), hidden:c.hidden.filter(k=>allP(t).some(p=>p.k===k)), custom:clone(c.custom), addOthers:[], copyAll:false};
+  S.pl={order:allP(t).map(p=>p.k), hidden:c.hidden.filter(k=>allP(t).some(p=>p.k===k)), custom:clone(c.custom), addOthers:[], copyTo:null, copyPick:false};
   S.pl.orig=JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom]); S.confirm={}; S.modalKind="plist"; renderModal(); }
-const plDirty=()=>!!S.pl&&(JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom])!==S.pl.orig||S.pl.copyAll||S.pl.addOthers.length>0);
+const plDirty=()=>!!S.pl&&(JSON.stringify([S.pl.order,S.pl.hidden,S.pl.custom])!==S.pl.orig||!!S.pl.copyTo||S.pl.addOthers.length>0);
 function plDef(k){ return PARAMS.find(p=>p.k===k)||(S.pl&&S.pl.custom.find(c=>c.k===k))||null; }
 function modalPList(){ const g=S.pl, t=curTank(); if(!g||!t) return "";
   const vis=g.order.filter(k=>plDef(k)), tot=vis.length;
   const rows=vis.map((k,n)=>{ const p=plDef(k); const mine=/^x_/.test(k), hid=g.hidden.includes(k), u=p.u==="ppm"||p.u==="dKH"||p.u==="°C"||p.u==="°F"||p.u==="ppt"||mine?p.u:"";
     return `<li class="pl-row${hid?" off":""}" data-k="${esc(k)}"><button type="button" class="pl-grip" data-k="${esc(k)}" aria-label="${tt("Mover {p}, posição {i} de {n}",{p:esc(p.l),i:n+1,n:tot})}" aria-describedby="pl-help">${IC_GRIP}</button><span class="pl-n">${esc(p.l)}${u?` <span class="muted small">· ${esc(u)}</span>`:""}${mine?` <span class="chip neutral">${tt("meu")}</span>`:""}${hid?` <span class="small muted">${tt("oculto")}</span>`:""}</span>
       <span class="pl-b"><button type="button" class="btn sm ghost" data-act="plhide" data-k="${esc(k)}" aria-pressed="${hid}">${hid?tt("Mostrar"):tt("Ocultar")}</button>${mine?`<button type="button" class="btn sm" data-act="pledit" data-k="${esc(k)}">${tt("Editar")}</button>`:""}</span></li>`; }).join("");
-  const others=(S.tanks||[]).filter(x=>x.id!==t.id).length;
+  const oth=(S.tanks||[]).filter(x=>x.id!==t.id), others=oth.length, cpT=g.copyTo&&g.copyTo!=="all"?oth.find(x=>x.id===g.copyTo):null, tn=x=>esc(x.name||tt("Sem nome"));
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${tt("Parâmetros do aquário")}">
     <div class="mhead"><h2>${tt("Parâmetros do aquário")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <div class="mbody">
@@ -680,8 +680,10 @@ function modalPList(){ const g=S.pl, t=curTank(); if(!g||!t) return "";
       <span id="pl-help" class="pl-sr">${tt("Com o teclado, use as setas para cima e para baixo para mover.")}</span><span id="pl-live" class="pl-sr" aria-live="polite"></span>
       <ul class="pl-list">${rows}</ul>
       <div class="toolbar" style="margin-top:10px"><button type="button" class="btn" data-act="pladd">${tt("+ Adicionar parâmetro")}</button>
-        ${others?`<button type="button" class="btn ghost" data-act="plcopy" aria-pressed="${g.copyAll}">${g.copyAll?tt("Vai copiar ao salvar ✓"):S.confirm.plcopy?tt("Toque de novo para confirmar"):tt("Copiar esta lista para os outros aquários")}</button>`:""}</div>
-      ${g.copyAll?`<p class="small muted">${ttn(others,"Ao salvar, o outro aquário recebe esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá.","Ao salvar, os outros {n} aquários recebem esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá.")}</p>`:""}
+        ${others?`<button type="button" class="btn ghost" data-act="plcopy" aria-expanded="${!!g.copyPick}" aria-pressed="${!!g.copyTo}">${g.copyTo?(cpT?tt("Vai copiar para {t} ao salvar ✓",{t:tn(cpT)}):tt("Vai copiar para todos ao salvar ✓")):tt("Copiar esta lista para…")}</button>`:""}</div>
+      ${g.copyPick&&!g.copyTo?`<div class="pl-copy" role="group" aria-label="${tt("Para qual aquário copiar")}"><p class="small muted">${tt("Para qual aquário você quer copiar esta lista?")}</p>
+        <div class="toolbar">${oth.map(x=>`<button type="button" class="btn sm" data-act="plcopyto" data-id="${esc(x.id)}">${tn(x)}</button>`).join("")}${others>1?`<button type="button" class="btn sm" data-act="plcopyto" data-id="all">${tt("Todos os meus outros aquários ({n})",{n:tNum(others)})}</button>`:""}</div></div>`:""}
+      ${g.copyTo?`<p class="small muted">${cpT?tt("Ao salvar, {t} recebe esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá. Toque no botão de novo para cancelar.",{t:tn(cpT)}):ttn(others,"Ao salvar, o outro aquário recebe esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá.","Ao salvar, os outros {n} aquários recebem esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá.")+(cpT?"":" "+tt("Toque no botão de novo para cancelar."))}</p>`:""}
       <p class="small muted">${tt("Os 10 parâmetros de sempre podem ser ocultados, mas não apagados nem renomeados. Os seus podem ser editados ou apagados no Editar.")}</p>
       <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="plsave" ${S.saving?"disabled":""}>${S.saving?tt("Salvando…"):tt("Salvar")}</button></div>
     </div></div></div>`; }
@@ -693,11 +695,11 @@ function plClean(g){ const keys=new Set(PARAMS.map(p=>p.k).concat(g.custom.map(c
 async function plSave(back){ const g=S.pl, t=curTank(); if(!g||!t||S.saving) return; S.saving=true; renderModal();
   try{ const mine=plClean(g); await tankPut(t,mine);
     const others=(S.tanks||[]).filter(x=>x.id!==t.id);
-    for(const o of others){ if(!g.copyAll&&!g.addOthers.length) break; const oc=pCfg(o); let custom=oc.custom.slice();
-      const put=def=>{ const i=custom.findIndex(c=>c.k===def.k); if(i<0) custom.push(clone(def)); else if(g.copyAll) custom[i]=clone(def); };
-      if(g.copyAll){ mine.custom.forEach(put); await tankPut(o,{custom,order:mine.order.length?mine.order.concat(custom.map(c=>c.k).filter(k=>!mine.order.includes(k))):[],hidden:mine.hidden.slice()}); }
+    for(const o of others){ const cp=!!g.copyTo&&(g.copyTo==="all"||g.copyTo===o.id); if(!cp&&!g.addOthers.length) continue; const oc=pCfg(o); let custom=oc.custom.slice();
+      const put=def=>{ const i=custom.findIndex(c=>c.k===def.k); if(i<0) custom.push(clone(def)); else if(cp) custom[i]=clone(def); };
+      if(cp){ mine.custom.forEach(put); await tankPut(o,{custom,order:mine.order.length?mine.order.concat(custom.map(c=>c.k).filter(k=>!mine.order.includes(k))):[],hidden:mine.hidden.slice()}); }
       else { g.addOthers.forEach(k=>{ const def=mine.custom.find(c=>c.k===k); if(def) put(def); }); await tankPut(o,Object.assign({},oc,{custom})); } }
-    await loadTanks(); S.saving=false; toast(g.copyAll?tt("Lista salva e copiada"):tt("Parâmetros salvos")); if(back==="test"){ S.pl=null; S.modalKind="test"; renderModal(); } else closeModalNow(); }
+    await loadTanks(); S.saving=false; if(g.copyTo&&window.tyUso) tyUso.ev("copiou_lista_param",g.copyTo==="all"?"todos":"um"); toast(g.copyTo?tt("Lista salva e copiada"):tt("Parâmetros salvos")); if(back==="test"){ S.pl=null; S.modalKind="test"; renderModal(); } else closeModalNow(); }
   catch(e){ S.saving=false; toast(errMsg(e),true); renderModal(); } }
 /* formulário de um parâmetro próprio (novo ou editar) */
 function pfOpen(k,from){ if(from==="chart"||!S.pl) plOpen(); const c=k&&S.pl.custom.find(x=>x.k===k);

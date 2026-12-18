@@ -1392,3 +1392,4 @@ html.onphoto .nt-ct{box-shadow:none}
 .charts.grid .chart .trend .th{font-size:13px}
 @media (max-width:380px){.perbar .seg.per button{padding:6px 9px}}
 .chart .tdot{cursor:pointer}
+.pl-copy{margin-top:10px}.pl-copy p{margin:0 0 6px}.pl-copy .toolbar{flex-wrap:wrap;gap:8px}

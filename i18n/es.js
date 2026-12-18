@@ -2213,6 +2213,14 @@ window.TY_I18N={
 "Acima do alvo, mas caindo na direção certa.":"Por encima del objetivo, pero bajando en la dirección correcta.",
 "Abaixo do alvo, mas subindo na direção certa.":"Por debajo del objetivo, pero subiendo en la dirección correcta.",
 "Abaixo do alvo e ainda caindo.":"Por debajo del objetivo y todavía bajando.",
-"Editar teste de {d}":"Editar prueba del {d}"
+"Editar teste de {d}":"Editar prueba del {d}",
+"Vai copiar para {t} ao salvar ✓":"Se copiará a {t} al guardar ✓",
+"Vai copiar para todos ao salvar ✓":"Se copiará a todos al guardar ✓",
+"Copiar esta lista para…":"Copiar esta lista a…",
+"Para qual aquário copiar":"A qué acuario copiar",
+"Para qual aquário você quer copiar esta lista?":"¿A qué acuario quieres copiar esta lista?",
+"Todos os meus outros aquários ({n})":"Todos mis otros acuarios ({n})",
+"Ao salvar, {t} recebe esta ordem, os ocultos e os seus parâmetros. Os parâmetros que só existem lá continuam lá. Toque no botão de novo para cancelar.":"Al guardar, {t} recibe este orden, los ocultos y tus parámetros. Los parámetros que solo existen allí se quedan allí. Toca el botón de nuevo para cancelar.",
+"Toque no botão de novo para cancelar.":"Toca el botón de nuevo para cancelar."
 };
 if(window.i18nLate) i18nLate();
