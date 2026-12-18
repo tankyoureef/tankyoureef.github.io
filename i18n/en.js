@@ -2146,6 +2146,20 @@ window.TY_I18N={
 "Desfazer importação":"Undo import",
 "{n} item apagado":"{n} item deleted",
 "{n} itens apagados":"{n} items deleted",
-"Sem conexão: dá para ver, mas não para importar agora.":"No connection: you can look, but you can't import right now."
+"Sem conexão: dá para ver, mas não para importar agora.":"No connection: you can look, but you can't import right now.",
+"{p} ficou abaixo do limite do teste ({v}) na última medição.":"{p} was below the test's detection limit ({v}) at the last reading.",
+"{p} ficou acima do máximo do teste ({v}) na última medição.":"{p} was above the test's maximum ({v}) at the last reading.",
+"Ainda são poucas medições para ver a tendência. Com mais alguns testes, ela aparece aqui.":"Not enough readings to show a trend yet. A few more tests and it'll show up here.",
+"{m} no mesmo dia":"{m} on the same day",
+"{m} em {d}":"{m} over {d}",
+"{p} ficou em zero ({s}).":"{p} stayed at zero ({s}).",
+"{p} ficou estável em {v}, dentro do alvo ({s}).":"{p} held steady at {v}, on target ({s}).",
+"{p} ficou estável em {v} ({s}).":"{p} held steady at {v} ({s}).",
+"{p} subiu de zero para {b} ({s}).":"{p} rose from zero to {b} ({s}).",
+"{p} caiu de {a} para zero ({s}).":"{p} fell from {a} to zero ({s}).",
+"{p} subiu de {a} para {b} ({s}).":"{p} rose from {a} to {b} ({s}).",
+"{p} caiu de {a} para {b} ({s}).":"{p} fell from {a} to {b} ({s}).",
+"Voltou para o alvo.":"Back on target.",
+"Saiu do alvo.":"Now off target."
 };
 if(window.i18nLate) i18nLate();

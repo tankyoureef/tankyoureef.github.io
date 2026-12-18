@@ -2146,6 +2146,20 @@ window.TY_I18N={
 "Desfazer importação":"Deshacer importación",
 "{n} item apagado":"{n} elemento borrado",
 "{n} itens apagados":"{n} elementos borrados",
-"Sem conexão: dá para ver, mas não para importar agora.":"Sin conexión: puedes ver, pero no importar ahora."
+"Sem conexão: dá para ver, mas não para importar agora.":"Sin conexión: puedes ver, pero no importar ahora.",
+"{p} ficou abaixo do limite do teste ({v}) na última medição.":"{p} quedó por debajo del límite de la prueba ({v}) en la última medición.",
+"{p} ficou acima do máximo do teste ({v}) na última medição.":"{p} quedó por encima del máximo de la prueba ({v}) en la última medición.",
+"Ainda são poucas medições para ver a tendência. Com mais alguns testes, ela aparece aqui.":"Todavía hay pocas mediciones para ver la tendencia. Con algunas pruebas más, aparecerá aquí.",
+"{m} no mesmo dia":"{m} el mismo día",
+"{m} em {d}":"{m} en {d}",
+"{p} ficou em zero ({s}).":"{p} se mantuvo en cero ({s}).",
+"{p} ficou estável em {v}, dentro do alvo ({s}).":"{p} se mantuvo estable en {v}, en el objetivo ({s}).",
+"{p} ficou estável em {v} ({s}).":"{p} se mantuvo estable en {v} ({s}).",
+"{p} subiu de zero para {b} ({s}).":"{p} subió de cero a {b} ({s}).",
+"{p} caiu de {a} para zero ({s}).":"{p} bajó de {a} a cero ({s}).",
+"{p} subiu de {a} para {b} ({s}).":"{p} subió de {a} a {b} ({s}).",
+"{p} caiu de {a} para {b} ({s}).":"{p} bajó de {a} a {b} ({s}).",
+"Voltou para o alvo.":"Volvió al objetivo.",
+"Saiu do alvo.":"Salió del objetivo."
 };
 if(window.i18nLate) i18nLate();

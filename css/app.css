@@ -1375,3 +1375,7 @@ html.onphoto .nt-ct{box-shadow:none}
 .onb-logo{width:96px;height:96px;border-radius:26px;display:block;margin:0 auto}
 .onb-lbi{display:flex;align-items:center;gap:10px}
 .onb-oi.sm{width:34px;height:34px;border-radius:10px}.onb-oi.sm .onb-svg{width:22px;height:22px}
+
+/* TY-013 tendência em frase */
+.chart .trend{margin:2px 0 0;font-size:13px;line-height:1.35;color:var(--ink)}
+.charts.grid .chart .trend{font-size:12px}

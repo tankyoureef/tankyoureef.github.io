@@ -325,6 +325,30 @@ function vPainel(){
   ${notes?`<section class="sec"><h2>${tt("Notas recentes")}</h2><div class="notes">${notes}</div></section>`:""}`;
 }
 
+/* TY-013: tendência em frase. Janela de 30 dias até a última medição; compara a primeira e a última, sem % e sem inventar causa. */
+function trendLine(p,pts){
+  if(!pts.length) return "";
+  const lt=pts[pts.length-1], u=p.u?" "+p.u:"", n0=v=>fmtP(p,v), nu=v=>fmtP(p,v)+u;
+  if(lt.q) return tt(lt.q==="<"?"{p} ficou abaixo do limite do teste ({v}) na última medição.":"{p} ficou acima do máximo do teste ({v}) na última medição.",{p:p.l,v:lt.q+nu(lt.v)});
+  const w=pts.filter(a=>!a.q&&lt.x-a.x<=30*864e5);
+  if(w.length<3) return tt("Ainda são poucas medições para ver a tendência. Com mais alguns testes, ela aparece aqui.");
+  const a=w[0], b=w[w.length-1], d=Math.round((b.x-a.x)/864e5), m=ttn(w.length,"{n} medição","{n} medições");
+  const s=d<1?tt("{m} no mesmo dia",{m}):tt("{m} em {d}",{m,d:ttn(d,"{n} dia","{n} dias")});
+  const ok=p.ok, inA=!!ok&&a.v>=ok[0]&&a.v<=ok[1], inB=!!ok&&b.v>=ok[0]&&b.v<=ok[1];
+  const tol=ok?(ok[1]-ok[0])*0.1:Math.max(Math.abs(a.v),Math.abs(b.v))*0.03;
+  if(n0(a.v)===n0(b.v)||Math.abs(b.v-a.v)<=tol){
+    if(a.v===0&&b.v===0) return tt("{p} ficou em zero ({s}).",{p:p.l,s});
+    return tt(inB?"{p} ficou estável em {v}, dentro do alvo ({s}).":"{p} ficou estável em {v} ({s}).",{p:p.l,v:nu(b.v),s});
+  }
+  const up=b.v>a.v;
+  let r = a.v===0 ? tt("{p} subiu de zero para {b} ({s}).",{p:p.l,b:nu(b.v),s})
+        : b.v===0 ? tt("{p} caiu de {a} para zero ({s}).",{p:p.l,a:n0(a.v),s})
+        : tt(up?"{p} subiu de {a} para {b} ({s}).":"{p} caiu de {a} para {b} ({s}).",{p:p.l,a:n0(a.v),b:nu(b.v),s});
+  if(ok&&!inA&&inB) r+=" "+tt("Voltou para o alvo.");
+  else if(ok&&inA&&!inB) r+=" "+tt("Saiu do alvo.");
+  return r;
+}
+
 function chartSVG(p, pts){
   if(!pts.length) return `<div class="nodata">${tt("Sem medições")}</div>`;
   const W=320,H=132,L=40,R=12,T=10,B=22;
@@ -366,6 +390,7 @@ function vParametros(){
       <span class="v num">${lt?esc((lt.q||"")+fmtP(p,lt.v)):"—"}</span></div>
       <div class="small muted">${p.ok?tt("alvo {a}",{a:`<span class="${p.custom?"tgc":""}">${esc(p.alvo)}</span>`}):tt("sem alvo")} · <span class="chip ${st==="none"?"neutral":st}">${st==="none"&&lt?tt("Sem alvo"):SLAB[st]}</span> · ${ttn(pts.length,"{n} medição","{n} medições")}</div>
       ${lt?`<div class="small">${agoLine(lt.date)}</div>`:""}
+      ${lt?`<p class="trend">${esc(trendLine(p,pts))}</p>`:""}
       ${chartSVG(p,pts)}</div>`; }).join("");
   const vis=PE(), order=pCfg(tankNow()).order.length?vis:["temp","ph","nh3","no2","no3","sg","kh","po4","ca","mg"].map(k=>vis.find(p=>p.k===k)).filter(Boolean).concat(vis.filter(p=>p.mine));
   const rows = ts.slice().reverse().map(t=>`<tr>
