@@ -555,7 +555,7 @@ span.price{color:var(--sec);font-weight:700}
 .tiles.stock .tile:last-child:nth-child(odd){grid-column:1/-1}
 .ago{font-size:11px;color:var(--muted);opacity:.9;display:block}.tile .ago{margin-top:2px}.chart .ago{margin-top:-2px}
 .tgc{color:var(--accent);font-weight:700}
-.tgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tgbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .modal.tgm{grid-template-rows:auto minmax(0,1fr);align-content:start}
 .tgm .mbody{display:flex;flex-direction:column;gap:16px;align-content:start;min-height:0}
 .tg-sec{display:grid;gap:8px}

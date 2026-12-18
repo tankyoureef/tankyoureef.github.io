@@ -1315,7 +1315,6 @@ window.TY_I18N={
 "{n} medições":"{n} readings",
 "Não subiu":"Not uploaded",
 "Esperando internet":"Waiting for internet",
-"Faixa azul = alvo. Ponto cheio = última medição, colorido pelo status.":"Blue band = target. Solid dot = latest reading, colored by status.",
 "Editar parâmetros":"Edit parameters",
 "Alvos do aquário: {n}":"Tank targets: {n}",
 "Alvos: {n} ›":"Targets: {n} ›",

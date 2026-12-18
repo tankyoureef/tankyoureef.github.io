@@ -376,8 +376,7 @@ function vParametros(){
   return `
   <section class="sec">
     <div class="sechead"><h2>${tt("Parâmetros")}</h2><div class="toolbar">${laySeg("parametros")}<button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
-    <div class="tgbar"><p class="small muted" style="margin:0">${tt("Faixa azul = alvo. Ponto cheio = última medição, colorido pelo status.")}</p>
-      <span class="toolbar"><button class="btn sm edit" data-act="plist">${tt("Editar parâmetros")}</button><button class="btn sm" data-act="tgpresets" aria-label="${tt("Alvos do aquário: {n}",{n:esc(tgName(curTank()))})}">${tt("Alvos: {n} ›",{n:esc(tgName(curTank()))})}</button></span></div>
+    <div class="tgbar"><span class="toolbar"><button class="btn sm edit" data-act="plist">${tt("Editar parâmetros")}</button><button class="btn sm" data-act="tgpresets" aria-label="${tt("Alvos do aquário: {n}",{n:esc(tgName(curTank()))})}">${tt("Alvos: {n} ›",{n:esc(tgName(curTank()))})}</button></span></div>
     <div class="charts ${lay("parametros")}">${charts}</div>
     ${nunca.length?`<button type="button" class="pmore" data-act="pmore" aria-expanded="${!!S.pMore}">${S.pMore?tt("Mostrar menos"):`${ttn(nunca.length,"Mostrar mais {n} parâmetro","Mostrar mais {n} parâmetros")} <span class="small muted">· ${tt("ainda sem medição")}</span>`}</button>`:""}
   </section>
