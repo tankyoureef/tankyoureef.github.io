@@ -1101,8 +1101,9 @@ html.dr-open,html.dr-open body{overflow:hidden}
 #hero img{position:absolute;left:0;top:var(--hOff);width:100%;height:var(--hImg);object-fit:cover;object-position:50% 50%;display:block;will-change:transform}
 #hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) var(--hOff),rgba(var(--hRGB),.86) calc(var(--hOff) + 8%),rgba(var(--hRGB),.55) calc(var(--hOff) + 24%),rgba(var(--hRGB),.18) calc(var(--hOff) + 40%),rgba(var(--hRGB),0) calc(var(--hOff) + 52%))}
 /* v1.241: no modo claro o cabeçalho fica sólido até o fim das abas e a foto aparece logo abaixo, sem a faixa cinza nem as sombras brancas no texto */
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) calc(var(--hOff) + 27%),rgba(var(--hRGB),.6) calc(var(--hOff) + 33%),rgba(var(--hRGB),0) calc(var(--hOff) + 42%))}}
-:root[data-theme="light"] #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) calc(var(--hOff) + 27%),rgba(var(--hRGB),.6) calc(var(--hOff) + 33%),rgba(var(--hRGB),0) calc(var(--hOff) + 42%))}
+/* v1.243: no modo claro o sólido vai só até o fim das abas (--hEnd) e a transição tem 16px, a pedido do Álvaro */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) var(--hEnd,calc(var(--hOff) + 27%)),rgba(var(--hRGB),0) calc(var(--hEnd,calc(var(--hOff) + 27%)) + 16px))}}
+:root[data-theme="light"] #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) var(--hEnd,calc(var(--hOff) + 27%)),rgba(var(--hRGB),0) calc(var(--hEnd,calc(var(--hOff) + 27%)) + 16px))}
 @media (min-width:900px){#hero{--hImg:clamp(300px,48vh,440px)}}
 html.has-hero header{background:transparent;border-bottom-color:transparent}
 html.has-hero header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--line);opacity:var(--hdrA,0);pointer-events:none}

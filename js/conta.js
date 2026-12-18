@@ -937,7 +937,7 @@ function heroSync(){ const h=$("#hero"); if(!h) return; const on=heroOn(), root=
   const was=!h.hidden; h.hidden=!on; root.classList.toggle("has-hero",on); if(!on) root.classList.remove("onphoto");
   heroLayout(); if(on&&!was) heroScroll(); }
 function heroLayout(){ const mn=document.querySelector("main"); if(!document.documentElement.classList.contains("has-hero")){ mn.style.marginTop=""; return; }
-  const hero=$("#hero"), br=document.querySelector("header .brand"); if(br) hero.style.setProperty("--hOff",Math.round(br.getBoundingClientRect().bottom+6)+"px");
+  const hero=$("#hero"), br=document.querySelector("header .brand"); if(br) hero.style.setProperty("--hOff",Math.round(br.getBoundingClientRect().bottom+6)+"px"); hero.style.setProperty("--hEnd",Math.round(document.querySelector("header").getBoundingClientRect().bottom)+"px");
   const H=hero.offsetHeight, hh=document.querySelector("header").offsetHeight; S.heroTop=Math.max(24,Math.round(H-24-hh)); mn.style.marginTop=S.heroTop+"px"; heroScroll(); }
 function heroScroll(){ const root=document.documentElement; if(!root.classList.contains("has-hero")) return; const h=$("#hero"), img=h.querySelector("img"), H=h.offsetHeight, y=Math.max(0,scrollY);
   h.style.opacity=String(Math.max(0,1-y/(H*.8)).toFixed(3));
