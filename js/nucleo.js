@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.248";
+const APP_VERSION="v1.249";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -515,8 +515,8 @@ function lastCards(){
 }
 /* ---------- compartilhamento por link (v1.161) ----------
    Dono: tabela shares (RLS só do dono). Visitante: função share_view(token) devolve só o aquário escolhido e as páginas marcadas (v1.176), sem valores pagos, preços e ex-habitantes. */
-const OFF_OK=new Set(["lang","rpfab","rpopen","rpclose","rpkind","rpfotox","rpaflt","newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore","tper"]);
-const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore","tper"]);
+const OFF_OK=new Set(["lang","rpfab","rpopen","rpclose","rpkind","rpfotox","rpaflt","newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore","tper","stabhow","stabgo"]);
+const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore","tper","stabhow","stabgo"]);
 
 function modalTest(){
   const P=!S.editTest&&S.testPre; const t=S.editTest||Object.assign({date:today(),time:"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
@@ -815,6 +815,8 @@ const A = {
     if(/habitantes$/.test(v)) return A.newcoral();
     location.hash=libHref(); },
   tper(el){ const v=el.dataset.v; S.tPer=v==="c"?"c":+v; if(S.tPer==="c"&&!S.tFrom){ S.tFrom=isoAdd(today(),-29); S.tTo=today(); } tPerSave(); if(window.tyUso) tyUso.ev("periodo_tendencia",String(v)); render(); },
+  stabhow(){ S.stabHow=!S.stabHow; if(S.stabHow&&window.tyUso) tyUso.ev("estabilidade_como"); render(); },
+  stabgo(el){ if(window.tyUso) tyUso.ev("estabilidade_param",el.dataset.k||""); const k=el.dataset.k||""; location.hash="#parametros"; setTimeout(()=>{ const c=document.getElementById("pc-"+k); if(c) c.scrollIntoView({block:"start",behavior:"smooth"}); },200); },
   pmore(){ S.pMore=!S.pMore; if(S.pMore&&window.tyUso) tyUso.ev("mostrar_mais","parametros"); render(); },
   newtest(){ S.editTest=null; S.testDirty=false; S.modalKind="test"; renderModal(); },
   rmtoggle(){ S.rmOpen=!S.rmOpen; try{ localStorage.setItem("ty-rm-open",S.rmOpen?"1":"0"); }catch(_){} render(); },

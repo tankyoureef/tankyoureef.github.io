@@ -290,12 +290,8 @@ function cvCard(o){ return `<div class="card cv-card">${o.t?`<b>${o.t}</b>`:""}<
 function vPainel(){
   if(S.onb&&S.onb.tid) return vOnb(); if(S.onbDone) return vOnbDone();
   const ts = sortedTests(); const last = lastTestRec();
-  /* Só o que pede atenção: parâmetros fora do alvo na última leitura (v1.110) */
-  const alerts = PE().map(p=>{ const t=latestFor(p); const st=t?status(p,t[p.k],(t.qual||{})[p.k]):"none"; return {p,t,st}; }).filter(x=>x.st==="warn"||x.st==="bad");
-  const dir=(p,v)=> v>p.ok[1]?tt("acima do alvo"):v<p.ok[0]?tt("abaixo do alvo"):"";
-  const alertHTML = alerts.length ? `<div class="pn-list">${alerts.map(({p,t,st})=>`<a class="card pn-al s-${st}"${S.ro&&!roView("parametros")?"":' href="#parametros"'}><span class="pn-n">${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</span><span class="pn-v num">${esc(fmtV(p,t))}</span><span class="pn-m"><span class="chip ${st}">${SLAB[st]}</span> ${dir(p,t[p.k])} · ${tt("alvo {a}",{a:esc(p.alvo)})}</span>${agoLine(t.date)}</a>`).join("")}</div>`
-    : (last ? `<div class="card pn-ok"><span class="pn-tick" aria-hidden="true">✓</span><div><b>${tt("Tudo no alvo")}</b><div class="small muted">${tt("Último teste {d}",{d:fmtDate(last.date)})}${agoTxt(last.date)?" · "+agoTxt(last.date):""}</div></div></div>`
-             : cvCard({p:tt("Registre seu primeiro teste e acompanhe a evolução do seu aquário."),b:tt("Registrar primeiro teste"),v:"painel_parametros"}));
+  /* v1.249: "Precisa de atenção" saiu do Painel; o que está fora do alvo aparece em "Vale acompanhar" (cartão Estabilidade). Sem teste: convite. */
+  const alertHTML = cvCard({p:tt("Registre seu primeiro teste e acompanhe a evolução do seu aquário."),b:tt("Registrar primeiro teste"),v:"painel_parametros"});
   const cnt=list=>{ const o={}; CATS.forEach(k=>o[k.k]=0); list.forEach(c=>{ const k=catOf(c); o[k.k]+=k.qty?qtyOf(c):1; }); return o; };
   const ch=cnt(S.corals), cw=cnt(S.wish||[]);
   const tot=Object.values(ch).reduce((a,b)=>a+b,0), totw=Object.values(cw).reduce((a,b)=>a+b,0);
@@ -313,7 +309,8 @@ function vPainel(){
   </section>
   ${onbCard2()}${tipCard()}${rmCard()}
   <section class="sec pn-two">${lastCards()}</section>
-  <section class="sec"><h2>${alerts.length?tt("Precisa de atenção"):tt("Parâmetros")}</h2>${alertHTML}</section>
+  ${stabHTML()}
+  ${last?"":`<section class="sec"><h2>${tt("Parâmetros")}</h2>${alertHTML}</section>`}
   <section class="sec">
     <div class="sechead"><h2>${tt("Habitantes")}</h2><span class="pn-tot num">${tot}</span></div>
     ${tot?`<div class="pn-cats">${cats}</div>`:cvCard({p:S.ro?tt("Nenhum habitante cadastrado ainda."):tt("Cadastre os animais que já estão no seu aquário."),b:tt("Adicionar habitante"),v:"painel_habitantes"})}
@@ -366,10 +363,10 @@ function tAnalyze(p,all,per){
   /* 2) detecção: amônia, nitrito e o que tiver limite do teste */
   const det=a=>!(a.q==="<"||a.v===0);
   if(ok&&ok[0]===0&&prevAll){
-    if(det(b)&&!det(prevAll)&&fb!=="in"){ R.h=tt("Detectado no teste mais recente. Vale confirmar com um novo teste."); R.ic="up"; R.s=tt("Antes: {a} · agora: {b}",{a:nq(prevAll),b:nq(b)}); return R; }
+    if(det(b)&&!det(prevAll)&&fb!=="in"){ R.d.flag="det"; R.h=tt("Detectado no teste mais recente. Vale confirmar com um novo teste."); R.ic="up"; R.s=tt("Antes: {a} · agora: {b}",{a:nq(prevAll),b:nq(b)}); return R; }
     if(!det(b)&&det(prevAll)){ R.h=tt("Não detectado no último teste."); R.ic="down"; R.s=tt("Antes: {a} · agora: {b}",{a:nq(prevAll),b:nq(b)}); return R; }
   }
-  if(b.q===">"){ R.h=tt("Acima do que o teste consegue medir. Confirme com um novo teste."); R.s=tt("Último: {v}",{v:nq(b)}); R.tone="warn"; return R; }
+  if(b.q===">"){ R.d.flag="over"; R.h=tt("Acima do que o teste consegue medir. Confirme com um novo teste."); R.s=tt("Último: {v}",{v:nq(b)}); R.tone="warn"; return R; }
   /* 3) um teste só no período */
   if(n===1){ R.d.conf="low";
     if(all.length===1){ R.h=tt("Primeiro registro! O próximo teste já mostra o caminho."); R.s=tt("1 teste até agora"); return R; }
@@ -399,7 +396,7 @@ function tAnalyze(p,all,per){
   /* mudança brusca no último teste vem antes de tudo */
   const pv=w[n-2], jump=val(b)-val(pv), diffs=Y.slice(1,-1).map((y,i)=>Math.abs(y-Y[i])).sort((x,y)=>x-y), typ=diffs.length?diffs[diffs.length>>1]:0;
   if(Math.abs(jump)>3*tol&&Math.abs(jump)>2.5*Math.max(typ,tol/2)&&(fb!=="in"||F(val(pv))!==fb)){
-    R.ic=jump>0?"up":"down"; R.tone="warn"; R.h=tt("Mudança grande desde o teste anterior. Confirme com um novo teste."); return R; }
+    R.d.flag="jump"; R.ic=jump>0?"up":"down"; R.tone="warn"; R.h=tt("Mudança grande desde o teste anterior. Confirme com um novo teste."); return R; }
   R.ic=osc?"osc":dir;
   if(osc){ R.h=fb==="in"?tt("Oscilando, mas dentro do alvo."):fb==="high"?tt("Oscilando e acima do alvo."):fb==="low"?tt("Oscilando e abaixo do alvo."):tt("Oscilando no período."); return R; }
   if(dir==="flat"){ R.h=fb==="in"?tt("Estável e no alvo. Seu aquário te agradece."):fb==="high"?tt("Estável, porém acima do alvo."):fb==="low"?tt("Estável, porém abaixo do alvo."):tt("Estável no período."); return R; }
@@ -417,6 +414,77 @@ window.tyTrend=tAnalyze;
 const T_IC={up:'<path d="M3 11l4-4 3 3 5-5M11 5h4v4"/>',down:'<path d="M3 5l4 4 3-3 5 5M11 11h4V7"/>',flat:'<path d="M3 8h12M11 4l4 4-4 4"/>',osc:'<path d="M2 9c2-5 3-5 5 0s3 5 5 0 3-5 4-2"/>'};
 function trendHTML(p,all,per){ const R=tAnalyze(p,all,per);
   return `<div class="trend"><p class="th">${esc(R.h)}</p><p class="ts small">${R.ic?`<svg class="ti ${R.tone}" viewBox="0 0 18 16" aria-hidden="true">${T_IC[R.ic]}</svg>`:""}<span>${esc(R.s)}</span></p></div>`; }
+
+/* v1.249 · TY-017: indicador de estabilidade do aquário, feito em cima de tAnalyze (mesmo período global das tendências).
+   Estável ≠ no alvo: o cartão mostra os dois separados. Só entra na conta o parâmetro com 3+ testes no período, em 3+ dias.
+   Com menos de 3 parâmetros prontos mostra "Conhecendo seu aquário" (nunca nota baixa). Alertas (detectado, mudança grande,
+   acima do kit) vêm primeiro e não são compensados por média. Fala dos parâmetros medidos, não da saúde dos animais.
+   window.tyStab() devolve o cálculo para o futuro indicador de saúde. */
+function tPts(p,ts){ return ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date, id:t.id})); }
+const STAB_MIN=3, STAB_PT={stable:1,back:.7,drift:.5,osc:.3,jump:0};
+function stabCalc(per){
+  per=per||tPer(); const ts=sortedTests(), rows=[];
+  PE().forEach(p=>{ const all=tPts(p,ts); if(!all.length) return; const R=tAnalyze(p,all,per), d=R.d;
+    const el=(d.conf==="ok"||d.conf==="fair")&&d.cons!=null;
+    const st=d.flag==="jump"?"jump":!el?null:d.cons==="osc"?"osc":d.dir==="flat"?"stable":d.evo==="closer"?"back":"drift";
+    const hist=all.length>=3&&(all[all.length-1].x-all[0].x)/864e5>=3;
+    const lt=all[all.length-1], ls=status(p,lt.v,lt.q);
+    rows.push({p,R,st,el,hist,n:d.n,fit:d.n?d.fit:null,flag:d.flag||null,lt,ls}); });
+  const E=rows.filter(r=>r.el), T=rows.filter(r=>r.p.ok&&r.n), out=T.filter(r=>r.fit==="high"||r.fit==="low");
+  const crit=rows.filter(r=>r.flag==="det"||r.flag==="jump"||r.flag==="over"), ready=E.length>=STAB_MIN;
+  const score=E.length?E.reduce((s,r)=>s+STAB_PT[r.st],0)/E.length:null;
+  /* nível pela parte dos parâmetros que mudaram (voltar ao alvo conta meia); alerta ou mudança para longe do alvo nunca deixa "Estável" */
+  const chg=E.reduce((s,r)=>s+(r.st==="stable"?0:r.st==="back"?.5:1),0), ratio=E.length?chg/E.length:0;
+  const away=E.some(r=>(r.st==="drift"||r.st==="osc")&&(r.fit==="high"||r.fit==="low"));
+  let level="know"; if(ready){ level=ratio<=.2?"stable":ratio<=.5?"some":"many"; if((crit.length||away)&&level==="stable") level="some"; }
+  const offT=r=>r.ls==="warn"||r.ls==="bad";
+  const rank=r=>r.flag==="det"||r.flag==="jump"||r.flag==="over"?0:offT(r)&&(r.st==="osc"||r.st==="drift")?1:r.ls==="bad"?2:offT(r)?3:r.st==="osc"?4:r.st==="drift"?5:9;
+  const watch=rows.filter(r=>rank(r)<9).sort((a,b)=>rank(a)-rank(b));
+  const nT=ts.filter(t=>t.date>=per.from&&t.date<=per.to&&PE().some(p=>t[p.k]!=null)).length;
+  return {per,rows,E,T,out,crit,ready,score,ratio,level,watch,nT,histReady:rows.filter(r=>r.hist).length>=STAB_MIN,
+    conf:!ready?"low":E.every(r=>r.R.d.conf==="ok")?"good":"fair",last:rows.length?Math.min(...rows.map(r=>r.R.d.rec)):null};
+}
+window.tyStab=stabCalc;
+const STAB_LV={stable:tt("Estável"),some:tt("Algumas variações"),many:tt("Muitas variações"),know:tt("Conhecendo seu aquário")};
+function stabHTML(){
+  if(!lastTestRec()) return "";
+  const C=stabCalc(), per=C.per, ps=tPerTxt(per), N=C.out.length, nm=r=>esc(r.p.l);
+  const chg=C.E.filter(r=>r.st!=="stable");
+  let h;
+  const c0=C.crit[0];
+  if(c0) h=c0.flag==="jump"?tt("Mudança grande em {p}. Confirme com um novo teste.",{p:nm(c0)})
+    :c0.flag==="det"?tt("{p} apareceu no último teste. Vale confirmar com um novo teste.",{p:nm(c0)})
+    :tt("{p} passou do que o teste consegue medir. Confirme com um novo teste.",{p:nm(c0)});
+  else if(C.level==="know"){ const need=tt("A estabilidade aparece quando 3 parâmetros tiverem pelo menos 3 testes, em dias diferentes, {p}.",{p:ps}); h=C.nT?need:tt("Nenhum teste {p}.",{p:ps})+" "+need; }
+  else if(C.level==="stable") h=N?ttn(N,"Sem grandes mudanças, mas {n} parâmetro está fora do alvo.","Sem grandes mudanças, mas {n} parâmetros estão fora do alvo."):tt("Tudo no alvo. Seu aquário te agradece.");
+  else if(C.level==="some") h=N?ttn(N,"Há mudanças no período, e {n} parâmetro está fora do alvo.","Há mudanças no período, e {n} parâmetros estão fora do alvo.")
+    :chg.length===1?tt("{p} mudou no período, mas tudo segue no alvo.",{p:nm(chg[0])}):ttn(chg.length,"{n} parâmetro mudou no período, mas tudo segue no alvo.","{n} parâmetros mudaram no período, mas tudo segue no alvo.");
+  else h=tt("Vários parâmetros mudaram. Antes de corrigir, confirme com novos testes.");
+  /* v1.249c: por parâmetro, só o número leva a cor do status (como nos gráficos) e a seta mostra a direção; sem régua nem borda */
+  const cell=(l,v)=>`<div><span class="small muted">${l}</span><b class="num">${v}</b></div>`;
+  const comp=(C.ready?cell(tt("Estáveis"),tt("{a} de {b}",{a:tNum(C.E.filter(r=>r.st==="stable").length),b:tNum(C.E.length)})):"")
+    +(C.T.length?cell(tt("No alvo"),tt("{a} de {b}",{a:tNum(C.T.length-N),b:tNum(C.T.length)})):"");
+  const goP=!S.ro||roView("parametros");
+  const watch=C.watch.slice(0,6).map(r=>{ const ic=r.R.ic&&T_IC[r.R.ic]?`<svg class="ti" viewBox="0 0 18 16" aria-hidden="true">${T_IC[r.R.ic]}</svg>`:"";
+    const inner=`<span class="sw-n">${esc(r.p.l)}</span><span class="sw-v num">${ic}<b class="s-${r.ls}">${esc((r.lt.q||"")+fmtP(r.p,r.lt.v))}</b>${r.p.u?` <span class="small muted">${esc(r.p.u)}</span>`:""}</span><span class="sw-h">${esc(r.R.h)}${r.p.ok?` <span class="sw-a">· ${tt("alvo {a}",{a:esc(r.p.alvo)})}</span>`:""}</span>`;
+    return goP?`<button type="button" class="sw-r" data-act="stabgo" data-k="${r.p.k}">${inner}</button>`:`<div class="sw-r">${inner}</div>`; }).join("");
+  const wider=!C.ready&&C.histReady&&per.k!==90&&per.k!=="c";
+  const pb=(k,l)=>`<button type="button" data-act="tper" data-v="${k}" aria-pressed="${String(S.tPer)===String(k)}">${l}</button>`;
+  const cf=C.ready?(C.conf==="good"?tt("confiança boa"):tt("confiança média")):"";
+  const sec=(C.nT?[ttn(C.nT,"{n} teste","{n} testes")+" "+ps]:[]).concat(cf?[cf]:[]); if(C.last!=null&&C.last>14) sec.push(ttn(C.last,"último há {n} dia","último há {n} dias"));
+  return `<section class="sec">
+    <div class="sechead"><h2>${tt("Estabilidade")}</h2><div class="seg per sm" role="group" aria-label="${tt("Período das tendências")}">${pb(7,tt("7 dias"))}${pb(30,tt("30 dias"))}${pb(90,tt("90 dias"))}</div></div>
+    <div class="card stab lv-${C.level}${c0?" crit":""}">
+      <b class="st-lv">${STAB_LV[C.level]}</b>
+      <p class="st-h">${h}</p>
+      ${comp?`<div class="st-comp">${comp}</div>`:""}
+      ${watch?`<div class="st-w"><span class="small muted">${tt("Vale acompanhar")}</span>${watch}</div>`:""}
+      ${wider?`<div class="st-more small"><span>${tt("Seu histórico tem mais testes do que este período.")}</span><button type="button" class="btn sm" data-act="tper" data-v="90">${tt("Analisar 90 dias")}</button></div>`:""}
+      ${sec.length?`<p class="small muted st-s">${esc(sec.join(" · "))}</p>`:""}
+      <button type="button" class="st-how small" data-act="stabhow" aria-expanded="${!!S.stabHow}">${tt("Como funciona")} ${S.stabHow?"▴":"▾"}</button>
+      ${S.stabHow?`<div class="st-hx small"><p>${tt("Entram na conta os parâmetros com pelo menos 3 testes no período, em dias diferentes. Com menos de 3 parâmetros assim, ainda estou conhecendo seu aquário.")}</p><p>${tt("Estável é quando não há subida, queda ou oscilação maior que a precisão do teste. Estar estável não é o mesmo que estar no alvo, por isso os dois aparecem separados.")}</p><p>${tt("Mudanças grandes e amônia ou nitrito detectados aparecem primeiro e não são compensados pelos outros parâmetros.")}</p><p>${tt("Isso fala dos parâmetros medidos, não da saúde dos animais. Não precisa testar mais vezes só para melhorar o indicador.")}</p></div>`:""}
+    </div></section>`;
+}
 
 function chartSVG(p, pts, rng){
   if(!pts.length) return `<div class="nodata">${rng?tt("Sem testes neste período"):tt("Sem medições")}</div>`;
@@ -452,13 +520,13 @@ function vParametros(){
     ${cvCard({t:tt("Nenhum teste ainda"),p:S.ro?tt("Nenhum teste registrado ainda."):tt("Registre seu primeiro teste e acompanhe a evolução do seu aquário."),b:tt("Registrar primeiro teste"),pri:1,v:"parametros"})}
   </section>`;
   /* v-núcleo: gráficos só dos parâmetros já medidos (e dos criados por você); o resto fica em "Mostrar mais" */
-  const ptsOf=p=>ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date, id:t.id}));
+  const ptsOf=p=>tPts(p,ts);
   const nunca=PE().filter(p=>!p.mine&&!ptsOf(p).length);
   const per=tPer(), rng=[Date.parse(per.from+"T00:00:00"),Date.parse(per.to+"T23:59:59")];
   const charts = PE().filter(p=>S.pMore||!nunca.includes(p)).map(p=>{
     const pts = ptsOf(p), wp=pts.filter(a=>a.date>=per.from&&a.date<=per.to);
     const lt=pts[pts.length-1]; const st=lt?status(p,lt.v,lt.q):"none";
-    return `<div class="card chart"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="${p.mine?tt("Editar {p}",{p:esc(p.l)}):tt("Editar alvo de {p}",{p:esc(p.l)})}" title="${p.mine?tt("Editar parâmetro"):tt("Editar alvo")}">${IC_DOTS}</button><div class="top"><h3>${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</h3>
+    return `<div class="card chart" id="pc-${p.k}"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="${p.mine?tt("Editar {p}",{p:esc(p.l)}):tt("Editar alvo de {p}",{p:esc(p.l)})}" title="${p.mine?tt("Editar parâmetro"):tt("Editar alvo")}">${IC_DOTS}</button><div class="top"><h3>${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</h3>
       <span class="v num">${lt?esc((lt.q||"")+fmtP(p,lt.v)):"—"}</span></div>
       <div class="small muted">${p.ok?tt("alvo {a}",{a:`<span class="${p.custom?"tgc":""}">${esc(p.alvo)}</span>`}):tt("sem alvo")} · <span class="chip ${st==="none"?"neutral":st}">${st==="none"&&lt?tt("Sem alvo"):SLAB[st]}</span></div>
       ${lt?`<div class="small">${agoLine(lt.date)}</div>`:""}
