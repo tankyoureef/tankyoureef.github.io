@@ -4,7 +4,7 @@
    Os textos legais ficam aqui em pt, en e es (não passam pela função de tradução: cada idioma tem o texto inteiro). Mini-formato de cada linha:
    "## " título de seção, "- " item de lista, resto parágrafo. {RESP}, {MAIL} e {DATA} são trocados na hora de mostrar.
    A exclusão chama a função delete-account (supabase/functions/delete-account.ts), que confere a senha de novo e apaga tudo na hora. */
-const LG_RESP=""; /* nome completo do responsável pelo app: preencher antes de publicar */
+const LG_RESP="Álvaro de Souza"; /* nome completo do responsável pelo app: preencher antes de publicar */
 const LG_MAIL="tankyoureefapp@gmail.com";
 const LG_DATA={pt:"18 de dezembro de 2026",en:"December 18, 2026",es:"18 de diciembre de 2026"};
 const LG_WORD={pt:"EXCLUIR",en:"DELETE",es:"ELIMINAR"};
