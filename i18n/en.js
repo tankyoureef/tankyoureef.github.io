@@ -2212,6 +2212,7 @@ window.TY_I18N={
 "Acima do alvo e ainda subindo.":"Above target and still rising.",
 "Acima do alvo, mas caindo na direção certa.":"Above target, but heading the right way.",
 "Abaixo do alvo, mas subindo na direção certa.":"Below target, but heading the right way.",
-"Abaixo do alvo e ainda caindo.":"Below target and still falling."
+"Abaixo do alvo e ainda caindo.":"Below target and still falling.",
+"Editar teste de {d}":"Edit test from {d}"
 };
 if(window.i18nLate) i18nLate();

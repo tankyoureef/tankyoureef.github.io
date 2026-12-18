@@ -1391,3 +1391,4 @@ html.onphoto .nt-ct{box-shadow:none}
 .chart .trend .ti.ok{stroke:var(--ok)}.chart .trend .ti.warn{stroke:var(--warn)}
 .charts.grid .chart .trend .th{font-size:13px}
 @media (max-width:380px){.perbar .seg.per button{padding:6px 9px}}
+.chart .tdot{cursor:pointer}

@@ -435,7 +435,9 @@ function chartSVG(p, pts, rng){
   const path=pts.map((a,i)=>(i?"L":"M")+sx(a.x).toFixed(1)+" "+sy(a.v).toFixed(1)).join(" ");
   g+=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`;
   pts.forEach((a,i)=>{ const st=status(p,a.v,a.q); const last=i===pts.length-1; const col=st==="ok"?"var(--ok)":st==="warn"?"var(--warn-fill)":st==="none"?"var(--accent)":"var(--bad)";
-    g+=`<circle cx="${sx(a.x).toFixed(1)}" cy="${sy(a.v).toFixed(1)}" r="${last?4.5:2.8}" fill="${last?col:"var(--surface)"}" stroke="${col}" stroke-width="1.6"><title>${fmtDate(a.date)}: ${esc((a.q||"")+fmtP(p,a.v))}</title></circle>`; });
+    const dot=`<circle cx="${sx(a.x).toFixed(1)}" cy="${sy(a.v).toFixed(1)}" r="${last?4.5:2.8}" fill="${last?col:"var(--surface)"}" stroke="${col}" stroke-width="1.6"><title>${fmtDate(a.date)}: ${esc((a.q||"")+fmtP(p,a.v))}</title></circle>`;
+    /* v1.246: sem a tabela de histórico, tocar num ponto abre o teste para editar */
+    g+=a.id&&!S.ro?`<g class="tdot" data-act="edittest" data-id="${esc(a.id)}" role="button" aria-label="${tt("Editar teste de {d}",{d:fmtDate(a.date)})}"><circle cx="${sx(a.x).toFixed(1)}" cy="${sy(a.v).toFixed(1)}" r="11" fill="transparent"/>${dot}</g>`:dot; });
   const d0=new Date(pts[0].x), d1=new Date(pts[pts.length-1].x); const ds=d=>tDate(d.toISOString().slice(0,10),true);
   g+=`<text x="${sx(pts[0].x).toFixed(1)}" y="${H-6}" text-anchor="${pts.length>1?"start":"middle"}">${ds(d0)}</text>`;
   if(pts.length>1) g+=`<text x="${sx(pts[pts.length-1].x).toFixed(1)}" y="${H-6}" text-anchor="end">${ds(d1)}</text>`;
@@ -450,7 +452,7 @@ function vParametros(){
     ${cvCard({t:tt("Nenhum teste ainda"),p:S.ro?tt("Nenhum teste registrado ainda."):tt("Registre seu primeiro teste e acompanhe a evolução do seu aquário."),b:tt("Registrar primeiro teste"),pri:1,v:"parametros"})}
   </section>`;
   /* v-núcleo: gráficos só dos parâmetros já medidos (e dos criados por você); o resto fica em "Mostrar mais" */
-  const ptsOf=p=>ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date}));
+  const ptsOf=p=>ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date, id:t.id}));
   const nunca=PE().filter(p=>!p.mine&&!ptsOf(p).length);
   const per=tPer(), rng=[Date.parse(per.from+"T00:00:00"),Date.parse(per.to+"T23:59:59")];
   const charts = PE().filter(p=>S.pMore||!nunca.includes(p)).map(p=>{
@@ -462,12 +464,6 @@ function vParametros(){
       ${lt?`<div class="small">${agoLine(lt.date)}</div>`:""}
       ${lt?trendHTML(p,pts,per):""}
       ${lt?chartSVG(p,wp,rng):chartSVG(p,pts)}</div>`; }).join("");
-  const vis=PE(), order=pCfg(tankNow()).order.length?vis:["temp","ph","nh3","no2","no3","sg","kh","po4","ca","mg"].map(k=>vis.find(p=>p.k===k)).filter(Boolean).concat(vis.filter(p=>p.mine));
-  const rows = ts.slice().reverse().map(t=>`<tr>
-     <td class="n">${fmtDate(t.date)}${dayN(t.date)!=null?`<div class="muted small">${tt("dia {n}",{n:dayN(t.date)})}</div>`:""}</td><td class="n">${esc(t.time||"")}</td>
-     ${order.map(p=>{const st=status(p,t[p.k],(t.qual||{})[p.k]); return `<td class="n ${st!=="none"?"c-"+st:""}">${t[p.k]!=null?esc(fmtV(p,t)):""}</td>`;}).join("")}
-     <td class="obs">${t._pend?`<span class="chip pendchip">${t._err?tt("Não subiu"):tt("Esperando internet")}</span> `:""}${t.tpa?`<span class="chip neutral">${tt("TPA · {v}",{v:esc(volTxt(t.tpaL))})}</span> `:""}${esc(t.obs||"")}</td>
-     <td class="edit${t._pend?" pend":""}"><button class="btn sm ghost" data-act="edittest" data-id="${esc(t.id)}">${tt("Editar")}</button></td></tr>`).join("");
   return `
   <section class="sec">
     <div class="sechead"><h2>${tt("Parâmetros")}</h2><div class="toolbar">${laySeg("parametros")}<button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
@@ -475,11 +471,6 @@ function vParametros(){
     ${perBar()}
     <div class="charts ${lay("parametros")}">${charts}</div>
     ${nunca.length?`<button type="button" class="pmore" data-act="pmore" aria-expanded="${!!S.pMore}">${S.pMore?tt("Mostrar menos"):`${ttn(nunca.length,"Mostrar mais {n} parâmetro","Mostrar mais {n} parâmetros")} <span class="small muted">· ${tt("ainda sem medição")}</span>`}</button>`:""}
-  </section>
-  <section class="sec">
-    <h2>${tt("Histórico de testes")}</h2>
-    <div class="card tablewrap"><table><thead><tr><th>${tt("Data")}</th><th>${tt("Hora")}</th>${order.map(p=>`<th${p.mine?` title="${esc(p.l)}${p.u?" ("+esc(p.u)+")":""}"`:""}>${p.k==="nh3"?"NH₃":p.k==="no2"?"NO₂":p.k==="no3"?"NO₃":p.k==="po4"?"PO₄":esc(p.mine?(p.s||p.l):p.l)}</th>`).join("")}<th>${tt("Obs")}</th><th class="edit"></th></tr></thead>
-    <tbody>${rows||`<tr><td colspan="${order.length+4}" class="muted">${tt("Nenhum teste registrado.")}</td></tr>`}</tbody></table></div>
   </section>`;
 }
 
