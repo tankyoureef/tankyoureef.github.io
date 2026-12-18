@@ -1255,7 +1255,7 @@ function orSVG(d,mode,vb,dw){ const O=window.SPORIG, u=vb[2]/(dw||280), id="orG"
   return `<defs><radialGradient id="${id}"><stop offset="0" class="or-gs" stop-opacity=".5"/><stop offset="1" class="or-gs" stop-opacity="0"/></radialGradient></defs><path class="or-land" d="${O.land}"/><g>${glow}</g>${dots}${extra}${hits}<g class="or-tipg"></g>`; }
 /* caixa "De onde vem" da ficha (biblioteca e animal do aquário) */
 function orBox(c){ if(!orKey(c)) return "";
-  if(!window.SPORIG){ orLoad().then(ok=>{ const el=document.querySelector('#modal [data-orwait]'); if(el) el.outerHTML=ok?orBox(c):""; }); return `<div class="card or-card" data-orwait><h3 class="rs-h">${tt("De onde vem")}</h3><p class="small muted">${tt("Carregando o mapa…")}</p></div>`; }
+  if(!window.SPORIG){ orLoad().then(ok=>{ const el=document.querySelector('#modal [data-orwait]'); if(el) el.outerHTML=ok?orBox(c):""; }); return `<div class="card or-card" data-orwait><h3 class="rs-h">${tt("De onde vem")}</h3>${tyLoader(tt("Carregando o mapa…"),44)}</div>`; }
   const d=orData(c); if(!d) return orKey(c).includes(" ")?`<div class="card or-card"><h3 class="rs-h">${tt("De onde vem")}</h3><p class="small muted">${tt("Ainda sem registros de onde esta espécie vive na natureza.")}</p></div>`:"";
   const vb=orBBox(d.pts,1.6,60);
   return `<div class="card or-card"><div class="or-h"><h3 class="rs-h">${tt("De onde vem")}</h3><button type="button" class="rs-mapbtn" data-act="orabrir" data-sp="${esc(c.species||"")}" data-nm="${esc(c.name||"")}" data-g="${esc(c.group||"")}">${rsI("map")}${tt("Abrir mapa")}</button></div>

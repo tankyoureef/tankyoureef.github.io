@@ -88,7 +88,7 @@ function vReportes(){ const P=S.rpa||{}; if(!P.list&&!P.busy&&!P.err) setTimeout
   const top=`<div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Reportes")}</h2><button class="btn sm" type="button" data-act="rparefresh" style="margin-left:auto">${tt("Atualizar")}</button></div>`;
   if(!(window.tyUso&&tyUso.isAdmin())) return `<section class="sec acct">${top}<p class="small muted">${tt("Esta página é só para quem cuida do app.")}</p></section>`;
   if(P.err) return `<section class="sec acct">${top}<p class="small rp-err">${esc(P.err)}</p></section>`;
-  if(!P.list) return `<section class="sec acct">${top}<p class="small muted">${tt("Carregando…")}</p></section>`;
+  if(!P.list) return `<section class="sec acct">${top}${tyLoader()}</section>`;
   const nNovo=P.list.filter(r=>r.status!=="resolvido").length, flt=P.flt||"novo";
   const list=P.list.filter(r=>flt==="todos"||(flt==="novo"?r.status!=="resolvido":r.status==="resolvido"));
   const seg=(k,l)=>`<button type="button" data-act="rpaflt" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`;

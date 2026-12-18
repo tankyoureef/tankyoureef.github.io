@@ -154,7 +154,7 @@ function trashCard(){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.bus
       <span class="small muted">${tt("Fotos removidas ficam aqui por {n} dias e podem voltar para a galeria. Depois disso, ainda ficam no backup.",{n:TRASH_DAYS})}</span></div>`; }
 function trashKind(r){ return r.kind==="tank"?tt("Foto do aquário"):r.kind==="tank_deleted"?tt("Aquário excluído"):tt("Galeria"); }
 function vLixeira(){ const T=S.trash||(S.trash={rows:[]}); if(!T.loaded&&!T.busy) setTimeout(()=>trashLoad(T),0);
-  const body=!T.loaded?`<p class="small muted">${tt("Carregando…")}</p>`:T.err?`<p class="small">${esc(T.err)}</p>`:!T.rows.length?`<p class="small muted">${tt("A lixeira está vazia.")}</p>`:
+  const body=!T.loaded?tyLoader():T.err?`<p class="small">${esc(T.err)}</p>`:!T.rows.length?`<p class="small muted">${tt("A lixeira está vazia.")}</p>`:
     `<div class="tr-list">${T.rows.map(r=>{ const left=trashLeft(r);
       return `<div class="tr-it"><img src="${esc(imgURL(r.path))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
         <div class="tr-tx"><div class="tr-nm">${esc(r.ref_name||tt("Sem nome"))}</div>
@@ -214,7 +214,7 @@ function vShare(){ const H=S.shr=S.shr||{pages:["parametros","habitantes"],dur:"
   const chip=(act,k,l,on)=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
   const tname=id=>{ const t=S.tanks.find(x=>x.id===id); return t?t.name:tt("Aquário"); };
   const L=H.list;
-  const rows=!L?`<span class="small muted">${tt("Carregando…")}</span>`:!L.length?`<div class="empty-state small muted">${tt("Nenhum link ativo.")}</div>`:L.map(r=>{ const u=shareURL(r.token), arm=S.confirm["sh"+r.id];
+  const rows=!L?tyLoader():!L.length?`<div class="empty-state small muted">${tt("Nenhum link ativo.")}</div>`:L.map(r=>{ const u=shareURL(r.token), arm=S.confirm["sh"+r.id];
     const head=`<div><b>${esc(tname(r.tank_id))}</b> · ${esc(shPagesLabel(shPagesOf(r)))}<div class="small muted">${r.expires_at?tt("Até {d}",{d:fmtDT(r.expires_at)}):tt("Permanente")}${r.created_by&&r.created_by!==myUid()?" · "+tt("criado por {n}",{n:esc(cvName(r.created_by))}):""}</div><div class="shurl num">${esc(u)}</div></div>`;
     if(H.ed&&H.ed.id===r.id) return `<div class="shrow sh-ed">${head}${shEditBox(r,minD,chip)}</div>`;
     return `<div class="shrow">${head}
@@ -287,7 +287,7 @@ function logEntry(e,showName){ const dt=new Date(e.at); const hh=tTime(dt); cons
 function logList(rows,showName){ let out="",day=""; const td=new Date().toDateString(), yd=new Date(Date.now()-864e5).toDateString();
   for(const e of rows){ const d=new Date(e.at), ds=d.toDateString(); if(ds!==day){ day=ds; out+=`<h3 class="lg-day">${ds===td?tt("Hoje"):ds===yd?tt("Ontem"):esc(tDate(e.at,false,{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"}))}</h3>`; } out+=logEntry(e,showName); }
   return out; }
-function logBody(L){ const main=L===S.log; if(L.err) return `<div class="card empty-state small">${esc(L.err)}</div>`; if(!L.loaded) return `<div class="small muted">${tt("Carregando…")}</div>`;
+function logBody(L){ const main=L===S.log; if(L.err) return `<div class="card empty-state small">${esc(L.err)}</div>`; if(!L.loaded) return tyLoader();
   if(!L.rows.length) return `<div class="card empty-state small">${main&&(L.ent||L.q)?tt("Nenhum registro com esse filtro."):tt("Nenhuma alteração registrada ainda. O log começou a valer na versão v1.53.")}</div>`;
   return logList(L.rows,main)+(L.done?"":`<button class="btn sm" data-act="logmore" data-w="${main?"":"c"}">${L.busy?tt("Carregando…"):tt("Carregar mais")}</button>`); }
 function logPaint(L){ const el=L===S.log?$("#log-list"):$("#lg-sheet"); if(el) el.innerHTML=logBody(L); }
@@ -697,7 +697,7 @@ function cvRow(r){ const st=CV_ST[r.status]||["",""], go=cvCanManage(r);
 function vConvidados(){ const C=S.cv=S.cv||{}; if(!C.list&&!C.loading) setTimeout(loadMembers,0);
   const me=myUid(), L=C.list;
   const head=`<div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Convidar aquarista")}</h2></div>`;
-  if(!L) return `<section class="sec acct">${head}<span class="small muted">${tt("Carregando…")}</span></section>`;
+  if(!L) return `<section class="sec acct">${head}${tyLoader()}</section>`;
   const owners=cvOwners();
   const secs=owners.map(oid=>{ const rows=L.filter(r=>r.owner_id===oid&&r.member_id!==me);
     const title=oid===me?tt("Pessoas que cuidam dos meus aquários"):tt("Na conta de {n}",{n:esc(ownerLabel(oid))});
@@ -743,7 +743,7 @@ function vConvidar(){ const F=cvForm(), owners=cvOwners(), sc=cvScope(F.owner);
   </section>`; }
 function vConvidado(){ const r=cvList().find(x=>x.id===S.cvId);
   const head=t=>`<div class="lg-top"><a class="btn sm ghost" href="#convidados" aria-label="${tt("Voltar para Convidar aquarista")}">←</a><h2>${t}</h2></div>`;
-  if(!r){ if(!S.cv||!S.cv.list) { if(!S.cv||!S.cv.loading) setTimeout(loadMembers,0); return `<section class="sec acct">${head(tt("Convidado"))}<span class="small muted">${tt("Carregando…")}</span></section>`; }
+  if(!r){ if(!S.cv||!S.cv.list) { if(!S.cv||!S.cv.loading) setTimeout(loadMembers,0); return `<section class="sec acct">${head(tt("Convidado"))}${tyLoader()}</section>`; }
     return `<section class="sec acct">${head(tt("Convidado"))}<div class="card"><span class="small muted">${tt("Este convite não existe mais.")}</span></div></section>`; }
   if(!cvCanManage(r)) return `<section class="sec acct">${head(esc(r.nome||r.email))}<div class="card"><span class="small muted">${tt("Só quem fez este convite, ou o dono dos aquários, pode mudar este acesso.")}</span></div></section>`;
   const E=S.cved&&S.cved.id===r.id?S.cved:(S.cved={id:r.id,owner:r.owner_id,all:!!r.all_tanks,tanks:(r.tank_ids||[]).slice(),busy:false});
