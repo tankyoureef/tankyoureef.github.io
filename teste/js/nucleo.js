@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.229-teste";
+const APP_VERSION="v1.230-teste";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -472,7 +472,7 @@ function lastCards(){
 }
 /* ---------- compartilhamento por link (v1.161) ----------
    Dono: tabela shares (RLS só do dono). Visitante: função share_view(token) devolve só o aquário escolhido e as páginas marcadas (v1.176), sem valores pagos, preços e ex-habitantes. */
-const OFF_OK=new Set(["lang","newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore"]);
+const OFF_OK=new Set(["lang","rpfab","rpopen","rpclose","rpkind","rpfotox","rpaflt","newtest","edittest","deltest","usostats","rmtoggle","rmtab","rmedit","light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","carprev","carnext","gocat","rsflt","theme","exportar","signout","tptoggle","tpselect","gowish","exf","bgclose","convite","pmore"]);
 const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore"]);
 
 function modalTest(){
@@ -551,7 +551,7 @@ function edUnderSync(){ const u=$("#modalUnder"); if(!u) return; const want=S.mo
   if(!want){ if(u.firstChild) u.innerHTML=""; delete u.dataset.id; return; }
   if(u.dataset.id===want&&u.firstChild) return;
   S.rsId=want; const t=document.createElement("div"); t.innerHTML=modalResumo(); const ov=t.firstElementChild; u.innerHTML=""; delete u.dataset.id; if(ov) edUnderPut(ov,want); }
-function renderModal(){
+function renderModal(){ try{ rpFabSync(); }catch(e){}
   { const k=S.modalKind==="lib"||S.modalKind==="praga"?"biblioteca":S.modalKind==="icp"?"icp":null; if(k&&!odOk(k)){ odNeed(k).then(()=>renderModal(),odFail); return; } } /* v1.223: parte ainda não carregada */
   if(S.modalKind==="resumo"&&!odOk("biblioteca")) odNeed("biblioteca").then(()=>{ if(S.modalKind==="resumo") renderModal(); },()=>{}); /* v1.223: fotos e botões de Parecidos */
   const m=$("#modal"); const u=$("#modalUnder");
@@ -1008,9 +1008,9 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["../fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"]};
+const OD_FILES={biblioteca:["../fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
-const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"]};
+const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"]};
 const OD={};
 function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }

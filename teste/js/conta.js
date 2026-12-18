@@ -1,6 +1,6 @@
 "use strict";
 /* v1.176: tela Conta em lista agrupada (perfil no topo, seções, Sair neutro, Excluir conta só com aviso) */
-const AIC={chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
+const AIC={flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   ex:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
   backup:'<path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1-1 7"/><path d="M12 12v8M9 15l3-3 3 3"/>',
@@ -66,12 +66,13 @@ function vConta(){
       (nTr?aRow({ic:"trash",tone:"blue",t:tt("Lixeira de fotos"),s:tt("Fotos voltam em até {n} dias",{n:TRASH_DAYS}),v:nTr,href:"#lixeira"}):"")+
       aRow({ic:"history",tone:"blue",t:tt("Histórico de alterações"),s:tt("Tudo o que mudou, com data e hora"),href:"#log",dis:off}))}
     ${aSec(tt("Preferências"),aRow({flag:LANG,tone:"flag",t:tt("Idioma"),s:esc(LANGS[LANG].nome),href:"#idioma"})+`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">${tt("Aparência")}</span><span class="ac-s">${tt("\"Sistema\" segue o modo claro ou escuro do celular")}</span></span></div>
-      <div class="seg ac-seg" role="group" aria-label="${tt("Modo de exibição")}">${opt("system",tt("Sistema"))}${opt("light",tt("Claro"))}${opt("dark",tt("Escuro"))}</div></div>`)}
-    ${window.tyUso&&tyUso.isAdmin()&&!off?aSec(tt("Administração"),aRow({ic:"chart",tone:"blue",t:tt("Uso do app"),s:tt("Quantas pessoas usam e o que mais fazem"),href:"#uso"})):""}
+      <div class="seg ac-seg" role="group" aria-label="${tt("Modo de exibição")}">${opt("system",tt("Sistema"))}${opt("light",tt("Claro"))}${opt("dark",tt("Escuro"))}</div></div>`+rpFabRow())}
+    ${window.tyUso&&tyUso.isAdmin()&&!off?aSec(tt("Administração"),aRow({ic:"chart",tone:"blue",t:tt("Uso do app"),s:tt("Quantas pessoas usam e o que mais fazem"),href:"#uso"})+aRow({ic:"flag",tone:"blue",t:tt("Reportes"),s:tt("O que as pessoas reportaram"),href:"#reportes"})):""}
     ${aSec(tt("Login e segurança"),
       aRow({ic:"mail",tone:"gray",t:tt("E-mail"),s:esc(email)})+
       aRow({ic:"lock",tone:"gray",t:tt("Alterar senha"),s:tt("Ou receber um link por e-mail"),act:"changepass",dis:off}))}
     ${aSec(tt("Ajuda e sobre"),
+      aRow({ic:"flag",tone:"gray",t:tt("Reportar um problema"),s:tt("Algo não funciona, informação errada ou sugestão"),act:"rpopen",dis:off})+
       aRow({ic:"shield",tone:"gray",t:tt("Privacidade"),s:tt("Política de privacidade e estatísticas de uso"),href:"#privacidade"})+
       aRow({ic:"doc",tone:"gray",t:tt("Termos de uso"),s:tt("Ainda não publicados")})+
       aRow({ic:"info",tone:"gray",t:tt("Sobre e créditos"),s:tt("Versão, ícones e licenças"),v:APP_VERSION,href:"#sobre"}))}
@@ -354,7 +355,7 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): vPainel();
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado"&&v!=="reportes")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): v==="reportes"?(odOk("reportar")?vReportes():odWait("reportar",()=>{ if(S.view==="reportes") render(); })): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
@@ -840,7 +841,7 @@ Object.assign(A,{
 ["ntopen","ntclose","ntgo","ntread","ntall"].forEach(k=>OFF_OK.add(k));
 /* ---------- v1.181: menu ☰ da conta, foto no Painel e Meus aquários ---------- */
 function chromeSync(){ const nav=$("#nav"), mb=$("#menubtn"); if(mb) mb.hidden=!!(nav.hidden||S.ro||!S.session);
-  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} try{ ntSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
+  try{ drawerSync(); }catch(e){} try{ heroSync(); }catch(e){} try{ ntSync(); }catch(e){} try{ rpFabSync(); }catch(e){} if(S.view==="aquarios") aqSync(); }
 /* painel lateral: a rota #conta mostra a tela de baixo (S.under) e abre a Conta por cima */
 function drawerSync(){ const d=$("#drawer"); if(!d) return;
   const want=S.view==="conta"&&!$("#nav").hidden&&!S.ro&&!!S.session&&!S.recovery;
@@ -947,3 +948,17 @@ function aqArrows(){ const tr=document.querySelector(".aq-track"); if(!tr) retur
 function aqStep(dir){ const tr=document.querySelector(".aq-track"); if(!tr) return; const cs=aqCards(); const i=Math.max(0,Math.min(cs.length-1,aqIndex()+dir));
   const left=cs[i].offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0);
   tr.scrollTo({left,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+
+/* v1.230: botão flutuante de reportar problema (canto de baixo à direita). Some com teclado aberto, em formulários, na Conta e se a pessoa desligar
+   (Conta → Preferências, vale para este aparelho). O formulário e a página #reportes ficam em js/reportar.js, carregado só no primeiro toque. */
+function rpFabOn(){ try{ return localStorage.getItem("ty-rp-fab")!=="0"; }catch(e){ return true; } }
+function rpFabRow(){ const on=rpFabOn(); return `<button type="button" class="ac-r" data-act="rpfab" role="switch" aria-checked="${on}"><span class="ac-ic t-purple">${aIco("flag")}</span><span class="ac-tx"><span class="ac-t">${tt("Botão de reportar")}</span><span class="ac-s">${tt("Botão flutuante em todas as telas. Desligado, fica em Ajuda e sobre.")}</span></span><span class="ac-sw${on?" on":""}" aria-hidden="true"></span></button>`; }
+function rpFabSync(){ let b=document.getElementById("rpfab"); const nav=$("#nav");
+  const mk=S.modalKind, want=!!S.session&&!S.ro&&!S.recovery&&nav&&!nav.hidden&&rpFabOn()&&!S.rp&&!["conta","reportes"].includes(S.view)&&(!mk||["resumo","lib","praga"].includes(mk))&&!S.askOpen;
+  if(!want){ if(b) b.hidden=true; return; }
+  if(!b){ b=document.createElement("button"); b.id="rpfab"; b.type="button"; b.className="rpfab"; b.dataset.act="rpopen";
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>'; document.body.appendChild(b); }
+  b.setAttribute("aria-label",tt("Reportar um problema")); b.title=tt("Reportar um problema"); b.hidden=false; }
+document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.matches&&t.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]),textarea,select,[contenteditable]")) document.body.classList.add("rp-kb"); });
+document.addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches("input,textarea,select,[contenteditable]"))) document.body.classList.remove("rp-kb"); },80); });
+A.rpfab=()=>{ const on=!rpFabOn(); try{ localStorage.setItem("ty-rp-fab",on?"1":"0"); }catch(e){} if(window.tyUso) tyUso.ev(on?"ligou_botao_reportar":"desligou_botao_reportar"); render(); };
