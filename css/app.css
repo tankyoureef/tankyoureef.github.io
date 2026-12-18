@@ -1376,6 +1376,18 @@ html.onphoto .nt-ct{box-shadow:none}
 .onb-lbi{display:flex;align-items:center;gap:10px}
 .onb-oi.sm{width:34px;height:34px;border-radius:10px}.onb-oi.sm .onb-svg{width:22px;height:22px}
 
-/* TY-013 tendência em frase */
-.chart .trend{margin:2px 0 0;font-size:13px;line-height:1.35;color:var(--ink)}
-.charts.grid .chart .trend{font-size:12px}
+/* TY-013 v2: tendências que interpretam + período global */
+.perbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 12px}
+.perbar .perlbl{font-weight:600;font-size:14px}
+.perbar .seg.per button{padding:6px 12px;font-size:13px}
+.perbar .perc{display:flex;gap:8px;flex-wrap:wrap}
+.perbar .perc label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.perbar .perc input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.perbar>.small{flex-basis:100%}
+.chart .trend{margin:2px 0 0}
+.chart .trend .th{margin:0;font-size:14px;line-height:1.35;font-weight:500;color:var(--ink)}
+.chart .trend .ts{margin:2px 0 0;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.chart .trend .ti{width:16px;height:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chart .trend .ti.ok{stroke:var(--ok)}.chart .trend .ti.warn{stroke:var(--warn)}
+.charts.grid .chart .trend .th{font-size:13px}
+@media (max-width:380px){.perbar .seg.per button{padding:6px 9px}}

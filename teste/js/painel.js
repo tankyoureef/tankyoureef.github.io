@@ -325,34 +325,103 @@ function vPainel(){
   ${notes?`<section class="sec"><h2>${tt("Notas recentes")}</h2><div class="notes">${notes}</div></section>`:""}`;
 }
 
-/* TY-013: tendência em frase. Janela de 30 dias até a última medição; compara a primeira e a última, sem % e sem inventar causa. */
-function trendLine(p,pts){
-  if(!pts.length) return "";
-  const lt=pts[pts.length-1], u=p.u?" "+p.u:"", n0=v=>fmtP(p,v), nu=v=>fmtP(p,v)+u;
-  if(lt.q) return tt(lt.q==="<"?"{p} ficou abaixo do limite do teste ({v}) na última medição.":"{p} ficou acima do máximo do teste ({v}) na última medição.",{p:p.l,v:lt.q+nu(lt.v)});
-  const w=pts.filter(a=>!a.q&&lt.x-a.x<=30*864e5);
-  if(w.length<3) return tt("Ainda são poucas medições para ver a tendência. Com mais alguns testes, ela aparece aqui.");
-  const a=w[0], b=w[w.length-1], d=Math.round((b.x-a.x)/864e5), m=ttn(w.length,"{n} medição","{n} medições");
-  const s=d<1?tt("{m} no mesmo dia",{m}):tt("{m} em {d}",{m,d:ttn(d,"{n} dia","{n} dias")});
-  const ok=p.ok, inA=!!ok&&a.v>=ok[0]&&a.v<=ok[1], inB=!!ok&&b.v>=ok[0]&&b.v<=ok[1];
-  const tol=ok?(ok[1]-ok[0])*0.1:Math.max(Math.abs(a.v),Math.abs(b.v))*0.03;
-  if(n0(a.v)===n0(b.v)||Math.abs(b.v-a.v)<=tol){
-    if(a.v===0&&b.v===0) return tt("{p} ficou em zero ({s}).",{p:p.l,s});
-    return tt(inB?"{p} ficou estável em {v}, dentro do alvo ({s}).":"{p} ficou estável em {v} ({s}).",{p:p.l,v:nu(b.v),s});
-  }
-  const up=b.v>a.v;
-  let r = a.v===0 ? tt("{p} subiu de zero para {b} ({s}).",{p:p.l,b:nu(b.v),s})
-        : b.v===0 ? tt("{p} caiu de {a} para zero ({s}).",{p:p.l,a:n0(a.v),s})
-        : tt(up?"{p} subiu de {a} para {b} ({s}).":"{p} caiu de {a} para {b} ({s}).",{p:p.l,a:n0(a.v),b:nu(b.v),s});
-  if(ok&&!inA&&inB) r+=" "+tt("Voltou para o alvo.");
-  else if(ok&&inA&&!inB) r+=" "+tt("Saiu do alvo.");
-  return r;
+/* v1.246 · TY-013 v2: tendências que interpretam. Período global (7, 30, 90 dias ou personalizado) vale para o gráfico e o texto.
+   tAnalyze() separa seis dimensões: direção, adequação ao alvo, aproximação/afastamento, estabilidade, recência e confiabilidade.
+   O resultado (h = frase principal, s = linha secundária, d = dimensões) também serve de base para o TY-017 (estabilidade). */
+const T_PREC={temp:0.2,sg:0.001,ph:0.1,kh:0.2,ca:10,mg:20,no3:1,po4:0.02,nh3:0.05,no2:0.05};
+function isoAdd(iso,n){ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function tPer(){
+  if(!S.tPer){ try{ const o=JSON.parse(localStorage.getItem("ty-tper")||"null"); if(o&&[7,30,90,"c"].includes(o.p)){ S.tPer=o.p; S.tFrom=o.f||""; S.tTo=o.t||""; } }catch(_){} if(!S.tPer) S.tPer=30; }
+  const t=today();
+  if(S.tPer==="c"){ let f=S.tFrom||isoAdd(t,-29), to=S.tTo||t; if(f>to){ const x=f; f=to; to=x; } return {k:"c",from:f,to}; }
+  return {k:S.tPer,from:isoAdd(t,-(S.tPer-1)),to:t};
 }
+function tPerTxt(per){ return per.k==="c"?tt("de {a} a {b}",{a:fmtDate(per.from,true),b:fmtDate(per.to,true)}):tt("nos últimos {n} dias",{n:tNum(per.k)}); }
+function tPerSave(){ try{ localStorage.setItem("ty-tper",JSON.stringify({p:S.tPer,f:S.tFrom||"",t:S.tTo||""})); }catch(_){} }
+function perBar(){
+  const per=tPer(), b=(k,l)=>`<button type="button" data-act="tper" data-v="${k}" aria-pressed="${String(S.tPer)===String(k)}">${l}</button>`;
+  return `<div class="perbar"><span class="perlbl">${tt("Analisar tendências")}</span>
+    <div class="seg per" role="group" aria-label="${tt("Período das tendências")}">${b(7,tt("7 dias"))}${b(30,tt("30 dias"))}${b(90,tt("90 dias"))}${b("c",tt("Personalizado"))}</div>
+    ${per.k==="c"?`<div class="perc"><label>${tt("De")} <input type="date" data-per="f" value="${per.from}" max="${today()}"></label><label>${tt("Até")} <input type="date" data-per="t" value="${per.to}" max="${today()}"></label></div>`:""}
+    <span class="small muted">${per.k==="c"?tt("Período: {p}.",{p:tPerTxt(per)}):tt("Período: últimos {n} dias.",{n:tNum(per.k)})}</span></div>`;
+}
+document.addEventListener("change",e=>{ const i=e.target; if(!i||!i.dataset||!i.dataset.per) return;
+  if(i.dataset.per==="f") S.tFrom=i.value; else S.tTo=i.value; tPerSave(); if(window.tyUso) tyUso.ev("periodo_tendencia","c"); render(); });
 
-function chartSVG(p, pts){
-  if(!pts.length) return `<div class="nodata">${tt("Sem medições")}</div>`;
+function tAnalyze(p,all,per){
+  const lt=all[all.length-1], w=all.filter(a=>a.date>=per.from&&a.date<=per.to), n=w.length;
+  const ok=p.ok, band=ok?ok[1]-ok[0]:0, tol=Math.max(T_PREC[p.k]!=null?T_PREC[p.k]:Math.pow(10,-(p.d||0)), band*0.15);
+  const u=p.u?" "+p.u:"", nu=v=>fmtP(p,v)+u, nq=a=>(a.q||"")+nu(a.v), ps=tPerTxt(per);
+  const val=a=>a.q==="<"?a.v*0.98:a.q===">"?a.v*1.02:a.v;
+  const F=v=>!ok?"none":v>ok[1]?"high":v<ok[0]?"low":"in";
+  const dist=v=>!ok?0:v>ok[1]?v-ok[1]:v<ok[0]?ok[0]-v:0;
+  const R={h:"",s:"",tone:"",ic:"",d:{dir:null,fit:null,evo:null,cons:null,rec:daysSince(lt.date),conf:null,n,period:per}};
+  const tone=f=>f==="in"?"ok":f==="none"?"":"warn";
+  /* 1) sem teste no período: diz que é o período, não o histórico */
+  if(!n){ const f=F(val(lt)); R.d.conf="none"; R.d.fit=f; R.tone=tone(f);
+    R.h=f==="in"||f==="none"?tt("Nenhum teste {p}.",{p:ps}):tt("Nenhum teste {p}, e o último estava fora do alvo.",{p:ps});
+    R.s=tt("Último: {v} em {d}",{v:nq(lt),d:fmtDate(lt.date,true)}); return R; }
+  const b=w[n-1], fb=F(val(b)), prevAll=all[all.indexOf(b)-1]; R.d.fit=fb; R.tone=tone(fb);
+  const sec2=(a)=>tt("{a} → {b} · {n}",{a:(a.q||"")+fmtP(p,a.v),b:nq(b),n:ttn(n,"{n} teste","{n} testes")});
+  /* 2) detecção: amônia, nitrito e o que tiver limite do teste */
+  const det=a=>!(a.q==="<"||a.v===0);
+  if(ok&&ok[0]===0&&prevAll){
+    if(det(b)&&!det(prevAll)&&fb!=="in"){ R.h=tt("Detectado no teste mais recente. Vale confirmar com um novo teste."); R.ic="up"; R.s=tt("Antes: {a} · agora: {b}",{a:nq(prevAll),b:nq(b)}); return R; }
+    if(!det(b)&&det(prevAll)){ R.h=tt("Não detectado no último teste."); R.ic="down"; R.s=tt("Antes: {a} · agora: {b}",{a:nq(prevAll),b:nq(b)}); return R; }
+  }
+  if(b.q===">"){ R.h=tt("Acima do que o teste consegue medir. Confirme com um novo teste."); R.s=tt("Último: {v}",{v:nq(b)}); R.tone="warn"; return R; }
+  /* 3) um teste só no período */
+  if(n===1){ R.d.conf="low";
+    if(all.length===1){ R.h=tt("Primeiro registro! O próximo teste já mostra o caminho."); R.s=tt("1 teste até agora"); return R; }
+    R.h=fb==="in"?tt("No alvo no último teste."):fb==="high"?tt("Acima do alvo no último teste."):fb==="low"?tt("Abaixo do alvo no último teste."):tt("Um teste só neste período.");
+    R.s=tt("1 teste {p} · ainda sem tendência",{p:ps}); return R; }
+  const a=w[0], span=(b.x-a.x)/864e5;
+  /* 4) dois testes, ou testes colados no tempo: é variação, não tendência */
+  if(n===2||span<3){ const ch=val(b)-val(a), mv=Math.abs(ch)>tol, fa=F(val(a)); R.d.conf="low"; R.d.dir=mv?(ch>0?"up":"down"):"flat"; R.ic=R.d.dir;
+    R.h= fa!=="in"&&fa!=="none"&&fb==="in"?tt("De volta ao alvo!")
+       : fa==="in"&&fb==="high"?tt("Passou do alvo no último teste.")
+       : fa==="in"&&fb==="low"?tt("Ficou abaixo do alvo no último teste.")
+       : fb==="in"?(mv?(ch>0?tt("Subiu, mas segue no alvo."):tt("Caiu, mas segue no alvo.")):tt("Sem mudança e no alvo."))
+       : fb==="high"?(mv?(ch>0?tt("Acima do alvo e subindo."):tt("Acima do alvo, mas caindo.")):tt("Acima do alvo nos últimos testes."))
+       : fb==="low"?(mv?(ch>0?tt("Abaixo do alvo, mas subindo."):tt("Abaixo do alvo e caindo.")):tt("Abaixo do alvo nos últimos testes."))
+       : mv?(ch>0?tt("Subiu entre os últimos testes."):tt("Caiu entre os últimos testes.")):tt("Sem mudança entre os últimos testes.");
+    R.s=sec2(a)+", "+tt("cedo para falar em tendência"); return R; }
+  /* 5) três ou mais testes: reta pelos pontos (não só primeiro e último), oscilação pelos resíduos */
+  const X=w.map(q=>(q.x-a.x)/864e5), Y=w.map(val), mx=X.reduce((s,v)=>s+v,0)/n, my=Y.reduce((s,v)=>s+v,0)/n;
+  let sxy=0,sxx=0; X.forEach((x,i)=>{ sxy+=(x-mx)*(Y[i]-my); sxx+=(x-mx)*(x-mx); });
+  const sl=sxx?sxy/sxx:0, y0=my+sl*(X[0]-mx), y1=my+sl*(X[n-1]-mx), ch=y1-y0;
+  const res=Y.map((y,i)=>Math.abs(y-(my+sl*(X[i]-mx)))), rmax=Math.max(...res);
+  const dir=Math.abs(ch)<=tol?"flat":ch>0?"up":"down", osc=rmax>1.5*tol&&rmax>Math.abs(ch)*0.6;
+  const fa=F(y0), evo=!ok?null:dist(y1)<dist(y0)-tol/2?"closer":dist(y1)>dist(y0)+tol/2?"farther":"same";
+  Object.assign(R.d,{dir,evo,cons:osc?"osc":"stable",conf:n>=4&&span>=7?"ok":"fair"});
+  const lo=Math.min(...w.map(q=>q.v)), hi=Math.max(...w.map(q=>q.v));
+  R.s=osc?tt("entre {a} e {b} · {n}",{a:fmtP(p,lo),b:nu(hi),n:ttn(n,"{n} teste","{n} testes")})+" "+ps:sec2(a)+" "+ps;
+  /* mudança brusca no último teste vem antes de tudo */
+  const pv=w[n-2], jump=val(b)-val(pv), diffs=Y.slice(1,-1).map((y,i)=>Math.abs(y-Y[i])).sort((x,y)=>x-y), typ=diffs.length?diffs[diffs.length>>1]:0;
+  if(Math.abs(jump)>3*tol&&Math.abs(jump)>2.5*Math.max(typ,tol/2)&&(fb!=="in"||F(val(pv))!==fb)){
+    R.ic=jump>0?"up":"down"; R.tone="warn"; R.h=tt("Mudança grande desde o teste anterior. Confirme com um novo teste."); return R; }
+  R.ic=osc?"osc":dir;
+  if(osc){ R.h=fb==="in"?tt("Oscilando, mas dentro do alvo."):fb==="high"?tt("Oscilando e acima do alvo."):fb==="low"?tt("Oscilando e abaixo do alvo."):tt("Oscilando no período."); return R; }
+  if(dir==="flat"){ R.h=fb==="in"?tt("Estável e no alvo. Seu aquário te agradece."):fb==="high"?tt("Estável, porém acima do alvo."):fb==="low"?tt("Estável, porém abaixo do alvo."):tt("Estável no período."); return R; }
+  const up=dir==="up";
+  R.h= fb==="none"?(up?tt("Subindo no período."):tt("Caindo no período."))
+     : fa!=="in"&&fb==="in"?tt("De volta ao alvo!")
+     : fa==="in"&&fb==="high"?tt("Subiu e passou do alvo.")
+     : fa==="in"&&fb==="low"?tt("Caiu e ficou abaixo do alvo.")
+     : fb==="in"?(up?tt("Subindo, mas ainda dentro do alvo."):tt("Caindo, mas ainda dentro do alvo."))
+     : fb==="high"?(up?tt("Acima do alvo e ainda subindo."):tt("Acima do alvo, mas caindo na direção certa."))
+     : (up?tt("Abaixo do alvo, mas subindo na direção certa."):tt("Abaixo do alvo e ainda caindo."));
+  return R;
+}
+window.tyTrend=tAnalyze;
+const T_IC={up:'<path d="M3 11l4-4 3 3 5-5M11 5h4v4"/>',down:'<path d="M3 5l4 4 3-3 5 5M11 11h4V7"/>',flat:'<path d="M3 8h12M11 4l4 4-4 4"/>',osc:'<path d="M2 9c2-5 3-5 5 0s3 5 5 0 3-5 4-2"/>'};
+function trendHTML(p,all,per){ const R=tAnalyze(p,all,per);
+  return `<div class="trend"><p class="th">${esc(R.h)}</p><p class="ts small">${R.ic?`<svg class="ti ${R.tone}" viewBox="0 0 18 16" aria-hidden="true">${T_IC[R.ic]}</svg>`:""}<span>${esc(R.s)}</span></p></div>`; }
+
+function chartSVG(p, pts, rng){
+  if(!pts.length) return `<div class="nodata">${rng?tt("Sem testes neste período"):tt("Sem medições")}</div>`;
   const W=320,H=132,L=40,R=12,T=10,B=22;
-  const xs=pts.map(a=>a.x); let x0=Math.min(...xs), x1=Math.max(...xs); if(x1-x0<864e5){x0-=864e5*2;x1+=864e5*2;}
+  const xs=pts.map(a=>a.x); let x0=Math.min(...xs), x1=Math.max(...xs); if(rng){ x0=Math.min(x0,rng[0]); x1=Math.max(x1,rng[1]); } if(x1-x0<864e5){x0-=864e5*2;x1+=864e5*2;}
   const vs=pts.map(a=>a.v); const dmin=Math.min(...vs), dmax=Math.max(...vs);
   const ok=p.ok; let y0=ok?Math.min(dmin,ok[0]):dmin, y1=ok?Math.max(dmax,ok[1]):dmax; let pad=(y1-y0)*0.18; if(!pad) pad=Math.abs(y1)*0.05||1; y0-=pad; y1+=pad;
   if(dmin>=0 && (!ok||ok[0]>=0) && y0<0) y0 = -(y1)*0.04;
@@ -383,15 +452,16 @@ function vParametros(){
   /* v-núcleo: gráficos só dos parâmetros já medidos (e dos criados por você); o resto fica em "Mostrar mais" */
   const ptsOf=p=>ts.filter(t=>t[p.k]!=null).map(t=>({x:Date.parse(t.date)+minutes(t.time)*6e4, v:+t[p.k], q:(t.qual||{})[p.k], date:t.date}));
   const nunca=PE().filter(p=>!p.mine&&!ptsOf(p).length);
+  const per=tPer(), rng=[Date.parse(per.from+"T00:00:00"),Date.parse(per.to+"T23:59:59")];
   const charts = PE().filter(p=>S.pMore||!nunca.includes(p)).map(p=>{
-    const pts = ptsOf(p);
+    const pts = ptsOf(p), wp=pts.filter(a=>a.date>=per.from&&a.date<=per.to);
     const lt=pts[pts.length-1]; const st=lt?status(p,lt.v,lt.q):"none";
     return `<div class="card chart"><button type="button" class="pdots" data-act="ptg" data-k="${p.k}" aria-label="${p.mine?tt("Editar {p}",{p:esc(p.l)}):tt("Editar alvo de {p}",{p:esc(p.l)})}" title="${p.mine?tt("Editar parâmetro"):tt("Editar alvo")}">${IC_DOTS}</button><div class="top"><h3>${esc(p.l)}${p.u?` <span class="muted small">(${esc(p.u)})</span>`:""}</h3>
       <span class="v num">${lt?esc((lt.q||"")+fmtP(p,lt.v)):"—"}</span></div>
-      <div class="small muted">${p.ok?tt("alvo {a}",{a:`<span class="${p.custom?"tgc":""}">${esc(p.alvo)}</span>`}):tt("sem alvo")} · <span class="chip ${st==="none"?"neutral":st}">${st==="none"&&lt?tt("Sem alvo"):SLAB[st]}</span> · ${ttn(pts.length,"{n} medição","{n} medições")}</div>
+      <div class="small muted">${p.ok?tt("alvo {a}",{a:`<span class="${p.custom?"tgc":""}">${esc(p.alvo)}</span>`}):tt("sem alvo")} · <span class="chip ${st==="none"?"neutral":st}">${st==="none"&&lt?tt("Sem alvo"):SLAB[st]}</span></div>
       ${lt?`<div class="small">${agoLine(lt.date)}</div>`:""}
-      ${lt?`<p class="trend">${esc(trendLine(p,pts))}</p>`:""}
-      ${chartSVG(p,pts)}</div>`; }).join("");
+      ${lt?trendHTML(p,pts,per):""}
+      ${lt?chartSVG(p,wp,rng):chartSVG(p,pts)}</div>`; }).join("");
   const vis=PE(), order=pCfg(tankNow()).order.length?vis:["temp","ph","nh3","no2","no3","sg","kh","po4","ca","mg"].map(k=>vis.find(p=>p.k===k)).filter(Boolean).concat(vis.filter(p=>p.mine));
   const rows = ts.slice().reverse().map(t=>`<tr>
      <td class="n">${fmtDate(t.date)}${dayN(t.date)!=null?`<div class="muted small">${tt("dia {n}",{n:dayN(t.date)})}</div>`:""}</td><td class="n">${esc(t.time||"")}</td>
@@ -402,6 +472,7 @@ function vParametros(){
   <section class="sec">
     <div class="sechead"><h2>${tt("Parâmetros")}</h2><div class="toolbar">${laySeg("parametros")}<button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
     <div class="tgbar"><span class="toolbar"><button class="btn sm edit" data-act="plist">${tt("Editar parâmetros")}</button><button class="btn sm" data-act="tgpresets" aria-label="${tt("Alvos do aquário: {n}",{n:esc(tgName(curTank()))})}">${tt("Alvos: {n} ›",{n:esc(tgName(curTank()))})}</button></span></div>
+    ${perBar()}
     <div class="charts ${lay("parametros")}">${charts}</div>
     ${nunca.length?`<button type="button" class="pmore" data-act="pmore" aria-expanded="${!!S.pMore}">${S.pMore?tt("Mostrar menos"):`${ttn(nunca.length,"Mostrar mais {n} parâmetro","Mostrar mais {n} parâmetros")} <span class="small muted">· ${tt("ainda sem medição")}</span>`}</button>`:""}
   </section>
