@@ -1015,9 +1015,9 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=1"],legal:["js/legal.js?v=1"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=1"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
-const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],legal:["delgo"]};
+const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"]};
 const OD={};
 function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }
