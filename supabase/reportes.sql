@@ -1,4 +1,4 @@
--- v1.230 · Reportar um problema. NÃO aplicado ainda: só roda com o sim do Álvaro, depois de um backup.
+-- v1.230 · Reportar um problema. Aplicado em 18/12 09:32 SP (migração reportes_v1230), com o sim do Álvaro; backup em /mnt/project-files/backups/antes-reportes-2026-12-18/
 -- Cada pessoa grava e vê só os próprios reportes; o dono do app (is_owner) vê todos e marca como resolvido.
 
 create table if not exists public.reports (
@@ -24,19 +24,19 @@ alter table public.reports enable row level security;
 
 drop policy if exists reports_insert_own on public.reports;
 create policy reports_insert_own on public.reports for insert to authenticated
-  with check (user_id = auth.uid() and status = 'novo' and resolved_at is null);
+  with check (user_id = (select auth.uid()) and status = 'novo' and resolved_at is null);
 
 drop policy if exists reports_select on public.reports;
 create policy reports_select on public.reports for select to authenticated
-  using (user_id = auth.uid() or public.is_owner());
+  using (user_id = (select auth.uid()) or (select public.is_owner()));
 
 drop policy if exists reports_update_owner on public.reports;
 create policy reports_update_owner on public.reports for update to authenticated
-  using (public.is_owner()) with check (public.is_owner());
+  using ((select public.is_owner())) with check ((select public.is_owner()));
 
 drop policy if exists reports_delete_owner on public.reports;
 create policy reports_delete_owner on public.reports for delete to authenticated
-  using (public.is_owner());
+  using ((select public.is_owner()));
 
 -- quem não é dono só insere e lê; o dono só muda status e resolved_at
 revoke all on public.reports from anon;
@@ -51,12 +51,12 @@ on conflict (id) do nothing;
 
 drop policy if exists reports_obj_insert_own on storage.objects;
 create policy reports_obj_insert_own on storage.objects for insert to authenticated
-  with check (bucket_id = 'reports' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (bucket_id = 'reports' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 drop policy if exists reports_obj_select on storage.objects;
 create policy reports_obj_select on storage.objects for select to authenticated
-  using (bucket_id = 'reports' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_owner()));
+  using (bucket_id = 'reports' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_owner())));
 
 drop policy if exists reports_obj_delete on storage.objects;
 create policy reports_obj_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'reports' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_owner()));
+  using (bucket_id = 'reports' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_owner())));
