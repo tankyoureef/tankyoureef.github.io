@@ -7,15 +7,16 @@
 <meta name="theme-color" content="#050a14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tank You">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{var t=localStorage.getItem("ty-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>/* v1.239: a barra do relógio acompanha o tema (preta no escuro, clara no claro); o app não desenha mais por baixo dela, então o iOS não desfoca o topo */window.tyBarra=function(){try{var b=document.body,c=b?getComputedStyle(b).backgroundColor:"";if(!c)c=matchMedia("(prefers-color-scheme:dark)").matches&&document.documentElement.getAttribute("data-theme")!=="light"||document.documentElement.getAttribute("data-theme")==="dark"?"#050a14":"#f5f7f8";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);}catch(e){}};document.addEventListener("DOMContentLoaded",tyBarra);try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){setTimeout(tyBarra,0)});}catch(e){}</script>
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v4.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-v4-32.png">
 <title>Tank You</title>
 <link rel="preload" href="../fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=13">
+<link rel="stylesheet" href="../css/app.css?v=14">
 <link rel="stylesheet" href="visual-foco.css?v=3430724533">
 </head>
 <body>
@@ -57,7 +58,7 @@
 <script src="uso.js?v=14"></script>
 <script src="js/nucleo.js?v=17"></script>
 <script src="js/painel.js?v=7"></script>
-<script src="js/habitantes.js?v=7"></script>
+<script src="js/habitantes.js?v=8"></script>
 <script src="js/conta.js?v=10"></script>
 <script src="js/inicio.js?v=6"></script>
 </body>
