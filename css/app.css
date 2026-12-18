@@ -1091,14 +1091,17 @@ html.dr-open,html.dr-open body{overflow:hidden}
 /* v1.181: foto do aquário de fundo no Painel */
 /* v1.187: a foto 4:3 começa logo abaixo do nome do app (--hOff); acima dela e no começo dela, degradê escuro */
 /* v1.192: a foto segue o tema: no modo claro o degradê sai do fundo claro e os botões ficam escuros; no escuro, como antes */
-:root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phGlow:rgba(255,255,255,.55);--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+:root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:none;--phDrop:none;--phGlow:transparent;--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phGlow:rgba(0,0,0,.35);--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}}
 :root[data-theme="dark"]{--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phGlow:rgba(0,0,0,.35);--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}
-:root[data-theme="light"]{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phGlow:rgba(255,255,255,.55);--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+:root[data-theme="light"]{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:none;--phDrop:none;--phGlow:transparent;--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
 #hero{--hOff:58px;--hImg:clamp(240px,75vw,470px);position:fixed;top:0;left:0;right:0;height:calc(var(--hOff) + var(--hImg));z-index:0;overflow:hidden;background:var(--hBase);pointer-events:none}
 #hero[hidden]{display:none}
 #hero img{position:absolute;left:0;top:var(--hOff);width:100%;height:var(--hImg);object-fit:cover;object-position:50% 50%;display:block;will-change:transform}
 #hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) var(--hOff),rgba(var(--hRGB),.86) calc(var(--hOff) + 8%),rgba(var(--hRGB),.55) calc(var(--hOff) + 24%),rgba(var(--hRGB),.18) calc(var(--hOff) + 40%),rgba(var(--hRGB),0) calc(var(--hOff) + 52%))}
+/* v1.241: no modo claro o cabeçalho fica sólido até o fim das abas e a foto aparece logo abaixo, sem a faixa cinza nem as sombras brancas no texto */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) calc(var(--hOff) + 27%),rgba(var(--hRGB),.6) calc(var(--hOff) + 33%),rgba(var(--hRGB),0) calc(var(--hOff) + 42%))}}
+:root[data-theme="light"] #hero::after{background:linear-gradient(180deg,rgb(var(--hRGB)) 0,rgb(var(--hRGB)) calc(var(--hOff) + 27%),rgba(var(--hRGB),.6) calc(var(--hOff) + 33%),rgba(var(--hRGB),0) calc(var(--hOff) + 42%))}
 @media (min-width:900px){#hero{--hImg:clamp(300px,48vh,440px)}}
 html.has-hero header{background:transparent;border-bottom-color:transparent}
 html.has-hero header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--line);opacity:var(--hdrA,0);pointer-events:none}
