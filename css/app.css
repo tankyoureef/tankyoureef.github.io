@@ -1305,3 +1305,22 @@ html.onphoto .nt-ct{box-shadow:none}
 .rpa-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rpa-img img{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--line);display:block}
 .rpa-ctx{overflow-wrap:anywhere}
+/* v1.231: Política, Termos e Excluir minha conta */
+.ac-out a.ac-del{text-decoration:none;display:inline-block}
+.lg-doc .lg-text{line-height:1.55;max-width:72ch}
+.lg-text h3{margin:14px 0 0;font-size:16px}
+.lg-text p,.lg-text ul{margin:0}
+.lg-text ul{padding-left:20px;display:grid;gap:6px}
+.lg-text a{overflow-wrap:anywhere}
+.lg-note{background:var(--warn-bg);border-radius:10px;padding:8px 10px}
+.lg-todo{background:var(--warn-bg);color:inherit;border-radius:4px;padding:0 3px}
+.lg-links{text-align:center;margin:12px 0 0}
+.lg-agree{text-align:center}
+.del-warn{border:1px solid var(--bad);background:var(--bad-bg)}
+.del-warn h3{color:var(--bad)}
+.del-list{margin:0;padding-left:20px;display:grid;gap:4px}
+.del-pg .field input{width:100%;box-sizing:border-box}
+.btn.del-go{background:var(--bad);border-color:var(--bad);color:#fff;justify-self:start}
+.btn.del-go:disabled{opacity:.55}
+.del-done{max-width:420px;margin:0 auto 12px;text-align:center}
+@media (min-width:700px){ .del-pg,.lg-doc{max-width:760px} }

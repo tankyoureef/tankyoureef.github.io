@@ -74,13 +74,12 @@ function vConta(){
     ${aSec(tt("Ajuda e sobre"),
       aRow({ic:"flag",tone:"gray",t:tt("Reportar um problema"),s:tt("Algo não funciona, informação errada ou sugestão"),act:"rpopen",dis:off})+
       aRow({ic:"shield",tone:"gray",t:tt("Privacidade"),s:tt("Política de privacidade e estatísticas de uso"),href:"#privacidade"})+
-      aRow({ic:"doc",tone:"gray",t:tt("Termos de uso"),s:tt("Ainda não publicados")})+
+      aRow({ic:"doc",tone:"gray",t:tt("Termos de uso"),s:tt("Regras para usar o app"),href:"#termos"})+
       aRow({ic:"info",tone:"gray",t:tt("Sobre e créditos"),s:tt("Versão, ícones e licenças"),v:APP_VERSION,href:"#sobre"}))}
     <div class="ac-out">
       <button class="btn ac-signout" data-act="signout">${aIco("logout")}${tt("Sair da conta")}</button>
       <span class="small muted">${tt("Seus dados continuam salvos na nuvem. A cópia para usar sem internet sai deste aparelho.")}</span>
-      <button type="button" class="ac-del" data-act="delacct" aria-expanded="${!!S.delInfo}">${tt("Excluir conta")}</button>
-      ${S.delInfo&&!off?`<div class="ac-delnote small" role="status">${tt("A exclusão da conta ainda não está disponível no app. Nada foi apagado. Quando existir, ela vai pedir confirmação antes de apagar aquários, habitantes, testes e fotos.")}</div>`:""}
+      ${off?"":`<a class="ac-del" href="#excluir">${tt("Excluir minha conta")}</a>`}
     </div>
   </section>`;
 }
@@ -109,7 +108,7 @@ function vBackup(){
 function vPrivacidade(){
   return `<section class="sec acct">
     <div class="lg-top"><a class="btn sm ghost" href="#conta" aria-label="${tt("Voltar para Conta")}">←</a><h2>${tt("Privacidade")}</h2></div>
-    ${aSec("",aRow({ic:"doc",tone:"gray",t:tt("Política de privacidade"),s:tt("Ainda não publicada")})+
+    ${aSec("",aRow({ic:"doc",tone:"gray",t:tt("Política de privacidade"),s:tt("Quais dados o app guarda e como apagar"),href:"#politica"})+
       (window.tyUso?aRow({ic:"chart",tone:"gray",t:tt("Estatísticas de uso"),href:"#estatisticas"}):""))}
   </section>`;
 }
@@ -312,8 +311,11 @@ let logT=null;
 document.addEventListener("input",e=>{ if(e.target.id!=="log-q"||!S.log) return; clearTimeout(logT); const v=e.target.value.trim(); logT=setTimeout(()=>{ if(v===S.log.q) return; S.log.q=v; logLoad(S.log); },350); });
 /* v1.226: idiomas na tela de entrada (antes do login não dá para abrir a Conta) */
 function loginLangs(){ return `<div class="lang-pick" role="group" aria-label="${tt("Idioma")}">${LANG_ORDER.map(l=>`<button type="button" class="btn ghost sm" data-act="lang" data-l="${l}" lang="${LANGS[l].loc}" aria-pressed="${l===LANG}">${langFlag(l)}${esc(LANGS[l].nome.split(" (")[0])}</button>`).join("")}</div>`; }
+/* v1.231: Política e Termos abrem também sem login */
+function loginLegal(){ return `<p class="small muted lg-links"><a href="#politica">${tt("Política de privacidade")}</a> · <a href="#termos">${tt("Termos de uso")}</a></p>`; }
 function vLogin(){
   const m=S.authMode||"login";
+  const gone=S.delDone?`<div class="card del-done" role="status"><h3>${tt("Sua conta foi excluída")}</h3><span class="small muted">${tt("Seus dados foram apagados. Obrigado por ter usado o Tank You.")}</span></div>`:"";
   if(m==="forgot") return `<form class="card login" id="forgotform">
     <h2>${tt("Esqueci minha senha")}</h2>
     <span class="small muted">${tt("Informe seu e-mail. Você pode criar uma senha nova ou entrar agora com um link que chega no seu e-mail.")}</span>
@@ -321,9 +323,9 @@ function vLogin(){
     <button class="btn primary" type="submit" data-via="senha">${tt("Criar uma nova senha")}</button>
     <button class="btn" type="submit" data-via="link">${tt("Entrar com um link no e-mail")}</button>
     <button class="btn ghost sm" type="button" data-act="authmode" data-m="login">${tt("Voltar para entrar")}</button>
-  </form>${loginLangs()}`;
+  </form>${loginLangs()}${loginLegal()}`;
   const up=m==="signup";
-  return `<form class="card login" id="loginform">
+  return `${gone}<form class="card login" id="loginform">
     <img class="logo" src="icons/mark.png" alt="Tank You">
     <h2>${up?tt("Criar conta"):tt("Entrar no Tank You")}</h2>
     <span class="small muted">${up?tt("Use o seu e-mail. Você vai receber um link de confirmação."):tt("Entre para ver e editar seus aquários.")}</span>
@@ -333,7 +335,8 @@ function vLogin(){
     <button class="btn primary" type="submit">${up?tt("Criar conta"):tt("Entrar")}</button>
     ${up?"":`<button class="btn ghost sm" type="button" data-act="authmode" data-m="forgot">${tt("Esqueci minha senha")}</button>`}
     <button class="btn ghost sm" type="button" data-act="authmode" data-m="${up?"login":"signup"}">${up?tt("Já tenho conta"):tt("Primeiro acesso? Criar conta")}</button>
-  </form>${loginLangs()}`;
+    ${up?`<span class="small muted lg-agree">${tt("Ao criar a conta, você concorda com os {t} e a {p}.",{t:`<a href="#termos">${tt("Termos de uso")}</a>`,p:`<a href="#politica">${tt("Política de privacidade")}</a>`})}</span>`:""}
+  </form>${loginLangs()}${loginLegal()}`;
 }
 function vNewPass(){ const inv=!!S.inviteFlow;
   return `<form class="card login" id="newpassform">
@@ -352,10 +355,11 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
   if(S.ro){ $("#robar").textContent=S.share?(S.share.expires?tt("Aquário compartilhado · só para ver · link válido até {d}",{d:fmtDT(S.share.expires)}):tt("Aquário compartilhado · só para ver")):"";
     if(S.roDead){ $("#view").innerHTML=vShareGone(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
     if(!S.share){ $("#nav").hidden=true; $("#tankpick").hidden=true; return; } }
+  if(S.authReady && !S.session && (S.view==="politica"||S.view==="termos")){ $("#view").innerHTML=odOk("legal")?vLegal(S.view):odWait("legal",()=>render()); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
-  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado"&&v!=="reportes")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): v==="reportes"?(odOk("reportar")?vReportes():odWait("reportar",()=>{ if(S.view==="reportes") render(); })): vPainel();
+  const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado"&&v!=="reportes"&&v!=="politica"&&v!=="termos"&&v!=="excluir")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="politica"||v==="termos"||v==="excluir"?(odOk("legal")?(v==="excluir"?vExcluir():vLegal(v)):odWait("legal",()=>{ if(["politica","termos","excluir"].includes(S.view)) render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): v==="reportes"?(odOk("reportar")?vReportes():odWait("reportar",()=>{ if(S.view==="reportes") render(); })): vPainel();
   const view=$("#view"); const hadQ=document.activeElement&&document.activeElement.id==="q"; const pos=hadQ?document.activeElement.selectionStart:0;
   view.innerHTML=html; wishPeek();
   if(hadQ){ const q=$("#q"); if(q){ q.focus(); try{q.setSelectionRange(pos,pos);}catch(e){} } }
