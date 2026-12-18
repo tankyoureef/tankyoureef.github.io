@@ -308,7 +308,7 @@ function vPainel(){
   const goP=!S.ro||roView("parametros"), goH=!S.ro||roView("habitantes"), goW=!S.ro||roView("wishlist");
   return `
   <section class="sec">
-    ${greetHTML()}<div class="sechead"><h2>${tt("Painel")}</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
+    <div class="sechead"><h2>${tt("Painel")}</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
     ${faseLine()}
   </section>
   ${onbCard2()}${tipCard()}${rmCard()}
@@ -813,7 +813,7 @@ function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pr
 function onbCard2(){ const t=curTank(); if(!t||!t.plan||!t.onb||S.ro) return "";
   return `<section class="sec"><div class="card onb-next"><button type="button" class="onb-nx" data-act="onbstart"><span><span class="small onb-k">${tt("Próximo passo")}</span><b>${tt("Criar meu aquário")}</b><span class="small muted">${tt("Quando o aquário existir, preencha os dados dele.")}</span></span><span class="onb-ar" aria-hidden="true">›</span></button>
     <button type="button" class="btn ghost onb-x" data-act="onbhide" aria-label="${tt("Esconder próximo passo")}">✕</button></div></section>`; }
-/* saudação do Painel pelo horário do aparelho (fuso da pessoa); nunca aparece no link compartilhado (TY-006) */
+/* saudação do Painel retirada na v1.240 (pedido do Álvaro: ficava solta); o calor vem das frases de tendência (TY-013). Função mantida para reaproveitar */
 function greetHTML(){ if(S.ro||!S.session) return ""; const n=String(uMeta().chamar||"").trim(), h=new Date().getHours();
   const g=h>=5&&h<12?(n?tt("Bom dia, {n}!",{n:esc(n)}):tt("Bom dia")):h>=12&&h<18?(n?tt("Boa tarde, {n}!",{n:esc(n)}):tt("Boa tarde")):(n?tt("Boa noite, {n}!",{n:esc(n)}):tt("Boa noite"));
   return `<p class="pn-hi">${g}</p>`; }
