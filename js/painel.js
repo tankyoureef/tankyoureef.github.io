@@ -661,9 +661,10 @@ const ONB_PLAN="plan", GAL=3.785411784, POL=2.54;
 /* medição de uso (uso.js): cada passo conta como "abriu_tela" com o nome do passo; os botões contam sozinhos como "toque" */
 function onbEv(d,ev){ try{ if(window.tyUso) tyUso.ev(ev||"abriu_tela",d); }catch(e){} }
 const ONB_SCR={conv:"onb_convite",chamar:"onb_chamar",nivel:"onb_nivel",unid:"onb_unid",espera:"onb_espera",tipo:"onb_tipo",tanque:"onb_nome",estagio:"onb_estagio",foto:"onb_foto",resumo:"onb_resumo"};
-const ONB_NIV=()=>[["ini",tt("Iniciante"),tt("Estou começando ou ainda vou montar o primeiro aquário.")],["int",tt("Intermediário"),tt("Já mantenho um aquário e conheço o básico.")],["av",tt("Avançado"),tt("Mantenho corais exigentes ou mais de um aquário.")]];
+/* níveis com a voz da marca; ini/int/av seguem como código interno */
+const ONB_NIV=()=>[["ini",tt("Primeiras bolhas"),tt("Estou mergulhando no hobby agora. Tenho pouca ou nenhuma experiência.")],["int",tt("Explorando o recife"),tt("Já sei navegar, mas ainda tenho muito a explorar. Tenho alguma experiência e conhecimento.")],["av",tt("Cuidando do recife"),tt("Já sobrevivi a algumas ciclagens e muitas batalhas com algas. Tenho bastante experiência no hobby.")]];
 const ONB_ESP=()=>[["param","🧪",tt("Acompanhar os parâmetros da água")],["hab","🪸",tt("Organizar os habitantes")],["wish","💙",tt("Planejar compras na Wishlist")],["lemb","⏰",tt("Lembrar de TPA, testes e manutenção")],["junto","🤝",tt("Cuidar junto com outro Aquarista")],["aprender","📖",tt("Aprender sobre animais e corais")]];
-const ONB_FASE=()=>[["montagem","🧱",tt("Montando"),tt("Ainda sem água salgada ou sem a ciclagem começada.")],["ciclagem","🌀",tt("Em ciclagem"),tt("Com água, esperando as bactérias se estabelecerem.")],["ativo","🐠",tt("Com animais"),tt("Já tem peixes, corais ou invertebrados.")]];
+const ONB_FASE=()=>[["montagem","🧱",tt("Montando"),tt("Ainda sem água salgada ou sem a ciclagem começada.")],["ciclagem","🌀",tt("Em ciclagem"),tt("Com água, esperando as bactérias se estabelecerem.")],["ativo","🐠",tt("Com animais"),tt("Já tem peixes, corais ou invertebrados.")],["incerto","🤔",tt("Não tenho certeza"),tt("Tudo bem. Você define a fase depois, na ficha do aquário.")]];
 function faseTxt(k){ const f=ONB_FASE().find(x=>x[0]===k); return f?f[2]:""; }
 function onbTypes(){ return TG_PRESETS.map(p=>({k:p.k,l:p.l,d:p.d})).concat([{k:ONB_PLAN,l:tt("Ainda estou planejando"),d:tt("Você favorita animais e corais agora e cria o aquário quando quiser.")}]); }
 /* a pessoa já respondeu os passos dela? (conta nova: não; quem já usa o app: sim, e ajusta em Conta → Meu perfil) */
@@ -708,12 +709,12 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
   if(o.seen!==o.step){ o.seen=o.step; onbEv(ONB_SCR[o.step]+(o.tid?"_plan":"")); }
   const goOn=o.fromSum?tt("Voltar ao resumo"):tt("Continuar");
   if(o.step==="conv") return `<section class="sec onb onb-c">
-    <div class="onb-mid"><span class="onb-ic" aria-hidden="true">🐠</span><h1>${tt("Vamos criar o seu reef")}</h1><p class="muted">${tt("Leva uns 2 minutos. Dá para pular o que não souber agora.")}</p></div>
+    <div class="onb-mid"><span class="onb-ic" aria-hidden="true">🐠</span><h1>${tt("Uma nova jornada começa aqui.")}</h1><p class="muted">${tt("Vamos criar o seu reef. Leva uns 2 minutos, e dá para pular o que você ainda não souber.")}</p></div>
     ${onbCta("onbnext",tt("Começar"))}</section>`;
   if(o.step==="chamar"){ body=`<h1>${tt("Como podemos te chamar?")}</h1>
     <div class="field"><label for="onb-chamar">${tt("Nome ou apelido")}</label><input id="onb-chamar" data-onb="chamar" maxlength="40" autocomplete="given-name" value="${esc(o.chamar)}"></div>
     <p class="small muted onb-tip">${tt("Usamos só para falar com você aqui no app. Ele não aparece nos links que você compartilhar.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
-  else if(o.step==="nivel"){ body=`<h1>${tt("Qual é a sua experiência com aquário marinho?")}</h1>
+  else if(o.step==="nivel"){ body=`<h1>${tt("Como está sua jornada no aquarismo?")}</h1>
     <div class="onb-cards" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("onbnivel",k,o.nivel===k,"",t,s)).join("")}</div>
     <p class="small muted onb-tip">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="unid"){ body=`<h1>${tt("Quais unidades você usa?")}</h1>${onbUnitsHTML(o,"onbunit")}
@@ -727,7 +728,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     cta=o.type===ONB_PLAN?onbCta("onbplan",tt("Explorar a biblioteca")):onbCta("onbnext",goOn); }
   else if(o.step==="tanque"){ const U=o.du==="in"?tt("pol"):"cm";
     const dim=(k,l)=>`<div class="field"><label for="onb-${k}">${l}</label><div class="onb-suf"><input id="onb-${k}" data-onb="${k}" inputmode="decimal" autocomplete="off" value="${esc(o[k])}"><span class="onb-du">${U}</span></div></div>`;
-    body=`<h1>${tt("Como ele se chama e qual o volume?")}</h1>
+    body=`<h1>${tt("Vamos conhecer seu aquário?")}</h1><p class="muted">${tt("Conte como ele se chama e qual é o volume.")}</p>
     <div class="field"><label for="onb-name">${tt("Nome")}</label><input id="onb-name" data-onb="name" maxlength="60" autocomplete="off" value="${esc(o.name)}" placeholder="${tt("Display, Nano, Mudário…")}"></div>
     <div class="field"><div class="onb-lrow"><label for="onb-l">${tt("Volume")}</label>${onbSeg("onbvu",o.vu,[["l",tt("Litros")],["gal",tt("Galões")]],tt("Unidade do volume"))}</div>
       <div class="onb-suf"><input id="onb-l" data-onb="liters" inputmode="decimal" autocomplete="off" value="${esc(o.liters)}"><span>${o.vu==="gal"?tt("galões"):tt("litros")}</span></div></div>
@@ -737,7 +738,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     :`<button type="button" class="btn ghost onb-link" data-act="onbcalc">${tt("Calcular pelas medidas")}</button>`}`; cta=onbCta("onbnext",goOn); }
   else if(o.step==="estagio"){ body=`<h1>${tt("Em que fase ele está?")}</h1>
     <div class="onb-cards" role="radiogroup" aria-label="${tt("Fase do aquário")}">${ONB_FASE().map(([k,ic,t,s])=>onbCard("onbstage",k,o.stage===k,ic,t,s)).join("")}</div>
-    ${o.stage?precField("onb","setup",tt("Quando a montagem começou?"),o.setupAt,o.setupPrec)+(o.stage==="montagem"?"":precField("onb","started",tt("Quando a ciclagem começou?"),o.startedAt,o.startedPrec)):""}
+    ${o.stage?precField("onb","setup",tt("Quando essa história começou?"),o.setupAt,o.setupPrec)+(o.stage==="montagem"||o.stage==="incerto"?"":precField("onb","started",tt("Quando a ciclagem começou?"),o.startedAt,o.startedPrec)):""}
     <p class="small muted onb-tip">${tt("O app nunca considera um aquário ciclado só pelo tempo. Quem muda a fase é você, na ficha do aquário.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="foto"){ const L=[["blue",tt("Azul")],["white",tt("Branca")],["ref",tt("Da internet")]];
     body=`<h1>${tt("Que tal adicionar uma foto do seu reef agora?")}</h1>
@@ -750,7 +751,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     const row=(st,l,v)=>`<div class="onb-sr"><span class="onb-st"><span class="small muted">${l}</span><b>${v}</b></span><button type="button" class="btn sm ghost" data-act="onbgo" data-v="${st}" aria-label="${tt("Alterar {c}",{c:l})}">${tt("Alterar")}</button></div>`;
     const nv=ONB_NIV().find(x=>x[0]===o.nivel), esp=ONB_ESP().filter(x=>o.espera.includes(x[0])).map(x=>x[2]);
     const kn=(v,p)=>!!v||p==="u";
-    const fase=o.stage?[faseTxt(o.stage)].concat(kn(o.setupAt,o.setupPrec)?[tt("montagem: {d}",{d:dateTxt(o.setupAt,o.setupPrec)})]:[]).concat(o.stage!=="montagem"&&kn(o.startedAt,o.startedPrec)?[tt("ciclagem: {d}",{d:dateTxt(o.startedAt,o.startedPrec)})]:[]).join(" · "):tt("Não informada");
+    const fase=o.stage?[faseTxt(o.stage)].concat(kn(o.setupAt,o.setupPrec)?[tt("montagem: {d}",{d:dateTxt(o.setupAt,o.setupPrec)})]:[]).concat(o.stage!=="montagem"&&o.stage!=="incerto"&&kn(o.startedAt,o.startedPrec)?[tt("ciclagem: {d}",{d:dateTxt(o.startedAt,o.startedPrec)})]:[]).join(" · "):tt("Não informada");
     body=`<h1>${tt("Confira antes de criar")}</h1>
     ${o.user?`<div class="card onb-sum"><span class="onb-sh">${tt("Sobre você")}</span>
       ${row("chamar",tt("Como te chamamos"),o.chamar.trim()?esc(o.chamar.trim()):tt("Sem nome"))}
@@ -773,7 +774,7 @@ function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pr
   const sc=x=>x[0].some(k=>esp.includes(k))?0:1; const ord=opts.map((x,i)=>[x,i]).sort((a,b)=>sc(a[0])-sc(b[0])||a[1]-b[1]).map(x=>x[0][1]);
   const ch=String(uMeta().chamar||"").trim();
   return `<section class="sec onb">
-    <div class="onb-done"><span class="onb-ic ok sm" aria-hidden="true">✓</span><p class="muted">${d.name?tt("{t} está pronto.",{t:esc(d.name)}):tt("Seu aquário está pronto.")}</p><h1>${ch?tt("Por onde você quer começar, {n}?",{n:esc(ch)}):tt("Por onde você quer começar?")}</h1></div>
+    <div class="onb-done"><span class="onb-ic ok sm" aria-hidden="true">✓</span><p class="onb-ok-t"><b>${tt("Seu aquário está cadastrado!")}</b></p><p class="small muted onb-slogan">${tt("Seu aquário te agradece.")}</p><h1>${ch?tt("Por onde você quer começar, {n}?",{n:esc(ch)}):tt("Por onde você quer começar?")}</h1></div>
     <div class="onb-opts">${ord.join("")}</div>
     <div class="onb-cta"><button type="button" class="btn ghost onb-skip" data-act="onbdone">${tt("Agora não")}</button></div></section>`; }
 /* card do Painel só no aquário "Em planejamento": criar o aquário de verdade quando ele existir (as abas vazias já convidam para o resto) */
@@ -782,14 +783,14 @@ function onbCard2(){ const t=curTank(); if(!t||!t.plan||!t.onb||S.ro) return "";
     <button type="button" class="btn ghost onb-x" data-act="onbhide" aria-label="${tt("Esconder próximo passo")}">✕</button></div></section>`; }
 /* saudação do Painel pelo horário do aparelho (fuso da pessoa); nunca aparece no link compartilhado (TY-006) */
 function greetHTML(){ if(S.ro||!S.session) return ""; const n=String(uMeta().chamar||"").trim(), h=new Date().getHours();
-  const g=h>=5&&h<12?(n?tt("Bom dia, {n}",{n:esc(n)}):tt("Bom dia")):h>=12&&h<18?(n?tt("Boa tarde, {n}",{n:esc(n)}):tt("Boa tarde")):(n?tt("Boa noite, {n}",{n:esc(n)}):tt("Boa noite"));
+  const g=h>=5&&h<12?(n?tt("Bom dia, {n}!",{n:esc(n)}):tt("Bom dia")):h>=12&&h<18?(n?tt("Boa tarde, {n}!",{n:esc(n)}):tt("Boa tarde")):(n?tt("Boa noite, {n}!",{n:esc(n)}):tt("Boa noite"));
   return `<p class="pn-hi">${g}</p>`; }
 /* fase declarada + "Dia N" (só com data exata); nunca diz que o aquário está ciclado pelo tempo (TY-008) */
-function faseLine(){ const t=curTank(); if(!t) return ""; const n=dayN(today()), f=t.stage?faseTxt(t.stage):"";
+function faseLine(){ const t=curTank(); if(!t) return ""; const n=dayN(today()), f=t.stage&&t.stage!=="incerto"?faseTxt(t.stage):"";
   const parts=[f?`<span class="chip neutral">${esc(f)}</span>`:"", t.stage!=="montagem"&&n!=null&&n>=0?esc(tt("Dia {n} desde a ciclagem",{n})):""].filter(Boolean);
   return parts.length?`<p class="small muted pn-fase">${parts.join(" ")}</p>`:""; }
 /* dica curta para quem disse que é iniciante (TY-007: o nível muda dicas, nunca esconde funções) */
-const TIP_FASE={montagem:tt("Enquanto monta, já dá para registrar os testes da água. Assim você acompanha a evolução desde o começo."),ciclagem:tt("Na ciclagem, registre os testes com frequência para ver a evolução no gráfico. Quem decide quando a ciclagem terminou é você."),ativo:tt("Testar a água com regularidade e registrar aqui mostra as tendências antes de virarem problema.")};
+const TIP_FASE={montagem:tt("Enquanto monta, já dá para registrar os testes da água. Assim você acompanha a evolução desde o começo."),ciclagem:tt("Na ciclagem, registre os testes com frequência para ver a evolução no gráfico. Quem decide quando a ciclagem terminou é você."),ativo:tt("Testar a água com regularidade e registrar aqui mostra as tendências antes de virarem problema."),incerto:tt("Registrar os testes da água ajuda a entender em que fase o aquário está. Quando souber, mude a fase na ficha do aquário.")};
 function tipCard(){ const t=curTank(), st=t&&(t.stage||"ativo"); if(S.ro||!t||uMeta().nivel!=="ini"||!TIP_FASE[st]) return ""; const k="ty-tip-"+t.id+"-"+st; try{ if(localStorage.getItem(k)) return ""; }catch(e){}
   return `<section class="sec"><div class="card onb-next pn-tip"><span class="pn-tt"><span class="small onb-k">${tt("Dica")}</span><span>${esc(TIP_FASE[st])}</span></span><button type="button" class="btn ghost onb-x" data-act="tipx" data-k="${esc(k)}" aria-label="${tt("Esconder dica")}">✕</button></div></section>`; }
 function onbTankData(t){ const d=Object.assign({},t||{}); delete d.id; delete d.position; return d; }
@@ -810,7 +811,7 @@ async function onbSaveUser(o){ if(!o.user||o.userSaved) return; const data={cham
 function onbStageData(o,d){ ["stage","setupAt","setupPrec","startedAt","startedPrec"].forEach(k=>delete d[k]); d.startedAt="";
   if(!o.stage) return; d.stage=o.stage;
   if(o.setupPrec==="u") d.setupPrec="u"; else if(o.setupAt){ d.setupAt=o.setupAt; d.setupPrec=o.setupPrec; }
-  if(o.stage!=="montagem"){ if(o.startedPrec==="u") d.startedPrec="u"; else if(o.startedAt){ d.startedAt=o.startedAt; d.startedPrec=o.startedPrec; } } }
+  if(o.stage!=="montagem"&&o.stage!=="incerto"){ if(o.startedPrec==="u") d.startedPrec="u"; else if(o.startedAt){ d.startedAt=o.startedAt; d.startedPrec=o.startedPrec; } } }
 async function onbSave(){ const o=S.onb; if(!o||S.saving) return;
   if(o.photo&&!o.light){ o.step="foto"; render(); toast(tt("Escolha a luz da foto: azul, branca ou da internet."),true); return; }
   const name=String(o.name||"").trim()||tt("Meu reef");

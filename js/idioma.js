@@ -18,7 +18,7 @@ const LANGS={
   es:{loc:"es-ES",nome:"Español (España)",
     flag:'<svg viewBox="0 0 21 14" aria-hidden="true"><rect width="21" height="14" fill="#aa151b"/><rect y="3.5" width="21" height="7" fill="#f1bf00"/></svg>'}};
 const LANG_ORDER=["pt","en","es"];
-const I18N_V={en:9,es:9}; /* ao mudar i18n/en.js ou i18n/es.js, aumente o número aqui e em sw.js */
+const I18N_V={en:10,es:10}; /* ao mudar i18n/en.js ou i18n/es.js, aumente o número aqui e em sw.js */
 const SP_I18N_V={en:1,es:1}; /* v1.227: i18n/especies-en.js e especies-es.js (textos e nomes das espécies); mesmo cuidado com sw.js */
 function langDetect(){ const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
   for(const l of L){ const p=String(l||"").toLowerCase().slice(0,2); if(LANGS[p]) return p; } return "en"; }
