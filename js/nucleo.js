@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.230";
+const APP_VERSION="v1.231";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b) b.textContent=(msg+" ["+APP_VERSION+"]"); const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -670,7 +670,15 @@ function fragById(fid){ return (S.draft.frags||[]).find(f=>f.id===fid); }
 /* ---------- actions ---------- */
 const A = {
   async signout(){ const n=Q.mine().length; if(n&&!(await askLeave(n))) return; if(n) await OFF.qClear(Q.uid()).catch(()=>{}); Q.items=Q.items.filter(i=>i.uid!==Q.uid()); if(window.tyUso) tyUso.forget(); await OFF.clear(); if(S.off||navigator.onLine===false||(S.session&&S.session.offline)){ try{ await S.sb.auth.signOut({scope:"local"}); }catch(_){} } else { const r=await S.sb.auth.signOut(); if(r&&r.error){ try{ await S.sb.auth.signOut({scope:"local"}); }catch(_){} } } },
-  exportar(){ const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),tanks:S.tanks,tests:S.allTests.map(t=>Object.assign({tankId:tankOf("tests",t.id)},t)),corals:S.allCorals.map(c=>Object.assign({tankId:tankOf("corals",c.id)},c))},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tankyou-backup-"+today()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); },
+  /* v1.231: o backup leva também lembretes, links, convidados e histórico (sem internet, só o que está no aparelho) */
+  async exportar(){ const out={exportedAt:new Date().toISOString(),app:APP_VERSION,tanks:S.tanks,tests:S.allTests.map(t=>Object.assign({tankId:tankOf("tests",t.id)},t)),corals:S.allCorals.map(c=>Object.assign({tankId:tankOf("corals",c.id)},c)),reminders:(S.allRems||[]).map(r=>Object.assign({tankId:tankOf("reminders",r.id)},r))};
+    if(!S.off&&navigator.onLine!==false&&S.sb&&S.session&&!S.session.offline){ const me=myUid();
+      const get=async(q)=>{ try{ const {data,error}=await q; if(error) throw error; return data||[]; }catch(_){ return null; } };
+      out.shareLinks=await get(S.sb.from("shares").select("tank_id,scope,pages,expires_at,created_at").order("created_at"));
+      out.guests=await get(S.sb.from("members").select("email,nome,status,all_tanks,tank_ids,created_at,accepted_at").eq("owner_id",me).order("created_at"));
+      const hist=[]; for(let i=0;i<20;i++){ const pg=await get(S.sb.from("audit_log").select("at,tank_id,entity,entity_id,name,action,changes").order("at",{ascending:false}).order("id",{ascending:false}).range(i*1000,i*1000+999)); if(!pg){ if(!hist.length) out.history=null; break; } hist.push(...pg); if(pg.length<1000) break; }
+      if(out.history!==null) out.history=hist; }
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tankyou-backup-"+today()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); },
   authmode(el){ S.authMode=el.dataset.m||"login"; render(); },
   changepass(){ S.recovery=true; S.recoveryForced=false; render(); },
   theme(el){ applyTheme(el.dataset.t); render(); },
@@ -698,7 +706,6 @@ const A = {
     }catch(err){ webSt(err.message||tt("Falha ao importar."),true); toast(err.message||tt("Falha ao importar."),true); }
   },
   cancelpass(){ S.recovery=false; render(); },
-  delacct(){ S.delInfo=!S.delInfo; render(); },
   light(el){ S.light=el.dataset.l; S.galleryPick=null; if(S.modalKind==="coral"||S.modalKind==="resumo"||S.modalKind==="lib") renderModal(); render(); },
   fsopen(){ fsOpen(); },
   fsclose(){ fsClose(); },
@@ -1008,9 +1015,9 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=1"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=1"],legal:["js/legal.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
-const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"]};
+const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],legal:["delgo"]};
 const OD={};
 function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }
