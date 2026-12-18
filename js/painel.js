@@ -537,8 +537,9 @@ function tgVisHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g), ok=lo!=null&&hi!=nu
     <button type="button" class="tg-h" data-w="lo" style="left:${L}%" aria-label="${tt("Mínimo")}"></button><button type="button" class="tg-h" data-w="hi" style="left:${H}%" aria-label="${tt("Máximo")}"></button></div></div>
     <div class="tg-ticks" aria-hidden="true">${ticks}</div>
     <div class="small muted tg-stat">${last?`${tt("Minha última leitura: {v}",{v:`<b style="color:var(--ink)">${esc((last.q||"")+fmtP(p,last.v))}${esc(u)}</b>`})} · <span class="chip ${st==="none"?"neutral":st}">${SLAB[st]}</span>`:tt("Ainda sem leituras deste parâmetro.")}</div>`; }
-function tgInfoHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g); if(lo==null||hi==null||!(lo<hi)) return tt("Informe um mínimo menor que o máximo."); const e=effParam(p,{[p.k]:[lo,hi]}); const u=(p.k==="temp"||p.k==="sg")&&p.u?" "+p.u:"";
-  return tt("Atenção a partir de {a} e até {b}{u} · Padrão do app: {p}",{a:fmtTP(p,e.w[0]),b:fmtTP(p,e.w[1]),u,p:esc(p.alvo)}); }
+/* v1.248: só o padrão do app (pedido do Álvaro: a faixa de atenção confundia) */
+function tgInfoHTML(g){ const p=tgP(g.k), [lo,hi]=tgRange(g); if(lo==null||hi==null||!(lo<hi)) return tt("Informe um mínimo menor que o máximo.");
+  return tt("Padrão do app: {a}.",{a:esc(p.alvo)}); }
 /* atualiza barra, status e campos sem redesenhar o modal (usado ao digitar, arrastar e nos botões − e +) */
 function tgSync(){ const g=S.tg; if(!g||g.mode!=="one") return; const v=$("#tg-vis"); if(v) v.innerHTML=tgVisHTML(g); const i=$("#tg-info"); if(i) i.innerHTML=tgInfoHTML(g);
   [["lo","#tg-lo"],["hi","#tg-hi"]].forEach(([k,id])=>{ const e=$(id); if(e&&(S.tgDrag||document.activeElement!==e)) e.value=g[k]; }); }
