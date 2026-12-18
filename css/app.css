@@ -1088,10 +1088,10 @@ html.dr-open,html.dr-open body{overflow:hidden}
 /* v1.181: foto do aquário de fundo no Painel */
 /* v1.187: a foto 4:3 começa logo abaixo do nome do app (--hOff); acima dela e no começo dela, degradê escuro */
 /* v1.192: a foto segue o tema: no modo claro o degradê sai do fundo claro e os botões ficam escuros; no escuro, como antes */
-:root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phWm:drop-shadow(0 1px 6px rgba(255,255,255,.7));--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}}
-:root[data-theme="dark"]{--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phWm:drop-shadow(0 1px 6px rgba(0,0,0,.45));--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}
-:root[data-theme="light"]{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phWm:drop-shadow(0 1px 6px rgba(255,255,255,.7));--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+:root{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phGlow:rgba(255,255,255,.55);--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phGlow:rgba(0,0,0,.35);--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}}
+:root[data-theme="dark"]{--hRGB:3,8,15;--hBase:#03080f;--phInk:#fff;--phInk2:rgba(255,255,255,.82);--phSh:0 1px 4px rgba(0,0,0,.7);--phDrop:drop-shadow(0 1px 3px rgba(0,0,0,.7));--phGlow:rgba(0,0,0,.35);--phRing:rgba(255,255,255,.7);--phCar:rgba(255,255,255,.75);--phMainSh:0 -10px 30px rgba(0,0,0,.28)}
+:root[data-theme="light"]{--hRGB:245,247,248;--hBase:#f5f7f8;--phInk:#0a1a2a;--phInk2:rgba(10,26,42,.78);--phSh:0 1px 4px rgba(255,255,255,.85);--phDrop:drop-shadow(0 1px 3px rgba(255,255,255,.85));--phGlow:rgba(255,255,255,.55);--phRing:rgba(10,26,42,.4);--phCar:rgba(10,26,42,.6);--phMainSh:0 -10px 30px rgba(10,26,42,.14)}
 #hero{--hOff:58px;--hImg:clamp(240px,75vw,470px);position:fixed;top:0;left:0;right:0;height:calc(var(--hOff) + var(--hImg));z-index:0;overflow:hidden;background:var(--hBase);pointer-events:none}
 #hero[hidden]{display:none}
 #hero img{position:absolute;left:0;top:var(--hOff);width:100%;height:var(--hImg);object-fit:cover;object-position:50% 50%;display:block;will-change:transform}
@@ -1103,7 +1103,8 @@ html.has-hero main{position:relative;z-index:1;background:var(--bg);border-radiu
 html.onphoto header{color:var(--phInk)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]).onphoto header{--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}}
 :root[data-theme="dark"].onphoto header{--brand-a:#ff4fd8;--brand-m:#9b5cff;--brand-n:#3bb8ff;--brand-b:#3bd8ff}
-html.onphoto header .wm{filter:var(--phWm)}
+/* v1.235: sem filter na logo (no iPhone o filter desenha o SVG em baixa resolução); a sombra vira um brilho suave atrás dela */
+html.onphoto header .wm{position:relative;isolation:isolate}html.onphoto header .wm::before{content:"";position:absolute;inset:-6px -14px -10px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--phGlow),transparent)}
 html.onphoto nav a{color:var(--phInk2);text-shadow:var(--phSh)}
 html.onphoto nav a[aria-current="page"]{color:var(--phInk);border-bottom-color:var(--accent);border-bottom-width:4px;font-weight:700}
 html.onphoto .tpbtn,html.onphoto .menubtn{background:transparent;border-color:transparent;color:var(--phInk);text-shadow:var(--phSh)}
