@@ -746,12 +746,11 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     ${onbCta("onbnext",tt("Começar"))}</section>`;
   if(o.step==="chamar"){ body=`<h1>${tt("Como podemos te chamar?")}</h1>
     <div class="field"><label for="onb-chamar">${tt("Nome ou apelido")}</label><input id="onb-chamar" data-onb="chamar" maxlength="40" autocomplete="given-name" value="${esc(o.chamar)}"></div>
-    <p class="small muted onb-tip">${tt("Usamos só para falar com você aqui no app. Ele não aparece nos links que você compartilhar.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
+    <p class="small muted onb-tip">${tt("Usamos só para falar com você aqui no app.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="nivel"){ body=`<h1>${tt("Como está sua jornada no aquarismo?")}</h1>
-    <div class="onb-cards onb-v" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("onbnivel",k,o.nivel===k,ONB_NIV_IC[k],t,s)).join("")}</div>
-    <p class="small muted onb-tip">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
+    <div class="onb-cards onb-v" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("onbnivel",k,o.nivel===k,ONB_NIV_IC[k],t,s)).join("")}</div>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="unid"){ body=`<h1>${tt("Quais unidades você usa?")}</h1>${onbUnitsHTML(o,"onbunit")}
-    <p class="small muted onb-tip">${tt("O app converte tudo sozinho. Dá para mudar depois em Conta, Meu perfil.")}</p>`; cta=onbCta("onbnext",goOn); }
+    <p class="small muted onb-tip">${tt("O app converte tudo sozinho, mas você pode alterar depois.")}</p>`; cta=onbCta("onbnext",goOn); }
   else if(o.step==="espera"){ body=`<h1>${tt("O que você espera fazer com o app?")}</h1><p class="muted">${tt("Escolha quantas quiser.")}</p>
     <div class="onb-cards" role="group" aria-label="${tt("O que você espera do app")}">${ONB_ESP().map(([k,ic,t])=>onbCard("onbesp",k,o.espera.includes(k),ic,t,"",true)).join("")}</div>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="tipo"){ const ty=onbTypes().filter(x=>!(o.tid&&x.k===ONB_PLAN));
@@ -774,7 +773,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     ${o.stage?precField("onb","setup",tt("Quando essa história começou?"),o.setupAt,o.setupPrec)+(o.stage==="montagem"||o.stage==="incerto"?"":precField("onb","started",tt("Quando a ciclagem começou?"),o.startedAt,o.startedPrec)):""}
     <p class="small muted onb-tip">${tt("O app nunca considera um aquário ciclado só pelo tempo. Quem muda a fase é você, na ficha do aquário.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="foto"){ const L=[["blue",tt("Azul")],["white",tt("Branca")],["ref",tt("Da internet")]];
-    body=`<h1>${tt("Que tal adicionar uma foto do seu reef agora?")}</h1>
+    body=`<h1>${tt("Que tal adicionar uma foto do seu reef agora para acompanhar a evolução?")}</h1>
     ${o.photo?`<div class="onb-ph"><img data-pid="${esc(o.photo)}" src="${esc(imgURL(o.photo))}" alt="${tt("Foto escolhida do aquário")}"><button type="button" class="btn sm" data-act="onbphoto">${tt("Trocar foto")}</button></div>
     <div class="field"><span class="onb-lb" id="onb-luz">${tt("Como está a luz nesta foto?")}</span><div class="onb-seg" role="radiogroup" aria-labelledby="onb-luz">${L.map(([k,l])=>`<button type="button" role="radio" aria-checked="${o.light===k}" data-act="onblight" data-v="${k}"><span class="dot ${k}"></span>${l}</button>`).join("")}</div></div>`
     :`<button type="button" class="onb-pick" data-act="onbphoto"><span aria-hidden="true">📷</span>${tt("Escolher foto")}</button>`}`;
