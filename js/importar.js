@@ -18,7 +18,6 @@ const IMP_COLS={
   origin:["origem","origin","origen","procedencia"],
   paid:["valorpago","amountpaid","importepagado","pago","valor","preco","precopago","paid","pricepaid","price","cost","preciopagado","precio","costo"],
   qty:["quantidade","qtd","qtde","quantity","qty","cantidad","cant"],
-  zone:["luz","light","iluminacao","lighting","zona","zone"],
   quarantine:["quarentena","quarantine","cuarentena"],
   priority:["prioridade","priority","prioridad"],
   maxPrice:["precomaximo","preciomax","precomax","valormaximo","maxprice","maximumprice","preciomaximo"],
@@ -26,7 +25,7 @@ const IMP_COLS={
 };
 const IMP_K=s=>normTxt(s).replace(/[^a-z0-9]/g,"");
 function impHeads(){ return [["name",tt("Nome")],["species",tt("Espécie")],["group",tt("Grupo")],["list",tt("Lista")],["addedAt",tt("Data de entrada")],["origin",tt("Origem")],["paid",tt("Valor pago")],
-  ["qty",tt("Quantidade")],["zone",tt("Luz")],["quarantine",tt("Quarentena")],["priority",tt("Prioridade")],["maxPrice",tt("Preço máximo")],["notes",tt("Notas")]]; }
+  ["qty",tt("Quantidade")],["quarantine",tt("Quarentena")],["priority",tt("Prioridade")],["maxPrice",tt("Preço máximo")],["notes",tt("Notas")]]; }
 function impSep(){ return LANG==="en"?",":";"; }
 function impFmtD(iso){ const [y,m,d]=iso.split("-"); return LANG==="en"?m+"/"+d+"/"+y:d+"/"+m+"/"+y; }
 function impCsvCell(v){ v=String(v==null?"":v); return /[",;\n\r\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
@@ -34,9 +33,9 @@ function impCsv(rows){ const s=impSep(); return "\ufeff"+rows.map(r=>r.map(impCs
 function impDown(name,text){ const blob=new Blob([text],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
 function impModelo(){ const H=impHeads(), sh=g=>GROUP_SHORT[g]||GROUP_LABEL[g]||g;
   const rows=[H.map(h=>h[1]),
-    [tt("Zoa rasta"),"Zoanthus",sh("zoa"),tt("Habitantes"),impFmtD("2025-03-10"),ORIGIN_L.Loja,"120","",ZONES.meio,QUAR.casa,"","",tt("Fica na rocha do meio")],
-    [tt("Casal de palhaços"),"Amphiprion ocellaris",sh("palhaco"),tt("Habitantes"),impFmtD("2025-01-22"),ORIGIN_L.Hobbista,"90","2","",QUAR.loja,"","",""],
-    [tt("Acropora verde"),"",sh("sps"),tt("Wishlist"),"","","","","","",PRIO.alta,"300",tt("Quero uma muda pequena")]];
+    [tt("Zoa rasta"),"Zoanthus",sh("zoa"),tt("Habitantes"),impFmtD("2025-03-10"),ORIGIN_L.Loja,"120","",QUAR.casa,"","",tt("Fica na rocha do meio")],
+    [tt("Casal de palhaços"),"Amphiprion ocellaris",sh("palhaco"),tt("Habitantes"),impFmtD("2025-01-22"),ORIGIN_L.Hobbista,"90","2",QUAR.loja,"","",""],
+    [tt("Acropora verde"),"",sh("sps"),tt("Wishlist"),"","","","","",PRIO.alta,"300",tt("Quero uma muda pequena")]];
   impDown(tt("modelo-tank-you")+".csv",impCsv(rows)); }
 
 /* ---------- leitura do arquivo ---------- */
@@ -91,8 +90,10 @@ function impDate(s){ s=String(s||"").trim(); if(!s) return {v:""}; let y,m,d, M;
   const dt=new Date(Date.UTC(y,m-1,d)); if(!(m>=1&&m<=12)||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d||y<1950) return {bad:1};
   const iso=dt.toISOString().slice(0,10); if(iso>today()) return {future:1}; return {v:iso}; }
 function impOne(map,v){ const k=IMP_K(v); if(!k) return {v:""}; for(const key in map) if(map[key].some(x=>IMP_K(x)===k)) return {v:key}; return {bad:1}; }
+/* palpite para um valor escrito diferente (Wishliste, habitante s): começo igual ou até 2 letras trocadas */
+function impLev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; let p=Array.from({length:b.length+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[b.length]; }
+function impNear(map,v){ const k=IMP_K(v); if(k.length<3) return ""; let best="",bd=9; for(const key in map) for(const x of map[key]){ const t=IMP_K(x); if(t.length<3) continue; const d=(t.length>=4&&(k.startsWith(t)||t.startsWith(k)))?0:impLev(k,t); if(d<bd&&d<=2){ bd=d; best=key; } } return best; }
 function impMaps(){ return {
-  zone:{centro:[ZONES.centro,"alta","high","alto","forte","strong"],meio:[ZONES.meio,"media","medium","medio","mid"],periferia:[ZONES.periferia,"baixa","low","baja","bajo","fraca","weak"]},
   quarantine:{loja:[QUAR.loja,"loja","pela loja","store","shop","tienda"],casa:[QUAR.casa,"casa","em casa","home","at home","en casa"],nenhuma:[QUAR.nenhuma,"nenhuma","nao","sem","none","no","ninguna","sin cuarentena"]},
   priority:{alta:[PRIO.alta,"alta","high","alto"],media:[PRIO.media,"media","medium","medio"],baixa:[PRIO.baixa,"baixa","low","baja","bajo"]},
   list:{hab:[tt("Habitantes"),tt("Habitante"),"habitantes","habitante","inhabitants","inhabitant","livestock","aquario","tank","acuario","habitantes","sim","yes"],wish:[tt("Wishlist"),"wishlist","wish","lista de desejos","desejo","lista de deseos","deseo","quero"]} }; }
@@ -105,9 +106,19 @@ function impGroup(v){ const k=IMP_K(v); if(!k) return {}; const s=impGroupMap().
 /* espécie: igual ao nome científico (ou ao valor salvo) = mesma espécie; nome popular ou parte do nome = só sugestão */
 function impSp(txt){ const n=normTxt(txt).replace(/\s+/g," ").trim(); if(n.length<3) return null;
   for(const x of SP_INDEX){ const l=spLabel(x.sp); if(normTxt(l.sci).trim()===n||normTxt(x.sp).trim()===n) return {sp:x.sp,g:x.g,exact:true}; }
-  for(const x of SP_INDEX){ const l=spLabel(x.sp); const pops=[l.pop,String(x.sp).replace(/^.*?\((.*)\)$/,"$1"),...(x.x||[])].join(",").split(",").map(t=>normTxt(t).trim()).filter(Boolean); if(pops.includes(n)) return {sp:x.sp,g:x.g}; }
+  for(const x of SP_INDEX){ const l=spLabel(x.sp); const pops=[l.pop,String(x.sp).replace(/^.*?\((.*)\)$/,"$1"),...(x.x||[])].join(",").split(",").map(t=>normTxt(t).trim()).filter(Boolean); if(pops.includes(n)) return {sp:x.sp,g:x.g,pop:true}; }
   const ws=n.split(" ").filter(w=>w.length>=3); if(!ws.length) return null; const hits=SP_INDEX.filter(x=>ws.every(w=>x.n.includes(w)));
   return hits.length&&hits.length<=6?{sp:hits[0].sp,g:hits[0].g}:null; }
+const impGenus=sp=>normTxt(String(sp).split(" (")[0]).trim().split(" ")[0];
+/* sem espécie: procura no nome um apelido conhecido ("forest fire") ou um gênero ("Acrópora"); avisa se os dois não batem */
+function impSpName(name){ const r=impSp(name); if(r&&(r.exact||r.pop)) return r;
+  const pad=" "+normTxt(name).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()+" "; let best=null;
+  for(const x of SP_INDEX){ const l=spLabel(x.sp); const ph=[l.pop,String(x.sp).replace(/^.*?\((.*)\)$/,"$1"),...(x.x||[])].join(",").split(",").map(t=>normTxt(t).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()).filter(t=>t.length>=6&&t.includes(" "));
+    for(const q of ph) if(pad.includes(" "+q+" ")&&(!best||q.length>best.ph.length)) best={sp:x.sp,g:x.g,ph:q}; }
+  let m=best||r; const ws=pad.trim().split(" ").filter(w=>w.length>=4);
+  if(!m){ const gx=SP_INDEX.find(x=>ws.includes(normTxt(String(x.sp).split(" (")[0]).trim())); if(gx) m={sp:gx.sp,g:gx.g}; }
+  if(m&&m.ph){ const gs=new Set(SP_INDEX.map(x=>impGenus(x.sp))); const said=ws.find(w=>gs.has(w)&&w!==impGenus(m.sp)); if(said) m.clash=said.charAt(0).toUpperCase()+said.slice(1); }
+  return m; }
 function impOrigin(v){ v=String(v||"").trim(); if(!v) return ""; const k=IMP_K(v); const h=ORIGINS.find(o=>IMP_K(o)===k||IMP_K(ORIGIN_L[o])===k||(o==="Loja"&&["store","shop","tienda"].includes(k))||(o==="Leilão"&&["auction","subasta"].includes(k))||(o==="Troca"&&["trade","intercambio","cambio"].includes(k))||(o==="Hobbista"&&["hobbyist","aficionado","acuarista"].includes(k))); return h||v; }
 function impNum(v){ v=String(v||"").replace(/R\$|US\$|\$|€|£|ARS|MXN|EUR|USD|BRL/gi,"").trim(); if(!v) return {v:""}; const p=parseNum(v); return p.v==null||p.v<0?{bad:1}:{v:p.v}; }
 
@@ -124,20 +135,21 @@ function impBuild(rows,file){ const P={file:file.name,kind:/\.xlsx$/i.test(file.
   const def=S.impList==="wish";
   P.rows=data.map(({r,ln})=>{ const o={ln,raw:r,errs:[],inc:true,useSug:false};
     o.name=get(r,"name").slice(0,120); if(!o.name) o.errs.push(tt("falta o nome"));
-    const l=impOne(M.list,get(r,"list")); if(l.bad) o.errs.push(tt("a lista \"{v}\" não é Habitantes nem Wishlist",{v:get(r,"list")})); o.wish=l.v?l.v==="wish":def;
-    o.spRaw=get(r,"species").slice(0,120); const gq=impGroup(get(r,"group")); if(gq.bad) o.errs.push(tt("o grupo \"{v}\" não existe no app",{v:get(r,"group")}));
+    const lv=get(r,"list"), l=impOne(M.list,lv); o.wish=l.v?l.v==="wish":def; o.warns=[];
+    if(l.bad){ const g=impNear(M.list,lv); o.listQ={raw:lv,guess:g,ok:false}; if(g) o.wish=g==="wish"; }
+    o.spRaw=get(r,"species").slice(0,120); const gq=impGroup(get(r,"group")); if(gq.bad) o.gBad=get(r,"group");
     o.group=gq.g||""; o.cat=gq.cat||(gq.g?GROUP_CAT[gq.g].k:"");
-    const m=impSp(o.spRaw)||(!o.spRaw?impSp(o.name):null);
+    const m=o.spRaw?impSp(o.spRaw):impSpName(o.name);
     if(m&&m.exact&&o.spRaw){ o.species=m.sp; if(!o.group&&(!o.cat||GROUP_CAT[m.g].k===o.cat)) o.group=m.g; }
-    else { o.species=o.spRaw; if(m&&(!o.cat||GROUP_CAT[m.g].k===o.cat)&&(!o.group||o.group===m.g||!o.spRaw)) o.sug=m; }
-    const d=impDate(get(r,"addedAt")); if(d.bad) o.errs.push(tt("a data \"{v}\" não existe",{v:get(r,"addedAt")})); else if(d.future) o.errs.push(tt("a data \"{v}\" ainda não chegou",{v:get(r,"addedAt")})); o.addedAt=d.v||"";
+    else { o.species=o.spRaw; if(m&&(!o.cat||GROUP_CAT[m.g].k===o.cat)&&(!o.group||o.group===m.g||!o.spRaw)){ o.sug=m; if(m.pop||(m.ph&&!m.clash)) o.useSug=o.autoSug=true; } }
+    const d=impDate(get(r,"addedAt")); if(d.bad) o.warns.push(tt("a data \"{v}\" não existe e vai ficar em branco",{v:get(r,"addedAt")})); else if(d.future) o.warns.push(tt("a data \"{v}\" ainda não chegou e vai ficar em branco",{v:get(r,"addedAt")})); o.addedAt=d.bad||d.future?"":d.v||"";
     o.origin=impOrigin(get(r,"origin")).slice(0,80);
-    const p=impNum(get(r,"paid")); if(p.bad) o.errs.push(tt("o valor pago \"{v}\" não é um número",{v:get(r,"paid")})); o.paid=p.v;
-    const mp=impNum(get(r,"maxPrice")); if(mp.bad) o.errs.push(tt("o preço máximo \"{v}\" não é um número",{v:get(r,"maxPrice")})); o.maxPrice=mp.v;
-    const qv=get(r,"qty"); o.qty=""; if(qv){ const n=Number(qv.replace(",",".")); if(!(n>=1)||Math.round(n)!==n) o.errs.push(tt("a quantidade \"{v}\" não é um número inteiro",{v:qv})); else o.qty=n; }
-    const z=impOne(M.zone,get(r,"zone")); if(z.bad) o.errs.push(tt("a luz \"{v}\" não é Alta, Média ou Baixa",{v:get(r,"zone")})); o.zone=z.v||"";
-    const qu=impOne(M.quarantine,get(r,"quarantine")); if(qu.bad) o.errs.push(tt("a quarentena \"{v}\" não é uma das opções do app",{v:get(r,"quarantine")})); o.quarantine=qu.v||"";
-    const pr=impOne(M.priority,get(r,"priority")); if(pr.bad) o.errs.push(tt("a prioridade \"{v}\" não é Alta, Média ou Baixa",{v:get(r,"priority")})); o.priority=pr.v||"";
+    const p=impNum(get(r,"paid")); if(p.bad) o.warns.push(tt("o valor pago \"{v}\" não é um número e vai ficar em branco",{v:get(r,"paid")})); o.paid=p.bad?"":p.v;
+    const mp=impNum(get(r,"maxPrice")); if(mp.bad) o.warns.push(tt("o preço máximo \"{v}\" não é um número e vai ficar em branco",{v:get(r,"maxPrice")})); o.maxPrice=mp.bad?"":mp.v;
+    const qv=get(r,"qty"); o.qty=""; if(qv){ const n=Number(qv.replace(",",".")); if(!(n>=1)||Math.round(n)!==n) o.warns.push(tt("a quantidade \"{v}\" não é um número inteiro e vai ficar em branco",{v:qv})); else o.qty=n; }
+    o.zone="";
+    const qu=impOne(M.quarantine,get(r,"quarantine")); if(qu.bad) o.warns.push(tt("a quarentena \"{v}\" não é uma das opções do app e vai ficar em branco",{v:get(r,"quarantine")})); o.quarantine=qu.v||"";
+    const pr=impOne(M.priority,get(r,"priority")); if(pr.bad) o.warns.push(tt("a prioridade \"{v}\" não é Alta, Média ou Baixa e vai ficar Média",{v:get(r,"priority")})); o.priority=pr.v||"";
     o.notes=get(r,"notes").slice(0,2000);
     return o; });
   impDups(P); return {P}; }
@@ -146,7 +158,7 @@ function impDups(P){ const have=new Set((S.allCorals||[]).filter(c=>tankOf("cora
   P.rows.forEach(o=>{ if(o.errs.length) return; const k=impKey(o.name,impSpOf(o)); const was=o.dup; o.dup=have.has(k)?"tank":seen.has(k)?"sheet":""; if(o.dup&&!was) o.inc=false; if(!o.dup&&was) o.inc=true; seen.add(k); }); }
 function impSpOf(o){ return o.useSug&&o.sug?o.sug.sp:o.species; }
 function impGroupOf(o){ return o.group||(o.useSug&&o.sug?o.sug.g:""); }
-function impState(o){ return o.errs.length?"err":!impGroupOf(o)?"group":o.dup||(o.sug&&!o.useSug)?"rev":"ok"; }
+function impState(o){ const L=o.listQ&&!o.listQ.ok; return o.errs.length?"err":!impGroupOf(o)?"group":L&&!o.listQ.guess?"list":o.dup||(o.sug&&!o.useSug)||L||o.warns.length?"rev":"ok"; }
 function impOk(o){ const s=impState(o); return o.inc&&(s==="ok"||s==="rev"); }
 function impCount(P){ const a=P.rows.filter(impOk); return {all:a.length,wish:a.filter(o=>o.wish).length,hab:a.filter(o=>!o.wish).length}; }
 function impGoLabel(c){ if(!c.all) return tt("Nada para importar ainda"); if(!c.wish) return ttn(c.all,"Importar {n} habitante","Importar {n} habitantes"); if(!c.hab) return ttn(c.all,"Adicionar {n} item à Wishlist","Adicionar {n} itens à Wishlist"); return ttn(c.all,"Importar {n} item","Importar {n} itens"); }
@@ -191,18 +203,27 @@ function vImportar(){ impCss(); const P=S.imp;
       <span class="small muted">${tt("Desfazer apaga os itens daquela importação, inclusive os que você editou depois.")}</span></div>`:""}
   </section>`; }
 function impRow(o,i){ const st=impState(o), K=impGroupOf(o)?GROUP_CAT[impGroupOf(o)]:o.cat?catByKey(o.cat):null;
-  const chip=st==="err"?`<span class="chip bad">${tt("Não vai entrar")}</span>`:st==="group"?`<span class="chip warn">${tt("Escolha o grupo")}</span>`:o.dup?`<span class="chip warn">${tt("Possível repetido")}</span>`:o.sug&&!o.useSug?`<span class="chip warn">${tt("Confira a espécie")}</span>`:`<span class="chip ok">${tt("Pronto para entrar")}</span>`;
+  const LQ=o.listQ&&!o.listQ.ok;
+  const chip=st==="err"?`<span class="chip bad">${tt("Não vai entrar")}</span>`:st==="group"?`<span class="chip warn">${tt("Escolha o grupo")}</span>`:st==="list"?`<span class="chip warn">${tt("Escolha a lista")}</span>`:o.dup?`<span class="chip warn">${tt("Possível repetido")}</span>`:o.sug&&!o.useSug?`<span class="chip warn">${tt("Confira a espécie")}</span>`:LQ?`<span class="chip warn">${tt("Confira a lista")}</span>`:o.warns.length?`<span class="chip warn">${tt("Confira os detalhes")}</span>`:`<span class="chip ok">${tt("Pronto para entrar")}</span>`;
   const sp=impSpOf(o), g=impGroupOf(o);
-  const sub=[sp?spShow(sp):"",g?GROUP_LABEL[g]:"",o.wish?tt("Wishlist"):tt("Habitantes"),o.addedAt?fmtDate(o.addedAt):"",o.qty>1?tt("{n} unidades",{n:tNum(o.qty)}):""].filter(Boolean).join(" · ");
-  const gsel=st==="group"||(!o.errs.length&&!o.group)?`<select data-imp="g" data-i="${i}" aria-label="${tt("Grupo da linha {n}",{n:o.ln})}"><option value="">${tt("Escolher o grupo…")}</option>${(K?[K]:CATS).map(k=>`<optgroup label="${esc(k.l)}">${k.groups.map(x=>`<option value="${x}" ${o.group===x?"selected":""}>${esc(GROUP_LABEL[x])}</option>`).join("")}</optgroup>`).join("")}</select>`:"";
+  const sub=[sp?spShow(sp):"",g?GROUP_LABEL[g]:"",o.wish?tt("Wishlist"):tt("Habitantes"),o.addedAt?fmtDate(o.addedAt):"",o.qty>1?tt("{n} unidades",{n:tNum(o.qty)}):"",o.paid!==""&&o.paid!=null?tt("pago {v}",{v:"$ "+fmt(o.paid,2)}):"",o.maxPrice!==""&&o.maxPrice!=null?tt("até {v}",{v:"$ "+fmt(o.maxPrice,2)}):""].filter(Boolean).join(" · ");
+  const gsel=st==="group"||(!o.errs.length&&!o.group)?`<select data-imp="g" data-i="${i}" aria-label="${tt("Grupo da linha {n}",{n:o.ln})}"><option value="">${tt("Escolher o grupo…")}</option>${(K?[K]:CATS).map(k=>`<optgroup label="${esc(k.l)}">${k.groups.map(x=>`<option value="${x}" ${impGroupOf(o)===x?"selected":""}>${esc(GROUP_LABEL[x])}</option>`).join("")}</optgroup>`).join("")}</select>`:"";
+  const lsel=o.listQ&&!o.errs.length?`<select data-imp="l" data-i="${i}" aria-label="${tt("Lista da linha {n}",{n:o.ln})}">${st==="list"?`<option value="" selected>${tt("Escolher a lista…")}</option>`:""}<option value="hab" ${st!=="list"&&!o.wish?"selected":""}>${tt("Habitantes")}</option><option value="wish" ${st!=="list"&&o.wish?"selected":""}>${tt("Wishlist")}</option></select>`:"";
   const sug=o.sug&&!o.errs.length?`<button class="btn sm ${o.useSug?"":"ghost"}" type="button" data-act="impsug" data-i="${i}" aria-pressed="${o.useSug}">${o.useSug?tt("Manter o que escrevi"):tt("Usar a sugestão: {s}",{s:esc(spShow(o.sug.sp))})}</button>`:"";
-  const why=o.errs.length?`<span class="imp-s" style="color:var(--bad,#c33)">${esc(tt("Linha {n}: {m}",{n:o.ln,m:o.errs.join("; ")}))}</span>`:o.dup?`<span class="imp-s">${esc(o.dup==="tank"?tt("Já existe um com esse nome e essa espécie neste aquário. Marque se quiser importar mesmo assim."):tt("Repete uma linha de cima. Marque se quiser importar mesmo assim."))}</span>`:"";
+  const notes=[]; if(!o.errs.length){
+    if(LQ) notes.push(o.listQ.guess?tt("Não reconheci \"{v}\" na coluna Lista. Parece {l}; troque se for outro lugar.",{v:o.listQ.raw,l:o.listQ.guess==="wish"?tt("Wishlist"):tt("Habitantes")}):tt("Não reconheci \"{v}\" na coluna Lista. Escolha onde ele entra.",{v:o.listQ.raw}));
+    if(o.gBad&&st==="group") notes.push(tt("Não reconheci o grupo \"{v}\". Escolha um aqui do lado.",{v:o.gBad}));
+    if(o.sug&&o.sug.clash&&!o.useSug) notes.push(tt("\"{p}\" é {s}, não {a}. Confira antes de importar.",{p:o.sug.ph,s:spShow(o.sug.sp),a:o.sug.clash}));
+    if(o.autoSug&&o.useSug) notes.push(o.spRaw?tt("Entendi \"{v}\" como {s}.",{v:o.spRaw,s:spShow(o.sug.sp)}):tt("Pelo nome, entendi como {s}.",{s:spShow(o.sug.sp)}));
+    o.warns.forEach(w=>notes.push(w.charAt(0).toUpperCase()+w.slice(1)+"."));
+    if(o.dup) notes.push(o.dup==="tank"?tt("Já existe um com esse nome e essa espécie neste aquário. Marque se quiser importar mesmo assim."):tt("Repete uma linha de cima. Marque se quiser importar mesmo assim.")); }
+  const why=o.errs.length?`<span class="imp-s" style="color:var(--bad,#c33)">${esc(tt("Linha {n}: {m}",{n:o.ln,m:o.errs.join("; ")}))}</span>`:notes.map(t=>`<span class="imp-s">${esc(t)}</span>`).join("");
   return `<div class="imp-r ${st==="err"?"err":""}">
     ${o.errs.length?`<span class="imp-ck" aria-hidden="true"></span>`:`<input class="imp-ck" type="checkbox" data-act="impinc" data-i="${i}" ${o.inc?"checked":""} aria-label="${tt("Importar a linha {n}",{n:o.ln})}">`}
     <div><div class="imp-t"><span class="small muted">${tt("Linha {n}",{n:o.ln})}</span><b>${esc(o.name||"—")}</b>${chip}</div>${sub?`<div class="imp-s">${esc(sub)}</div>`:""}${why}</div>
-    ${gsel||sug?`<div class="imp-x">${gsel}${sug}</div>`:""}</div>`; }
-function impPrevia(P){ const c=impCount(P), ok=P.rows.filter(o=>impState(o)==="ok").length, rev=P.rows.filter(o=>{ const s=impState(o); return s==="rev"||s==="group"; }).length, bad=P.rows.filter(o=>o.errs.length).length;
-  const order=P.rows.map((o,i)=>[o,i]).sort((a,b)=>{ const r=o=>({err:0,group:1,rev:2,ok:3})[impState(o)]; return r(a[0])-r(b[0])||a[0].ln-b[0].ln; });
+    ${gsel||lsel||sug?`<div class="imp-x">${lsel}${gsel}${sug}</div>`:""}</div>`; }
+function impPrevia(P){ const c=impCount(P), ok=P.rows.filter(o=>impState(o)==="ok").length, rev=P.rows.filter(o=>{ const s=impState(o); return s==="rev"||s==="group"||s==="list"; }).length, bad=P.rows.filter(o=>o.errs.length).length;
+  const order=P.rows.map((o,i)=>[o,i]).sort((a,b)=>{ const r=o=>({err:0,group:1,list:1,rev:2,ok:3})[impState(o)]; return r(a[0])-r(b[0])||a[0].ln-b[0].ln; });
   return `<div class="card"><span class="small muted">${esc(P.file)} · ${tt("para {t}",{t:esc(impTankName(P.tank))})}</span>
       <div class="imp-sum"><span class="chip ok">${ttn(ok,"{n} pronto","{n} prontos")}</span>${rev?`<span class="chip warn">${ttn(rev,"{n} para conferir","{n} para conferir")}</span>`:""}${bad?`<span class="chip bad">${ttn(bad,"{n} com erro","{n} com erro")}</span>`:""}</div>
       ${P.unknown.length?`<span class="small muted">${tt("Colunas que o app não usa e vão ficar de fora: {c}",{c:esc(P.unknown.join(", "))})}</span>`:""}
@@ -267,6 +288,7 @@ function impUndo(el){ const id=el.dataset.id; const rows=(S.allCorals||[]).filte
 if(!window.impBound){ window.impBound=true;
   document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.imp) return; const k=t.dataset.imp;
     if(k==="tank"){ S.impTank=t.value; return; } if(k==="list"){ S.impList=t.value; return; }
+    if(k==="l"&&S.imp){ const o=S.imp.rows[+t.dataset.i]; if(!o||!o.listQ) return; o.listQ.ok=!!t.value; if(t.value) o.wish=t.value==="wish"; render(); return; }
     if(k==="g"&&S.imp){ const o=S.imp.rows[+t.dataset.i]; if(!o) return; o.group=t.value; o.cat=t.value?GROUP_CAT[t.value].k:o.cat; if(o.sug&&GROUP_CAT[o.sug.g].k!==o.cat) o.useSug=false; impDups(S.imp); render(); } }); }
 Object.assign(A,{
   impmodelo(){ impModelo(); if(window.tyUso) tyUso.ev("importar_modelo"); },
