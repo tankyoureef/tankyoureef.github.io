@@ -8,9 +8,11 @@ function route(){ let h=location.hash.replace("#","");
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h.startsWith("convidado/")){ S.cvId=decodeURIComponent(h.slice(10)); if(S.cved&&S.cved.id!==S.cvId) S.cved=null; h="convidado"; }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado","idioma","reportes"].includes(h)?h:"painel"; if(S.off&&(nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado","idioma","reportes","politica","termos","excluir","importar"].includes(h)?h:"painel"; if(S.off&&(nv==="excluir"||nv==="importar"||nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
   if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="convidados"&&S.view!=="convidados"&&S.cv&&!S.cv.loading) loadMembers(); if(nv==="convidar"&&S.view!=="convidar") S.cvf=null; if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
+  /* v1.232: importar planilha lembra de onde veio (volta para lá e escolhe Habitantes ou Wishlist como lista padrão) */
+  if(nv==="importar"&&S.view!=="importar"){ S.impFrom=S.view; S.impList=S.view==="wishlist"?"wish":"hab"; S.impTank=S.tank; S.impErr=""; if(S.imp&&S.imp.step==="feito") S.imp=null; }
   /* v1.181: o que fica atrás do menu, e se a subpágina veio do menu (o "←" volta no histórico) */
   const pv=S.view;
   if(nv==="conta"){ const st=history.state; S.under=(st&&st.ty==="dr"&&st.under&&st.under!=="conta")?st.under:(pv&&pv!=="conta"&&MAINV.includes(pv)?pv:(S.lastMain||"painel")); }
@@ -57,7 +59,17 @@ function makeDB(sb){
         if(!stamp){ const {data:rows,error}=await sb.from(col).upsert({id,data,tank_id,updated_at:now}).select("updated_at"); if(error) throw error; stamp=(rows&&rows[0]&&rows[0].updated_at)||now; }
         if(!known&&window.tyUso) usoNew(col,data);
         C[col].set(id,clone(data)); T[col].set(id,tank_id); U[col].set(id,stamp); emit(col); },
-      async delete(){ if(S.off) throw new Error(tt("Sem conexão: não dá para apagar agora.")); const {error}=await sb.from(col).delete().eq("id",id); if(error) throw error; C[col].delete(id); T[col].delete(id); U[col].delete(id); emit(col); } }; }
+      async delete(){ if(S.off) throw new Error(tt("Sem conexão: não dá para apagar agora.")); const {error}=await sb.from(col).delete().eq("id",id); if(error) throw error; C[col].delete(id); T[col].delete(id); U[col].delete(id); emit(col); } }; },
+    /* v1.232: importar planilha. Um único insert: ou entram todas as linhas, ou nenhuma. O app só mostra depois que o banco confirma. */
+    async insertMany(col,rows){ if(S.off) throw new Error(tt("Sem conexão: não dá para salvar agora.")); const now=new Date().toISOString();
+      const recs=rows.map(r=>({id:r.id,data:r.data,tank_id:r.tank,updated_at:now})); if(recs.some(r=>!r.tank_id)) throw new Error(tt("Selecione um aquário primeiro."));
+      const {data,error}=await sb.from(col).insert(recs).select("id,updated_at"); if(error) throw error;
+      const st=new Map((data||[]).map(r=>[r.id,r.updated_at])); recs.forEach(r=>{ C[col].set(r.id,clone(r.data)); T[col].set(r.id,r.tank_id); U[col].set(r.id,st.get(r.id)||now); }); emit(col); return recs.length; },
+    /* v1.232: desfazer uma importação (apaga em partes de 100) */
+    async deleteMany(col,ids){ if(S.off) throw new Error(tt("Sem conexão: não dá para apagar agora.")); let n=0;
+      try{ for(let i=0;i<ids.length;i+=100){ const part=ids.slice(i,i+100); const {data,error}=await sb.from(col).delete().in("id",part).select("id"); if(error) throw error;
+        (data||[]).forEach(r=>{ C[col].delete(r.id); T[col].delete(r.id); U[col].delete(r.id); n++; }); } }
+      finally{ emit(col); } return n; }
   };
 }
 /* visitante do link: lê tudo de uma vez pela função share_view; nada é gravado */

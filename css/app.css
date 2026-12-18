@@ -1324,3 +1324,28 @@ html.onphoto .nt-ct{box-shadow:none}
 .btn.del-go:disabled{opacity:.55}
 .del-done{max-width:420px;margin:0 auto 12px;text-align:center}
 @media (min-width:700px){ .del-pg,.lg-doc{max-width:760px} }
+/* Primeiro uso 2.0 (v1.233): cartões de escolha, datas com precisão, resumo editável, saudação e fase */
+.onb-cards{display:grid;gap:10px;align-content:start}
+@media (min-width:720px){.onb-cards{grid-template-columns:1fr 1fr}}
+.onb-card{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;border:1px solid var(--line)}
+.onb-card[aria-checked=true]{border:2px solid var(--accent);padding:11px 13px}
+.onb-ck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.onb-card[role=checkbox] .onb-ck{border-radius:7px}
+.onb-card[aria-checked=true] .onb-ck{background:var(--accent);border-color:var(--accent)}
+.onb-card[aria-checked=true] .onb-ck::after{content:"✓";color:#fff;font-size:13px;font-weight:700;line-height:1}
+.onb-res{margin:0}
+.onb-dt input{width:100%}
+.onb-dt .onb-seg button{min-height:36px;font-size:14px;padding:0 10px}
+.onb-dt .onb-lrow .onb-seg{flex:none}
+.onb-sum{display:grid;gap:4px;padding:12px 14px}
+.onb-sh{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.onb-sr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--line);padding-top:6px}
+.onb-sr:first-of-type{border-top:0}
+.onb-st{display:grid;gap:1px;min-width:0}
+.onb-st b{font-weight:600;overflow-wrap:anywhere}
+.pn-hi{margin:0 0 4px;font-size:18px;font-weight:600}
+.pn-fase{margin:2px 0 0}
+.pn-tt{flex:1;display:grid;gap:2px;padding:10px 0 10px 14px}
+.prf .onb-body{gap:16px}
+.prf .onb-cards{grid-template-columns:1fr}
+.onb-seg-sm button{min-height:36px;font-size:14px;padding:0 10px}
