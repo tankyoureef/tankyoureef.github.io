@@ -1351,3 +1351,12 @@ html.onphoto .nt-ct{box-shadow:none}
 .onb-seg-sm button{min-height:36px;font-size:14px;padding:0 10px}
 .onb-ok-t{font-size:1.05rem}
 .onb-slogan{font-style:italic}
+/* ícones em degradê do primeiro uso (v1.233) */
+.onb-defs{position:absolute;width:0;height:0;overflow:hidden}
+.onb-defs .g1{stop-color:var(--brand-a)}.onb-defs .g2{stop-color:var(--brand-m)}.onb-defs .g3{stop-color:var(--brand-b)}
+.onb-svg{width:26px;height:26px;fill:none;stroke:url(#onbg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.onb-svg.f{fill:url(#onbgf);stroke:none}
+.onb-cards.onb-v{grid-template-columns:1fr;max-width:560px}
+.onb-logo{width:96px;height:96px;border-radius:26px;display:block;margin:0 auto}
+.onb-lbi{display:flex;align-items:center;gap:10px}
+.onb-oi.sm{width:34px;height:34px;border-radius:10px}.onb-oi.sm .onb-svg{width:22px;height:22px}

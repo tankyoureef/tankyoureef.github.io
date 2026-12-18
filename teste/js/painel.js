@@ -662,9 +662,42 @@ const ONB_PLAN="plan", GAL=3.785411784, POL=2.54;
 function onbEv(d,ev){ try{ if(window.tyUso) tyUso.ev(ev||"abriu_tela",d); }catch(e){} }
 const ONB_SCR={conv:"onb_convite",chamar:"onb_chamar",nivel:"onb_nivel",unid:"onb_unid",espera:"onb_espera",tipo:"onb_tipo",tanque:"onb_nome",estagio:"onb_estagio",foto:"onb_foto",resumo:"onb_resumo"};
 /* níveis com a voz da marca; ini/int/av seguem como código interno */
+const ONB_NIV_IC={ini:"bub",int:"snork",av:"care"};
 const ONB_NIV=()=>[["ini",tt("Primeiras bolhas"),tt("Estou mergulhando no hobby agora. Tenho pouca ou nenhuma experiência.")],["int",tt("Explorando o recife"),tt("Já sei navegar, mas ainda tenho muito a explorar. Tenho alguma experiência e conhecimento.")],["av",tt("Cuidando do recife"),tt("Já sobrevivi a algumas ciclagens e muitas batalhas com algas. Tenho bastante experiência no hobby.")]];
-const ONB_ESP=()=>[["param","🧪",tt("Acompanhar os parâmetros da água")],["hab","🪸",tt("Organizar os habitantes")],["wish","💙",tt("Planejar compras na Wishlist")],["lemb","⏰",tt("Lembrar de TPA, testes e manutenção")],["junto","🤝",tt("Cuidar junto com outro Aquarista")],["aprender","📖",tt("Aprender sobre animais e corais")]];
-const ONB_FASE=()=>[["montagem","🧱",tt("Montando"),tt("Ainda sem água salgada ou sem a ciclagem começada.")],["ciclagem","🌀",tt("Em ciclagem"),tt("Com água, esperando as bactérias se estabelecerem.")],["ativo","🐠",tt("Com animais"),tt("Já tem peixes, corais ou invertebrados.")],["incerto","🤔",tt("Não tenho certeza"),tt("Tudo bem. Você define a fase depois, na ficha do aquário.")]];
+/* ícones do primeiro uso (linha 24x24 em degradê da marca); peixes e alga vêm de CAT_ICON */
+const ONB_IC={
+bub:'<circle cx="8.5" cy="15" r="5"/><circle cx="16.5" cy="7.5" r="3.2"/><circle cx="18.5" cy="16.5" r="2"/><path d="M6.3 13.2a2.6 2.6 0 0 1 2-1.6"/>',
+snork:'<path d="M2.5 11.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v1.5a3 3 0 0 1-3 3h-2.2L9.5 14.3 7.7 16H5.5a3 3 0 0 1-3-3z"/><path d="M20 3.5v11.5a4.5 4.5 0 0 1-4.5 4.5H13"/>',
+care:'<path d="M12 20.5s-7.5-4.6-7.5-10.4A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.7c0 5.8-7.5 10.4-7.5 10.4z"/><path d="M12 17.2v-4.4M12 12.8l-2.2-2.4M12 12.8l2.2-2.4"/>',
+temp:'<path d="M10 5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9.5v6.5"/><path d="M16.8 6.5h2M16.8 9.5h2"/>',
+vol:'<rect x="3.5" y="5.5" width="17" height="14" rx="2"/><path d="M3.5 10.5c2.8 1.6 5.7 1.6 8.5 0s5.7-1.6 8.5 0"/>',
+sal:'<path d="M12 3.5s-6 6.6-6 10.8a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5z"/><path d="M10 14.8v.01M12.6 12.6v.01M13.6 16.4v.01"/>',
+tube:'<path d="M8 3.5h6"/><path d="M9 3.5v13.5a2 2 0 0 0 4 0V3.5"/><path d="M9 11.5h4"/><path d="M18 9s-1.6 1.8-1.6 2.9a1.6 1.6 0 0 0 3.2 0C19.6 10.8 18 9 18 9z"/>',
+fish:'<path d="M6 12c2.2-3.4 5-4.8 8-4.8 3 0 5.4 2.2 6.5 4.8-1.1 2.6-3.5 4.8-6.5 4.8-3 0-5.8-1.4-8-4.8z"/><path d="M6 12 2.5 8.5v7z"/><path d="M16.3 10.8v.01"/>',
+mark:'<path d="M7 3.5h10a1 1 0 0 1 1 1V20l-6-3.8L6 20V4.5a1 1 0 0 1 1-1z"/><path d="M12 12.6s-2.6-1.6-2.6-3.3a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.7-2.6 3.3-2.6 3.3z"/>',
+bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+duo:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.6 13.7A4.6 4.6 0 0 1 20.5 18"/>',
+book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+mix:'<path d="M7.5 20.5v-5.5M7.5 15 4.8 12V8.5M7.5 15l2.7-3V7.5M4.8 8.5V6.5M10.2 7.5V5.5"/><path d="M13 10c1.3-1.9 2.9-2.6 4.4-2.6 1.6 0 2.8 1.2 3.4 2.6-.6 1.4-1.8 2.6-3.4 2.6-1.5 0-3.1-.7-4.4-2.6z"/><path d="M13 10l-1.6-1.4v2.8z"/><path d="M3.5 20.5h17"/>',
+sps:'<path d="M12 20.5v-6M12 14.5l-4-4V6.5M12 14.5l4-4V5.5M8 9 5.5 7V5M16 8.5l2.5-2V4.5M12 14.5V9"/><path d="M6.5 20.5h11"/>',
+acan:'<circle cx="12" cy="12" r="3"/><circle cx="17.5" cy="15.2" r="3"/><circle cx="12" cy="18.4" r="3"/><circle cx="6.5" cy="15.2" r="3"/><circle cx="6.5" cy="8.8" r="3"/><circle cx="12" cy="5.6" r="3"/><circle cx="17.5" cy="8.8" r="3"/><path d="M12 12v.01M17.5 15.2v.01M12 18.4v.01M6.5 15.2v.01M6.5 8.8v.01M12 5.6v.01M17.5 8.8v.01"/>',
+zoa:'<circle cx="12" cy="12" r="4.3"/><path d="M11 12h2"/><path d="M17.6 12h2.7M17 14.4l2.5 1.2M15.5 16.4l1.7 2.1M13.2 17.5l.6 2.6M10.8 17.5l-.6 2.6M8.5 16.4l-1.7 2.1M7 14.4l-2.5 1.2M6.4 12H3.7M7 9.6 4.5 8.4M8.5 7.6 6.8 5.5M10.8 6.5l-.6-2.6M13.2 6.5l.6-2.6M15.5 7.6l1.7-2.1M17 9.6l2.5-1.2"/>',
+pencil:'<path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M13.8 7.2l3 3"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a6 6 0 0 1-7.9 7.9l-6.4 6.4a2.1 2.1 0 0 1-3-3l6.4-6.4a6 6 0 0 1 7.9-7.9z"/>',
+cycle:'<path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.5 3.2v3.4h-3.4M6.5 20.8v-3.4h3.4"/><path d="M12 12v.01M10.2 13.6v.01M13.8 10.6v.01"/>',
+tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12c1.3-1.9 2.9-2.6 4.4-2.6 1.6 0 2.8 1.2 3.4 2.6-.6 1.4-1.8 2.6-3.4 2.6-1.5 0-3.1-.7-4.4-2.6z"/><path d="M8 12 6.4 10.6v2.8z"/>',
+compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+q:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.1v.01"/>'};
+const ONB_IC_CAT={peixes:"peixes",alga:"alga"};
+const ONB_TIPO_IC={reef:"mix",sps:"sps",lps:"acan",softs:"zoa",fish:"peixes",macro:"alga",plan:"pencil"};
+/* devolve o SVG do ícone; o degradê #onbg/#onbgf é criado uma vez no documento */
+function onbIc(k){ if(!k) return ""; onbGrad();
+  if(ONB_IC_CAT[k]&&typeof CAT_ICON!=="undefined"&&CAT_ICON[ONB_IC_CAT[k]]) return `<svg class="onb-svg f" viewBox="0 0 512 512" aria-hidden="true" focusable="false">${CAT_ICON[ONB_IC_CAT[k]]}</svg>`;
+  return ONB_IC[k]?`<svg class="onb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ONB_IC[k]}</svg>`:k; }
+function onbGrad(){ if(document.getElementById("onbg")) return; const st='<stop offset="0" class="g1"/><stop offset=".5" class="g2"/><stop offset="1" class="g3"/>';
+  document.body.insertAdjacentHTML("beforeend",`<svg class="onb-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="onbg" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">${st}</linearGradient><linearGradient id="onbgf" x1="0" y1="0" x2="1" y2="1">${st}</linearGradient></defs></svg>`); }
+const ONB_ESP=()=>[["param","tube",tt("Acompanhar os parâmetros da água")],["hab","fish",tt("Organizar os habitantes")],["wish","mark",tt("Planejar compras na Wishlist")],["lemb","bell",tt("Lembrar de TPA, testes e manutenção")],["junto","duo",tt("Cuidar junto com outro Aquarista")],["aprender","book",tt("Aprender sobre animais e corais")]];
+const ONB_FASE=()=>[["montagem","wrench",tt("Montando"),tt("Ainda sem água salgada ou sem a ciclagem começada.")],["ciclagem","cycle",tt("Em ciclagem"),tt("Com água, esperando as bactérias se estabelecerem.")],["ativo","tank",tt("Com animais"),tt("Já tem peixes, corais ou invertebrados.")],["incerto","q",tt("Não tenho certeza"),tt("Tudo bem. Você define a fase depois, na ficha do aquário.")]];
 function faseTxt(k){ const f=ONB_FASE().find(x=>x[0]===k); return f?f[2]:""; }
 function onbTypes(){ return TG_PRESETS.map(p=>({k:p.k,l:p.l,d:p.d})).concat([{k:ONB_PLAN,l:tt("Ainda estou planejando"),d:tt("Você favorita animais e corais agora e cria o aquário quando quiser.")}]); }
 /* a pessoa já respondeu os passos dela? (conta nova: não; quem já usa o app: sim, e ajusta em Conta → Meu perfil) */
@@ -693,7 +726,7 @@ function onbCta(act,label,sec){ return `<div class="onb-cta"><button type="butto
 const onbSkipBtn=()=>`<button type="button" class="btn ghost onb-skip" data-act="onbskipstep">${tt("Pular")}</button>`;
 function onbSeg(act,cur,opts,lab,extra){ return `<div class="onb-seg onb-seg-sm" role="radiogroup" aria-label="${lab}">${opts.map(([k,l])=>`<button type="button" role="radio" aria-checked="${cur===k}" data-act="${act}" data-v="${k}"${extra||""}>${l}</button>`).join("")}</div>`; }
 /* cartão de escolha curta (rádio ou caixa de seleção) */
-function onbCard(act,k,on,ic,t,s,multi){ return `<button type="button" class="card onb-card" role="${multi?"checkbox":"radio"}" aria-checked="${!!on}" data-act="${act}" data-v="${k}">${ic?`<span class="onb-oi" aria-hidden="true">${ic}</span>`:""}<span class="onb-ot"><b>${t}</b>${s?`<span class="small muted">${s}</span>`:""}</span><span class="onb-ck" aria-hidden="true"></span></button>`; }
+function onbCard(act,k,on,ic,t,s,multi){ return `<button type="button" class="card onb-card" role="${multi?"checkbox":"radio"}" aria-checked="${!!on}" data-act="${act}" data-v="${k}">${ic?`<span class="onb-oi" aria-hidden="true">${onbIc(ic)}</span>`:""}<span class="onb-ot"><b>${t}</b>${s?`<span class="small muted">${s}</span>`:""}</span><span class="onb-ck" aria-hidden="true"></span></button>`; }
 /* data com precisão: dia exato, só o mês ou não sei (TY-008) */
 function precField(pre,f,label,val,prec){ const id=pre+"-"+f;
   return `<div class="field onb-dt"><div class="onb-lrow"><span class="onb-lb" id="${id}-l">${label}</span>${onbSeg(pre==="onb"?"onbprec":"tkprec",prec,[["d",tt("Dia")],["m",tt("Mês")],["u",tt("Não sei")]],label,` data-f="${f}"`)}</div>
@@ -702,20 +735,20 @@ function precSet(o,f,v){ const k=f+"At", pk=f+"Prec", cur=String(o[k]||""); o[pk
 function precOk(v,p){ return !v||p==="u"||(p==="m"?/^\d{4}-\d{2}$/.test(v):/^\d{4}-\d{2}-\d{2}$/.test(v)); }
 function dateTxt(v,p){ if(!v||p==="u") return tt("Não sei"); if(p==="m"){ const d=new Date(v+"-15T12:00:00"); return isNaN(d)?v:d.toLocaleDateString(LOC,{month:"long",year:"numeric"}); } return fmtDate(v); }
 function unitsTxt(t,v,s){ return [t==="f"?"°F":"°C",v==="gal"?tt("Galões"):tt("Litros"),s==="ppt"?"ppt":tt("Densidade (SG)")].join(" · "); }
-function onbUnitsHTML(o,act){ const row=(f,l,opts)=>`<div class="field"><span class="onb-lb">${l}</span>${onbSeg(act,o[f],opts,l,` data-f="${f}"`).replace("onb-seg-sm","")}</div>`;
+function onbUnitsHTML(o,act){ const UIC={ut:"temp",uv:"vol",us:"sal"}, row=(f,l,opts)=>`<div class="field"><span class="onb-lb onb-lbi"><span class="onb-oi sm" aria-hidden="true">${onbIc(UIC[f])}</span>${l}</span>${onbSeg(act,o[f],opts,l,` data-f="${f}"`).replace("onb-seg-sm","")}</div>`;
   return row("ut",tt("Temperatura"),[["c","°C"],["f","°F"]])+row("uv",tt("Volume"),[["l",tt("Litros")],["gal",tt("Galões")]])+row("us",tt("Salinidade"),[["sg",tt("Densidade (SG)")],["ppt","ppt"]]); }
 function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
   if(!ONB_SCR[o.step]) o.step=o.tid?"tipo":"conv";
   if(o.seen!==o.step){ o.seen=o.step; onbEv(ONB_SCR[o.step]+(o.tid?"_plan":"")); }
   const goOn=o.fromSum?tt("Voltar ao resumo"):tt("Continuar");
   if(o.step==="conv") return `<section class="sec onb onb-c">
-    <div class="onb-mid"><span class="onb-ic" aria-hidden="true">🐠</span><h1>${tt("Uma nova jornada começa aqui.")}</h1><p class="muted">${tt("Vamos criar o seu reef. Leva uns 2 minutos, e dá para pular o que você ainda não souber.")}</p></div>
+    <div class="onb-mid"><img class="onb-logo" src="icons/mark.png" alt="" width="96" height="96"><h1>${tt("Uma nova jornada começa aqui.")}</h1><p class="muted">${tt("Vamos criar o seu reef. Leva uns 2 minutos, e dá para pular o que você ainda não souber.")}</p></div>
     ${onbCta("onbnext",tt("Começar"))}</section>`;
   if(o.step==="chamar"){ body=`<h1>${tt("Como podemos te chamar?")}</h1>
     <div class="field"><label for="onb-chamar">${tt("Nome ou apelido")}</label><input id="onb-chamar" data-onb="chamar" maxlength="40" autocomplete="given-name" value="${esc(o.chamar)}"></div>
     <p class="small muted onb-tip">${tt("Usamos só para falar com você aqui no app. Ele não aparece nos links que você compartilhar.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="nivel"){ body=`<h1>${tt("Como está sua jornada no aquarismo?")}</h1>
-    <div class="onb-cards" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("onbnivel",k,o.nivel===k,"",t,s)).join("")}</div>
+    <div class="onb-cards onb-v" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("onbnivel",k,o.nivel===k,ONB_NIV_IC[k],t,s)).join("")}</div>
     <p class="small muted onb-tip">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</p>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="unid"){ body=`<h1>${tt("Quais unidades você usa?")}</h1>${onbUnitsHTML(o,"onbunit")}
     <p class="small muted onb-tip">${tt("O app converte tudo sozinho. Dá para mudar depois em Conta, Meu perfil.")}</p>`; cta=onbCta("onbnext",goOn); }
@@ -723,7 +756,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     <div class="onb-cards" role="group" aria-label="${tt("O que você espera do app")}">${ONB_ESP().map(([k,ic,t])=>onbCard("onbesp",k,o.espera.includes(k),ic,t,"",true)).join("")}</div>`; cta=onbCta("onbnext",goOn,onbSkipBtn()); }
   else if(o.step==="tipo"){ const ty=onbTypes().filter(x=>!(o.tid&&x.k===ONB_PLAN));
     body=`<h1>${tt("Que tipo de aquário é?")}</h1>
-    <div class="onb-cards" role="radiogroup" aria-label="${tt("Tipo")}">${ty.map(x=>onbCard("onbtype",x.k,o.type===x.k,"",esc(x.l),esc(x.d))).join("")}</div>
+    <div class="onb-cards" role="radiogroup" aria-label="${tt("Tipo")}">${ty.map(x=>onbCard("onbtype",x.k,o.type===x.k,ONB_TIPO_IC[x.k===ONB_PLAN?"plan":x.k]||"",esc(x.l),esc(x.d))).join("")}</div>
     ${o.type===ONB_PLAN?"":`<p class="small muted onb-tip">${tt("O tipo define os parâmetros ideais do aquário. Dá para mudar depois em Parâmetros.")}</p>`}`;
     cta=o.type===ONB_PLAN?onbCta("onbplan",tt("Explorar a biblioteca")):onbCta("onbnext",goOn); }
   else if(o.step==="tanque"){ const U=o.du==="in"?tt("pol"):"cm";
@@ -767,10 +800,10 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
   return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${cta}</section>`; }
 /* fim: "Por onde você quer começar?" (a ordem segue o que a pessoa disse que espera do app) */
 function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pronto"); }
-  const op=(a,ic,t,s)=>`<button type="button" class="card onb-opt" data-act="${a}"><span class="onb-oi" aria-hidden="true">${ic}</span><span class="onb-ot"><b>${t}</b><span class="small muted">${s}</span></span><span class="onb-ar" aria-hidden="true">›</span></button>`;
+  const op=(a,ic,t,s)=>`<button type="button" class="card onb-opt" data-act="${a}"><span class="onb-oi" aria-hidden="true">${onbIc(ic)}</span><span class="onb-ot"><b>${t}</b><span class="small muted">${s}</span></span><span class="onb-ar" aria-hidden="true">›</span></button>`;
   const esp=Array.isArray(uMeta().espera)?uMeta().espera:[];
-  const opts=[[["param"],op("onbtest","🧪",tt("Registrar meu primeiro teste"),tt("Anote os parâmetros da água de hoje."))],[["hab"],op("onbhab","🪸",tt("Cadastrar meu primeiro habitante"),tt("Um coral, peixe ou invertebrado que já está no aquário."))],
-    [["wish","aprender"],op("onblib","📖",tt("Conhecer novos animais"),tt("Veja a biblioteca e guarde os favoritos na Wishlist."))],[[],op("onbtour","🧭",tt("Conhecer o app"),tt("Um passeio rápido pelas telas principais."))]];
+  const opts=[[["param"],op("onbtest","tube",tt("Registrar meu primeiro teste"),tt("Anote os parâmetros da água de hoje."))],[["hab"],op("onbhab","mix",tt("Cadastrar meu primeiro habitante"),tt("Um coral, peixe ou invertebrado que já está no aquário."))],
+    [["wish","aprender"],op("onblib","book",tt("Conhecer novos animais"),tt("Veja a biblioteca e guarde os favoritos na Wishlist."))],[[],op("onbtour","compass",tt("Conhecer o app"),tt("Um passeio rápido pelas telas principais."))]];
   const sc=x=>x[0].some(k=>esp.includes(k))?0:1; const ord=opts.map((x,i)=>[x,i]).sort((a,b)=>sc(a[0])-sc(b[0])||a[1]-b[1]).map(x=>x[0][1]);
   const ch=String(uMeta().chamar||"").trim();
   return `<section class="sec onb">

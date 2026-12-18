@@ -426,7 +426,7 @@ function modalPerfil(){ const p=S.prf;
     <div class="mhead"><h2>${tt("Meu perfil")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <div class="mbody">
       <div class="field"><label for="prf-chamar">${tt("Como podemos te chamar?")}</label><input id="prf-chamar" data-prf="chamar" maxlength="40" autocomplete="given-name" value="${esc(p.chamar)}"><span class="hint">${tt("Aparece só para você. Fica de fora dos links compartilhados.")}</span></div>
-      <div class="field"><span class="onb-lb">${tt("Experiência com aquário marinho")}</span><div class="onb-cards" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("prfnivel",k,p.nivel===k,"",t,s)).join("")}</div><span class="hint">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</span></div>
+      <div class="field"><span class="onb-lb">${tt("Experiência com aquário marinho")}</span><div class="onb-cards" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("prfnivel",k,p.nivel===k,ONB_NIV_IC[k],t,s)).join("")}</div><span class="hint">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</span></div>
       ${onbUnitsHTML(p,"prfunit")}
       <div class="field"><span class="onb-lb">${tt("O que você espera do app")}</span><div class="onb-cards" role="group" aria-label="${tt("O que você espera do app")}">${ONB_ESP().map(([k,ic,t])=>onbCard("prfesp",k,p.espera.includes(k),ic,t,"",true)).join("")}</div></div>
       <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="prfsave" ${prfDirty()&&!S.saving?"":"disabled"}>${tt("Salvar")}</button></div>
