@@ -51,7 +51,8 @@ h1{font-size:33px;font-weight:800;letter-spacing:-.06em;line-height:1}
 .wm .wa{background:linear-gradient(90deg,var(--brand-a),var(--brand-m));-webkit-background-clip:text;background-clip:text;color:transparent}
 .wm .wb{background:linear-gradient(90deg,var(--brand-n),var(--brand-b));-webkit-background-clip:text;background-clip:text;color:transparent}
 /* v1.234: logo nova (arquivos em icons/logo-escuro.svg e logo-claro.svg), uma para cada tema */
-/* v1.237: o cabeçalho desce um pouco no iPhone (env * 1.2), para a ponta do coral não ficar na faixa que o iOS desfoca sob a barra de status */
+/* v1.238: no app instalado do iPhone o iOS desfoca uma faixa de ~34pt abaixo da barra de status; o cabeçalho desce para a ponta do coral ficar fora dela. Safari, Chrome e Android não mudam */
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){html .hwrap{padding-top:calc(env(safe-area-inset-top) + 48px)}}}
 /* v1.236: logo desenhada direto na página (SVG inline), nítida no iPhone; as cores mudam com o tema */
 .wm{line-height:0;padding-top:4px}.wm svg{height:46px;width:auto;display:block;overflow:visible}
 .wm .s1{stop-color:#ff4fd8}.wm .s2{stop-color:#9b5cff}.wm .s3{stop-color:#3bb8ff}.wm .s4{stop-color:#3bd8ff}
@@ -64,7 +65,7 @@ h3{font-size:15px;font-weight:600;font-family:var(--body)}
 .small{font-size:13px}
 
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.hwrap{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top) * 1.2) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:grid;gap:10px}
+.hwrap{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:grid;gap:10px}
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .brand .sub{font-size:13px;color:var(--muted)}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
