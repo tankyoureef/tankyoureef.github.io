@@ -8,7 +8,7 @@ function route(){ let h=location.hash.replace("#","");
     if(t&&!S.ro&&t!==S.tank){ if(S.tanks.some(x=>x.id===t)){ setTank(t,true); applyTank(); } else if(!S.tanksLoaded){ S.tank=t; try{ localStorage.setItem("ty-tank",t); }catch(e){} } } } if(h.startsWith("h/")){ S.pendingOpen=decodeURIComponent(h.slice(2)); history.replaceState(null,"","#habitantes"); h="habitantes"; setTimeout(tryPendingOpen,0); }
   if(h.startsWith("convidado/")){ S.cvId=decodeURIComponent(h.slice(10)); if(S.cved&&S.cved.id!==S.cvId) S.cved=null; h="convidado"; }
   if(h==="vitrine"){ history.replaceState(null,"","#wishlist"); h="wishlist"; }
-  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado","idioma","reportes","politica","termos","excluir","importar"].includes(h)?h:"painel"; if(S.off&&(nv==="excluir"||nv==="importar"||nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
+  if(h==="corais"||h==="animais"){ history.replaceState(null,"","#habitantes"); h="habitantes"; } let nv=["painel","parametros","habitantes","wishlist","conta","log","ex","lixeira","compartilhar","backup","sobre","privacidade","estatisticas","biblioteca","lembretes","aquarios","uso","convidados","convidar","convidado","idioma","reportes","politica","termos","excluir","importar","email","senha"].includes(h)?h:"painel"; if(S.off&&(nv==="email"||nv==="senha"||nv==="excluir"||nv==="importar"||nv==="log"||nv==="lixeira"||nv==="compartilhar"||nv==="convidados"||nv==="convidar"||nv==="convidado")){ nv="conta"; history.replaceState(null,"",location.pathname+location.search+"#conta"); }
   if(S.ro&&!roView(nv)){ nv=roFirst(); if(S.share) history.replaceState(null,"",location.pathname+location.search+"#"+nv); }
   if(nv==="log"&&S.view!=="log"&&S.log) S.log.loaded=false; if(nv==="lixeira"&&S.view!=="lixeira"&&S.trash) S.trash.loaded=false; if(nv==="compartilhar"&&S.view!=="compartilhar") loadShares(); if(nv==="convidados"&&S.view!=="convidados"&&S.cv&&!S.cv.loading) loadMembers(); if(nv==="convidar"&&S.view!=="convidar") S.cvf=null; if(nv==="biblioteca"&&S.view!=="biblioteca") S.libFrom=S.routed?S.view:"conta"; S.routed=true;
   /* v1.232: importar planilha lembra de onde veio (volta para lá e escolhe Habitantes ou Wishlist como lista padrão) */
@@ -98,6 +98,11 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
     S.authReady=true; setBanner(""); route();
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && !S.modalKind) loadShare(sb).then(route).catch(()=>{}); });
     return; }
+  /* v1.254: volta dos links de troca de e-mail (e de link vencido), com aviso no idioma do app */
+  { const H=location.hash;
+    if(/message=Confirmation(\+|%20)link(\+|%20)accepted/i.test(H)){ S.linkMsg=tt("Falta só um passo: abra também o link que chegou no outro e-mail para concluir a troca."); S.linkEv="troca_email_meio"; history.replaceState(null,"",location.pathname+location.search); }
+    else if(/type=email_change/.test(H)){ S.linkMsg=tt("Pronto! Seu e-mail foi trocado. Use o e-mail novo para entrar."); S.linkEv="troca_email_confirmada"; }
+    else if(/error_code=otp_expired|error=access_denied/.test(H)){ S.linkMsg=tt("Este link venceu ou já foi usado. Peça outro no app."); S.linkEv="link_vencido"; history.replaceState(null,"",location.pathname+location.search); } }
   if(/type=recovery/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; }
   if(/type=invite/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; S.inviteFlow=true; }
   let sb;
@@ -146,6 +151,7 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
     if(!ok&&authErr){ render(); fail(tt("Não consegui verificar o login ({e}). Verifique a internet e toque em Tentar de novo.",{e:(authErr&&authErr.message||authErr)})); return; }
   } else { if(!session&&authErr) OFF.clear(); if(!session&&S.early) earlyUndo(); S.session=session; setBanner(""); }
   if(session&&!subscribed) start(); render();
+  if(S.linkMsg){ const m=S.linkMsg; S.linkMsg=""; setTimeout(()=>{ setBanner(m); setTimeout(()=>{ const b=$("#banner"); if(b&&b.textContent===m) setBanner(""); },15000); },300); if(S.linkEv&&window.tyUso) tyUso.ev(S.linkEv); }
   /* conexão voltou: com login válido, troca a cópia local pelos dados do banco */
   const reconnect=()=>{ renderOffbar(); if(!S.session) return;
     if(S.session.offline){ sb.auth.getSession().then(r=>{ const s=r&&r.data&&r.data.session; if(s&&S.session&&S.session.offline){ if(s.user.id!==S.session.user.id) return; S.session=s; start(); render(); } }).catch(()=>{}); return; }
