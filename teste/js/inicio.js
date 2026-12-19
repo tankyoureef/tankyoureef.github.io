@@ -81,7 +81,7 @@ async function loadShare(sb){
   const tk=data.tank; S.tanks=[Object.assign({},tk.data||{},{id:tk.id,position:0})]; S.tank=tk.id; S.tanksLoaded=true;
   const T=data.tests||[], C=data.corals||[];
   S.rowTank.tests=new Map(T.map(r=>[r.id,tk.id])); S.rowTank.corals=new Map(C.map(r=>[r.id,tk.id]));
-  S.allTests=T.map(r=>Object.assign({id:r.id},r.data)); S.allCorals=C.map(r=>normCoral(Object.assign({id:r.id},r.data)));
+  S.allTests=T.map(r=>Object.assign({id:r.id},r.data)); S.allCorals=C.map(r=>normCoral(Object.assign({id:r.id},r.data))); PH.prime(data);
   applyTank();
 }
 function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está aberto só para ver.")); };
@@ -122,7 +122,7 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
     S.db.collection("reminders").onSnapshot(s=>{ S.allRems=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.remsReady=true; S.remsErr=null; render(); if(S.modalKind==="rem"||S.modalKind==="rmprontos") renderModal(); if(S.dataReady) offCheck(); },
       e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?tt("Os lembretes ainda não foram ativados no banco de dados."):tt("Não consegui carregar os lembretes agora."); render(); });
     S.db.collection("corals").onSnapshot(s=>{
-      S.allCorals=s.docs.map(d=>normCoral(Object.assign({id:d.id},d.data()))); applyTank(); gc=true; done(); if(S.pendingOpen) setTimeout(tryPendingOpen,0);
+      S.allCorals=s.docs.map(d=>normCoral(Object.assign({id:d.id},d.data()))); PH.prime(S.allCorals); applyTank(); gc=true; done(); if(S.pendingOpen) setTimeout(tryPendingOpen,0);
       if(gc&&S.session&&!S.allCorals.length&&!S.allTests.length&&!S.tanks.length) setBanner(tt("Nenhum dado visível para esta conta. Confira se entrou com o e-mail certo."));
       render(); if(S.dataReady) offCheck();
       if(S.modalKind==="coral" && S.draft && !S.dirty && !S.saving && !S.isNew){

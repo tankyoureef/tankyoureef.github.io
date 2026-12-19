@@ -402,7 +402,7 @@ async function loadTanks(){
   /* aquários de quem me convidou vêm depois dos meus; o dono fica num mapa à parte para não ir parar no data do aquário */
   const me=myUid(); S.tkOwn={}; data.forEach(r=>{ S.tkOwn[r.id]=r.user_id||me; });
   const rows=data.filter(r=>!r.user_id||r.user_id===me).concat(data.filter(r=>r.user_id&&r.user_id!==me));
-  S.tanks=rows.map(r=>Object.assign({},r.data,{id:r.id,position:r.position})); S.tanksLoaded=true; setTimeout(loadMembers,0); S.tanksFresh=true; applyTank(); render(); offCheck();
+  S.tanks=rows.map(r=>Object.assign({},r.data,{id:r.id,position:r.position})); S.tanksLoaded=true; setTimeout(loadMembers,0); S.tanksFresh=true; PH.prime(S.tanks); applyTank(); render(); offCheck();
 }
 function tankThumb(t,lg){ return `<span class="tkth ${lg?"lg":""}">${t&&t.photo?`<img data-pid="${esc(t.photo)}" ${thumbSrc(t.photo)} alt="">`:esc((t&&t.emoji)||"🐠")}</span>`; }
 function tankMeta(t){ const d=t.dims||{}; const dims=(d.l&&d.w&&d.h)?`${fmt(d.l,0)}×${fmt(d.w,0)}×${fmt(d.h,0)} cm`:""; return [volTxt(t.liters,0),dims].filter(Boolean).join(" · "); }

@@ -20,6 +20,7 @@
       from:(t)=>{ const b=sb.from(t); return { select:(...a)=>b.select(...a), insert:ok, upsert:ok, update:ok, delete:ok }; },
       storage:{ from:(bk)=>{ const s=sb.storage.from(bk); return {
         getPublicUrl:(p)=>s.getPublicUrl(p),
+        createSignedUrls:(ps,ex)=>s.createSignedUrls(ps,ex), createSignedUrl:(p,ex)=>s.createSignedUrl(p,ex), download:(p)=>s.download(p), /* v1.255: fotos privadas (só leitura) */
         upload:async()=>{ aviso(); return {data:null,error:{message:"Modo teste: fotos não são enviadas."}}; },
         remove:async()=>{ aviso(); return {data:[],error:null}; } }; } },
       functions:{ invoke:async()=>({data:null,error:{message:"Indisponível no modo teste."}}) }

@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.254-teste";
+const APP_VERSION="v1.255-teste";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -325,10 +325,58 @@ const tkey = t => t.date + String(minutes(t.time)).padStart(4,"0");
 function status(p,v,q){ if(v==null||!p.ok) return "none"; const x = q==="<" ? v*0.98 : q===">" ? v*1.02 : v;
   if(x>=p.ok[0]-1e-9 && x<=p.ok[1]+1e-9) return "ok"; if(x>=p.w[0]-1e-9 && x<=p.w[1]+1e-9) return "warn"; return "bad"; }
 const SLAB = {ok:tt("No alvo"), warn:tt("Atenção"), bad:tt("Fora"), none:tt("Sem dado")};
-/* v1.225: as fotos inteiras vão com "?v=2" no endereço. Assim o celular baixa de novo uma foto que ficou cortada por queda de sinal
-   (o servidor manda guardar a foto por um ano, então atualizar o app não bastava). Miniaturas não mudam. */
-const PH_V="2";
-const imgNet = id => id ? `${SB_URL}/storage/v1/object/public/photos/${id}`+(/\.t\.jpg$/i.test(id)?"":`?v=${PH_V}`) : "";
+/* v1.255 (TY-001): fotos privadas. O bucket photos não é mais público: cada foto abre por um link assinado.
+   PH guarda os links (caminho -> {u: link ou null se o arquivo não existe, e: validade}) e assina em lote o que falta.
+   Conta logada: createSignedUrls (o banco confere se é dono ou convidado). Visitante (?s=): função share-photos, que só
+   assina as fotos que o link compartilhado mostra. Enquanto o link não chega, a imagem fica com um marcador transparente
+   (#ph=caminho) e é trocada sozinha quando o lote volta. Links valem 7 dias e são guardados neste aparelho para o
+   navegador reaproveitar a foto já baixada. */
+const PH=(()=>{
+  const LS="ty-ph", TTL=7*864e5, MIN=864e5, MARK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#ph=";
+  const RE=/^(?:[0-9a-f-]{36}\/)?p\/[\w.-]+\.jpg$/i;
+  let m=new Map(), q=new Set(), busy=false, t=null, loaded=false, fails=0;
+  const isPath=id=>typeof id==="string"&&RE.test(id); const left=()=>S.ro?3e5:MIN; /* visitante: links de 1 hora, renova nos últimos 5 min */
+  function load(){ if(loaded) return; loaded=true; if(S.ro) return; try{ const o=JSON.parse(localStorage.getItem(LS)||"null"); const now=Date.now();
+      if(o&&o.uid&&S.session&&S.session.user&&o.uid!==S.session.user.id) return;
+      if(o&&o.m) for(const k in o.m){ const v=o.m[k]; if(v&&v[1]>now+(v[0]?MIN:0)) m.set(k,{u:v[0],e:v[1]}); /* null = arquivo não existe (ex.: miniatura que faltou) */ } }catch(_){} }
+  let saveT=null;
+  function save(){ if(S.ro) return; clearTimeout(saveT); saveT=setTimeout(()=>{ try{ const o={uid:(S.session&&S.session.user&&S.session.user.id)||"",m:{}};
+      m.forEach((v,k)=>{ o.m[k]=[v.u,v.e]; }); localStorage.setItem(LS,JSON.stringify(o)); }catch(_){} },400); }
+  function get(id){ load(); const v=m.get(id); if(v&&v.e>Date.now()+(v.u?6e4:0)) return v; return null; }
+  function want(id){ if(!isPath(id)) return; load(); const v=m.get(id); if(v&&v.e>Date.now()+(v.u?left():0)) return; q.add(id); if(!t) t=setTimeout(flush,0); }
+  async function sign(list){
+    if(S.ro){ const r=await fetch(SB_URL+"/functions/v1/share-photos",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({token:String(RO_TOKEN||"")})});
+      if(!r.ok) throw new Error("share-photos "+r.status); const d=await r.json(); const out={}; const e=Date.parse(d.expires)||Date.now()+36e5;
+      Object.keys(d.urls||{}).forEach(k=>{ out[k]={u:d.urls[k],e}; }); list.forEach(k=>{ if(!out[k]) out[k]={u:null,e:Date.now()+6e5}; }); return out; }
+    if(!S.sb||!S.session||!S.session.user||S.session.offline) throw new Error("sem login");
+    const out={}, e=Date.now()+TTL-6e4;
+    for(let i=0;i<list.length;i+=300){ const part=list.slice(i,i+300);
+      const {data,error}=await S.sb.storage.from("photos").createSignedUrls(part,Math.round(TTL/1000)); if(error) throw error;
+      (data||[]).forEach(x=>{ if(!x||!x.path) return; let u=x.signedUrl||x.signedURL||null; if(u&&u[0]==="/") u=SB_URL+"/storage/v1"+u; out[x.path]=u?{u,e}:{u:null,e:Date.now()+6e5}; }); }
+    return out; }
+  async function flush(){ t=null; if(busy||!q.size) return; if(navigator.onLine===false||S.off){ t=setTimeout(flush,3000); return; } busy=true; const list=[...q]; q.clear();
+    try{ const out=await sign(list); Object.keys(out).forEach(k=>m.set(k,out[k])); fails=0; save(); patch(); }
+    catch(e){ list.forEach(k=>q.add(k)); fails++; }
+    finally{ busy=false; if(q.size&&fails<4) t=setTimeout(flush,fails?2000*fails:0); } }
+  /* troca os marcadores da tela pelos links que chegaram */
+  function patch(){ const sub=s=>s.replace(/data:image\/gif;base64,[A-Za-z0-9+\/=]+#ph=([^"')\s&]+)/g,(a,c)=>{ const id=decodeURIComponent(c); const u=net(id); return u.indexOf("#ph=")>=0?a:u; });
+    document.querySelectorAll('img[src*="#ph="]').forEach(im=>{ const id=decodeURIComponent(im.getAttribute("src").split("#ph=")[1]||""); let u=net(id);
+      if(u.indexOf("#ph=")<0){ im.setAttribute("src",u); } });
+    document.querySelectorAll('img[data-full*="#ph="]').forEach(im=>{ im.dataset.full=sub(im.dataset.full); });
+    document.querySelectorAll('[style*="#ph="]').forEach(el=>{ el.setAttribute("style",sub(el.getAttribute("style"))); }); }
+  /* link para a foto: assinado, ou a miniatura cai na foto inteira quando não existe, ou marcador enquanto espera */
+  function net(id){ if(!id) return ""; if(!isPath(id)) return /^(https?:|data:|blob:|img\/)/.test(id)?id:""; const v=get(id);
+    if(v&&v.u){ if(v.e<Date.now()+left()) want(id); return v.u; }
+    if(v&&!v.u){ if(/\.t\.jpg$/i.test(id)) return net(id.replace(/\.t\.jpg$/i,".jpg")); return ""; }
+    want(id); return MARK+encodeURIComponent(id); }
+  /* conta logada: assina de uma vez todas as fotos que aparecem nos dados (evita a espera em cada tela) */
+  function prime(obj){ try{ const s=JSON.stringify(obj||[]); const re=/"((?:[0-9a-f-]{36}\/)?p\/[\w.-]+?)(\.t)?\.jpg"/gi; let x; while((x=re.exec(s))){ want(x[1]+".jpg"); want(x[1]+".t.jpg"); } }catch(_){} }
+  function drop(id){ m.delete(id); }
+  function clear(){ m=new Map(); q.clear(); try{ localStorage.removeItem(LS); }catch(_){} }
+  window.addEventListener("online",()=>{ if(q.size&&!t) t=setTimeout(flush,0); });
+  return {net,isPath,prime,clear,patch,want,drop,_m:()=>m};
+})();
+const imgNet = id => PH.net(id);
 const imgURL = id => id ? ((S.off&&OFF.urls.get(id))||imgNet(id)) : "";
 /* v1.224: miniaturas. Cada foto nova sobe também como <nome>.t.jpg (lado maior até 480 px, ~30 KB) e as listas usam essa miniatura.
    Foto sem miniatura (antiga ou enviada por uma versão anterior): a imagem cai sozinha na foto inteira (data-full). Sem internet, usa a cópia local. */
@@ -340,8 +388,10 @@ function thumbSrc(id){ const t=imgThumb(id), f=imgURL(id); return `src="${esc(t)
 document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG") return;
   if(im.dataset.full){ const f=im.dataset.full; delete im.dataset.full; e.stopImmediatePropagation(); im.src=f; return; }
   /* v1.225: foto do servidor que falhou (sinal caiu): tenta de novo uma vez, sem usar o que o celular guardou */
-  const u=im.getAttribute("src")||""; if(im.dataset.retry||u.indexOf("/storage/v1/object/public/photos/")<0||/\.t\.jpg/i.test(u)) return;
-  im.dataset.retry="1"; e.stopImmediatePropagation(); im.src=u+(u.indexOf("?")<0?"?":"&")+"r="+Date.now(); },true);
+  /* v1.255: link assinado que falhou (sinal caiu ou link vencido): pede um link novo uma vez, sem usar o que o celular guardou */
+  const u=im.getAttribute("src")||""; const k=u.indexOf("/storage/v1/object/sign/photos/"); if(im.dataset.retry||k<0) return;
+  const id=decodeURIComponent(u.slice(k+31).split("?")[0]); if(!PH.isPath(id)) return;
+  im.dataset.retry="1"; e.stopImmediatePropagation(); PH.drop(id); im.src=PH.net(id); },true);
 /* ---------- v1.162: cópia local para abrir sem internet (só leitura) ----------
    IndexedDB "tankyou-off:<pasta>": store "kv" (chave "snap" = aquários, testes e habitantes da conta + hora da cópia)
    e store "ph" (caminho da foto -> foto reduzida, lado maior 640 px). Grava só com a conta logada, online e com os dados
@@ -364,7 +414,7 @@ const OFF=(()=>{
     (S.tanks||[]).forEach(t=>add(t&&t.photo));
     (S.allCorals||[]).forEach(c=>{ const cv=c.cover||{}; add(cv.blue); add(cv.white); (c.gallery||[]).forEach(x=>add(x&&x.id)); (c.frags||[]).forEach(f=>{ const p=(f&&f.photos)||{}; add(p.blue); add(p.white); }); });
     return out; }
-  async function shrink(path){ const r=await fetch(imgNet(path),{mode:"cors"}); if(!r.ok) throw new Error("foto "+r.status); const b=await r.blob();
+  async function shrink(path){ const {data:b,error}=await S.sb.storage.from("photos").download(path); if(error||!b) throw new Error("foto "+((error&&error.message)||"")); /* v1.255: fotos privadas, baixa com o login */
     let bm; try{ bm=await createImageBitmap(b); }catch(e){ return b.size<400000?b:null; }
     const k=Math.min(1,PH_MAX/Math.max(bm.width,bm.height)); if(k===1&&b.size<150000){ if(bm.close) bm.close(); return b; }
     const cv=document.createElement("canvas"); cv.width=Math.max(1,Math.round(bm.width*k)); cv.height=Math.max(1,Math.round(bm.height*k)); cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height); if(bm.close) bm.close();
@@ -381,7 +431,7 @@ const OFF=(()=>{
   async function urlsLoad(){ try{ const d=await open(); await new Promise(res=>{ const t=d.transaction("ph","readonly"); const r=t.objectStore("ph").openCursor();
       r.onsuccess=()=>{ const c=r.result; if(c){ if(!urls.has(c.key)&&c.value) urls.set(c.key,URL.createObjectURL(c.value)); c.continue(); } }; t.oncomplete=res; t.onerror=res; t.onabort=res; }); }catch(e){} }
   async function load(){ try{ return (await get("kv","snap"))||null; }catch(e){ return null; } }
-  async function clear(){ gen++; urls.forEach(u=>URL.revokeObjectURL(u)); urls.clear(); S.offAt=null;
+  async function clear(){ gen++; PH.clear(); urls.forEach(u=>URL.revokeObjectURL(u)); urls.clear(); S.offAt=null;
     try{ await tx("kv","readwrite",s=>s.clear()); await tx("ph","readwrite",s=>s.clear()); }catch(e){} }
   /* v1.209: fila (store "q"): não é apagada por clear(); só some ao subir, ao descartar ou em Sair (qClear da conta) */
   const qList=()=>tx("q","readonly",s=>s.getAll()).then(v=>v||[]), qPut=it=>put("q",it.id,it), qDel=id=>del("q",id);
