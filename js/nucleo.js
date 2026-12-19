@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.249";
+const APP_VERSION="v1.250";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -13,6 +13,14 @@ window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.me
 const UDEF={t:"c",v:"l",s:"sg"}, GAL_L=3.785411784;
 let _uK=0, _uV=null;
 function uMeta(){ try{ return (typeof S!=="undefined"&&S&&S.session&&S.session.user&&S.session.user.user_metadata)||{}; }catch(e){ return {}; } }
+/* v1.250 · TY-002 beta fechado: o link do app com ?beta marca o convite neste aparelho (ty-beta-inv) e, no cadastro, na conta (user_metadata.beta_inv).
+   Quem aceita o beta (user_metadata.beta.ok) tem ty-beta=1 no aparelho, que o uso.js manda junto nas estatísticas. Telas e missões em js/beta.js. */
+(function(){ try{ const u=new URL(location.href); if(u.searchParams.has("beta")){ localStorage.setItem("ty-beta-inv","1"); u.searchParams.delete("beta"); history.replaceState(null,"",u.pathname+u.search+u.hash); } }catch(e){} })();
+function betaInvLocal(){ try{ return localStorage.getItem("ty-beta-inv")==="1"; }catch(e){ return false; } }
+function betaOn(){ if(typeof S==="undefined"||!S.session||S.ro) return false; const b=uMeta().beta, on=!!(b&&b.ok);
+  try{ if(on) localStorage.setItem("ty-beta","1"); else localStorage.removeItem("ty-beta"); }catch(e){} return on; }
+function betaAsk(){ if(typeof S==="undefined"||!S.session||S.ro) return false; const m=uMeta(), b=m.beta; return !(b&&(b.ok||b.no))&&(!!m.beta_inv||betaInvLocal()); }
+function betaCardHTML(){ if(!betaOn()) return ""; if(odOk("beta")) return tyBeta.card(); odNeed("beta").then(()=>{ if(S.view==="painel") render(); },()=>{}); return ""; }
 function uPref(){ const m=uMeta().units||null; if(_uV&&_uK===m) return _uV;
   let o=m; if(!o){ try{ o=JSON.parse(localStorage.getItem("ty-units")||"null"); }catch(e){} }
   o=Object.assign({},UDEF,o||{}); if(o.t!=="f") o.t="c"; if(o.v!=="gal") o.v="l"; if(o.s!=="ppt") o.s="sg"; _uK=m; _uV=o; return o; }
@@ -1004,7 +1012,7 @@ async function authSubmit(fm,fd,sub){
   }
     const email=String(fd.get("email")).trim(), password=String(fd.get("password"));
     if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast(tt("As senhas não conferem."),true); return; }
-    if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{lang:LANG}}}); /* v1.228: e-mail de confirmação no idioma do app */
+    if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:Object.assign({lang:LANG},betaInvLocal()?{beta_inv:1}:{})}}); /* v1.228: e-mail de confirmação no idioma do app */
       if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner(tt("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui.")); } }
     else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?tt("E-mail ou senha incorretos (ou e-mail ainda não confirmado)."):error.message,true); }
 }
@@ -1063,9 +1071,9 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=2"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=2"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=2"],beta:["js/beta.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
-const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"]};
+const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"],beta:["betayes","betano","betago","betaop","betahide","betashow"]};
 const OD={};
 function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }

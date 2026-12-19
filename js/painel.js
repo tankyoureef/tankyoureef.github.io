@@ -307,7 +307,7 @@ function vPainel(){
     <div class="sechead"><h2>${tt("Painel")}</h2><div class="toolbar"><button class="btn primary edit" data-act="newtest">${tt("Registrar teste ou TPA")}</button></div></div>
     ${faseLine()}
   </section>
-  ${onbCard2()}${tipCard()}${rmCard()}
+  ${onbCard2()}${betaCardHTML()}${tipCard()}${rmCard()}
   <section class="sec pn-two">${lastCards()}</section>
   ${stabHTML()}
   ${last?"":`<section class="sec"><h2>${tt("Parâmetros")}</h2>${alertHTML}</section>`}

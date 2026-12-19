@@ -1,6 +1,6 @@
 "use strict";
 /* v1.176: tela Conta em lista agrupada (perfil no topo, seções, Sair neutro, Excluir conta só com aviso) */
-const AIC={flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
+const AIC={chat:'<path d="M4 5h16v11H10l-6 4z"/>',flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',tank:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11c3 1.5 6-1.5 9 0s6 1.5 9 0"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   ex:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
   backup:'<path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1-1 7"/><path d="M12 12v8M9 15l3-3 3 3"/>',
@@ -71,6 +71,7 @@ function vConta(){
     ${aSec(tt("Login e segurança"),
       aRow({ic:"mail",tone:"gray",t:tt("E-mail"),s:esc(email)})+
       aRow({ic:"lock",tone:"gray",t:tt("Alterar senha"),s:tt("Ou receber um link por e-mail"),act:"changepass",dis:off}))}
+    ${betaOn()&&!off?aSec(tt("Beta do Tank You"),aRow({ic:"flag",tone:"purple",t:tt("Minhas missões do beta"),s:tt("Mostrar de novo no Painel"),act:"betashow"})+aRow({ic:"chat",tone:"purple",t:tt("Dar minha opinião"),s:tt("Uma nota e duas perguntas rápidas"),act:"betaop"})):""}
     ${aSec(tt("Ajuda e sobre"),
       aRow({ic:"flag",tone:"gray",t:tt("Reportar um problema"),s:tt("Algo não funciona, informação errada ou sugestão"),act:"rpopen",dis:off})+
       aRow({ic:"shield",tone:"gray",t:tt("Privacidade"),s:tt("Política de privacidade e estatísticas de uso"),href:"#privacidade"})+
@@ -317,7 +318,7 @@ function loginLangs(){ return `<div class="lang-pick" role="group" aria-label="$
 /* v1.231: Política e Termos abrem também sem login */
 function loginLegal(){ return `<p class="small muted lg-links"><a href="#politica">${tt("Política de privacidade")}</a> · <a href="#termos">${tt("Termos de uso")}</a></p>`; }
 function vLogin(){
-  const m=S.authMode||"login";
+  const bi=betaInvLocal(), m=S.authMode||(S.authMode=bi?"signup":"login"); /* v1.250: quem chega pelo link do beta já cai em Criar conta */
   const gone=S.delDone?`<div class="card del-done" role="status"><h3>${tt("Sua conta foi excluída")}</h3><span class="small muted">${tt("Seus dados foram apagados. Obrigado por ter usado o Tank You.")}</span></div>`:"";
   if(m==="forgot") return `<form class="card login" id="forgotform">
     <h2>${tt("Esqueci minha senha")}</h2>
@@ -330,8 +331,9 @@ function vLogin(){
   const up=m==="signup";
   return `${gone}<form class="card login" id="loginform">
     <img class="logo" src="icons/mark.png" alt="Tank You">
+    ${bi?`<span class="chip acc lg-beta" style="justify-self:center">${tt("Convite para o beta")}</span>`:""}
     <h2>${up?tt("Criar conta"):tt("Entrar no Tank You")}</h2>
-    <span class="small muted">${up?tt("Use o seu e-mail. Você vai receber um link de confirmação."):tt("Entre para ver e editar seus aquários.")}</span>
+    <span class="small muted">${up?(bi?tt("Você foi convidado para testar o Tank You. Crie sua conta com o seu e-mail e confirme pelo link que vai chegar."):tt("Use o seu e-mail. Você vai receber um link de confirmação.")):tt("Entre para ver e editar seus aquários.")}</span>
     <div class="field"><label for="l-email">${tt("E-mail")}</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label for="l-pass">${tt("Senha")}</label><input id="l-pass" name="password" type="password" minlength="8" autocomplete="${up?"new-password":"current-password"}" required></div>
     ${up?`<div class="field"><label for="l-pass2">${tt("Repita a senha")}</label><input id="l-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>`:""}
@@ -360,6 +362,8 @@ function render0(){ if(window.farolClose&&S.fpopId) farolClose(); renderOffbar()
     if(!S.share){ $("#nav").hidden=true; $("#tankpick").hidden=true; return; } }
   if(S.authReady && !S.session && (S.view==="politica"||S.view==="termos")){ $("#view").innerHTML=odOk("legal")?vLegal(S.view):odWait("legal",()=>render()); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   if(S.authReady && !S.session){ $("#view").innerHTML=vLogin(); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
+  /* v1.250 · TY-002: quem entrou pelo link do beta responde ao consentimento antes de usar o app (Termos e Política continuam abrindo) */
+  if(S.authReady && S.session && !S.recovery && betaAsk() && S.view!=="politica" && S.view!=="termos"){ $("#view").innerHTML=odOk("beta")?tyBeta.consent():odWait("beta",()=>render()); $("#nav").hidden=true; $("#tankpick").hidden=true; return; }
   $("#nav").hidden=false; renderTankPick();
   const v=S.view; document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",false)||a.setAttribute("aria-current",a.dataset.v===(v==="lembretes"?"painel":v==="biblioteca"?(["painel","parametros","habitantes","wishlist"].includes(S.libFrom)?S.libFrom:""):v)?"page":"false"));
   const html = (S.tanksLoaded&&!S.tanks.length&&v!=="conta"&&v!=="log"&&v!=="ex"&&v!=="lixeira"&&v!=="compartilhar"&&v!=="backup"&&v!=="sobre"&&v!=="idioma"&&v!=="privacidade"&&v!=="estatisticas"&&v!=="biblioteca"&&v!=="aquarios"&&v!=="uso"&&v!=="convidados"&&v!=="convidar"&&v!=="convidado"&&v!=="reportes"&&v!=="politica"&&v!=="termos"&&v!=="excluir")?vNoTank(): v==="aquarios"?vAquarios(): v==="parametros"?vParametros(): v==="habitantes"?vHabitantes(): v==="wishlist"?vHabitantes(): v==="conta"?vConta(): v==="log"?vLog(): v==="lixeira"?vLixeira(): v==="ex"?vEx(): v==="compartilhar"?vShare(): v==="convidados"?vConvidados(): v==="convidar"?vConvidar(): v==="convidado"?vConvidado(): v==="backup"?vBackup(): v==="idioma"?vIdioma(): v==="sobre"?vSobre(): v==="privacidade"?vPrivacidade(): v==="estatisticas"?vEstatisticas(): v==="biblioteca"?(odOk("biblioteca")?vBiblioteca():odWait("biblioteca",()=>{ if(S.view==="biblioteca") render(); })): v==="politica"||v==="termos"||v==="excluir"?(odOk("legal")?(v==="excluir"?vExcluir():vLegal(v)):odWait("legal",()=>{ if(["politica","termos","excluir"].includes(S.view)) render(); })): v==="lembretes"?vLembretes(): v==="uso"&&window.tyUso?tyUso.page(): v==="reportes"?(odOk("reportar")?vReportes():odWait("reportar",()=>{ if(S.view==="reportes") render(); })): v==="importar"?(odOk("importar")?vImportar():odWait("importar",()=>{ if(S.view==="importar") render(); })): vPainel();
