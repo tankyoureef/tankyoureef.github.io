@@ -71,7 +71,7 @@ function vConta(){
     ${aSec(tt("Login e segurança"),
       aRow({ic:"mail",tone:"gray",t:tt("E-mail"),s:esc(email)})+
       aRow({ic:"lock",tone:"gray",t:tt("Alterar senha"),s:tt("Ou receber um link por e-mail"),act:"changepass",dis:off}))}
-    ${betaOn()&&!off?aSec(tt("Beta do Tank You"),aRow({ic:"flag",tone:"purple",t:tt("Minhas missões do beta"),s:tt("Mostrar de novo no Painel"),act:"betashow"})+aRow({ic:"chat",tone:"purple",t:tt("Dar minha opinião"),s:tt("Uma nota e duas perguntas rápidas"),act:"betaop"})):""}
+    ${betaOn()&&!off?aSec(tt("Beta do Tank You"),aRow({ic:"flag",tone:"purple",t:tt("Minhas missões do beta"),s:tt("Abrir no Painel"),act:"betashow"})+aRow({ic:"chat",tone:"purple",t:tt("Dar minha opinião"),s:tt("Uma nota e duas perguntas rápidas"),act:"betaop"})):""}
     ${aSec(tt("Ajuda e sobre"),
       aRow({ic:"flag",tone:"gray",t:tt("Reportar um problema"),s:tt("Algo não funciona, informação errada ou sugestão"),act:"rpopen",dis:off})+
       aRow({ic:"shield",tone:"gray",t:tt("Privacidade"),s:tt("Política de privacidade e estatísticas de uso"),href:"#privacidade"})+

@@ -37,17 +37,18 @@ function btConsent(){ if(window.tyUso) tyUso.view("beta");
   </div></section>`; }
 
 /* ---------- cartão do Painel ---------- */
-function btCard(){ const b=btMeta(); if(!b.ok||b.hide||S.ro) return "";
-  const m=btMissions(), n=m.filter(x=>x.ok).length, all=n===m.length, nx=m.find(x=>!x.ok);
-  if(all) return `<section class="sec"><div class="card bt-card bt-all"><div class="bt-h"><h3>${tt("Missões completas!")}</h3><span class="bt-n num">${n}/${m.length}</span></div>
-    <p class="small">${tt("Obrigado por testar o Tank You. Seu aquário te agradece.")}</p>
-    <div class="row"><button class="btn sm ghost" type="button" data-act="betahide">${tt("Esconder missões")}</button></div></div></section>`;
+/* v1.253: o cartão recolhe e expande (pedido do Álvaro, 18/12); nunca some. beta.min guarda se está recolhido (o antigo beta.hide conta como recolhido). */
+function btCard(){ const b=btMeta(); if(!b.ok||S.ro) return "";
+  const m=btMissions(), n=m.filter(x=>x.ok).length, all=n===m.length, nx=m.find(x=>!x.ok), min=!!(b.min||b.hide);
+  const head=`<button type="button" class="bt-h" data-act="betamin" aria-expanded="${!min}"><h3>${all?tt("Missões completas!"):tt("Minhas missões do beta")}</h3><span class="bt-n num">${n}/${m.length}</span><span class="bt-chev${min?"":" up"}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="sr-only">${min?tt("Expandir"):tt("Recolher")}</span></button>`;
+  const bar=`<div class="bt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m.length}" aria-valuenow="${n}" aria-label="${tt("Missões feitas")}"><i style="width:${Math.round(n/m.length*100)}%"></i></div>`;
+  if(min) return `<section class="sec"><div class="card bt-card bt-min">${head}${bar}</div></section>`;
+  if(all) return `<section class="sec"><div class="card bt-card bt-all">${head}${bar}<p class="small">${tt("Obrigado por testar o Tank You. Seu aquário te agradece.")}</p></div></section>`;
   const row=x=>`<li><button type="button" class="bt-m${x.ok?" ok":""}${x===nx?" nx":""}" data-act="betago" data-m="${x.k}"${x.ok?` aria-label="${esc(x.t)}: ${tt("feito")}"`:""}>
       <span class="bt-ck" aria-hidden="true">${x.ok?"✓":""}</span><span class="bt-t">${esc(x.t)}</span>${x.ok?"":`<span class="bt-go" aria-hidden="true">›</span>`}</button></li>`;
-  return `<section class="sec"><div class="card bt-card"><div class="bt-h"><h3>${tt("Minhas missões do beta")}</h3><span class="bt-n num">${n}/${m.length}</span></div>
-    <div class="bt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m.length}" aria-valuenow="${n}" aria-label="${tt("Missões feitas")}"><i style="width:${Math.round(n/m.length*100)}%"></i></div>
+  return `<section class="sec"><div class="card bt-card">${head}${bar}
     <ul class="bt-ms">${m.map(row).join("")}</ul>
-    <div class="bt-f"><span class="small muted">${tt("Cada missão se marca sozinha quando você faz.")}</span><button class="btn sm ghost" type="button" data-act="betahide">${tt("Esconder")}</button></div></div></section>`; }
+    <span class="small muted">${tt("Cada missão se marca sozinha quando você faz.")}</span></div></section>`; }
 
 /* ---------- minha opinião ---------- */
 function btOpinion(){ const host=$("#askhost"); if(!host||host.innerHTML) return; S.btOp={nota:null,busy:false};
@@ -94,13 +95,14 @@ Object.assign(A,{
     if(k==="wish"){ location.hash=libHref(); return; }
     location.hash="#aquarios"; },
   betaop(){ btOpinion(); },
-  async betahide(){ if(window.tyUso) tyUso.ev("beta_escondeu"); await btSave({hide:today()}); render(); },
-  async betashow(){ await btSave({hide:null}); if(location.hash!=="#painel") location.hash="#painel"; else render(); }
+  betamin(){ const min=!(btMeta().min||btMeta().hide); if(window.tyUso) tyUso.ev(min?"beta_recolheu":"beta_expandiu"); btSave({min:min?today():null,hide:null}); render(); },
+  async betashow(){ await btSave({min:null,hide:null}); if(location.hash!=="#painel") location.hash="#painel"; else render(); }
 });
 window.tyBeta={consent:btConsent,card:btCard,missions:btMissions};
 (function(){ const css=`.bt-wrap .bt-c{max-width:460px}.bt-c .small{text-align:center}.bt-in{margin:0}
 .bt-list{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:1.45}
-.bt-card{display:grid;gap:10px}.bt-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.bt-h h3{margin:0}.bt-n{font-weight:700;color:var(--accent)}
+.bt-card{display:grid;gap:10px}.bt-h{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.bt-h h3{margin:0;flex:1;min-width:0}.bt-n{font-weight:700;color:var(--accent)}
+.bt-chev{width:22px;height:22px;flex:none;color:var(--muted);transition:transform .2s}.bt-chev svg{width:100%;height:100%}.bt-chev.up{transform:rotate(180deg)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bt-bar{height:6px;border-radius:3px;background:var(--band);overflow:hidden}.bt-bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
 .bt-ms{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .bt-m{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;border-radius:10px;cursor:pointer}

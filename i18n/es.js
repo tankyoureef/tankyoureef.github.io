@@ -2290,6 +2290,8 @@ window.TY_I18N={
 "Convite para o beta":"Invitación a la beta",
 "Você foi convidado para testar o Tank You. Crie sua conta com o seu e-mail e confirme pelo link que vai chegar.":"Te invitaron a probar Tank You. Crea tu cuenta con tu correo y confírmala con el enlace que te llegará.",
 "Opinião do beta":"Opinión de la beta",
-"Beta":"Beta"
+"Beta":"Beta",
+"Expandir":"Expandir",
+"Abrir no Painel":"Abrir en el Panel"
 };
 if(window.i18nLate) i18nLate();

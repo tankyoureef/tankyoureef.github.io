@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.252";
+const APP_VERSION="v1.253";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -23,7 +23,11 @@ function betaOn(){ if(typeof S==="undefined"||!S.session||S.ro) return false; co
    a não ser que abra o link com ?beta para testar. Sem a resposta do usage_admin ainda (ty-uso-adm vazio), espera. */
 function betaAsk(){ if(typeof S==="undefined"||!S.session||S.ro) return false; const b=uMeta().beta; if(b&&b.ok) return false;
   if(betaInvLocal()||uMeta().beta_inv) return true; let adm=null; try{ adm=localStorage.getItem("ty-uso-adm"); }catch(e){} return adm==="0"; }
-function betaCardHTML(){ if(!betaOn()) return ""; if(odOk("beta")) return tyBeta.card(); odNeed("beta").then(()=>{ if(S.view==="painel") render(); },()=>{}); return ""; }
+/* v1.253: tour "Conhecer o app" obrigatório uma vez para quem está no beta (user_metadata.beta.tour guarda a data) */
+function betaTour(){ if(!betaOn()||S.tour||S.betaTourGo||(S.onb&&S.onb.tid)) return; const b=uMeta().beta||{}; if(b.tour) return;
+  S.betaTourGo=1; odNeed("tour").then(()=>requestAnimationFrame(()=>{ S.betaTourGo=0; if(!S.tour&&!S.modalKind&&!S.askOpen) tourStart({must:true}); }),()=>{ S.betaTourGo=0; }); }
+window.tyTourDone=()=>{ if(window.tyUso) tyUso.ev("beta_tour_concluiu"); metaSave({beta:Object.assign({},uMeta().beta||{},{tour:today()})}); };
+function betaCardHTML(){ if(!betaOn()) return ""; setTimeout(betaTour,0); if(odOk("beta")) return tyBeta.card(); odNeed("beta").then(()=>{ if(S.view==="painel") render(); },()=>{}); return ""; }
 function uPref(){ const m=uMeta().units||null; if(_uV&&_uK===m) return _uV;
   let o=m; if(!o){ try{ o=JSON.parse(localStorage.getItem("ty-units")||"null"); }catch(e){} }
   o=Object.assign({},UDEF,o||{}); if(o.t!=="f") o.t="c"; if(o.v!=="gal") o.v="l"; if(o.s!=="ppt") o.s="sg"; _uK=m; _uV=o; return o; }
@@ -1074,9 +1078,9 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=2"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=2"],beta:["js/beta.js?v=2"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=3"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=2"],beta:["js/beta.js?v=3"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
-const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"],beta:["betayes","betano","betago","betaop","betahide","betashow"]};
+const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"],beta:["betayes","betano","betago","betaop","betamin","betashow"]};
 const OD={};
 function odScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error(tt("não carregou: {s}",{s:src}))); }; document.body.appendChild(s); }); }
 function odNeed(k){ if(!OD[k]){ const p=OD_FILES[k].reduce((a,src)=>a.then(()=>odScript(src)),Promise.resolve()).then(()=>{ p.ok=true; },e=>{ OD[k]=null; throw e; }); OD[k]=p; } return OD[k]; }

@@ -955,7 +955,7 @@ function vOnb(){ if(!S.onb) onbNew(); const o=S.onb; let body="", cta="";
     cta=onbCta("onbcreate",o.tid?tt("Salvar meu aquário"):tt("Criar meu aquário")); }
   return `<section class="sec onb">${onbHead()}<div class="onb-body">${body}</div>${cta}</section>`; }
 /* fim: "Por onde você quer começar?" (a ordem segue o que a pessoa disse que espera do app) */
-function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pronto"); }
+function vOnbDone(){ const d=S.onbDone||{}; if(!d.seen){ d.seen=1; onbEv("onb_pronto"); } setTimeout(betaTour,0);
   const op=(a,ic,t,s)=>`<button type="button" class="card onb-opt" data-act="${a}"><span class="onb-oi" aria-hidden="true">${onbIc(ic)}</span><span class="onb-ot"><b>${t}</b><span class="small muted">${s}</span></span><span class="onb-ar" aria-hidden="true">›</span></button>`;
   const esp=Array.isArray(uMeta().espera)?uMeta().espera:[];
   const opts=[[["param"],op("onbtest","tube",tt("Registrar meu primeiro teste"),tt("Anote os parâmetros da água de hoje."))],[["hab"],op("onbhab","mix",tt("Cadastrar meu primeiro habitante"),tt("Um coral, peixe ou invertebrado que já está no aquário."))],
