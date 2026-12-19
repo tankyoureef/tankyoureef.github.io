@@ -65,17 +65,17 @@ simple("2-nova-senha", "Reset password", "lang", {
  "es": ("Crea una contraseña nueva en Tank You", "Vamos a crear una contraseña nueva", f"¡Hola, Acuarista! Hemos recibido una solicitud para cambiar la contraseña de la cuenta {E} en Tank You. Toca el botón de abajo para elegir la nueva contraseña.", "Crear mi contraseña nueva", "Si no lo has pedido, puedes ignorar este correo. Tu contraseña sigue siendo la misma."),
 })
 INV = {
- "pt": (f"{IF}{X} convidou você para o Tank You{ELSE}Seu convite para o Tank You{END}",
+ "pt": ("Seu convite para o Tank You",  # assunto sem o nome: a Supabase aceita até 255 caracteres no assunto
         f"{IF}{X} convidou você para cuidar junto{ELSE}Tem um aquário esperando por você{END}",
         f"{IF}" + P(f"Oi, Aquarista! {X} quer que você acompanhe {{{{ .Data.aquarios }}}} no Tank You.") + "\n" + P("Você vai poder ver e editar habitantes, testes e parâmetros, e receber os lembretes no celular. Toque no botão abaixo para aceitar e criar a sua senha.", True) + ELSE + P(f"Oi, Aquarista! Você recebeu um convite para usar o Tank You com o e-mail {E}. Toque no botão abaixo para aceitar e criar sua conta.", True) + END,
         "Aceitar meu convite",
         f"{IF}O link vale por 24 horas. Se ele expirar, peça para {X} reenviar o convite pelo app. {END}Se você não esperava este convite, pode ignorar este e-mail."),
- "en": (f"{IF}{X} invited you to Tank You{ELSE}Your Tank You invitation{END}",
+ "en": ("Your Tank You invitation",
         f"{IF}{X} invited you to look after a tank together{ELSE}A tank is waiting for you{END}",
         f"{IF}" + P(f"Hi, Reefer! {X} wants you to follow {{{{ .Data.aquarios }}}} on Tank You.") + "\n" + P("You'll be able to view and edit livestock, tests and parameters, and get the reminders on your phone. Tap the button below to accept and create your password.", True) + ELSE + P(f"Hi, Reefer! You got an invitation to use Tank You with the email {E}. Tap the button below to accept and create your account.", True) + END,
         "Accept my invitation",
         f"{IF}The link is valid for 24 hours. If it expires, ask {X} to resend the invitation from the app. {END}If you weren't expecting this invitation, you can ignore this email."),
- "es": (f"{IF}{X} te ha invitado a Tank You{ELSE}Tu invitación a Tank You{END}",
+ "es": ("Tu invitación a Tank You",
         f"{IF}{X} te ha invitado a cuidar un acuario juntos{ELSE}Hay un acuario esperándote{END}",
         f"{IF}" + P(f"¡Hola, Acuarista! {X} quiere que sigas {{{{ .Data.aquarios }}}} en Tank You.") + "\n" + P("Podrás ver y editar habitantes, tests y parámetros, y recibir los recordatorios en el móvil. Toca el botón de abajo para aceptar y crear tu contraseña.", True) + ELSE + P(f"¡Hola, Acuarista! Has recibido una invitación para usar Tank You con el correo {E}. Toca el botón de abajo para aceptar y crear tu cuenta.", True) + END,
         "Aceptar mi invitación",
@@ -101,7 +101,9 @@ simple("6-codigo-de-confirmacao", "Reauthentication", "lang", {
 if __name__ == "__main__":
     lista = []
     for name, (sb, key, v) in T.items():
-        open(os.path.join(HERE, name + ".assunto.txt"), "w").write(pick(key, {l: s for l, (s, h) in v.items()}) + "\n")
+        subj = pick(key, {l: s for l, (s, h) in v.items()})
+        assert len(subj) <= 255, name + ": assunto passa de 255 caracteres (limite da Supabase)"
+        open(os.path.join(HERE, name + ".assunto.txt"), "w").write(subj + "\n")
         open(os.path.join(HERE, name + ".html"), "w").write(pick(key, {l: h for l, (s, h) in v.items()}) + "\n")
         lista.append(f"{name}: Supabase > Authentication > Emails > {sb}")
     open(os.path.join(HERE, "LEIA-ME.txt"), "w").write(
