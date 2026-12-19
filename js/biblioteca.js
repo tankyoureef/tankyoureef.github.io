@@ -50,7 +50,7 @@ function vBiblioteca(){ const {L}=libFilter(); const pr=L.cat==="pragas"; const 
   const b=(v,l,n)=>`<button data-act="libcat" data-v="${v}" aria-pressed="${(L.cat||"")===v}">${l}<span class="n">${n}</span></button>`;
   const t=(k,l)=>`<button type="button" data-act="libflt" data-f="${k}" aria-pressed="${!!L[k]}">${l}</button>`;
   return `<section class="sec lib">
-    <div class="lg-top"><a class="btn sm ghost" href="#${esc(from)}" aria-label="${tt("Voltar")}">←</a><h2>${tt("Biblioteca")}</h2></div>
+    <div class="lg-top"><a class="btn sm ghost" href="#${esc(from)}" aria-label="${tt("Voltar")}">←</a><h2>${tt("Biblioteca")}</h2>${pr?"":`<button type="button" class="btn sm cmp-go" data-act="cmpgo">${IC_CMP}${tt("Comparar")}${cmpList().length?`<span class="n">${cmpList().length}</span>`:""}</button>`}</div>
     <p class="small muted lib-sub">${tt("Todas as espécies da base do app. Toque num card para ver a ficha, ou adicione direto à Wishlist ou ao aquário.")}</p>
     <div class="cats" role="group" aria-label="${tt("Categoria")}">${b("",tt("Todos"),all.length)}${CATS.map(k=>b(k.k,k.l,cnt(k))).join("")}${b("pragas",tt("Caronas e pragas"),PRAGAS.length).replace('<button ','<button class="prg-cat" ')}</div>
     ${libGrpRow(L,all)}
@@ -73,7 +73,8 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   const lvl=info?(info.lvl!=="sp"?`<span class="small muted">${tt("Consenso do gênero · não é recomendação desta espécie")}</span>`:`<span class="small muted">${info.d.rv?tt("Ficha a revisar"):info.d.ver===2?tt("Consenso da comunidade"):info.d.ver?tt("Verificado"):tt("Consenso do gênero · a revisar")}</span>`)+spStdSrc(info.d):"";
   const ownBtns=(nh||nw)?`<div class="lib-own">${m.has.concat(m.wish).slice(0,4).map(c=>`<button type="button" class="rs-pchip" data-act="libown" data-id="${esc(c.id)}">${esc(c.name||it.name)}${c.wish?` <small class="muted">· ${tt("Wishlist")}</small>`:""}</button>`).join("")}</div>`:"";
   const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(it.name)}</h2></div><div class="small muted"><i>${esc(it.sci)}</i></div>${akaLine(aka,it.key)}
-    <div class="rs-chips" style="margin-top:8px">${chips}${legChip(legOf(vc))}</div>${ownBtns}`;
+    <div class="rs-chips" style="margin-top:8px">${chips}${legChip(legOf(vc))}</div>${ownBtns}
+    <div class="lib-cmpb"><button type="button" class="btn sm" data-act="cmpgo" data-k="${esc(it.key)}">${IC_CMP}${cmpList().includes(it.key)?tt("Ver na comparação"):tt("Comparar com outra espécie")}</button></div>`;
   return `<div class="overlay rs-glass" data-act="bgclose">${rsBgUrl(ref?ref.f:"",K)}<div class="modal rs lib-m" role="dialog" aria-modal="true" aria-label="${tt("Ficha de {nome} na biblioteca",{nome:esc(it.name)})}">
     <div class="mhead"><div style="min-width:0"><h2>${esc(it.name)}</h2><span class="small muted">${tt("Biblioteca")}</span></div><div class="toolbar"><button class="btn" data-act="close">${tt("Fechar")}</button></div></div>
     <div class="mbody"><div class="cols">
@@ -194,3 +195,89 @@ const SP_OLDSCI={"australophyllia wilsoni":["Symphyllia wilsoni"],"abudefduf sax
 /* "Também conhecido como": nomes populares da lista de espécies e nomes científicos antigos (sinônimos do GBIF em que só o gênero mudou) */
 function akaLine(aka,key){ const old=(typeof SP_OLDSCI!=="undefined"&&SP_OLDSCI[key])||[]; if(!aka.length&&!old.length) return "";
   return `${aka.length?`<div class="small muted lib-aka">${tt("Também conhecido como {nomes}",{nomes:esc(aka.join(", "))})}</div>`:""}${old.length?`<div class="small muted lib-aka">${tt(old.length>1?"Nomes científicos antigos: {nomes}":"Nome científico antigo: {nomes}",{nomes:`<i>${old.map(esc).join("</i>, <i>")}</i>`})}</div>`:""}`; }
+/* ---------- TY-015 (v1.260): comparar espécies lado a lado ----------
+   Até 3 espécies da biblioteca com os mesmos quatro campos padronizados do TY-038 (litragem mínima, tamanho adulto, temperamento e dieta),
+   "Não informado" sempre visível e as fontes de cada espécie no fim. "Comparar com meu aquário" usa o farol do TY-014 (risco, confiança e
+   "Dados insuficientes") com o aquário aberto. A lista fica neste aparelho (localStorage ty-cmp) e nada vai para o banco.
+   Entradas: botão Comparar na ficha da biblioteca e no topo da Biblioteca. */
+const CMP_MAX=3;
+const IC_CMP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg>';
+function cmpEv(e,d){ if(window.tyUso) tyUso.ev(e,d); }
+function cmpList(){ if(!S.cmp){ let a=[]; try{ a=JSON.parse(localStorage.getItem("ty-cmp")||"[]"); }catch(e){} S.cmp=(Array.isArray(a)?a:[]).filter(k=>typeof k==="string"&&libGet(k)).slice(0,CMP_MAX); } return S.cmp; }
+function cmpSave(){ try{ localStorage.setItem("ty-cmp",JSON.stringify(S.cmp||[])); }catch(e){} }
+function cmpPush(k){ const L=cmpList(); if(L.includes(k)) return true; if(L.length>=CMP_MAX) return false; L.push(k); cmpSave(); if(L.length===2) cmpEv("comparou_especies",String(L.length)); else if(L.length===3) cmpEv("comparou_especies","3"); return true; }
+function cmpInfo(it){ const info=spInfo(libVC(it)); return info&&info.d?info:null; }
+/* situação da ficha, curta para caber na coluna; os textos longos ficam na ficha */
+function cmpLvl(it,info){ if(!info) return [tt("Ficha ainda não pesquisada"),"warn"]; const d=info.d;
+  if(info.lvl!=="sp") return [tt("Dados do gênero"),"neutral"]; if(d.rv) return [tt("Ficha a revisar"),"warn"];
+  return d.ver===2?[tt("Consenso da comunidade"),"ok"]:d.ver?[tt("Verificado"),"ok"]:[tt("A revisar"),"neutral"]; }
+function cmpTemperLab(cols){ const ts=[...new Set(cols.filter(c=>c.info).map(c=>c.info.d.t==="anem"?"a":"t"))]; return ts.length===2?tt("Temperamento ou agressividade"):ts[0]==="a"?tt("Agressividade"):tt("Temperamento"); }
+function cmpCell(c,k){ if(!c.info) return `<div class="cmp-c cmp-na">${tt("Não informado")}</div>`;
+  const f=(c.std||[]).find(x=>x.k===k); if(!f) return `<div class="cmp-c cmp-na">${tt("Não informado")}</div>`;
+  if(f.na) return `<div class="cmp-c cmp-na">${tt("Não se aplica")}</div>`;
+  if(f.v==null) return `<div class="cmp-c cmp-na">${tt("Não informado")}</div>`;
+  let v=spStdVal(f,c.info.d.t); if(k==="temper"&&c.mixT) v=(c.info.d.t==="anem"?tt("Agressividade"):tt("Temperamento"))+": "+v.charAt(0).toLowerCase()+v.slice(1);
+  return `<div class="cmp-c">${esc(v)}</div>`; }
+function cmpFarol(c){ const f=farolOf(libVC(c.it)), k=f.s<0?"none":FAROL_K[f.s], lv=f.s<0?tt("Dados insuficientes"):FAROL[f.s][1];
+  const CF=[tt("Confiança baixa"),tt("Confiança média"),tt("Confiança alta")], nm=c.it.name;
+  const G=new Map(); f.items.forEach(x=>{ const txt=x.sev<0?x.txt:farolFrase(x.txt,nm,x.tr); if(!G.has(txt)) G.set(txt,{sev:x.sev,txt,names:[]}); const g=G.get(txt); g.sev=Math.max(g.sev,x.sev); if(x.name&&!g.names.includes(x.name)) g.names.push(x.name); });
+  const rows=[...G.values()].sort((a,b)=>((b.sev>=0)-(a.sev>=0))||(b.sev-a.sev)||abc(a.txt,b.txt)), top=rows.slice(0,3);
+  const li=g=>`<li class="${g.sev<0?"gap":g.sev===2?"bad":"warn"}">${esc(g.txt)}${g.names.length?`: ${esc(g.names.slice(0,2).join(", "))}${g.names.length>2?` ${tt("e mais {n}",{n:g.names.length-2})}`:""}`:""}</li>`;
+  return `<div class="cmp-c cmp-fc"><span class="cmp-far f-${k}"><i></i>${esc(lv)}</span><span class="small muted">${f.s<0?tt("Faltam dados para avaliar"):esc(CF[f.conf])}</span>
+    ${top.length?`<ul class="cmp-why">${top.map(li).join("")}</ul>`:`<span class="small muted">${tt("Nenhum conflito encontrado com o que está no aquário")}</span>`}${rows.length>3?`<span class="small muted">${tt("e mais {n}",{n:rows.length-3})}</span>`:""}</div>`; }
+function cmpHead(c){ const it=c.it, k=esc(it.key), m=libMine(it), [lv,lc]=cmpLvl(it,c.info), r=spRef(it.key);
+  const ph=r?`<img src="${esc(r.f)}" alt="" loading="lazy"${r.p?` style="object-position:${esc(r.p)}"`:""}>`:catIcon(it.K.k);
+  const wl=S.ro?"":m.wish.length?`<button type="button" class="btn sm lb-w on" data-act="libwish" data-k="${k}" aria-label="${tt("{nome} já está na Wishlist",{nome:esc(it.name)})}">${IC_LIBOK}${tt("Na Wishlist")}</button>`
+    :m.has.length?`<span class="small muted cmp-has">${tt("No aquário")}</span>`:`<button type="button" class="btn sm lb-w" data-act="libwish" data-k="${k}" aria-label="${tt("Adicionar {nome} à Wishlist",{nome:esc(it.name)})}">${IC_LIBHEART}${tt("Wishlist")}</button>`;
+  return `<div class="cmp-h"><button type="button" class="cmp-x" data-act="cmprm" data-k="${k}" aria-label="${tt("Tirar {nome} da comparação",{nome:esc(it.name)})}">×</button>
+    <button type="button" class="cmp-open" data-act="libopen" data-k="${k}" aria-label="${tt("Abrir a ficha de {nome}",{nome:esc(it.name)})}"><span class="cmp-ph${r?"":" empty k-"+it.K.k}">${ph}</span><span class="cmp-nm">${esc(it.name)}</span>${normTxt(it.name)!==normTxt(it.sci)?`<span class="cmp-sci">${esc(it.sci)}</span>`:""}</button>
+    <span class="chip ${lc} cmp-lv">${esc(lv)}</span>${wl}</div>`; }
+function cmpResHTML(){ const L=cmpList(), q=normTxt(S.cmpQ||"").trim(); if(!q) return "";
+  const ws=q.split(/\s+/), st=it=>{ const n=normTxt(it.name), s=normTxt(it.sci); return n.startsWith(q)||s.startsWith(q)?0:it.al.some(a=>normTxt(a).startsWith(q))?1:2; };
+  const rows=libAll().filter(it=>!L.includes(it.key)&&ws.every(w=>it.txt.includes(w))).map((it,i)=>[st(it),i,it]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,6).map(x=>x[2]);
+  if(!rows.length) return `<p class="small muted cmp-none">${tt("Nenhuma espécie encontrada para “{q}”.",{q:esc(S.cmpQ)})}</p>`;
+  return `<ul class="cmp-res" role="list">${rows.map(it=>{ const r=spRef(it.key), info=cmpInfo(it);
+    return `<li><button type="button" data-act="cmpadd" data-k="${esc(it.key)}"><span class="cmp-rph${r?"":" empty k-"+it.K.k}">${r?`<img src="${esc(r.f)}" alt="" loading="lazy">`:catIcon(it.K.k)}</span><span class="cmp-rt"><b>${esc(it.name)}</b><span class="small muted"><i>${esc(it.sci)}</i>${!info||info.d.rv?" · "+tt("poucos dados"):""}</span></span><span class="cmp-plus" aria-hidden="true">+</span></button></li>`; }).join("")}</ul>`; }
+function vComparar(){ const L=cmpList(), from=S.cmpFrom&&S.cmpFrom!=="comparar"?S.cmpFrom:"biblioteca", n=L.length;
+  const cols=L.map(k=>{ const it=libGet(k), info=cmpInfo(it); return {it,info,std:info?spStd(info.d):null}; }); const mixT=cmpTemperLab(cols)===tt("Temperamento ou agressividade"); cols.forEach(c=>c.mixT=mixT);
+  const wait=S.cmpWait&&!L.includes(S.cmpWait)?libGet(S.cmpWait):null; if(!wait) S.cmpWait=null;
+  const thin=cols.filter(c=>!c.info||c.info.d.rv||(c.std||[]).some(f=>!f.na&&f.v==null)).length;
+  const tk=curTank(), canT=n>0&&roHab()&&!!tk;
+  const lab=t=>`<div class="cmp-lab">${t}</div>`, row=k=>cols.map(c=>cmpCell(c,k)).join("");
+  const table=n?`<div class="cmp-t" style="--n:${n}">
+      ${cols.map(cmpHead).join("")}
+      ${lab(tt("Litragem mínima"))}${row("minL")}
+      ${lab(tt("Tamanho adulto"))}${row("adult")}
+      ${lab(esc(cmpTemperLab(cols)))}${row("temper")}
+      ${lab(tt("Dieta"))}${row("food")}
+      ${S.cmpTank&&canT?lab(tt("No meu aquário {t}",{t:esc(tk.name)}))+cols.map(cmpFarol).join(""):""}
+      ${lab(tt("Fontes"))}${cols.map(c=>`<div class="cmp-c cmp-src">${c.info?spStdSrc(c.info.d)||`<span class="small muted">${tt("Sem fonte registrada")}</span>`:`<span class="small muted">${tt("Os dados desta espécie ainda não entraram na base.")}</span>`}</div>`).join("")}
+    </div>`:"";
+  return `<section class="sec lib cmp">
+    <div class="lg-top"><a class="btn sm ghost" href="#${esc(from)}" aria-label="${tt("Voltar")}">←</a><h2>${tt("Comparar espécies")}</h2>${n?`<button type="button" class="linklike cmp-clr" data-act="cmpclr">${tt("Limpar")}</button>`:""}</div>
+    <p class="small muted lib-sub">${tt("Até 3 espécies lado a lado, com os mesmos campos da ficha da biblioteca.")}</p>
+    ${wait?`<div class="card cmp-wait"><span>${tt("Para incluir {nome}, tire uma das espécies abaixo.",{nome:`<b>${esc(wait.name)}</b>`})}</span><button type="button" class="btn sm ghost" data-act="cmpwx">${tt("Não incluir")}</button></div>`:""}
+    ${n<CMP_MAX?`<div class="frow lib-frow cmp-add"><input class="search" id="cmp-q" type="search" placeholder="${n?tt("Buscar mais uma espécie"):tt("Buscar espécie para comparar")}" value="${esc(S.cmpQ||"")}" aria-label="${tt("Buscar espécie para comparar")}" autocomplete="off"></div><div id="cmp-res" aria-live="polite">${cmpResHTML()}</div>`:""}
+    ${!n?`<div class="card empty-state cmp-empty"><b>${tt("Nenhuma espécie ainda")}</b><p class="small muted">${tt("Busque acima ou toque em Comparar na ficha de uma espécie da Biblioteca.")}</p></div>`:""}
+    ${n===1&&!S.cmpQ?`<p class="small muted cmp-hint">${tt("Escolha mais uma espécie para ver as duas lado a lado.")}</p>`:""}
+    ${table}
+    ${n&&thin?`<p class="small muted cmp-note">${tt("Algumas fichas ainda estão sendo revisadas. Onde não há fonte, aparece “Não informado”.")}</p>`:""}
+    ${n?(canT?`<div class="cmp-acts">${S.cmpTank?`<button type="button" class="btn" data-act="cmptank">${tt("Esconder meu aquário")}</button>`:`<button type="button" class="btn primary" data-act="cmptank">${tt("Comparar com meu aquário")}</button><span class="small muted">${tt("Usa os habitantes, a litragem e a fase de {t}.",{t:esc(tk.name)})}</span>`}</div>`
+      :roHab()&&!S.ro?`<p class="small muted cmp-note">${tt("Crie um aquário para comparar as espécies com ele.")}</p>`:""):""}
+  </section>`; }
+function cmpResRender(){ const r=$("#cmp-res"); if(r) r.innerHTML=cmpResHTML(); }
+let cmpT=null;
+document.addEventListener("input",e=>{ if(e.target.id!=="cmp-q") return; S.cmpQ=e.target.value; clearTimeout(cmpT); cmpT=setTimeout(cmpResRender,120); });
+/* abre a tela depois que a ficha fecha (a ficha usa o histórico do navegador) */
+function cmpOpen(){ const go=()=>{ if(location.hash!=="#comparar") location.hash="#comparar"; else route(); };
+  if(S.modalKind){ const h=!!S.histModal; closeModalNow(); if(h){ const f=()=>{ removeEventListener("popstate",f); setTimeout(go,0); }; addEventListener("popstate",f); setTimeout(()=>{ removeEventListener("popstate",f); go(); },400); return; } }
+  go(); }
+Object.assign(A,{
+  cmpgo(el){ const k=el.dataset.k; if(k){ const it=libGet(k); if(it&&!cmpPush(k)) S.cmpWait=k; } cmpOpen(); },
+  cmpadd(el){ const k=el.dataset.k; if(!libGet(k)) return; if(!cmpPush(k)){ toast(tt("A comparação já tem 3 espécies. Tire uma para incluir outra."),true); return; } S.cmpQ=""; render(); const q=$("#cmp-q"); if(q&&cmpList().length<2) q.focus(); },
+  cmprm(el){ const L=cmpList(), i=L.indexOf(el.dataset.k); if(i<0) return; L.splice(i,1); if(S.cmpWait&&libGet(S.cmpWait)){ cmpPush(S.cmpWait); S.cmpWait=null; } cmpSave(); render(); },
+  cmpwx(){ S.cmpWait=null; render(); },
+  cmpclr(){ S.cmp=[]; S.cmpWait=null; S.cmpQ=""; S.cmpTank=false; cmpSave(); render(); },
+  cmptank(){ S.cmpTank=!S.cmpTank; if(S.cmpTank) cmpEv("comparou_aquario",String(cmpList().length)); render(); if(S.cmpTank){ const r=document.querySelector(".cmp-fc"); if(r) r.scrollIntoView({block:"nearest",behavior:"smooth"}); } },
+});
+["cmpgo","cmpadd","cmprm","cmpwx","cmpclr","cmptank"].forEach(k=>OFF_OK.add(k));

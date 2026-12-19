@@ -6,7 +6,7 @@
 const RP_MAX=2000, RP_MIN=5;
 const RP_KINDS=["bug","info","ideia"];
 function rpKindLabel(k){ return k==="opiniao"?tt("Opinião do beta"):k==="info"?tt("Informação errada"):k==="ideia"?tt("Sugestão"):tt("Algo não funciona"); }
-function rpScrName(v){ const m={beta:tt("Beta"),painel:tt("Painel"),parametros:tt("Parâmetros"),habitantes:tt("Habitantes"),wishlist:tt("Wishlist"),conta:tt("Conta"),biblioteca:tt("Biblioteca de animais"),
+function rpScrName(v){ const m={beta:tt("Beta"),painel:tt("Painel"),parametros:tt("Parâmetros"),habitantes:tt("Habitantes"),wishlist:tt("Wishlist"),conta:tt("Conta"),biblioteca:tt("Biblioteca de animais"),comparar:tt("Comparar espécies"),
   lembretes:tt("Lembretes"),aquarios:tt("Aquários"),compartilhar:tt("Compartilhamentos"),log:tt("Histórico de alterações"),lixeira:tt("Lixeira de fotos"),ex:tt("Ex-habitantes"),backup:tt("Backup"),
   sobre:tt("Sobre e créditos"),idioma:tt("Idioma"),privacidade:tt("Privacidade"),estatisticas:tt("Estatísticas de uso"),uso:tt("Uso do app"),convidados:tt("Convidar aquarista"),convidar:tt("Novo convite"),
   convidado:tt("Convidar aquarista"),reportes:tt("Reportes")}; return m[v]||String(v||"—"); }
