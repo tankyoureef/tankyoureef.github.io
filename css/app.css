@@ -255,6 +255,12 @@ button.farol b{text-decoration:underline dotted;text-underline-offset:2px} /* v1
 #fpop ul.fg>li>b i{transform:translateY(0)}
 #fpop .fp-note{margin:0;color:var(--muted)}
 #fpop .fp-sub{margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+/* TY-014 (v1.259): cinza "Dados insuficientes", linha de confiança e itens que não deu para conferir */
+.farol.f-none b{white-space:normal;max-width:78px}
+#fpop h4 i.fnone,#fpop li.fg-gap b i{background:transparent;border:1.5px dashed var(--muted);box-sizing:border-box}
+#fpop .fconf{margin:-4px 0 10px}
+#fpop li.fg-gap>b{font-weight:500;color:var(--muted)}
+.rs-unk{grid-column:1/-1}.rs-unk .rs-ch{color:var(--muted)}.rs-unkn{margin:8px 0 0}
 #fpop ul.fg ul{margin:4px 0 0 17px;padding:0;list-style:none;display:grid;gap:2px;color:var(--muted)}
 .wsw{position:relative;overflow:hidden;overflow:clip;border-radius:14px}
 .wsw>.wcard{position:relative;z-index:1;touch-action:pan-y;transform:translateX(var(--sx,0px));transition:transform .2s ease;user-select:none;-webkit-user-select:none}

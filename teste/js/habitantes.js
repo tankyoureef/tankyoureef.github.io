@@ -51,7 +51,7 @@ function applyF(items,F){
   return out.sort(cmp);
 }
 function fCtx(view){ const F=S.F[view]; const fk=F.cat?catByKey(F.cat):null; const WV=view==="wishlist"; return {F,fk,WV,grp:fa(F,"group").filter(g=>!fk||GROUP_CAT[g]===fk),SO:(WV?SORTS_W:SORTS).filter(o=>!S.ro||!/^price/.test(o[0]))}; }
-const COMP_L={ok:tt("Compatível"),warn:tt("Atenção"),bad:tt("Não compatível"),none:tt("Sem dados")};
+const COMP_L={ok:tt("Compatível"),warn:tt("Atenção"),bad:tt("Não compatível"),none:tt("Dados insuficientes")};
 /* textos do que está filtrado, por filtro (vazio = sem filtro) */
 function fLab(view){ const {F,WV,grp}=fCtx(view); const L={};
   if(grp.length) L.group=grp.map(g=>GROUP_SHORT[g]||g).join(", ");
@@ -122,15 +122,51 @@ const FAROL=[["ok",tt("Compatível")],["warn",tt("Atenção")],["bad",tt("Não c
 /* farol da Wishlist (v1.71): pior caso entre o animal e os habitantes do aquário; litragem mínima conta como atenção.
    v1.163: a cor considera só os habitantes; conflitos com outros itens da Wishlist aparecem à parte, entre parênteses, sem mudar a cor */
 function farolSev(c,cd,r){ if(r.k==="p") return 2; const ka=rsKind(c,cd), kb=rsKind(r.o,(spInfo(r.o)||{}).d); if(ka==="anem"&&kb==="anem") return 2; if(/belisca corais|come corais/i.test(r.pt)) return 2; return 1; }
-function farolOf(c){ const info=spInfo(c); if(!info) return {s:-1,why:["Espécie ainda sem dados na base"],items:[]};
-  const cp=rsCompat(c,info); let sv=0; const why=[], items=[];
-  const tpl=(t,o)=>{ let x=String(t||""); [[c.name,"{c}"],[o.name,"{o}"]].forEach(([n,k])=>{ if(n&&n.length>2) x=x.split(n).join(k); }); return x; };
-  let wn=0; cp.far.forEach(r=>{ const x=farolSev(c,info.d,r), w=!!r.o.wish; if(w) wn++; else sv=Math.max(sv,x); why.push((x===2?"Não compatível":"Atenção")+": "+(r.o.name||"?")+(w?" (Wishlist)":"")+" · "+r.pt); items.push({sev:x,txt:tpl(r.pt,r.o),tr:r.why,name:(r.o.name||"?")+(w?" ("+tt("Wishlist")+")":""),w}); });
-  const tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0; if(L&&info.d.minL&&L<info.d.minL){ sv=Math.max(sv,1); why.push(`Atenção: pede pelo menos ${info.d.minL} L (meu: ${L} L)`); items.push({sev:1,txt:tt("Pede pelo menos {a} L (meu aquário: {b} L)",{a:info.d.minL,b:L}),name:""}); }
-  return {s:sv,why,items,wn}; }
+/* TY-014 (v1.259): compatibilidade explicável. Risco e confiança são coisas separadas:
+   - s: o risco (0 compatível, 1 atenção, 2 não compatível) é sempre o PIOR caso encontrado; nada compensa um impedimento grave (sem média).
+   - s=-1 (cinza, "Dados insuficientes"): nenhum risco encontrado, mas faltam dados para dizer que combina; o app nunca pinta de verde sem dados.
+   - conf: 2 alta, 1 média, 0 baixa. gaps: o que não deu para conferir (vai para o pop-up).
+   Volume (litragem mínima x litros do aquário) e maturidade (fase que você definiu e tempo desde a ciclagem) entram nas regras. */
+const FAROL_MAT_M=6; /* "Aquário maduro" nas necessidades da ficha = 6 meses ou mais (o que a ficha do mandarim diz) */
+function spGap(d){ if(!d) return null; const T=d.t; const key=[], soft=[];
+  if(T==="fish"){ if(d.temper==null) key.push("temper"); if(!(d.adult>0)) key.push("adult"); }
+  else if(T==="coral"){ if(d.temper==null) key.push("temper"); }
+  else if(T==="anem"){ if(d.aggr==null) key.push("temper"); }
+  else if(T==="inv"){ if(d.reef==null) key.push("reef"); }
+  if(T!=="alga"&&!(d.minL>0)) soft.push("minL");
+  return {key,soft,rv:!!d.rv}; }
+function spNeedsMature(d){ return !!(d&&d.pos&&(d.pos.needs||[]).some(n=>/aquário maduro/i.test(n))); }
+function tankAgeM(tk){ if(!tk) return null; const pick=(v,p)=>v&&p!=="u"?(/^\d{4}-\d{2}$/.test(v)?v+"-15":v):null;
+  const v=pick(tk.startedAt,tk.startedPrec)||pick(tk.setupAt,tk.setupPrec); if(!v) return null; const t=Date.parse(v+"T12:00:00"); if(isNaN(t)) return null;
+  return Math.max(0,(Date.now()-t)/(864e5*30.44)); }
+function farolOf(c){ const info=spInfo(c), cn=c.name||tt("Este animal"), why=[], items=[], gaps=[]; let sv=0, conf=2, wn=0, insuf=false;
+  const low=x=>x.charAt(0).toLowerCase()+x.slice(1), gap=(txt,lv)=>{ gaps.push(txt); items.push({sev:-1,txt,name:""}); conf=Math.min(conf,lv); };
+  if(!info){ insuf=true; gap(tt("{c} ainda não está na biblioteca",{c:cn}),0); }
+  else { const g=spGap(info.d), T=info.d.t;
+    if(info.lvl==="grupo"){ insuf=true; gap(tt("Dados de {c} estimados pelo grupo",{c:cn}),0); }
+    else if(info.lvl==="gen") gap(tt("Os dados de {c} vêm do gênero, não da espécie",{c:cn}),1);
+    else if(info.lvl==="nome") gap(tt("Espécie de {c} estimada pelo nome",{c:cn}),1);
+    if(g.key.length){ insuf=true; gap(tt("A ficha de {c} não informa {f}",{c:cn,f:orJoin(g.key.map(k=>k==="reef"?low(tt("Com corais")):low(spStdLab(k,T))))}),0); }
+    else if(g.rv){ insuf=true; gap(tt("A ficha de {c} está a revisar",{c:cn}),0); }
+    const cp=rsCompat(c,info);
+    const tpl=(t,o)=>{ let x=String(t||""); [[c.name,"{c}"],[o.name,"{o}"]].forEach(([n,k])=>{ if(n&&n.length>2) x=x.split(n).join(k); }); return x; };
+    cp.far.forEach(r=>{ const x=farolSev(c,info.d,r), w=!!r.o.wish; if(w) wn++; else sv=Math.max(sv,x); why.push((x===2?"Não compatível":"Atenção")+": "+(r.o.name||"?")+(w?" (Wishlist)":"")+" · "+r.pt); items.push({sev:x,txt:tpl(r.pt,r.o),tr:r.why,name:(r.o.name||"?")+(w?" ("+tt("Wishlist")+")":""),w}); });
+    const unk=cp.unk.filter(r=>!r.o.wish); if(unk.length){ conf=Math.min(conf,1); const t=tt("Faltam dados nas fichas destes animais para avaliar"); gaps.push(t); unk.forEach(r=>items.push({sev:-1,txt:t,name:r.o.name||"?"})); }
+    /* volume */
+    const tk=curTank(), L=tk&&+tk.liters>0?+tk.liters:0;
+    if(info.d.minL>0){ if(!L) gap(tt("Informe a litragem do seu aquário para conferir o espaço"),1);
+      else if(L*2<info.d.minL){ sv=Math.max(sv,2); why.push(`Não compatível: pede ${info.d.minL} L (meu: ${L} L)`); items.push({sev:2,txt:tt("Pede pelo menos {a} L, mais que o dobro do meu aquário ({b} L)",{a:info.d.minL,b:L}),name:""}); }
+      else if(L<info.d.minL){ sv=Math.max(sv,1); why.push(`Atenção: pede pelo menos ${info.d.minL} L (meu: ${L} L)`); items.push({sev:1,txt:tt("Pede pelo menos {a} L (meu aquário: {b} L)",{a:info.d.minL,b:L}),name:""}); } }
+    else if(T!=="alga") gap(tt("A ficha de {c} não informa {f}",{c:cn,f:low(spStdLab("minL",T))}),1);
+    /* maturidade: a fase é a que você escolheu (o app nunca considera ciclado só pelo tempo); o tempo só conta para quem pede aquário maduro */
+    if(spNeedsMature(info.d)&&!(tk&&(tk.stage==="montagem"||tk.stage==="ciclagem"))){ const m=tankAgeM(tk);
+      if(m==null) gap(tt("Informe quando a ciclagem começou para conferir a maturidade"),1);
+      else if(m<FAROL_MAT_M){ const mm=Math.floor(m); sv=Math.max(sv,1); why.push(`Atenção: pede aquário maduro (meu: ${mm} meses)`); items.push({sev:1,txt:tt("Costuma pedir um aquário maduro, com {n} meses ou mais (meu aquário: {m})",{n:FAROL_MAT_M,m:ttn(mm,"{n} mês","{n} meses")}),name:""}); } } }
+  { const tk=curTank(); if(tk&&(tk.stage==="montagem"||tk.stage==="ciclagem")){ sv=Math.max(sv,1); why.push("Atenção: aquário em "+tk.stage); items.push({sev:1,txt:tk.stage==="montagem"?tt("O aquário ainda está em montagem: o ideal é esperar a ciclagem terminar antes de colocar animais"):tt("O aquário ainda está em ciclagem: o ideal é esperar a ciclagem terminar antes de colocar animais"),name:""}); } }
+  const s=sv>0?sv:insuf?-1:0; return {s,why,items,wn,conf:insuf?0:conf,gaps}; }
 const FAROL_K=["ok","warn","bad"];
 function farolKey(c){ const f=farolOf(c); return f.s<0?"none":FAROL_K[f.s]; }
-function farolHTML(c){ if(!roHab()) return ""; const f=farolOf(c); const [k,l]=f.s<0?["none",tt("Sem dados")]:FAROL[f.s]; const tap=f.s>=1||f.wn>0;
+function farolHTML(c){ if(!roHab()) return ""; const f=farolOf(c); const [k,l]=f.s<0?["none",tt("Dados insuficientes")]:FAROL[f.s]; const tap=f.s!==0||f.wn>0||f.items.length>0;
   return `<${tap?"button type=\"button\" data-act=\"farol\" data-id=\""+esc(c.id)+"\"":"span"} class="farol f-${k}" aria-label="${tap?tt("Compatibilidade: {l}. Toque para ver o motivo",{l:esc(l)}):tt("Compatibilidade: {l}",{l:esc(l)})}"><i></i><b>${esc(l)}</b></${tap?"button":"span"}>`; }
 /* ações rápidas da Wishlist (v1.81): deslizar no celular, ícones no computador */
 function askSheet(title,body,btns,onPick){ const host=$("#askhost"); if(!host||host.innerHTML) return;
@@ -214,12 +250,13 @@ function farolFrase(t,cn,tr){ t=String(t||""); let hit=false; for(const [re,fn] 
   return t.charAt(0).toUpperCase()+t.slice(1); }
 function farolClose(){ const e=document.getElementById("fpop"); if(e) e.remove(); S.fpopId=null; }
 function farolOpen(el){ const id=el.dataset.id; if(S.fpopId===id){ farolClose(); return; } farolClose(); const c=(S.wish||[]).find(x=>x.id===id); if(!c) return;
-  const f=farolOf(c); if(f.s<0) return; const k=FAROL_K[f.s]; const lv=FAROL[f.s]; const DOT={ok:"#22c55e",warn:"#facc15",bad:"#ef4444"};
+  const f=farolOf(c); const k=f.s<0?"none":FAROL_K[f.s]; const lv=f.s<0?["none",tt("Dados insuficientes")]:FAROL[f.s]; const DOT={ok:"#22c55e",warn:"#facc15",bad:"#ef4444"};
   const sub=it=>farolFrase(it.txt,c.name||tt("Este animal"),it.tr);
   /* v1.168: um grupo por motivo, com habitantes e itens da Wishlist juntos (estes com "(Wishlist)" ao lado) */
-  const G=new Map(); f.items.forEach(it=>{ const txt=sub(it); if(!G.has(txt)) G.set(txt,{sev:it.sev,txt,hab:false,names:[]}); const g=G.get(txt); g.sev=Math.max(g.sev,it.sev); if(!it.w) g.hab=true; if(it.name&&!g.names.some(x=>x.n===it.name)) g.names.push({n:it.name,w:!!it.w}); });
-  const rows=[...G.values()].sort((a,b)=>(b.hab-a.hab)||(b.sev-a.sev)||abc(a.txt,b.txt)).map(g=>`<li><b><i style="background:${g.sev===2?"#ef4444":"#facc15"}"></i>${esc(g.txt)}${g.names.length?":":""}</b>${g.names.length?`<ul>${g.names.sort((a,b)=>(a.w-b.w)||abc(a.n,b.n)).map(x=>`<li>${esc(x.n)}</li>`).join("")}</ul>`:""}</li>`).join("");
-  const box=document.createElement("div"); box.id="fpop"; box.setAttribute("role","dialog"); box.innerHTML=`<h4><i style="background:${DOT[k]}"></i>${esc(lv[1])} · ${esc(c.name)}</h4><ul class="fg">${rows}</ul>`;
+  const G=new Map(); f.items.forEach(it=>{ const txt=it.sev<0?it.txt:sub(it); if(!G.has(txt)) G.set(txt,{sev:it.sev,txt,hab:false,names:[]}); const g=G.get(txt); g.sev=Math.max(g.sev,it.sev); if(!it.w) g.hab=true; if(it.name&&!g.names.some(x=>x.n===it.name)) g.names.push({n:it.name,w:!!it.w}); });
+  const rows=[...G.values()].sort((a,b)=>((b.sev>=0)-(a.sev>=0))||(b.hab-a.hab)||(b.sev-a.sev)||abc(a.txt,b.txt)).map(g=>`<li class="${g.sev<0?"fg-gap":""}"><b><i ${g.sev<0?"":`style="background:${g.sev===2?"#ef4444":"#facc15"}"`}></i>${esc(g.txt)}${g.names.length?":":""}</b>${g.names.length?`<ul>${g.names.sort((a,b)=>(a.w-b.w)||abc(a.n,b.n)).map(x=>`<li>${esc(x.n)}</li>`).join("")}</ul>`:""}</li>`).join("");
+  const box=document.createElement("div"); box.id="fpop"; box.setAttribute("role","dialog"); const CF=[tt("Confiança baixa"),tt("Confiança média"),tt("Confiança alta")];
+  box.innerHTML=`<h4><i class="${k==="none"?"fnone":""}" ${DOT[k]?`style="background:${DOT[k]}"`:""}></i>${esc(lv[1])} · ${esc(c.name)}</h4><p class="fconf small muted">${f.s<0?tt("Sem dados suficientes, não dá para dizer se combina com o seu aquário."):esc(CF[f.conf])}</p>${rows?`<ul class="fg">${rows}</ul>`:""}`;
   document.body.appendChild(box); S.fpopId=id; const r=el.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight, vw=window.innerWidth, vh=window.innerHeight;
   let left=Math.min(Math.max(8,r.right-w),vw-w-8); let top=r.bottom+6; if(top+h>vh-8) top=Math.max(8,r.top-h-6); box.style.left=left+"px"; box.style.top=top+"px"; }
 document.addEventListener("click",e=>{ if(S.fpopId&&!e.target.closest("#fpop,.farol")) farolClose(); },true);
@@ -248,7 +285,7 @@ function vHabitantes(){
   return `<section class="sec">
     <div class="sechead"><h2>${W?tt("Wishlist"):tt("Habitantes")}</h2>${S.ro?"":`<a class="btn sm libbtn" href="${libHref()}">${IC_BOOK}${tt("Biblioteca")}</a>`}<div class="toolbar">${W?"":lightSeg()+laySeg("habitantes")}<a class="btn edit imp-go" href="#importar" title="${tt("Importar da minha planilha")}" aria-label="${tt("Importar da minha planilha")}">${tt("Importar")}</a><button class="btn primary edit" data-act="${W?"newwish":"newcoral"}">${W?tt("Adicionar à Wishlist"):tt("Adicionar")}</button></div></div>
     ${!all.length&&!fk?"":catBar()+filterBar(W?"wishlist":"habitantes",list.length,inCat)}
-    ${W&&all.length&&roHab()?`<div class="farol-leg small muted"><span class="farol f-ok"><i></i></span>${tt("Compatível")} <span class="farol f-warn"><i></i></span>${tt("Atenção")} <span class="farol f-bad"><i></i></span>${tt("Não compatível")} <span class="muted">${tt("· com os habitantes")}</span></div>`:""}
+    ${W&&all.length&&roHab()?`<div class="farol-leg small muted"><span class="farol f-ok"><i></i></span>${tt("Compatível")} <span class="farol f-warn"><i></i></span>${tt("Atenção")} <span class="farol f-bad"><i></i></span>${tt("Não compatível")} <span class="farol f-none"><i></i></span>${tt("Dados insuficientes")} <span class="muted">${tt("· com os habitantes")}</span></div>`:""}
     ${cards?`<div class="grid ${W?"list wlist":lay("habitantes")}">${cards}</div>`:!all.length&&!fk?(W?cvCard({t:tt("Sua Wishlist está vazia"),p:S.ro?tt("Nenhum animal na Wishlist ainda."):tt("Abra a Biblioteca, conheça os animais e toque no coração dos que você quer ter."),b:tt("Abrir Biblioteca"),ic:IC_BOOK,pri:1,v:"wishlist"}):cvCard({t:tt("Nenhum habitante ainda"),p:S.ro?tt("Nenhum habitante cadastrado ainda."):tt("Cadastre os animais que já estão no seu aquário para acompanhar cada um."),b:tt("Adicionar habitante"),pri:1,v:"habitantes"})):`<div class="card empty-state">${W&&!inCat?(fk?(fk.fem?tt("Nenhuma {x} na Wishlist.",{x:esc(fk.one)}):tt("Nenhum {x} na Wishlist.",{x:esc(fk.one)})):tt("A Wishlist está vazia.")):inCat?tt("Nada com esses filtros. Tente tirar algum."):fk?(fk.fem?tt("Nenhuma {x} cadastrada ainda.",{x:esc(fk.one)}):tt("Nenhum {x} cadastrado ainda.",{x:esc(fk.one)})):tt("Nada cadastrado ainda.")}</div>`}
   </section>`;
 }
@@ -384,6 +421,7 @@ function rsPair(a,ad,b,bd){
       if(bd.temper===2) return F("f","Tem varredores: queima quem encosta",tt("Tem varredores: queima quem encosta"),Math.max(ad.dist||0,bd.dist||0));
       if(ad.temper===2) return F("f",`Os varredores do ${a.name} queimam este coral`,tt("Os varredores do {nome} queimam este coral",{nome:a.name}),Math.max(ad.dist||0,bd.dist||0));
       if(ad.temper>=1&&bd.temper>=1) return F("f","Os dois soltam tentáculos: brigam se encostarem",tt("Os dois soltam tentáculos: brigam se encostarem"),10);
+      if(ad.temper==null||bd.temper==null) return null; /* TY-014: sem temperamento não dá para dizer que não há guerra */
       return N(tt("Sem guerra conhecida")); }
     if(kb==="anem") return F("f","Anêmona anda e queima corais",tt("Anêmona anda e queima corais"),bd?bd.dist:20);
     if(kb==="fish"){ if(bd&&bd.host&&bd.host.includes(ga)) return N(tt("Pode adotar como hospedeiro")); if(bd&&bd.reef===2) return F("f","Belisca corais",tt("Belisca corais")); return null; }
@@ -406,6 +444,7 @@ function rsPair(a,ad,b,bd){
       if(has(ad,"angel")&&has(bd,"angel")) return F("t","Peixes-anjo brigam entre si",tt("Peixes-anjo brigam entre si"));
       if(ad.temper===0&&(bd.temper===2||(bd.temper===1&&bd.terr))) return F("t",bd.temper===2?"Agressivo: pode perseguir":`Territorial (${bd.terr}): pode perseguir`,bd.temper===2?tt("Agressivo: pode perseguir"):tt("Territorial ({t}): pode perseguir",{t:tsp(bd.terr)}));
       if(bd.temper===0&&(ad.temper===2||(ad.temper===1&&ad.terr))) return F("t",`${a.name} pode persegui-lo`,tt("{nome} pode persegui-lo",{nome:a.name}));
+      if(ad.temper==null||bd.temper==null||!(ad.adult>0)||!(bd.adult>0)) return null; /* TY-014: ficha incompleta não vira "convive bem" */
       return N(tt("Convive bem")); }
     if(kb==="coral"){ if(ad&&ad.host&&ad.host.includes(gb)) return N(tt("Pode adotar como hospedeiro")); if(ad&&ad.reef===2) return F("f",`${a.name} belisca corais`,tt("{nome} belisca corais",{nome:a.name})); return null; }
     if(kb==="anem"){ if(ad&&ad.host&&ad.host.includes(gb)) return N(tt("Pode adotar como hospedeira")); if(ad&&ad.adult&&ad.adult<=8) return F("p","A anêmona pode capturar peixes pequenos",tt("A anêmona pode capturar peixes pequenos")); return null; }
@@ -432,9 +471,12 @@ function rsPair(a,ad,b,bd){
     if(has(ad,"eatinv")) return F("p",`${a.name} come invertebrados`,tt("{nome} come invertebrados",{nome:a.name})); }
   return null; }
 const RS_K={f:tt("Guerra física"),q:tt("Guerra química"),t:tt("Território / briga"),p:tt("Predação"),c:tt("Disputa por comida")};
-function rsCompat(c,ci){ const near=[],far=[]; const pool=(S.corals||[]).concat(c.wish?(S.wish||[]):[]).filter(x=>x.id!==c.id);
-  for(const b of pool){ const bi=spInfo(b); const r=rsPair(c,ci&&ci.d,b,bi&&bi.d); if(!r) continue; (r.near?near:far).push(Object.assign({o:b},r)); }
-  return {near,far}; }
+/* TY-014: unk = par que não deu para avaliar (ficha ausente ou sem o campo que a regra usa); nunca conta como compatível */
+function rsUnknown(c,ci,b,bi){ const kc=rsKind(c,ci&&ci.d), kb=rsKind(b,bi&&bi.d); if(kc==="alga"||kb==="alga") return false; if(!ci||!bi) return true;
+  if(!(kc===kb||kc==="anem"||kb==="anem")) return false; const gc=spGap(ci.d), gb=spGap(bi.d); return !!(gc.key.length||gb.key.length); }
+function rsCompat(c,ci){ const near=[],far=[],unk=[]; const pool=(S.corals||[]).concat(c.wish?(S.wish||[]):[]).filter(x=>x.id!==c.id);
+  for(const b of pool){ const bi=spInfo(b); const r=rsPair(c,ci&&ci.d,b,bi&&bi.d); if(!r){ if(rsUnknown(c,ci,b,bi)) unk.push({o:b}); continue; } (r.near?near:far).push(Object.assign({o:b},r)); }
+  return {near,far,unk}; }
 function rsAv(c,sz){ const p=coverFor(c,S.light); return `<span class="rs-av" style="${sz?`width:${sz}px;height:${sz}px`:""}">${p?`<img ${thumbSrc(p.id)} alt="" loading="lazy">`:`<i class="k-${catOf(c).k}">${catIcon(catOf(c).k)}</i>`}</span>`; }
 const RS_IC={
   fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -528,11 +570,12 @@ function rsList(arr,near,lim){ const rows=(lim?arr.slice(0,lim):arr);
   const by={}; rows.forEach(x=>(by[x.k]=by[x.k]||[]).push(x));
   return Object.keys(by).map(k=>`<div class="rs-grp">${rsI(k==="q"?"chem":k==="f"?"drop":"temp")}${RS_K[k]}</div>${by[k].map(x=>`<div class="rs-row">${rsAv(x.o)}<div><div class="nm">${esc(x.o.name)}${x.o.wish?` <small class="muted">· ${tt("Wishlist")}</small>`:""}</div><div class="rs">${esc(x.why)}</div></div>${x.cm?`<span class="chip bad num">${x.cm} cm</span>`:""}</div>`).join("")}`).join(""); }
 function rsCompatHTML(c,ci,cp){ const k=rsKind(c,ci&&ci.d); const tk=curTank(); const all=S.rsAll;
-  if(!cp.near.length&&!cp.far.length) return `<div class="rs-sec"><div class="rs-cmph"><h3 class="rs-h">${tk?tt("No {t}",{t:esc(tk.name)}):tt("No aquário")}</h3></div><div class="card rs-empty small muted">${(S.corals||[]).length>1?tt("Nenhum conflito ou afinidade conhecida com os habitantes deste aquário."):tt("Sem outros habitantes neste aquário.")}</div></div>`;
+  const unkC=(cp.unk||[]).length?`<div class="card rs-unk"><div class="rs-ch muted">${rsI("wild")}${tt("Sem dados para avaliar")}<span class="num">${cp.unk.length}</span></div>${rsList(cp.unk,true,all?0:8)}<p class="small muted rs-unkn">${tt("Faltam dados nas fichas destes animais para avaliar")}</p></div>`:"";
+  if(!cp.near.length&&!cp.far.length&&!unkC) return `<div class="rs-sec"><div class="rs-cmph"><h3 class="rs-h">${tk?tt("No {t}",{t:esc(tk.name)}):tt("No aquário")}</h3></div><div class="card rs-empty small muted">${(S.corals||[]).length>1?tt("Nenhum conflito ou afinidade conhecida com os habitantes deste aquário."):tt("Sem outros habitantes neste aquário.")}</div></div>`;
   const nearT=k==="coral"?tt("Pode ficar perto"):tt("Convive bem"), farT=k==="coral"?tt("Manter longe"):tt("Atenção");
   return `<div class="rs-sec"><div class="rs-cmph"><h3 class="rs-h">${tk?tt("No {t}",{t:esc(tk.name)}):tt("No aquário")}</h3><button class="rs-mapbtn" data-act="rsmap">${rsI("map")}${tt("Ver mapa")}</button></div>
     <div class="rs-cmp">${cp.near.length?`<div class="card rs-near"><div class="rs-ch ok">${rsI("ok")}${nearT}<span class="num">${cp.near.length}</span></div>${rsList(cp.near,true,all?0:8)}</div>`:""}
-    ${cp.far.length?`<div class="card rs-far"><div class="rs-ch bad">${rsI("no")}${farT}<span class="num">${cp.far.length}</span></div>${rsList(cp.far,false,all?0:6)}${!all&&cp.far.length>6?`<button class="btn sm rs-allbtn" data-act="rsall">${tt("Ver todos ({n})",{n:cp.far.length})}</button>`:""}</div>`:""}</div></div>`; }
+    ${cp.far.length?`<div class="card rs-far"><div class="rs-ch bad">${rsI("no")}${farT}<span class="num">${cp.far.length}</span></div>${rsList(cp.far,false,all?0:6)}${!all&&cp.far.length>6?`<button class="btn sm rs-allbtn" data-act="rsall">${tt("Ver todos ({n})",{n:cp.far.length})}</button>`:""}</div>`:""}${unkC}</div></div>`; }
 /* fundo desfocado da ficha-resumo (v1.73): a claridade média da foto (16×16 px, uma vez por foto) deixa o véu mais forte em fotos claras */
 const RS_LUM={};
 function rsBg(c,K){ const pk=coverFor(c,S.light); return rsBgUrl(pk?imgURL(pk.id):"",K); }
