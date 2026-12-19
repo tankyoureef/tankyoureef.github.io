@@ -2339,6 +2339,11 @@ window.TY_I18N={
 "Sua sessão expirou. Entre de novo e tente outra vez.":"Tu sesión caducó. Entra de nuevo e inténtalo otra vez.",
 "A senha nova precisa ser diferente da atual.":"La contraseña nueva tiene que ser distinta de la actual.",
 "Senha fraca. Use pelo menos 8 caracteres, com letras e números.":"Contraseña débil. Usa al menos 8 caracteres, con letras y números.",
-"Código reenviado":"Código reenviado"
+"Código reenviado":"Código reenviado",
+"Unidades de medida":"Unidades de medida",
+"Valem para todos os aquários e para tudo o que você digita e vê no app.":"Valen para todos tus acuarios y para todo lo que escribes y ves en la app.",
+"Unidades salvas":"Unidades guardadas",
+"Não deu para salvar agora. Tente de novo.":"No se pudo guardar ahora. Inténtalo de nuevo.",
+"Como te chamamos, nível e o que espera do app":"Cómo te llamamos, tu nivel y lo que esperas de la app"
 };
 if(window.i18nLate) i18nLate();

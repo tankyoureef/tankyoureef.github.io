@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.255";
+const APP_VERSION="v1.256";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -312,6 +312,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const rid = p => p + Date.now().toString(36) + (window.crypto&&crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join("").slice(0,10) : Math.random().toString(36).slice(2,10));
+/* v1.256: hora de agora no formato do idioma (pt 20h30, es 20:30, en 8:30 PM), para já vir preenchida no registro */
+function nowTime(){ const d=new Date(), h=d.getHours(), m=String(d.getMinutes()).padStart(2,"0"); if(LANG==="en") return (h%12||12)+":"+m+" "+(h<12?"AM":"PM"); return String(h).padStart(2,"0")+(LANG==="pt"?"h":":")+m; }
 function today(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function fmtDate(iso, short){ if(!iso) return "—"; return tDate(iso,short); }
 /* "Dia N" só com a data exata do início da ciclagem (TY-008: com só o mês ou "não sei", o app não inventa um dia) */
@@ -584,7 +586,7 @@ const OFF_OK=new Set(["lang","rpfab","rpopen","rpclose","rpkind","rpfotox","rpaf
 const RO_OK=new Set(["light","fsopen","fsclose","fsbg","fsrow","layout","fset","spset","spclr","fcat","fclear","open","rsmap","rsmapsel","rsall","close","bgclose","carprev","carnext","gocat","rsflt","farol","gowish","pmore","tper","stabhow","stabgo"]);
 
 function modalTest(){
-  const P=!S.editTest&&S.testPre; const t=S.editTest||Object.assign({date:today(),time:"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
+  const P=!S.editTest&&S.testPre; if(!S.editTest&&!S.tNow) S.tNow=nowTime(); /* v1.256: hora de quando tocou em registrar, editável */ const t=S.editTest||Object.assign({date:today(),time:S.tNow||"",qual:{}},P?{tpa:!!P.tpa,tpaL:P.tpaL}:{}); const isNew=!t.id; const rmL=P&&S.rmLink&&rmGet(S.rmLink);
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="${tt("Teste de água")}">
     <div class="mhead"><h2>${tt(isNew?"Registrar teste ou TPA":"Editar registro")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
     <form class="mbody" id="testform">
@@ -596,7 +598,7 @@ function modalTest(){
         ${isNew&&!S.ro&&!S.off?`<div class="field wide"><button type="button" class="btn" data-act="icpimport">${tt("Importar laudo ICP (PDF)")}</button></div>`:""}
         ${tFields(t)}
         <div class="field wide tpa-f"><label class="tpa-ck"><input type="checkbox" id="t-tpa" name="tpa" ${t.tpa?"checked":""} onchange="document.getElementById('t-tpal-f').hidden=!this.checked"> ${tt("Fiz TPA")}</label>
-          <div id="t-tpal-f" ${t.tpa?"":"hidden"}><label for="t-tpal">${vU()==="gal"?tt("Galões trocados"):tt("Litros trocados")}</label><input id="t-tpal" name="tpal" inputmode="decimal" autocomplete="off" placeholder="${tt("ex.: 20")}" value="${t.tpaL!=null?esc(volIn(t.tpaL)):""}"></div></div>
+          <div id="t-tpal-f" ${t.tpa?"":"hidden"}><label for="t-tpal">${vU()==="gal"?tt("Galões trocados"):tt("Litros trocados")}</label><span class="tpa-l"><input id="t-tpal" name="tpal" inputmode="decimal" autocomplete="off" oninput="const v=this.value.replace(/[^0-9.,]/g,'');if(v!==this.value)this.value=v" placeholder="${tt("ex.: 20")}" value="${t.tpaL!=null?esc(volIn(t.tpaL)):""}"><span aria-hidden="true">${vU()==="gal"?"gal":"L"}</span></span></div></div>
         <div class="field wide"><label for="t-obs">${tt("Observações")}</label><textarea id="t-obs" name="obs" placeholder="${tt("TPA, dosagens, novos corais, comportamento…")}">${esc(t.obs||"")}</textarea></div>
       </div>
       <span class="small muted">${tt("Use vírgula ou ponto. Para leituras abaixo da escala do kit, digite “&lt;0,01”. Campos vazios ficam sem medição. Para registrar só a TPA, marque “Fiz TPA” e deixe os parâmetros vazios.")}</span>
@@ -667,7 +669,7 @@ function renderModal(){ try{ rpFabSync(); }catch(e){}
   edUnderSync();
   if(!S.modalKind){ m.innerHTML=""; document.body.style.overflow=""; modalHistSync(); return; }
   const ov=m.querySelector(".overlay"); const sc=usc!=null?usc:ov?ov.scrollTop:0; const md0=ov&&ov.querySelector(":scope>.modal"); const msc=md0?md0.scrollTop:0;
-  m.innerHTML = S.modalKind==="perfil"?modalPerfil(): S.modalKind==="lib"?modalLib(): S.modalKind==="praga"?modalPraga(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): S.modalKind==="plist"?modalPList(): S.modalKind==="pform"?modalPForm(): S.modalKind==="icp"?modalIcp(): modalNewCoral();
+  m.innerHTML = S.modalKind==="perfil"?modalPerfil(): S.modalKind==="unid"?modalUnid(): S.modalKind==="lib"?modalLib(): S.modalKind==="praga"?modalPraga(): S.modalKind==="resumo"?modalResumo(): S.modalKind==="coral"?(S.draft&&S.draft.wish?modalWish():modalCoral()): S.modalKind==="test"?modalTest(): S.modalKind==="tanks"?modalTanks(): S.modalKind==="tank"?modalTank(): S.modalKind==="targets"?modalTargets(): S.modalKind==="rem"?modalRem(): S.modalKind==="rmprontos"?modalRmProntos(): S.modalKind==="plist"?modalPList(): S.modalKind==="pform"?modalPForm(): S.modalKind==="icp"?modalIcp(): modalNewCoral();
   document.body.style.overflow="hidden"; const nov=m.querySelector(".overlay");
   if(nov){ if(S.modalKind==="coral"&&u&&u.firstChild){ nov.classList.add("ed-stack"); if(S.edIn) nov.classList.add("ed-in"); } nov.scrollTop=sc; const md=nov.querySelector(":scope>.modal"); if(md&&nov.classList.contains("ed-stack")) md.scrollTop=msc; }
   S.edIn=false; setupCarousel(); modalHistSync();
@@ -700,7 +702,7 @@ function closeModal(){
   if(S.modalKind==="coral"&&coralChanged()){ askDiscard(async()=>{ if(!S.isNew) await discardCoral(); closeModalNow(true); }); return; }
   closeModalNow(true); }
 /* back=true: se a edição foi aberta pela ficha-resumo (e o habitante continua no aquário), volta para a ficha em vez de fechar tudo */
-function closeModalNow(back){ const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.rm=null; S.rmOrig=null; S.rmp=null; S.pl=null; S.pf=null; S.icp=null; S.icpAll=false; S.rmLink=null; S.testPre=null; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
+function closeModalNow(back){ S.tNow=null; S.unid=null; const rb=back===true&&S.modalKind==="coral"&&S.editBack&&!S.isNew&&S.allCorals.some(c=>c.id===S.editBack&&!c.gone)?S.editBack:null; closeRsMap(); S.merge=null; if(S.logC){ $("#cropper").innerHTML=""; S.logC=null; } S.pendingDeletes=[]; if(S.isNew&&S.newUploads&&S.newUploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.newUploads).catch(()=>{}); } S.isNew=false; if(S.modalKind==="newcoral"&&S.nc&&S.nc.uploads.length&&S.sb){ S.sb.storage.from("photos").remove(S.nc.uploads).catch(()=>{}); S.nc.uploads=[]; } S.modalKind=null; S.draft=null; S.tg=null; S.tgAll=null; S.tgDrag=null; S.editTest=null; S.testDirty=false; S.rm=null; S.rmOrig=null; S.rmp=null; S.pl=null; S.pf=null; S.icp=null; S.icpAll=false; S.rmLink=null; S.testPre=null; S.confirm={}; S.dirty=false; S.confirmClose=false; S.newUploads=[]; S.editBack=null; if(rb){ S.rsId=rb; S.rsAll=false; S.modalKind="resumo"; } renderModal(); }
 
 /* ---------- saving ---------- */
 const saveT={}, pending={}, chains={};
@@ -883,7 +885,7 @@ const A = {
   stabhow(){ S.stabHow=!S.stabHow; if(S.stabHow&&window.tyUso) tyUso.ev("estabilidade_como"); render(); },
   stabgo(el){ if(window.tyUso) tyUso.ev("estabilidade_param",el.dataset.k||""); const k=el.dataset.k||""; location.hash="#parametros"; setTimeout(()=>{ const c=document.getElementById("pc-"+k); if(c) c.scrollIntoView({block:"start",behavior:"smooth"}); },200); },
   pmore(){ S.pMore=!S.pMore; if(S.pMore&&window.tyUso) tyUso.ev("mostrar_mais","parametros"); render(); },
-  newtest(){ S.editTest=null; S.testDirty=false; S.modalKind="test"; renderModal(); },
+  newtest(){ S.editTest=null; S.testDirty=false; S.tNow=null; S.modalKind="test"; renderModal(); },
   rmtoggle(){ S.rmOpen=!S.rmOpen; try{ localStorage.setItem("ty-rm-open",S.rmOpen?"1":"0"); }catch(_){} render(); },
   rmtab(el){ S.rmTab=el.dataset.v; render(); },
   rmdone(el){ rmDone(el.dataset.id); }, rmundo(el){ rmUndo(el.dataset.id); },

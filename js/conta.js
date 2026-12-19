@@ -65,7 +65,7 @@ function vConta(){
       aRow({ic:"backup",tone:"blue",t:tt("Backup"),s:tt("Automático aos domingos"),href:"#backup"})+
       (nTr?aRow({ic:"trash",tone:"blue",t:tt("Lixeira de fotos"),s:tt("Fotos voltam em até {n} dias",{n:TRASH_DAYS}),v:nTr,href:"#lixeira"}):"")+
       aRow({ic:"history",tone:"blue",t:tt("Histórico de alterações"),s:tt("Tudo o que mudou, com data e hora"),href:"#log",dis:off}))}
-    ${aSec(tt("Preferências"),aRow({ic:"user",tone:"purple",t:tt("Meu perfil"),s:esc(prfSum()),act:"prfopen"})+aRow({flag:LANG,tone:"flag",t:tt("Idioma"),s:esc(LANGS[LANG].nome),href:"#idioma"})+`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">${tt("Aparência")}</span><span class="ac-s">${tt("\"Sistema\" segue o modo claro ou escuro do celular")}</span></span></div>
+    ${aSec(tt("Preferências"),aRow({ic:"user",tone:"purple",t:tt("Meu perfil"),s:esc(prfSum()),act:"prfopen"})+aRow({ic:"ruler",tone:"purple",t:tt("Unidades de medida"),s:esc(unitsTxt(uPref().t,uPref().v,uPref().s)),act:"unidopen"})+aRow({flag:LANG,tone:"flag",t:tt("Idioma"),s:esc(LANGS[LANG].nome),href:"#idioma"})+`<div class="ac-r ac-col"><div class="ac-rowtop"><span class="ac-ic t-purple">${aIco("theme")}</span><span class="ac-tx"><span class="ac-t">${tt("Aparência")}</span><span class="ac-s">${tt("\"Sistema\" segue o modo claro ou escuro do celular")}</span></span></div>
       <div class="seg ac-seg" role="group" aria-label="${tt("Modo de exibição")}">${opt("system",tt("Sistema"))}${opt("light",tt("Claro"))}${opt("dark",tt("Escuro"))}</div></div>`+rpFabRow())}
     ${window.tyUso&&tyUso.isAdmin()&&!off?aSec(tt("Administração"),aRow({ic:"chart",tone:"blue",t:tt("Uso do app"),s:tt("Quantas pessoas usam e o que mais fazem"),href:"#uso"})+aRow({ic:"flag",tone:"blue",t:tt("Reportes"),s:tt("O que as pessoas reportaram"),href:"#reportes"})):""}
     ${aSec(tt("Login e segurança"),
@@ -422,8 +422,19 @@ function renderTankPick(){
 /* ---------- Meu perfil (v1.233, TY-006 e TY-007): como te chamamos, nível, unidades e o que espera do app ----------
    Quem já usava o app ajusta aqui sem refazer o primeiro uso. Tudo em user_metadata; as unidades também ficam no aparelho. */
 AIC.user='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>';
-function prfSum(){ const m=uMeta(), u=uPref(), nv=ONB_NIV().find(x=>x[0]===m.nivel); return [String(m.chamar||"").trim(),nv?nv[1]:"",unitsTxt(u.t,u.v,u.s)].filter(Boolean).join(" · "); }
+function prfSum(){ const m=uMeta(), u=uPref(), nv=ONB_NIV().find(x=>x[0]===m.nivel); return [String(m.chamar||"").trim(),nv?nv[1]:""].filter(Boolean).join(" · ")||tt("Como te chamamos, nível e o que espera do app"); }
 function openPerfil(){ const m=uMeta(), u=uPref(); S.prf={chamar:String(m.chamar||""),nivel:m.nivel||"",ut:u.t,uv:u.v,us:u.s,espera:Array.isArray(m.espera)?m.espera.slice():[]}; S.prfOrig=JSON.stringify(S.prf); S.modalKind="perfil"; S.confirm={}; renderModal(); if(window.tyUso) tyUso.ev("abriu_tela","perfil"); }
+/* ---------- v1.256: Unidades de medida (preferência do app, fora do perfil). Cada toque já salva. ---------- */
+AIC.ruler='<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>';
+function openUnid(){ const u=uPref(); S.unid={ut:u.t,uv:u.v,us:u.s}; S.modalKind="unid"; S.confirm={}; renderModal(); if(window.tyUso) tyUso.ev("abriu_tela","unidades"); }
+function modalUnid(){ const p=S.unid||{};
+  return `<div class="overlay" data-act="bgclose"><div class="modal narrow onb prf" role="dialog" aria-modal="true" aria-label="${tt("Unidades de medida")}">
+    <div class="mhead"><h2>${tt("Unidades de medida")}</h2><button class="btn" data-act="close">${tt("Fechar")}</button></div>
+    <div class="mbody"><span class="hint">${tt("Valem para todos os aquários e para tudo o que você digita e vê no app.")}</span>
+      ${onbUnitsHTML(p,"unidset")}</div></div></div>`; }
+async function unidSet(f,v){ const p=S.unid; if(!p||p[f]===v) return; p[f]=v; renderModal();
+  const ok=await metaSave({units:{t:p.ut,v:p.uv,s:p.us}}); if(window.tyUso) tyUso.ev("trocou_unidades",p.ut+"_"+p.uv+"_"+p.us);
+  toast(ok?tt("Unidades salvas"):tt("Não deu para salvar agora. Tente de novo."),!ok); render(); renderModal(); }
 function prfDirty(){ return !!S.prf&&JSON.stringify(S.prf)!==S.prfOrig; }
 function modalPerfil(){ const p=S.prf;
   return `<div class="overlay" data-act="bgclose"><div class="modal narrow onb prf" role="dialog" aria-modal="true" aria-label="${tt("Meu perfil")}">
@@ -431,17 +442,18 @@ function modalPerfil(){ const p=S.prf;
     <div class="mbody">
       <div class="field"><label for="prf-chamar">${tt("Como podemos te chamar?")}</label><input id="prf-chamar" data-prf="chamar" maxlength="40" autocomplete="given-name" value="${esc(p.chamar)}"><span class="hint">${tt("Aparece só para você. Fica de fora dos links compartilhados.")}</span></div>
       <div class="field"><span class="onb-lb">${tt("Experiência com aquário marinho")}</span><div class="onb-cards" role="radiogroup" aria-label="${tt("Nível")}">${ONB_NIV().map(([k,t,s])=>onbCard("prfnivel",k,p.nivel===k,ONB_NIV_IC[k],t,s)).join("")}</div><span class="hint">${tt("Isso muda só as dicas que você vê. Nenhuma função fica escondida.")}</span></div>
-      ${onbUnitsHTML(p,"prfunit")}
       <div class="field"><span class="onb-lb">${tt("O que você espera do app")}</span><div class="onb-cards" role="group" aria-label="${tt("O que você espera do app")}">${ONB_ESP().map(([k,ic,t])=>onbCard("prfesp",k,p.espera.includes(k),ic,t,"",true)).join("")}</div></div>
       <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn primary" data-act="prfsave" ${prfDirty()&&!S.saving?"":"disabled"}>${tt("Salvar")}</button></div>
     </div></div></div>`; }
 async function prfSave(){ const p=S.prf; if(!p||S.saving) return; S.saving=true; renderModal();
-  const data={chamar:p.chamar.trim(),nivel:p.nivel,units:{t:p.ut,v:p.uv,s:p.us},espera:p.espera.slice()}; const was=uPref();
+  const data={chamar:p.chamar.trim(),nivel:p.nivel,espera:p.espera.slice()}; /* v1.256: unidades saíram do perfil (Conta → Unidades de medida) */
   const ok=await metaSave(data); S.saving=false;
-  if(window.tyUso){ tyUso.ev("salvou_perfil"); if(was.t!==p.ut||was.v!==p.uv||was.s!==p.us) tyUso.ev("trocou_unidades",p.ut+"_"+p.uv+"_"+p.us); }
+  if(window.tyUso) tyUso.ev("salvou_perfil");
   if(ok) toast(tt("Perfil salvo")); S.prf=null; closeModalNow(); render(); }
 Object.assign(A,{
   prfopen(){ openPerfil(); },
+  unidopen(){ openUnid(); },
+  unidset(el){ unidSet(el.dataset.f,el.dataset.v); },
   prfnivel(el){ if(!S.prf) return; S.prf.nivel=S.prf.nivel===el.dataset.v?"":el.dataset.v; renderModal(); },
   prfunit(el){ if(!S.prf) return; S.prf[el.dataset.f]=el.dataset.v; renderModal(); },
   prfesp(el){ if(!S.prf) return; const k=el.dataset.v, e=S.prf.espera; S.prf.espera=e.includes(k)?e.filter(x=>x!==k):e.concat(k); renderModal(); },

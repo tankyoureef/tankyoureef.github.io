@@ -2339,6 +2339,11 @@ window.TY_I18N={
 "Sua sessão expirou. Entre de novo e tente outra vez.":"Your session expired. Sign in again and try once more.",
 "A senha nova precisa ser diferente da atual.":"The new password must be different from the current one.",
 "Senha fraca. Use pelo menos 8 caracteres, com letras e números.":"Weak password. Use at least 8 characters, with letters and numbers.",
-"Código reenviado":"Code resent"
+"Código reenviado":"Code resent",
+"Unidades de medida":"Units of measure",
+"Valem para todos os aquários e para tudo o que você digita e vê no app.":"They apply to all your tanks and to everything you type and see in the app.",
+"Unidades salvas":"Units saved",
+"Não deu para salvar agora. Tente de novo.":"Couldn't save right now. Try again.",
+"Como te chamamos, nível e o que espera do app":"What we call you, your level and what you expect from the app"
 };
 if(window.i18nLate) i18nLate();

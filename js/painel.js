@@ -180,7 +180,7 @@ async function rmMark(id,k,extra,quiet){ const r0=rmGet(id); if(!r0) return; con
 async function rmUndo(id){ const r0=rmGet(id); const e=r0&&rmLast(r0); if(!e) return; const r=clone(r0); r.log=r.log.slice(0,-1); if(e.prev) r.next=e.prev; delete r.ended;
   try{ await rmSave(r); toast(tt("Desfeito")); }catch(err){ toast(errMsg(err),true); } }
 /* marcar como feito: se o lembrete registra TPA ou teste, abre o formulário já preenchido; salvar o registro conclui o lembrete */
-function rmDone(id){ const r=rmGet(id); if(!r) return; if(r.act==="tpa"||r.act==="test"){ S.editTest=null; S.testDirty=false; S.rmLink=id; S.testPre={tpa:r.act==="tpa",tpaL:r.act==="tpa"?(+r.liters||null):null,params:r.act==="test"?(r.params||[]):[]}; S.modalKind="test"; renderModal(); return; }
+function rmDone(id){ const r=rmGet(id); if(!r) return; if(r.act==="tpa"||r.act==="test"){ S.editTest=null; S.testDirty=false; S.tNow=null; S.rmLink=id; S.testPre={tpa:r.act==="tpa",tpaL:r.act==="tpa"?(+r.liters||null):null,params:r.act==="test"?(r.params||[]):[]}; S.modalKind="test"; renderModal(); return; }
   rmMark(id,"done"); }
 /* depois de salvar um teste novo: conclui o lembrete que abriu o formulário e os outros vencidos do mesmo tipo */
 async function rmAfterTest(out,tid){ const link=S.rmLink; S.rmLink=null; S.testPre=null; if(!S.allRems) return [];
@@ -247,7 +247,7 @@ function modalRem(){ const r=S.rm, isNew=!r.id, segOn=k=>r.mode===k;
           ${radio("none",tt("Só marcar como feito"),tt("Fica no histórico do lembrete."))}
           ${radio("tpa",tt("Registrar uma TPA"),tt("Abre “Registrar teste ou TPA” com Fiz TPA marcado."))}
           ${radio("test",tt("Registrar um teste"),tt("Abre o formulário do teste. Salvar o teste conclui o lembrete."))}</div>
-          ${r.act==="tpa"?`<label class="rm-num rm-sub">${vU()==="gal"?tt("Galões de cada TPA"):tt("Litros de cada TPA")} <input inputmode="decimal" data-rm="liters" value="${esc(typeof r.liters==="number"?volIn(r.liters):r.liters)}" placeholder="${vU()==="gal"?"5":"20"}"></label>`:""}
+          ${r.act==="tpa"?`<label class="rm-num rm-sub">${vU()==="gal"?tt("Galões de cada TPA"):tt("Litros de cada TPA")} <input inputmode="decimal" data-rm="liters" oninput="const v=this.value.replace(/[^0-9.,]/g,'');if(v!==this.value)this.value=v" value="${esc(typeof r.liters==="number"?volIn(r.liters):r.liters)}" placeholder="${vU()==="gal"?"5":"20"}"></label>`:""}
           ${r.act==="test"?`<div class="rm-chips rm-sub">${PE().map(p=>`<button type="button" class="pill" data-act="rmparam" data-v="${p.k}" aria-pressed="${(r.params||[]).includes(p.k)}">${esc(p.l)}</button>`).join("")}</div><span class="hint">${tt("Marque os parâmetros deste teste. Salvar um teste com algum deles também conclui o lembrete.")}</span>`:""}</div>
         <div class="field wide"><label class="rm-sw"><input type="checkbox" data-rm="panel" ${r.panel!==false?"checked":""}> <span>${tt("Mostrar no Painel")}</span></label></div>
         <div class="field wide"><label for="rm-obs">${tt("Observações")}</label><textarea id="rm-obs" data-rm="obs" placeholder="${tt("Ex.: desligar o retorno antes")}">${esc(r.obs)}</textarea></div>

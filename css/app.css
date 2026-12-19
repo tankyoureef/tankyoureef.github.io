@@ -869,7 +869,12 @@ div.pn-cat,span.pn-mini,a.pn-lc:not([href]){cursor:default}
 .pn-lk{font-size:13px;color:var(--muted);font-weight:600}
 .pn-lv{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
 .pn-lc.t-ok .pn-lv{color:var(--ok)}.pn-lc.t-warn .pn-lv{color:var(--warn-num)}.pn-lc.t-bad .pn-lv{color:var(--bad)}
-.tpa-f{display:grid;gap:8px}.tpa-ck{display:flex;align-items:center;gap:10px;font-weight:600;min-height:40px}.tpa-ck input{width:20px;height:20px}
+.tpa-f{display:grid;gap:8px}.tpa-ck{display:flex;align-items:center;gap:10px;font-weight:600;min-height:40px}/* v1.256: Fiz TPA como um círculo só (sem o quadrado do checkbox por trás) */
+.tpa-ck input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;min-width:26px;padding:0;margin:0;border-radius:50%;border:2px solid var(--muted);background:var(--surface);display:inline-grid;place-content:center;cursor:pointer;flex:none}
+.tpa-ck input[type=checkbox]::after{content:"";width:12px;height:7px;border:solid var(--accent-ink);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.tpa-ck input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}.tpa-ck input[type=checkbox]:checked::after{opacity:1}
+.tpa-ck input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tpa-l{display:flex;align-items:center;gap:8px}.tpa-l input{max-width:160px}.tpa-l>span{color:var(--muted);font-weight:600}
 /* v1.176: tela Conta */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ac{gap:18px}
