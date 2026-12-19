@@ -4,7 +4,7 @@
 # Rodar: python3 gerar.py  -> grava <modelo>.html e <modelo>.assunto.txt nesta pasta.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICON = "https://tankyoureef.github.io/icons/icon-v3-192.png"
+ICON = "https://tankyoureef.github.io/icons/icon-v4-192.png"
 UI = {
  "pt": dict(html="pt-BR", copy="Se o botão não abrir, copie este link no navegador:", foot="Você recebeu este e-mail porque ele foi usado no"),
  "en": dict(html="en-US", copy="If the button doesn't open, copy this link into your browser:", foot="You got this email because it was used on"),
