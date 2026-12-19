@@ -70,7 +70,7 @@ function modalLib(){ const it=libGet(S.libKey); if(!it) return ""; const m=libMi
   const aka=it.al.filter(a=>normTxt(a)!==normTxt(it.name));
   const cp=info?rsCompat(vc,info):{near:[],far:[]};
   const cmp=info&&roHab()?rsCompatHTML(vc,info,cp).replace(/<button class="rs-mapbtn"[^>]*>[\s\S]*?<\/button>/,""):"";
-  const lvl=info?(info.lvl!=="sp"?`<span class="small muted">${tt("Consenso do gênero · não é recomendação desta espécie")}</span>`:info.d.ver===2?`<span class="small muted">${tt("Consenso da comunidade · fontes: {f}",{f:esc((info.d.src||[]).join(", "))})}</span>`:info.d.ver?`<span class="small muted">${tt("Verificado · fontes: {f}",{f:esc((info.d.src||[]).join(", "))})}</span>`:`<span class="small muted">${tt("Consenso do gênero · a revisar")}</span>`):"";
+  const lvl=info?(info.lvl!=="sp"?`<span class="small muted">${tt("Consenso do gênero · não é recomendação desta espécie")}</span>`:`<span class="small muted">${info.d.rv?tt("Ficha a revisar"):info.d.ver===2?tt("Consenso da comunidade"):info.d.ver?tt("Verificado"):tt("Consenso do gênero · a revisar")}</span>`)+spStdSrc(info.d):"";
   const ownBtns=(nh||nw)?`<div class="lib-own">${m.has.concat(m.wish).slice(0,4).map(c=>`<button type="button" class="rs-pchip" data-act="libown" data-id="${esc(c.id)}">${esc(c.name||it.name)}${c.wish?` <small class="muted">· ${tt("Wishlist")}</small>`:""}</button>`).join("")}</div>`:"";
   const head=`<div class="rs-nrow"><h2 class="rs-name">${esc(it.name)}</h2></div><div class="small muted"><i>${esc(it.sci)}</i></div>${akaLine(aka,it.key)}
     <div class="rs-chips" style="margin-top:8px">${chips}${legChip(legOf(vc))}</div>${ownBtns}`;

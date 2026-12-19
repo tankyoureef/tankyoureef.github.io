@@ -1,7 +1,7 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.257";
+const APP_VERSION="v1.258";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
@@ -1139,7 +1139,7 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=3"],tour:["js/tour.js?v=3"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=3"],beta:["js/beta.js?v=4"],seg:["js/seguranca.js?v=1"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=5"],icp:["js/icp.js?v=3"],tour:["js/tour.js?v=3"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=3"],beta:["js/beta.js?v=4"],seg:["js/seguranca.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
 const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"],beta:["betayes","betano","betago","betaop","betamin","betashow"],seg:["emsend","emresend","emother","emkeep","pwcode","pwresend","pwback","pwsave"]};
 const OD={};

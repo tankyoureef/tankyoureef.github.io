@@ -488,6 +488,7 @@ html,body{overscroll-behavior-y:contain;overscroll-behavior-x:none}
 .rs-empty{padding:14px}
 .rs-src{margin:0}
 .rs-fn{margin:8px 0 0;color:var(--text);line-height:1.35}
+.rs-fsrc{display:block;margin-top:2px;line-height:1.35}
 .rs-mapov{position:fixed;inset:0;z-index:70;background:rgba(3,8,16,.35)}
 .rs-mapm{position:fixed;z-index:71;display:flex;flex-direction:column;max-width:none;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .rs-mapm .mhead{position:static;flex:none}
