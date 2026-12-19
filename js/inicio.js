@@ -218,4 +218,10 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&own
 })();
 const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 setInterval(()=>{ if(document.hidden||reduceMotion) return; document.querySelectorAll("#view .ph.rot").forEach(el=>{ const sl=el.querySelectorAll(":scope > .rs"); if(sl.length<2) return; let i=[...sl].findIndex(x=>x.classList.contains("on")); if(i<0) i=0; sl[i].classList.remove("on"); sl[(i+1)%sl.length].classList.add("on"); }); },2000);
-if("serviceWorker" in navigator && !S.ro) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* v1.261 (TY-035): o sw.js guarda na instalação só o que abre o app. Depois, a página pede: já, os dicionários do idioma dela
+   (os mesmos arquivos que acabaram de abrir a página, então vêm do cache do navegador); uns 20 s depois, as partes carregadas só quando usadas,
+   para o modo sem internet ter tudo sem disputar a internet com os dados e as fotos da primeira visita */
+function swWarm(){ try{ const urls=[...document.querySelectorAll('script[src*="i18n/"]')].map(s=>s.src);
+  navigator.serviceWorker.ready.then(reg=>{ const w=reg.active; if(!w) return; if(urls.length) w.postMessage({ty:"warm",urls});
+    setTimeout(()=>{ try{ (reg.active||w).postMessage({ty:"extras"}); }catch(e){} },20000); }).catch(()=>{}); }catch(e){} }
+if("serviceWorker" in navigator && !S.ro) window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); swWarm(); });
