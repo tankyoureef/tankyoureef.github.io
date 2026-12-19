@@ -27,10 +27,10 @@ function btConsent(){ if(window.tyUso) tyUso.view("beta");
     <h2>${tt("Boas-vindas ao beta do Tank You")}</h2>
     <p class="bt-in">${tt("Você está entre os primeiros Aquaristas a testar o app. Antes de começar, veja como o beta funciona:")}</p>
     <ul class="bt-list">
-      <li>${tt("O app ainda está em teste. Algumas telas podem mudar ou dar erro, e o que você cadastra fica guardado com backup.")}</li>
+      <li>${tt("O app ainda está em teste: algumas telas podem mudar ou falhar. O que você cadastra fica guardado, com cópia de segurança toda semana.")}</li>
       <li>${tt("Para entender o uso, o app conta telas e botões sem o seu nome, o seu e-mail ou o que você cadastra.")}</li>
       <li>${tt("Podemos pedir a sua opinião pelo e-mail da sua conta.")}</li>
-      <li>${tt("Você pode sair quando quiser em Conta → Excluir minha conta.")}</li>
+      <li>${tt("Se quiser parar, você pode excluir sua conta e seus dados quando quiser, em Conta → Excluir minha conta.")}</li>
     </ul>
     <span class="small muted">${tt("Mais detalhes nos {t} e na {p}.",{t:lk("termos",tt("Termos de uso")),p:lk("politica",tt("Política de privacidade"))})}</span>
     <button class="btn primary" type="button" data-act="betayes">${tt("Começar")}</button>

@@ -99,7 +99,7 @@ async function pushOn(){ const P=S.push=S.push||{}; if(P.busy) return;
   P.busy=true; render();
   try{ let pub=(await S.sb.rpc("push_public_key")).data;
     if(!pub){ const r=await S.sb.functions.invoke("send-reminders",{body:{mode:"key"}}); pub=r.data&&r.data.pub; }
-    if(!pub) throw new Error(tt("não consegui a chave de envio"));
+    if(!pub) throw new Error(tt("o servidor de avisos não respondeu"));
     const reg=await pushReady(); let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(pub)});
     const j=sub.toJSON(); let {error}=await S.sb.rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_device:pushDevice()});
@@ -167,7 +167,7 @@ function vLembretes(){ const tab=S.rmTab||"pend", mine=rmMine();
     ${mine.length?pushCard():""}
   </section>`; }
 /* gravar */
-async function rmSave(r){ if(!S.db) throw new Error(tt("Banco indisponível nesta visualização.")); const id=r.id||rid("r"); const d=clone(r); delete d.id; d.updatedAt=new Date().toISOString();
+async function rmSave(r){ if(!S.db) throw new Error(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui.")); const id=r.id||rid("r"); const d=clone(r); delete d.id; d.updatedAt=new Date().toISOString();
   if(d.log&&d.log.length>200) d.log=d.log.slice(-200); await S.db.doc("reminders/"+id).set(d); return id; }
 function rmGet(id){ return (S.allRems||[]).find(r=>r.id===id)||null; }
 async function rmMark(id,k,extra,quiet){ const r0=rmGet(id); if(!r0) return; const r=clone(r0); const e=Object.assign({d:today(),t:rmNow(),s:rmStamp(),k,prev:r.next||""},extra||{});
@@ -274,7 +274,7 @@ async function rmSubmit(){ const r=S.rm; if(!r||S.saving) return; r.name=String(
   if(r.mode==="dias"&&!(r.days||[]).length){ toast(tt("Marque pelo menos um dia da semana."),true); return; }
   if(r.mode!=="dias"){ const n=parseInt(r.every,10); if(!(n>=1&&n<=365)){ toast(tt("O intervalo vai de 1 a 365 dias."),true); return; } r.every=n; }
   if(!r.next){ toast(tt("Escolha a data da próxima vez."),true); return; }
-  if(r.act==="tpa"&&r.liters!==""&&r.liters!=null&&typeof r.liters!=="number"){ const v=parseNum(r.liters); if(v.bad||!(v.v>0)){ toast(tt("Litros inválidos."),true); return; } r.liters=volFrom(v.v); }
+  if(r.act==="tpa"&&r.liters!==""&&r.liters!=null&&typeof r.liters!=="number"){ const v=parseNum(r.liters); if(v.bad||!(v.v>0)){ toast(tt("Confira os litros. Use só números."),true); return; } r.liters=volFrom(v.v); }
   if(r.act==="test"&&!(r.params||[]).length){ toast(tt("Marque ao menos um parâmetro do teste."),true); return; }
   const en=rmEnd(r); if(!en) delete r.end;
   else if(en.k==="count"){ const n=parseInt(en.n,10); if(!(n>=1&&n<=365)){ toast(tt("Escolha de 1 a 365 vezes."),true); return; } en.n=n; }
@@ -800,7 +800,7 @@ function modalPForm(){ const f=S.pf, g=S.pl; if(!f||!g) return ""; const isNew=!
     </form></div></div>`; }
 function pfSubmit(){ const f=S.pf, g=S.pl; if(!f||!g) return; pfRead();
   const l=f.l.trim(); if(!l){ toast(tt("Informe o nome."),true); return; }
-  const a=parseNum(f.lo), b=parseNum(f.hi); if(a.bad||b.bad){ toast(tt("Faixa inválida."),true); return; }
+  const a=parseNum(f.lo), b=parseNum(f.hi); if(a.bad||b.bad){ toast(tt("Confira a faixa. Use só números."),true); return; }
   if((a.v==null)!==(b.v==null)){ toast(tt("Informe o mínimo e o máximo, ou deixe os dois em branco."),true); return; }
   if(a.v!=null&&a.v>b.v){ toast(tt("O mínimo precisa ser menor que o máximo."),true); return; }
   let k=f.k; if(!k){ k=f.el&&f.el!=="__o"?"x_"+f.el.toLowerCase():"x_o"+Date.now().toString(36); if(g.custom.some(c=>c.k===k)){ toast(tt("{p} já está na lista.",{p:l}),true); return; } }
@@ -992,7 +992,7 @@ function onbGoPainel(){ if(S.view!=="painel"){ history.replaceState(null,"",loca
 function onbLiters(o){ const v=onbNum(o.liters); if(v==null) return null; return +(o.vu==="gal"?v*GAL:v).toFixed(1); }
 /* respostas da pessoa → user_metadata (e cópia das unidades no aparelho). Falha de rede não impede criar o aquário. */
 async function metaSave(data){ const u=S.session&&S.session.user; if(!u) return false; u.user_metadata=Object.assign({},u.user_metadata||{},data); if(data.units) uLocal(data.units); _uV=null;
-  try{ const {error}=await S.sb.auth.updateUser({data}); if(error) throw error; return true; }catch(e){ toast(tt("Não consegui salvar suas preferências agora. Elas ficam neste aparelho."),true); return false; } }
+  try{ const {error}=await S.sb.auth.updateUser({data}); if(error) throw error; return true; }catch(e){ toast(tt("Não deu para salvar suas preferências agora. Você pode ajustá-las depois em Conta → Meu perfil."),true); return false; } }
 async function onbSaveUser(o){ if(!o.user||o.userSaved) return; const data={chamar:String(o.chamar||"").trim(), nivel:o.nivel||"", units:{t:o.ut,v:o.uv,s:o.us}, espera:o.espera.slice(), onb2:today()};
   await metaSave(data); o.userSaved=true;
   onbEv(data.chamar?"onb_chamar_informou":"onb_chamar_pulou"); onbEv("onb_nivel_"+(data.nivel||"pulou")); onbEv("onb_unid_"+o.ut+"_"+o.uv+"_"+o.us);
@@ -1023,7 +1023,7 @@ async function onbSave(){ const o=S.onb; if(!o||S.saving) return;
 function onbLib(ini){ S.lib=Object.assign(S.lib||{cat:"",q:"",reef:false,mine:false},{ini:!!ini,fit:false,n:LIB_PAGE}); location.hash="#biblioteca"; }
 function onbGo(step){ const o=S.onb; if(!o) return; o.step=step; o.resumed=false; onbStore(); render(); window.scrollTo(0,0); }
 function onbNext(){ const o=S.onb; if(!o) return;
-  if(o.step==="tanque"){ const r=parseNum(o.liters); if(r.bad||(r.v!=null&&r.v<=0)){ toast(tt("Volume inválido. Deixe em branco se ainda não souber."),true); return; } }
+  if(o.step==="tanque"){ const r=parseNum(o.liters); if(r.bad||(r.v!=null&&r.v<=0)){ toast(tt("Confira o volume. Use só números, ou deixe em branco se ainda não souber."),true); return; } }
   if(o.step==="estagio"&&!(precOk(o.setupAt,o.setupPrec)&&precOk(o.startedAt,o.startedPrec))){ toast(tt("Data incompleta. Escolha a data ou toque em Não sei."),true); return; }
   if(o.step==="foto"&&o.photo&&!o.light){ toast(tt("Escolha a luz da foto: azul, branca ou da internet."),true); return; }
   if(o.step==="unid"&&!o.tid){ o.vu=o.uv; o.du=o.uv==="gal"?"in":"cm"; }

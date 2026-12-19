@@ -9,7 +9,7 @@ async function icpText(file){ const base=new URL("../vendor/pdfjs/",location.hre
     for(const it of tc.items){ if(!it.str||!it.str.trim()) continue; const y=it.transform[5], x=it.transform[4]; let r=rows.find(r=>Math.abs(r.y-y)<3); if(!r){ r={y,it:[]}; rows.push(r); } r.it.push({x,s:it.str}); }
     rows.sort((a,b)=>b.y-a.y).forEach(r=>lines.push(r.it.sort((a,b)=>a.x-b.x).map(i=>i.s.trim()).join("  "))); }
   try{ doc.destroy(); }catch(_){} return lines; }
-async function icpImport(file){ if(!file) return; if(!S.db||S.ro){ toast(tt("Banco indisponível nesta visualização."),true); return; }
+async function icpImport(file){ if(!file) return; if(!S.db||S.ro){ toast(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui."),true); return; }
   if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){ toast(tt("Escolha um arquivo PDF. Foto do laudo ainda não é lida pelo app."),true); return; }
   if(file.size>15e6){ toast(tt("PDF grande demais (máx. 15 MB)."),true); return; }
   toast(tt("Lendo o laudo…")); let lines;

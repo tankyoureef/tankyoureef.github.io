@@ -1,12 +1,12 @@
 "use strict";
 const SB_URL="https://dkypcjxvtvgsbdovlkpk.supabase.co";
 const SB_KEY="sb_publishable_8I4n91ShSDsf6HRzq2R1Gg_D599BYlW";
-const APP_VERSION="v1.256";
+const APP_VERSION="v1.257";
 const MAINV=["painel","parametros","habitantes","wishlist"]; /* v1.181: telas principais (ficam atrás do menu ☰) */
 i18nDom(); /* v1.226: textos fixos do index.html no idioma escolhido (js/idioma.js) */
 function fail(msg){ const b=document.getElementById("banner"); if(b){ b.classList.remove("loading"); b.textContent=(msg+" ["+APP_VERSION+"]"); } const r=document.getElementById("retry"); if(r) r.hidden=false; }
-window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail(tt("Erro no app: {m}",{m:e.message||tt("desconhecido")})); });
-window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail(tt("Sem conexão com o banco de dados. Verifique a internet.")); else fail(tt("Erro no app: {m}",{m})); });
+window.addEventListener("error",e=>{ if(e.target&&e.target.tagName) return; fail(tt("Algo deu errado no app. Toque em Tentar de novo. Detalhe: {m}",{m:e.message||tt("desconhecido")})); });
+window.addEventListener("unhandledrejection",e=>{ const m=(e.reason&&e.reason.message)||String(e.reason||""); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) fail(tt("Sem conexão com o Tank You. Confira a internet e toque em Tentar de novo.")); else fail(tt("Algo deu errado no app. Toque em Tentar de novo. Detalhe: {m}",{m})); });
 /* v1.233 (TY-007): unidades escolhidas pela pessoa, independentes do idioma e do país.
    O banco guarda sempre °C, densidade (SG) e litros; a conversão acontece só na tela e nos campos.
    Preferência em user_metadata.units = {t:"c"|"f", v:"l"|"gal", s:"sg"|"ppt"}, com cópia no aparelho (ty-units) para o link compartilhado e o modo sem internet. */
@@ -557,7 +557,7 @@ function photoBox(c, light, extraTag, frag, rotate){
   return `<div class="ph"><img data-pid="${esc(pick.id)}" ${thumbSrc(pick.id)} alt="${isRef?tt("{n}, foto da internet",{n:esc(c.name)}):(pick.fallback?(light==="blue"?"white":"blue"):light)==="blue"?tt("{n} sob luz azul",{n:esc(c.name)}):tt("{n} sob luz branca",{n:esc(c.name)})}" loading="lazy">${tag}${extraTag||""}</div>`;
 }
 let toastT; function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast on"+(err?" err":""); clearTimeout(toastT); toastT=setTimeout(()=>t.className="toast",err?4200:1600); }
-function errMsg(e){ const c=e&&e.code; const em=String((e&&e.message)||""); if(e&&(/^Sem conexão/.test(em)||em.indexOf(tt("Sem conexão"))===0)) return em; if(c==="conflict") return tt("Não salvei, porque a ficha mudou em outro aparelho."); if(c==="42501"||/row-level security|Unauthorized|403/i.test(em)) return tt("Sem permissão: entre com a sua conta."); if(e&&/Failed to fetch|NetworkError/i.test(em)) return tt("Sem conexão. Tente de novo."); if(c==="quota_exceeded") return tt("Espaço do banco cheio: apague registros antigos."); if(c==="invalid_argument") return tt("Não foi possível salvar: sem permissão de edição ou dado inválido."); if(c==="resource_exhausted") return tt("Muitas alterações seguidas. Espere alguns segundos."); return tt("Falha ao salvar. Tente de novo."); }
+function errMsg(e){ const c=e&&e.code; const em=String((e&&e.message)||""); if(e&&(/^Sem conexão/.test(em)||em.indexOf(tt("Sem conexão"))===0)) return em; if(c==="conflict") return tt("Não salvei: esta ficha mudou em outro aparelho. Feche e abra de novo para ver a versão nova."); if(c==="42501"||/row-level security|Unauthorized|403/i.test(em)) return tt("Você não tem permissão para mudar isso. Confira se entrou com a conta certa."); if(e&&/Failed to fetch|NetworkError/i.test(em)) return tt("Sem conexão. Tente de novo quando a internet voltar."); if(c==="quota_exceeded") return tt("O espaço de armazenamento do app acabou. Avise em Conta → Reportar um problema."); if(c==="invalid_argument") return tt("Não deu para salvar. Confira os campos e, se o aquário for de outra pessoa, se o seu acesso permite editar."); if(c==="resource_exhausted") return tt("Muitas alterações seguidas. Espere alguns segundos e salve de novo."); return tt("Não deu para salvar agora. Tente de novo em instantes."); }
 function setBanner(t){ const b=$("#banner"); b.classList.remove("loading"); b.textContent = t||""; }
 function lightSeg(){ return `<div class="seg" role="group" aria-label="${tt("Luz da foto")}">
   <button data-act="light" data-l="blue" aria-pressed="${S.light==="blue"}"><span class="dot blue"></span>${tt("Azul")}</button>
@@ -814,7 +814,7 @@ const A = {
       if(S.webBlob){ await importBlob(S.webBlob,S.webSrc||""); return; }
       if(!url){ webSt(tt("Cole o link ou a imagem primeiro."),true); toast(tt("Cole o link ou a imagem primeiro."),true); }
       else toast(tt("Não consegui baixar essa imagem. Veja o aviso no bloco."),true);
-    }catch(err){ webSt(err.message||tt("Falha ao importar."),true); toast(err.message||tt("Falha ao importar."),true); }
+    }catch(err){ webSt(err.message||tt("Não deu para importar. Tente de novo."),true); toast(err.message||tt("Não deu para importar. Tente de novo."),true); }
   },
   cancelpass(){ S.recovery=false; render(); },
   light(el){ S.light=el.dataset.l; S.galleryPick=null; if(S.modalKind==="coral"||S.modalKind==="resumo"||S.modalKind==="lib") renderModal(); render(); },
@@ -860,7 +860,7 @@ const A = {
   pfback(){ if(!S.pf) return; const from=S.pf.from; S.pf=null; S.confirm={}; if(from==="chart"){ closeModalNow(); return; } S.modalKind="plist"; renderModal(); },
   pfdel(){ const f=S.pf, g=S.pl; if(!f||!g||!f.k) return; if(!S.confirm.pfdel){ pfRead(); S.confirm={pfdel:true}; renderModal(); return; }
     g.custom=g.custom.filter(c=>c.k!==f.k); g.order=g.order.filter(k=>k!==f.k); g.hidden=g.hidden.filter(k=>k!==f.k); g.addOthers=g.addOthers.filter(k=>k!==f.k); const from=f.from; S.pf=null; S.confirm={}; S.modalKind="plist"; if(from==="chart") plSave(); else renderModal(); },
-  icpimport(){ if(!S.db||S.ro){ toast(tt("Banco indisponível nesta visualização."),true); return; } const go=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="application/pdf,.pdf"; i.style.display="none"; document.body.appendChild(i); i.addEventListener("change",()=>{ const f=i.files&&i.files[0]; i.remove(); if(f) odNeed("icp").then(()=>icpImport(f),odFail); }); i.click(); };
+  icpimport(){ if(!S.db||S.ro){ toast(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui."),true); return; } const go=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="application/pdf,.pdf"; i.style.display="none"; document.body.appendChild(i); i.addEventListener("change",()=>{ const f=i.files&&i.files[0]; i.remove(); if(f) odNeed("icp").then(()=>icpImport(f),odFail); }); i.click(); };
     if(S.testDirty) askDiscard(go); else go(); },
   icptrack(el){ const r=S.icp&&S.icp.rows[+el.dataset.i]; if(!r) return; r.track=!r.track; r.on=r.track; r.pu=r.u; renderModal(); },
   icpall(){ S.icpAll=true; renderModal(); },
@@ -1053,7 +1053,16 @@ document.addEventListener("keydown", e=>{
   e.preventDefault(); b.click();
 });
 /* v1.218: envio dos formulários de entrar, criar conta e esqueci minha senha */
-const authErr=e=>(e&&(e.status===429||e.code==="over_email_send_rate_limit"||e.code==="over_request_rate_limit"))?tt("Espere um minuto antes de pedir outro e-mail."):(e&&e.message)||tt("Não deu certo. Tente de novo.");
+/* v1.257 (TY-034): erros do login em frase clara no idioma do app; a mensagem crua da Supabase (em inglês) não aparece mais */
+const authErr=e=>{ const c=(e&&e.code)||"", m=String((e&&e.message)||"");
+  if(e&&(e.status===429||c==="over_email_send_rate_limit"||c==="over_request_rate_limit")) return tt("Espere um minuto antes de pedir outro e-mail.");
+  if(c==="invalid_credentials"||m==="Invalid login credentials") return tt("E-mail ou senha incorretos. Se acabou de criar a conta, abra antes o link de confirmação que chegou no seu e-mail.");
+  if(c==="email_not_confirmed"||/email not confirmed/i.test(m)) return tt("Falta confirmar seu e-mail. Abra o link de confirmação que chegou na sua caixa de entrada e confira também o spam.");
+  if(c==="user_already_exists"||c==="email_exists"||/already registered/i.test(m)) return tt("Este e-mail já tem conta. Entre com sua senha ou toque em Esqueci minha senha.");
+  if(c==="weak_password"||/password should/i.test(m)) return tt("Senha fraca. Use pelo menos 8 caracteres, com letras e números.");
+  if(c==="email_address_invalid"||c==="validation_failed"||/invalid format|is invalid/i.test(m)) return tt("Confira o e-mail digitado.");
+  if(e&&/Failed to fetch|NetworkError|Load failed/i.test(m)) return tt("Sem conexão. Tente de novo quando a internet voltar.");
+  return tt("Não deu certo. Tente de novo."); };
 async function authSubmit(fm,fd,sub){
   if(fm.id==="forgotform"){
     const email=String(fd.get("email")).trim(), via=(sub&&sub.dataset&&sub.dataset.via)||fm.dataset.via||"senha";
@@ -1073,7 +1082,7 @@ async function authSubmit(fm,fd,sub){
     if(S.authMode==="signup"&&password!==String(fd.get("password2"))){ if(window.tyUso) tyUso.ev("senhas_diferentes"); toast(tt("As senhas não conferem."),true); return; }
     if(S.authMode==="signup"){ const {error}=await S.sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:Object.assign({lang:LANG},betaInvLocal()?{beta_inv:1}:{})}}); /* v1.228: e-mail de confirmação no idioma do app */
       if(error) toast(authErr(error),true); else { if(window.tyUso) tyUso.ev("criou_conta"); S.authMode="login"; render(); setBanner(tt("Conta criada. Abra o link de confirmação no seu e-mail e depois entre aqui.")); } }
-    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(error.message==="Invalid login credentials"?tt("E-mail ou senha incorretos (ou e-mail ainda não confirmado)."):error.message,true); }
+    else { const {error}=await S.sb.auth.signInWithPassword({email,password}); if(!error&&window.tyUso) tyUso.ev("entrou"); if(error) toast(authErr(error),true); }
 }
 /* guarda qual botão de envio foi tocado (navegadores antigos não informam e.submitter) */
 document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("button[data-via]"); if(b&&b.form) b.form.dataset.via=b.dataset.via; },true);
@@ -1099,10 +1108,10 @@ document.addEventListener("submit", async e=>{
   if(fm.id==="remform"){ await rmSubmit(); return; }
   if(fm.id==="pform"){ pfSubmit(); return; }
   if(fm.id==="testform"){
-    if(!S.db){ toast(tt("Banco indisponível nesta visualização."),true); return; }
+    if(!S.db){ toast(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui."),true); return; }
     const out={date:fd.get("date"), time:String(fd.get("time")||"").trim(), obs:String(fd.get("obs")||"").trim(), qual:{}};
     const AP=allP();
-    for(const p of AP){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(tt("Valor inválido em {p}.",{p:p.l}),true); return; } if(r.v!=null){ let v=r.v; if(ucv(p.k)){ const o=S.editTest, raw=String(fd.get(p.k)||"").trim(); v=(o&&o[p.k]!=null&&raw===((o.qual||{})[p.k]||"")+inP(p,o[p.k]))?o[p.k]:fromP(p,v); } out[p.k]=v; if(r.q) out.qual[p.k]=r.q; } }
+    for(const p of AP){ const r=parseNum(fd.get(p.k)); if(r.bad){ toast(tt("Confira o valor de {p}. Use números, com vírgula ou ponto.",{p:p.l}),true); return; } if(r.v!=null){ let v=r.v; if(ucv(p.k)){ const o=S.editTest, raw=String(fd.get(p.k)||"").trim(); v=(o&&o[p.k]!=null&&raw===((o.qual||{})[p.k]||"")+inP(p,o[p.k]))?o[p.k]:fromP(p,v); } out[p.k]=v; if(r.q) out.qual[p.k]=r.q; } }
     if(!out.date){ toast(tt("Informe a data."),true); return; }
     if(S.editTest){ const o=S.editTest; Object.keys(o).forEach(k=>{ if(k==="icp"||(/^x_/.test(k)&&!AP.some(p=>p.k===k))){ out[k]=o[k]; if(o.qual&&o.qual[k]) out.qual[k]=o.qual[k]; } }); }
     const hasP=Object.keys(out).some(k=>(/^x_/.test(k)||PARAMS.some(p=>p.k===k))&&out[k]!=null);
@@ -1116,7 +1125,7 @@ document.addEventListener("submit", async e=>{
     toast(rd.length?(rd.length===1?tt("Salvo. Lembrete concluído: {n}",{n:rd[0]}):tt("Salvo. {n} lembretes concluídos",{n:rd.length})):tt("Teste salvo")); closeModalNow();
   }
   if(fm.id==="coralform"){
-    if(!S.db){ toast(tt("Banco indisponível nesta visualização."),true); return; }
+    if(!S.db){ toast(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui."),true); return; }
     const n=S.nc; const name=String(n.name||"").trim(); if(!name){ toast(tt("Informe o nome."),true); return; }
     const id=rid("c"); const f={id:rid("f"),label:tt("Muda 1"),polyps:Math.max(0,+n.polyps||0),status:"matriz",photos:{},history:[]}; snapFrag(f);
     const c={name,group:n.group,species:String(n.species||"").trim(),origin:String(n.origin||""),dippedAt:n.dippedAt||"",addedAt:today(),zone:"",notes:"",check:false,cover:Object.assign({},n.cover),gallery:n.gallery.slice(),frags:[f],history:[]}; snapHistory(c);
@@ -1130,7 +1139,7 @@ document.addEventListener("submit", async e=>{
    O app é dividido em arquivos (css/app.css e js/). Os do núcleo entram pelo index.html, nesta ordem: nucleo, painel, habitantes, conta, inicio.
    biblioteca, icp e tour entram aqui na primeira vez que são usados; o sw.js guarda todos para funcionar sem internet.
    Ao mudar um arquivo, aumente o ?v= dele em todos os lugares onde aparece (index.html, OD_FILES abaixo e sw.js). */
-const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=2"],tour:["js/tour.js?v=3"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=2"],beta:["js/beta.js?v=3"],seg:["js/seguranca.js?v=1"]};
+const OD_FILES={biblioteca:["fotos.js?v=4","js/biblioteca.js?v=4"],icp:["js/icp.js?v=3"],tour:["js/tour.js?v=3"],reportar:["js/reportar.js?v=3"],legal:["js/legal.js?v=1"],importar:["js/importar.js?v=3"],beta:["js/beta.js?v=4"],seg:["js/seguranca.js?v=1"]};
 /* botões cujas ações moram numa parte sob demanda: o toque carrega a parte e é repetido */
 const OD_ACTS={biblioteca:["libopen","libwish","libtank","libown","libfoto","libcat","libgrp","libflt","libclr","libmore","parmore","prgk","prgopen"],tour:["tournext","tourskip"],reportar:["rpopen","rpkind","rpsend","rpclose","rpfotox","rpaflt","rparefresh","rpares"],importar:["impmodelo","impfile","impnew","impinc","impsug","impgo","imperr","impundo"],legal:["delgo"],beta:["betayes","betano","betago","betaop","betamin","betashow"],seg:["emsend","emresend","emother","emkeep","pwcode","pwresend","pwback","pwsave"]};
 const OD={};

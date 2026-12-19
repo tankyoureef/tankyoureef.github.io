@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- routing ---------- */
-function safeRender(){ try{ render(); }catch(e){ fail(tt("Erro ao desenhar a tela: {e}",{e:(e&&e.message||e)})); } }
+function safeRender(){ try{ render(); }catch(e){ fail(tt("Esta tela não abriu direito. Toque em Tentar de novo. Detalhe: {e}",{e:(e&&e.message||e)})); } }
 function tryPendingOpen(){ const id=S.pendingOpen; if(!id||!S.allCorals||!S.allCorals.length) return; const c=S.allCorals.find(x=>x.id===id); if(!c) return; S.pendingOpen=null;
   const t=tankOf("corals",id); if(t&&t!==S.tank) setTank(t,true); applyTank(); if(c.wish&&S.view!=="wishlist"){ history.replaceState(null,"","#wishlist"); S.view="wishlist"; } render(); openResumo(id); }
 function route(){ let h=location.hash.replace("#","");
@@ -35,7 +35,7 @@ function usoNew(col,d){ if(col==="tests"){ if(!(d&&d.icp)) tyUso.ev("lancou_test
   else tyUso.ev("novo_registro",col); /* coleção nova: conta sozinha, sem precisar de código novo */ }
 function askLeave(n){ return new Promise(res=>{ const host=document.createElement("div"); document.body.appendChild(host);
   const title=ttn(n,"Você tem {n} teste esperando internet","Você tem {n} testes esperando internet");
-  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${n===1?tt("Ele ainda não subiu. Se você sair agora, ele se perde."):tt("Eles ainda não subiram. Se você sair agora, eles se perdem.")}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="stay">${tt("Ficar")}</button><button class="btn ghost danger" type="button" data-cf="go">${tt("Sair mesmo assim")}</button></div></div></div></div>`;
+  host.innerHTML=`<div class="overlay ask-ov sheet-ov" style="z-index:120" data-cf="bg"><div class="modal narrow sheet" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2></div><div class="mbody"><p class="small muted">${n===1?tt("Ele ainda não subiu. Se você sair da conta agora, ele se perde."):tt("Eles ainda não subiram. Se você sair da conta agora, eles se perdem.")}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn primary" type="button" data-cf="stay">${tt("Ficar")}</button><button class="btn ghost danger" type="button" data-cf="go">${tt("Sair mesmo assim")}</button></div></div></div></div>`;
   host.addEventListener("click",e=>{ const a=e.target.closest("[data-cf]"); if(!a) return; if(a.dataset.cf==="bg"&&e.target!==a) return; e.stopPropagation(); host.remove(); res(a.dataset.cf==="go"); }); }); }
 function makeDB(sb){
   const L={tests:[],corals:[],reminders:[]}, C={tests:new Map(),corals:new Map(),reminders:new Map()}, T={tests:new Map(),corals:new Map(),reminders:new Map()}, U={tests:new Map(),corals:new Map(),reminders:new Map()};
@@ -88,11 +88,11 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
   return { load:()=>Promise.resolve(), reload(){ return loadShare(sb).then(()=>render()).catch(()=>{}); }, reset(){},
     collection(){ return { onSnapshot(){ return ()=>{}; } }; }, doc(){ return { set:no, delete:no }; } }; }
 (async ()=>{
-  if(!window.supabase){ setBanner(tt("Não foi possível carregar o app. Verifique a conexão e recarregue.")); return; }
+  if(!window.supabase){ setBanner(tt("O app não carregou. Confira a internet e toque em Tentar de novo.")); return; }
   const noLock=async(name,timeout,fn)=>await fn();
   if(S.ro){ document.documentElement.classList.add("ro"); setBanner(tt("Abrindo o aquário compartilhado…"));
     let sb; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"ty-share",lock:noLock}}); }
-    catch(e){ fail(tt("Erro ao iniciar: {e}",{e:(e&&e.message||e)})); return; }
+    catch(e){ fail(tt("O app não abriu direito. Toque em Tentar de novo. Detalhe: {e}",{e:(e&&e.message||e)})); return; }
     S.sb=sb; S.session={ro:true,user:{email:""}}; S.db=roDB(sb);
     try{ await loadShare(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION,{share:true}); }catch(e){ S.authReady=true; fail(tt("Não consegui abrir o aquário compartilhado ({e}). Verifique a internet e toque em Tentar de novo.",{e:errMsg(e)})); return; }
     S.authReady=true; setBanner(""); route();
@@ -107,7 +107,7 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
   if(/type=invite/.test(location.hash+location.search)){ S.recovery=true; S.recoveryForced=true; S.inviteFlow=true; }
   let sb;
   try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:noLock}}); }
-  catch(e){ fail(tt("Erro ao iniciar: {e}",{e:(e&&e.message||e)})); return; }
+  catch(e){ fail(tt("O app não abriu direito. Toque em Tentar de novo. Detalhe: {e}",{e:(e&&e.message||e)})); return; }
   S.sb=sb; S.db=makeDB(sb); if(window.tyUso) tyUso.init(sb,APP_VERSION);
   let subscribed=false;
   const start=()=>{
@@ -120,7 +120,7 @@ function roDB(sb){ const no=async()=>{ throw new Error(tt("Este aquário está a
     let gt=false,gc=false; const done=()=>{ if(gt&&gc){ clearTimeout(timer); if(!S.off) setBanner(""); S.dataReady=true; offCheck(); let pv=null; try{ pv=sessionStorage.getItem("ty-ptr"); sessionStorage.removeItem("ty-ptr"); }catch(e){} if(pv) toast(pv!==APP_VERSION?tt("App atualizado para {v}",{v:APP_VERSION}):tt("Atualizado")); } };
     S.db.collection("tests").onSnapshot(s=>{ S.allTests=s.docs.map(d=>Object.assign({id:d.id},d.data())); applyTank(); gt=true; done(); render(); if(S.dataReady) offCheck(); }, e=>{ clearTimeout(timer); offOr(()=>setBanner(errMsg(e))); });
     S.db.collection("reminders").onSnapshot(s=>{ S.allRems=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.remsReady=true; S.remsErr=null; render(); if(S.modalKind==="rem"||S.modalKind==="rmprontos") renderModal(); if(S.dataReady) offCheck(); },
-      e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?tt("Os lembretes ainda não foram ativados no banco de dados."):tt("Não consegui carregar os lembretes agora."); render(); });
+      e=>{ S.remsReady=true; const miss=e&&(e.code==="PGRST205"||e.code==="42P01"||/reminders/.test(e.message||"")); if(miss||!S.allRems.length) S.remsErr=miss?tt("Os lembretes não estão disponíveis agora. Tente de novo mais tarde."):tt("Não consegui carregar os lembretes agora."); render(); });
     S.db.collection("corals").onSnapshot(s=>{
       S.allCorals=s.docs.map(d=>normCoral(Object.assign({id:d.id},d.data()))); PH.prime(S.allCorals); applyTank(); gc=true; done(); if(S.pendingOpen) setTimeout(tryPendingOpen,0);
       if(gc&&S.session&&!S.allCorals.length&&!S.allTests.length&&!S.tanks.length) setBanner(tt("Nenhum dado visível para esta conta. Confira se entrou com o e-mail certo."));

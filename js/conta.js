@@ -106,7 +106,7 @@ function vBackup(){
       <div class="row"><a class="btn" href="#importar">${tt("Importar da minha planilha")}</a></div>
       <span class="small muted">${tt("Traz habitantes e itens da Wishlist de uma planilha (CSV ou Excel). Você confere tudo antes e pode desfazer depois.")}</span></div>
     <div class="card"><h3>${tt("Cópia para usar sem internet")}</h3>
-      <span class="small muted">${tt("O app também guarda neste aparelho uma cópia para consulta sem internet (dados e fotos reduzidas). Ela é atualizada ao abrir e a cada Salvar, e é apagada ao sair da conta.")}</span></div>
+      <span class="small muted">${tt("O app também guarda neste aparelho uma cópia para usar sem internet (dados e fotos reduzidas): dá para consultar tudo e registrar testes, que sobem quando a conexão voltar. Ela é atualizada ao abrir e a cada Salvar, e é apagada ao sair da conta.")}</span></div>
   </section>`;
 }
 function vPrivacidade(){
@@ -333,7 +333,7 @@ function vLogin(){
     <img class="logo" src="icons/mark.png" alt="Tank You">
     ${bi?`<span class="chip acc lg-beta" style="justify-self:center">${tt("Convite para o beta")}</span>`:""}
     <h2>${up?tt("Criar conta"):tt("Entrar no Tank You")}</h2>
-    <span class="small muted">${up?(bi?tt("Você foi convidado para testar o Tank You. Crie sua conta com o seu e-mail e confirme pelo link que vai chegar."):tt("Use o seu e-mail. Você vai receber um link de confirmação.")):tt("Entre para ver e editar seus aquários.")}</span>
+    <span class="small muted">${up?(bi?tt("Este é o seu convite para testar o Tank You. Crie sua conta com o seu e-mail e confirme pelo link que vai chegar."):tt("Use o seu e-mail. Você vai receber um link de confirmação.")):tt("Entre para ver e editar seus aquários.")}</span>
     <div class="field"><label for="l-email">${tt("E-mail")}</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label for="l-pass">${tt("Senha")}</label><input id="l-pass" name="password" type="password" minlength="8" autocomplete="${up?"new-password":"current-password"}" required></div>
     ${up?`<div class="field"><label for="l-pass2">${tt("Repita a senha")}</label><input id="l-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>`:""}
@@ -346,7 +346,7 @@ function vLogin(){
 function vNewPass(){ const inv=!!S.inviteFlow;
   return `<form class="card login" id="newpassform">
     <h2>${inv?tt("Crie sua senha"):tt("Nova senha")}</h2>
-    <span class="small muted">${inv?tt("Bem-vindo ao Tank You! Escolha uma senha com pelo menos 8 caracteres para entrar e cuidar dos aquários."):tt("Escolha uma senha com pelo menos 8 caracteres.")}</span>
+    <span class="small muted">${inv?tt("Boas-vindas ao Tank You! Escolha uma senha com pelo menos 8 caracteres para entrar e cuidar dos aquários."):tt("Escolha uma senha com pelo menos 8 caracteres.")}</span>
     <div class="field"><label for="n-pass">${tt("Nova senha")}</label><input id="n-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
     <div class="field"><label for="n-pass2">${tt("Repita a nova senha")}</label><input id="n-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
     <button class="btn primary" type="submit">${inv?tt("Criar senha e entrar"):tt("Salvar nova senha")}</button>
@@ -559,7 +559,7 @@ async function saveTank(){
   const k=S.tk; if(!k||S.saving) return;
   if(!(precOk(k.setupAt,k.setupPrec)&&precOk(k.startedAt,k.startedPrec))){ toast(tt("Data incompleta. Escolha a data ou toque em Não sei."),true); return; }
   const d=tkData(); if(!d.name){ toast(tt("Informe o nome do aquário."),true); const n=$("#tk-name"); if(n) n.focus(); return; }
-  for(const [f,l] of [["l",tt("Comprimento")],["w",tt("Largura")],["h",tt("Altura")],["liters",tt("Litragem")]]){ const r=parseNum(k[f]); if(r.bad||(r.v!=null&&r.v<0)){ toast(tt("Valor inválido em {l}.",{l}),true); return; } }
+  for(const [f,l] of [["l",tt("Comprimento")],["w",tt("Largura")],["h",tt("Altura")],["liters",tt("Litragem")]]){ const r=parseNum(k[f]); if(r.bad||(r.v!=null&&r.v<0)){ toast(tt("Confira o valor de {l}. Use números, com vírgula ou ponto.",{l}),true); return; } }
   const isNew=!k.id; const id=k.id||rid("k");
   const pos=isNew?(S.tanks.reduce((m,t)=>Math.max(m,t.position||0),-1)+1):(S.tanks.find(t=>t.id===id)||{}).position||0;
   d.updatedAt=new Date().toISOString();
@@ -706,7 +706,7 @@ async function cvAnswer(r,yes,quiet){
 
 function cvAv(s){ return `<span class="cv-av" aria-hidden="true">${esc((String(s||"?").trim()[0]||"?").toUpperCase())}</span>`; }
 function cvRow(r){ const st=CV_ST[r.status]||["",""], go=cvCanManage(r);
-  const by=r.invited_by&&r.invited_by!==r.owner_id?tt("Convidado por {n}",{n:esc(cvName(r.invited_by))}):"";
+  const by=r.invited_by&&r.invited_by!==r.owner_id?tt("Convite de {n}",{n:esc(cvName(r.invited_by))}):"";
   const sub=[r.nome?esc(r.email):"",esc(cvTanksLabel(r)),by].filter(Boolean).join(" · ");
   const inner=`${cvAv(r.nome||r.email)}<span class="ac-tx"><span class="ac-t">${esc(r.nome||r.email)}</span><span class="ac-s">${sub}</span></span><span class="chip ${st[1]}">${st[0]}</span>${go?`<span class="ac-cv">${aIco("chev")}</span>`:""}`;
   return go?`<a class="ac-r" href="#convidado/${esc(r.id)}" aria-label="${tt("{n}, {s}. Editar acesso",{n:esc(r.nome||r.email),s:st[0]})}">${inner}</a>`:`<div class="ac-r">${inner}</div>`; }
@@ -771,7 +771,7 @@ function vConvidado(){ const r=cvList().find(x=>x.id===S.cvId);
     ${head(esc(r.nome||r.email))}
     <div class="card cv-who">${cvAv(r.nome||r.email)}<div><div><b>${esc(r.nome||r.email)}</b> <span class="chip ${st[1]}">${st[0]}</span></div>
       <div class="small muted">${esc(r.email)}</div>
-      <div class="small muted">${[tt("Convidado por {n}",{n:esc(cvName(r.invited_by))}),r.status==="enviado"&&r.sent_at?tt("e-mail enviado em {d}",{d:esc(fdate(r.sent_at))}):"",r.accepted_at?tt("aceitou em {d}",{d:esc(fdate(r.accepted_at))}):""].filter(Boolean).join(" · ")}</div></div></div>
+      <div class="small muted">${[tt("Convite de {n}",{n:esc(cvName(r.invited_by))}),r.status==="enviado"&&r.sent_at?tt("e-mail enviado em {d}",{d:esc(fdate(r.sent_at))}):"",r.accepted_at?tt("aceitou em {d}",{d:esc(fdate(r.accepted_at))}):""].filter(Boolean).join(" · ")}</div></div></div>
     <div class="card"><h3>${tt("Acesso")}</h3>${cvAccess(E,sc,"ed")}
       <div class="row"><button type="button" class="btn primary" data-act="cvsave"${!dirty||E.busy?" disabled":""}>${E.busy?tt("Salvando…"):tt("Salvar acesso")}</button></div></div>
     ${r.status==="enviado"?`<div class="card"><h3>${tt("Convite ainda não aceito")}</h3><span class="small muted">${tt("O link do e-mail vale por 24 horas depois de cada envio.")}</span>
@@ -795,7 +795,7 @@ async function cvSend(){ const F=S.cvf; if(!F||F.busy) return;
     if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
     if(window.tyUso) tyUso.ev("convidou_aquarista");
     S.cvf=null; await loadMembers(); location.hash="#convidados";
-    toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite enviado para {e}",{e:email})); }
+    toast(data&&data.existing?tt("Essa pessoa já tem conta no Tank You. O convite aparece quando ela abrir o app."):tt("Convite enviado para {e}",{e:email})); }
   catch(e){ F.busy=false; render(); toast(e&&e.message?tt(e.message):errMsg(e),true); } } /* i18n: dinâmico (mensagem do servidor) */
 async function cvRpc(fn,args,ev,msg){ const E=S.cved; if(E) E.busy=true; render();
   try{ const {error}=await S.sb.rpc(fn,args); if(error) throw error; if(window.tyUso&&ev) tyUso.ev(ev); await loadMembers(); if(E) E.busy=false; render(); if(msg) toast(msg); return true; }
@@ -809,7 +809,7 @@ Object.assign(A,{
     await cvRpc("member_set",{p_id:r.id,p_all:null,p_tanks:null,p_status:to},to==="suspenso"?"suspendeu_acesso":"reativou_acesso",to==="suspenso"?tt("Acesso suspenso"):tt("Acesso reativado")); },
   async cvresend(){ const r=cvList().find(x=>x.id===S.cvId), E=S.cved; if(!r||(E&&E.busy)) return; if(E) E.busy=true; render();
     try{ const {data,error}=await S.sb.functions.invoke("convidar",{body:{mode:"resend",id:r.id,site:cvSite(),lang:LANG}}); if(error) throw new Error(await cvErr(error)); if(data&&data.error) throw new Error(data.error);
-      if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?tt("Esta pessoa já tem conta. O convite aparece quando ela abrir o app"):tt("Convite reenviado")); }
+      if(window.tyUso) tyUso.ev("reenviou_convite"); await loadMembers(); toast(data&&data.existing?tt("Essa pessoa já tem conta no Tank You. O convite aparece quando ela abrir o app."):tt("Convite reenviado")); }
     catch(e){ toast(e&&e.message?tt(e.message):errMsg(e),true); } /* i18n: dinâmico (mensagem do servidor) */
     if(E) E.busy=false; render(); },
   async cvdel(){ const r=cvList().find(x=>x.id===S.cvId); if(!r) return; if(!armConfirm("cvd"+r.id)){ render(); setTimeout(()=>{ if(S.view==="convidado") render(); },4100); return; }

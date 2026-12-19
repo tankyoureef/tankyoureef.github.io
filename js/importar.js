@@ -251,7 +251,7 @@ function impDoc(o,batch){ const sp=impSpOf(o), g=impGroupOf(o); let c;
     snapHistory(c); if(o.addedAt&&c.history.length) c.history[0].d=o.addedAt; }
   c.updatedAt=batch.at; c.batch=batch; return c; }
 async function impGo(){ const P=S.imp; if(!P||P.saving) return; const list=P.rows.filter(impOk); if(!list.length) return;
-  if(!S.db||!S.db.insertMany){ toast(tt("Banco indisponível nesta visualização."),true); return; }
+  if(!S.db||!S.db.insertMany){ toast(tt("Nesta visualização dá só para ver. Nada pode ser alterado por aqui."),true); return; }
   P.saving=true; P.saveErr=""; render();
   const batch={id:rid("b"),at:new Date().toISOString(),file:String(P.file||"").slice(0,120)};
   try{ await S.db.insertMany("corals",list.map(o=>({id:rid("c"),tank:P.tank,data:impDoc(o,batch)})));
