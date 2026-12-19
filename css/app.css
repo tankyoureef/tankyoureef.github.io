@@ -1424,3 +1424,5 @@ html.onphoto .nt-ct{box-shadow:none}
 .stab .st-how{align-self:flex-start;border:0;background:transparent;color:var(--accent);padding:0;cursor:pointer;font:inherit;font-size:13px;min-height:32px}
 .stab .st-hx{color:var(--muted);display:flex;flex-direction:column;gap:6px}
 .stab .st-hx p{margin:0}
+/* v1.251 · TY-002: o app todo está em beta; selo ao lado do logo em todas as telas */
+.beta-tag{align-self:center;display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;padding:4px 8px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#c2187a,#6d3fc4 55%,#0b8fb0);white-space:nowrap}

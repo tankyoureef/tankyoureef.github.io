@@ -1,7 +1,7 @@
 "use strict";
 /* v1.250 · TY-002 Beta fechado. Parte carregada só para quem entrou pelo link do beta (OD_FILES.beta em nucleo.js).
    - Convite: link do app com ?beta. Marca o aparelho (ty-beta-inv) e, no cadastro, a conta (user_metadata.beta_inv).
-   - Consentimento: tela única antes do app. user_metadata.beta = {v:1, ok:data} (participa) ou {v:1, no:data} (agora não).
+   - Consentimento: tela única antes do app (v1.251: o app todo está em beta, só o botão Começar). user_metadata.beta = {v:1, ok:data}.
    - "Minhas missões do beta" no Painel: marcam sozinhas pelo que a pessoa já cadastrou. Esconder fica em beta.hide.
    - "Minha opinião": nota de 0 a 10 e duas perguntas abertas → tabela reports (kind "opiniao"), lida em Conta → Reportes.
    - Estatísticas: o aparelho de quem aceitou manda beta:"1" junto (uso.js lê ty-beta), sem nome nem e-mail. */
@@ -30,13 +30,10 @@ function btConsent(){ if(window.tyUso) tyUso.view("beta");
       <li>${tt("O app ainda está em teste. Algumas telas podem mudar ou dar erro, e o que você cadastra fica guardado com backup.")}</li>
       <li>${tt("Para entender o uso, o app conta telas e botões sem o seu nome, o seu e-mail ou o que você cadastra.")}</li>
       <li>${tt("Podemos pedir a sua opinião pelo e-mail da sua conta.")}</li>
-      <li>${tt("As fotos ainda abrem para quem tiver o endereço exato delas. Evite fotos com pessoas ou documentos.")}</li>
       <li>${tt("Você pode sair quando quiser em Conta → Excluir minha conta.")}</li>
     </ul>
     <span class="small muted">${tt("Mais detalhes nos {t} e na {p}.",{t:lk("termos",tt("Termos de uso")),p:lk("politica",tt("Política de privacidade"))})}</span>
-    <button class="btn primary" type="button" data-act="betayes">${tt("Quero participar")}</button>
-    <button class="btn ghost sm" type="button" data-act="betano">${tt("Agora não")}</button>
-    <span class="small muted">${tt("Com “Agora não”, você usa o app normalmente, sem as missões do beta.")}</span>
+    <button class="btn primary" type="button" data-act="betayes">${tt("Começar")}</button>
   </div></section>`; }
 
 /* ---------- cartão do Painel ---------- */
